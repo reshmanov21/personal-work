@@ -1,0 +1,100 @@
+<ng-template #loading><div class="card-body"></div></ng-template>
+<div class="my-4 sm:mx-4">
+  <div class="card mb-4">
+    <div class="card-heading">
+      Interaction Volumes
+    </div>
+    <div
+      *ngIf="interactionVolumeLoading$ | async as chart; else loading"
+      class="card-body"
+    >
+      <div
+        #interactionVolumes
+        class="chart"
+        [hidden]="chart.loading || chart.error || chart.warn"
+      ></div>
+      <div
+        class="flex items-center justify-center h-24"
+        [class.hidden]="!chart.loading"
+      >
+        Loading...
+      </div>
+      <app-alert type="error" *ngIf="chart.error" [message]="chart.error">
+      </app-alert>
+      <app-alert type="warn" *ngIf="chart.warn" [message]="chart.warn">
+      </app-alert>
+    </div>
+  </div>
+  <div class="card mb-4">
+    <div class="card-heading">
+      RCCs
+    </div>
+    <div *ngIf="rccLoading$ | async as chart; else loading" class="card-body">
+      <div
+        #rccs
+        class="chart"
+        [hidden]="chart.loading || chart.error || chart.warn"
+      ></div>
+      <div
+        class="flex items-center justify-center h-24"
+        [class.hidden]="!chart.loading"
+      >
+        Loading...
+      </div>
+      <app-alert type="error" *ngIf="chart.error" [message]="chart.error">
+      </app-alert>
+      <app-alert type="warn" *ngIf="chart.warn" [message]="chart.warn">
+      </app-alert>
+    </div>
+  </div>
+  <div class="card mb-4">
+    <div class="card-heading">
+      Motives A
+    </div>
+    <div
+      *ngIf="motivesALoading$ | async as chart; else loading"
+      class="card-body"
+    >
+      <div
+        #motivesA
+        class="chart"
+        [hidden]="chart.loading || chart.error || chart.warn"
+      ></div>
+      <div
+        class="flex items-center justify-center h-24"
+        [class.hidden]="!chart.loading"
+      >
+        Loading...
+      </div>
+      <app-alert type="error" *ngIf="chart.error" [message]="chart.error">
+      </app-alert>
+      <app-alert type="warn" *ngIf="chart.warn" [message]="chart.warn">
+      </app-alert>
+    </div>
+  </div>
+  <div class="card mb-4">
+    <div class="card-heading">
+      Motives B
+    </div>
+    <div
+      *ngIf="motivesBLoading$ | async as chart; else loading"
+      class="card-body"
+    >
+      <div
+        #motivesB
+        class="chart"
+        [hidden]="chart.loading || chart.error || chart.warn"
+      ></div>
+      <div
+        class="flex items-center justify-center h-24"
+        [class.hidden]="!chart.loading"
+      >
+        Loading...
+      </div>
+      <app-alert type="error" *ngIf="chart.error" [message]="chart.error">
+      </app-alert>
+      <app-alert type="warn" *ngIf="chart.warn" [message]="chart.warn">
+      </app-alert>
+    </div>
+  </div>
+</div>

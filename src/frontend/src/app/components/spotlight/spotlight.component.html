@@ -1,0 +1,209 @@
+<button
+  class="flex items-center justify-center relative h-8 md:h-10 w-full md:w-10 outline-none text-white bg-blue-500 hover:bg-blue-600 focus:bg-blue-600 rounded-none cursor-pointer"
+  (click)="toggleSpotlight()"
+>
+  <span class="md:hidden mr-4">Search Filters</span>
+  <fa-icon *ngIf="!spotlightVisible" [icon]="faSearch"></fa-icon>
+  <fa-icon *ngIf="spotlightVisible" [icon]="faTimes"></fa-icon>
+</button>
+<div
+  class="z-40 fixed top-0 left-0 bottom-0 right-0"
+  *ngIf="spotlightVisible"
+  (click)="toggleSpotlight()"
+></div>
+<div
+  class="spotlight z-50 absolute md:fixed top-0 left-0 right-0 flex flex-col p-2 md:p-4 opacity-0 bg-transparent"
+  [class.show-results]="searchHasValue"
+  *ngIf="spotlightVisible"
+>
+  <form
+    class="relative shadow-lg bg-white"
+    [formGroup]="globalFilterSearchForm"
+  >
+    <input
+      class="w-full h-8 md:h-12 px-2 md:px-4 text-sm md:text-xl border-none outline-none"
+      #searchInput
+      placeholder="Type here"
+      formControlName="search"
+    />
+    <button
+      type="button"
+      class="absolute flex items-center justify-center top-0 right-0 h-8 md:h-12 w-8 md:w-12 text-gray-300 hover:text-gray-500 focus:text-gray-500 outline-none"
+      (click)="toggleSpotlight()"
+    >
+      <fa-icon [icon]="faTimes"></fa-icon>
+    </button>
+  </form>
+  <div class="results">
+    <div class="text-sm mb-2 font-bold text-gray-500 uppercase">
+      Select a filter
+    </div>
+    <div class="overflow-y-auto" cdkScrollable>
+      <div
+        class="relative"
+        *ngFor="let group of filteredResults; let first = first"
+      >
+        <div
+          class="flex items-center justify-center sticky top-0 bg-white w-full p-1 text-sm text-gray-500 uppercase"
+          [class.mt-4]="!first"
+        >
+          <span class="mr-2">
+            {{ filterNameMapping[group.key] }}
+          </span>
+          <span
+            class="px-3 py-1 bg-gray-200 rounded-full text-2xs font-semibold text-gray-700 mr-2"
+          >
+            <span
+              title="Selected"
+              [class.text-indigo-500]="group.selected > 0"
+              >{{ group.selected }}</span
+            >
+            /
+            <span title="Filtered">{{ group.filters.length }}</span>
+            <span class="px-1 text-gray-500">of</span>
+            <span title="Total in Filter">
+              {{ filtersService.totalInFilter(group.key) }}
+            </span>
+          </span>
+        </div>
+        <div class="pl-4" *ngFor="let filter of group.filters; let i = index">
+          <ng-container *ngIf="i < spotlightMaxResultsPerCategory">
+            <label class="flex items-center">
+              <input
+                class="mr-2 form-checkbox text-blue-500"
+                type="checkbox"
+                [ngModel]="filter.selected"
+                (ngModelChange)="updateFilters(filter)"
+              />
+              <span>{{ filter.name }}</span>
+            </label>
+          </ng-container>
+        </div>
+        <div
+          *ngIf="group.filters.length > spotlightMaxResultsPerCategory"
+          class="mt-2 ml-4 text-2xs text-gray-500 uppercase"
+        >
+          ...
+          <span class="text-indigo-500">
+            {{ group.filters.length - spotlightMaxResultsPerCategory }}
+          </span>
+          more results. refine query to show more
+        </div>
+      </div>
+      <div
+        class="flex flex-col items-center justify-center h-full text-gray-500"
+        *ngIf="!filtering && filteredResults.length === 0"
+      >
+        <img class="w-32 mb-8" src="assets/undraw_empty_xct9.svg" />
+        <p>No filters found</p>
+      </div>
+      <div class="filtering-overlay" *ngIf="filtering">
+        Filtering...
+      </div>
+    </div>
+    <div>
+      <div class="my-2 md:my-4 text-sm font-bold text-gray-500 uppercase">
+        Not what you are looking for?
+      </div>
+      <div class="flex items-center">
+        <button class="group text-blue-500" (click)="addTranscriptQuery()">
+          Add
+          <span
+            class="mx-1 p-1 font-highlight group-hover:underline tracking-wide break-all bg-indigo-400 text-white rounded"
+            >{{ searchValue }}</span
+          >
+          to transcript query
+        </button>
+        <div class="flex-grow"></div>
+        <button
+          #transcriptOptionsButton
+          class="p-1 text-blue-500 hover:text-blue-700 focus:text-blue-700 outline-none"
+          [ngClass]="{
+            'text-blue-700': searchFilterDropdown.isOpen
+          }"
+          type="button"
+          aria-controls="searchOptionsDropdown"
+          (click)="searchFilterDropdown.open()"
+        >
+          <fa-icon [icon]="faSlidersH" [fixedWidth]="true"></fa-icon>
+        </button>
+        <app-dropdown
+          #searchFilterDropdown
+          [connectedTo]="transcriptOptionsButton"
+          placement="above-right"
+        >
+          <ul id="searchOptionsDropdown" class="menu" role="menu">
+            <li class="py-1 px-4 text-gray-600" role="heading">
+              Find with...
+            </li>
+            <li
+              *ngFor="let option of wordSearchTypes | keyvalue"
+              role="menuitemcheckbox"
+            >
+              <button
+                blur
+                class="menu-item"
+                [class.text-blue-500]="selectedWordSearchType === option.key"
+                (click)="selectedWordSearchType = option.key"
+              >
+                <fa-icon
+                  class="mr-2"
+                  *ngIf="selectedWordSearchType === option.key"
+                  [icon]="faCheck"
+                  [fixedWidth]="true"
+                ></fa-icon>
+                <fa-icon
+                  class="mr-2"
+                  *ngIf="selectedWordSearchType !== option.key"
+                  [icon]="faCircle"
+                  [fixedWidth]="true"
+                  [transform]="'shrink-12'"
+                ></fa-icon>
+                {{ option.value }}
+              </button>
+            </li>
+            <li class="mt-4 py-1 px-4 text-gray-600" role="heading">
+              Narrow by...
+            </li>
+            <li
+              *ngFor="let option of searchPersonTypes | keyvalue"
+              role="menuitemcheckbox"
+            >
+              <button
+                blur
+                class="menu-item"
+                [class.text-blue-500]="selectedSearchPersonType === option.key"
+                (click)="selectedSearchPersonType = option.key"
+              >
+                <fa-icon
+                  class="mr-2"
+                  *ngIf="selectedSearchPersonType === option.key"
+                  [icon]="faCheck"
+                  [fixedWidth]="true"
+                ></fa-icon>
+                <fa-icon
+                  class="mr-2"
+                  *ngIf="selectedSearchPersonType !== option.key"
+                  [icon]="faCircle"
+                  [fixedWidth]="true"
+                  [transform]="'shrink-12'"
+                ></fa-icon>
+                {{ option.value }}
+              </button>
+            </li>
+          </ul>
+        </app-dropdown>
+      </div>
+    </div>
+    <div
+      *ngIf="!searchHasValue"
+      class="absolute top-0 left-0 bottom-0 right-0 flex flex-col items-center justify-center px-10 text-center text-gray-500 bg-white"
+    >
+      <img class="w-32 mb-8" src="assets/undraw_people_search_wctu.svg" />
+      <p>
+        Type in box above to search for filters or to perform a transcript
+        search!
+      </p>
+    </div>
+  </div>
+</div>

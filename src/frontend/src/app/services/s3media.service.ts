@@ -1,0 +1,72 @@
+import { Injectable, Inject } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Transcript, InteractionTranscript } from '../models/transcript';
+import { Loadable } from '../models/loading';
+import { catchError, map } from 'rxjs/operators';
+import { Observable } from 'rxjs';
+
+@Injectable({
+  providedIn: 'root',
+})
+export class S3mediaService {
+  constructor(@Inject('BASE_URL') private baseUrl: string, private http: HttpClient) {}
+
+  public getMediaLinks(externalId: string): Observable<{ mp3: string; transcript: string }> {
+    // return this.http.get<{ mp3: string; transcript: string }>('http://localhost:5000', {
+    //   params: { call_recording_id: externalId },
+    // });
+    // return this.http.get<{ mp3: string; transcript: string }>('http://localhost:5000', {
+    //   params: { call_recording_id: externalId },
+    // });
+
+    return null;
+  }
+
+  public getTranscript(url: string): Observable<Loadable<InteractionTranscript>> {
+    // return this.http
+    //   .get<InteractionTranscript>('http://localhost:5000/transcript?call_recording_id=' + url)
+    //   .pipe(map((transcript) => ({ loading: false, data: transcript })));
+    return this.http
+      .get<InteractionTranscript>('http://localhost:8080/transcript', {
+        params: { call_recording_id: url, key: '0b9bb5fc-97d8-4b09-84ac-1a4b82db1af3' },
+      })
+      .pipe(map((transcript) => ({ loading: false, data: transcript })));
+
+    // return this.http
+    //   .get<InteractionTranscript>(
+    //     'http://renaissance-test-2020-content-853602775.us-west-2.elb.amazonaws.com:8080/transcript',
+    //     { params: { call_recording_id: url, key: '0b9bb5fc-97d8-4b09-84ac-1a4b82db1af3' } }
+    //   )
+    //   .pipe(map((transcript) => ({ loading: false, data: transcript })));
+
+    // return this.http
+    //   .get<InteractionTranscript>("http://localhost:8080/livetest.json")
+    //   .pipe(map((transcript) => ({ loading: false, data: transcript })));
+  }
+
+  // public getMedia<T>(mediaId: string) {
+  //   return this.http.get<T>('s3_media', { params: { file } });
+  // }
+
+  public getMediaUrl(file: string) {
+    if (file === '20200319-1338_ext2221503032_03_19_2020_13_38_04_07429_NTGDPQAM2VO04') {
+      return 'http://localhost:8081/fridaydemofixed.opus';
+    }
+
+    return (
+      'http://localhost:8080/audio?call_recording_id=' +
+      file +
+      '&key=0b9bb5fc-97d8-4b09-84ac-1a4b82db1af3'
+    );
+
+    // return "http://localhost:8080/livetest.mp3";
+
+    // return (
+    //   'http://renaissance-test-2020-content-853602775.us-west-2.elb.amazonaws.com:8080/audio?call_recording_id=' +
+    //   file +
+    //   '&key=0b9bb5fc-97d8-4b09-84ac-1a4b82db1af3'
+    // );
+    // return 'http://localhost:5000/audio?call_recording_id=' + file;
+    // return this.baseUrl + 's3_media?file=' + file;
+  }
+}

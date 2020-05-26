@@ -1,0 +1,20 @@
+.charts {
+  @apply grid gap-4;
+
+  min-height: 400px;
+  grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+  align-items: stretch;
+
+  &.single {
+    grid-template-columns: 75vh;
+  }
+
+  .chart-bar {
+    fill: theme('backgroundColor.indigo.300');
+  }
+
+  .average-path {
+    stroke: theme('backgroundColor.indigo.700');
+    fill: none;
+  }
+}

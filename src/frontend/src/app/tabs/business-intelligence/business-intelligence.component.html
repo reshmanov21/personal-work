@@ -1,0 +1,12 @@
+<div class="md:m-4">
+  <div class="flex flex-row justify-between p-4 bg-white rounded-sm shadow">
+    <span class="text-lg">Business Intelligence</span>
+    <div class="flex items-center">
+      <span class="mr-4">Advanced View</span>
+      <app-toggle [(checked)]="advanced"></app-toggle>
+    </div>
+  </div>
+
+  <app-bi-simple-view *ngIf="!advanced"></app-bi-simple-view>
+  <app-bi-advanced-view *ngIf="advanced"></app-bi-advanced-view>
+</div>

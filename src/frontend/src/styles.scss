@@ -1,0 +1,284 @@
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@100;400;700&display=swap');
+
+@import '@angular/cdk/overlay-prebuilt.css';
+@import 'flatpickr/dist/themes/airbnb.css';
+
+@import 'tailwindcss/base';
+@import 'tailwindcss/components';
+@import 'tailwindcss/utilities';
+
+.cdk-overlay-backdrop {
+  &.cdk-overlay-backdrop-showing {
+    @apply bg-gray-400 opacity-25;
+  }
+}
+
+.flatpickr-calendar {
+  .flatpickr-current-month {
+    @apply flex items-center justify-center p-0;
+
+    .flatpickr-monthDropdown-months,
+    input.cur-year {
+      font-weight: theme('fontWeight.normal');
+    }
+  }
+
+  .flatpickr-day {
+    &.inRange,
+    &.prevMonthDay.inRange,
+    &.nextMonthDay.inRange,
+    &.today.inRange,
+    &.prevMonthDay.today.inRange,
+    &.nextMonthDay.today.inRange,
+    &.prevMonthDay:hover,
+    &.nextMonthDay:hover,
+    &.prevMonthDay:focus,
+    &.nextMonthDay:focus {
+      @apply bg-blue-100 border-blue-100 shadow-none;
+    }
+
+    &:hover,
+    &:focus {
+      @apply bg-blue-200 border-blue-200;
+    }
+  }
+}
+
+.justify-self-center {
+  justify-self: center;
+}
+
+.outline-none {
+  outline: none !important;
+}
+
+a {
+  @apply text-blue-500 cursor-pointer;
+
+  &:hover {
+    @apply underline;
+  }
+}
+
+.btn {
+  @apply py-1 px-3 text-sm border border-gray-300 rounded;
+
+  &:hover {
+    @apply bg-blue-300 text-blue-800;
+  }
+
+  &.sm {
+    @apply py-0 px-1 text-xs;
+  }
+}
+
+.menu {
+  @apply py-2 overflow-y-auto shadow-lg bg-white rounded;
+}
+
+.menu-item {
+  @apply block py-2 px-4 w-full text-left rounded-none;
+
+  &:not([disabled]) {
+    &:hover,
+    &:focus {
+      @apply bg-blue-500 text-white;
+    }
+  }
+
+  &[disabled] {
+    @apply text-gray-500 cursor-not-allowed;
+  }
+}
+
+.input-with-label {
+  label {
+    @apply block uppercase tracking-wide text-gray-700 text-xs font-bold mb-2;
+  }
+
+  input {
+    @apply appearance-none block w-full bg-gray-200 text-gray-700 rounded py-3 px-4 leading-tight;
+
+    outline: none;
+
+    &:focus,
+    &:active {
+      @apply bg-gray-100;
+    }
+  }
+}
+
+table.table {
+  @apply leading-normal;
+
+  thead {
+    th {
+      @apply p-1 border-b-2 border-gray-200 bg-gray-100 text-gray-600 uppercase;
+
+      @screen md {
+        @apply p-2;
+      }
+    }
+
+    th,
+    th > button {
+      @apply text-left text-2xs uppercase;
+
+      @screen md {
+        @apply text-xs font-semibold tracking-wider;
+      }
+    }
+  }
+
+  tbody {
+    tr {
+      td {
+        @apply p-1 border-b border-gray-200 bg-white text-2xs;
+
+        @screen sm {
+          @apply text-xs;
+        }
+
+        @screen md {
+          @apply p-2 text-sm;
+        }
+      }
+
+      &:last-child {
+        td {
+          @apply border-b-0;
+        }
+      }
+    }
+  }
+
+  &.responsive {
+    @apply min-w-full w-full flex flex-row flex-no-wrap overflow-hidden;
+
+    @screen sm {
+      @apply table;
+    }
+
+    tr {
+      @apply flex flex-col flex-no-wrap mb-2;
+
+      @screen sm {
+        @apply table-row mb-0;
+      }
+
+      &:last-child {
+        @apply mb-0;
+      }
+    }
+
+    thead {
+      @screen sm {
+        tr:not(:first-child) {
+          @apply hidden;
+        }
+      }
+
+      th {
+        @apply border-b;
+
+        @screen sm {
+          @apply border-t-0 border-b-2;
+        }
+
+        &:first-child {
+          @apply border-t;
+
+          @screen sm {
+            @apply border-t-0;
+          }
+        }
+      }
+    }
+
+    tbody {
+      @apply flex-1;
+
+      tr {
+        td {
+          @apply border-b text-xs;
+
+          @screen sm {
+            @apply text-sm;
+          }
+
+          &:first-child {
+            @apply border-t;
+
+            @screen sm {
+              @apply border-t-0;
+            }
+          }
+        }
+
+        @screen sm {
+          &:last-child {
+            td {
+              @apply border-b-0;
+            }
+          }
+        }
+      }
+    }
+  }
+
+  &.table-sm {
+    thead {
+      th {
+        @screen md {
+          @apply p-1;
+        }
+      }
+
+      tbody {
+        tr {
+          td {
+            @screen md {
+              @apply p-1;
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+.card {
+  @apply flex flex-col mt-6 bg-white shadow;
+
+  &.headerless {
+    @apply mt-0;
+  }
+
+  & + .card {
+    @apply mt-12;
+  }
+
+  .grid > & + .card {
+    @apply mt-6;
+  }
+
+  @screen sm {
+    @apply rounded;
+  }
+
+  .card-heading {
+    @apply flex items-center justify-between -mt-6 mx-4 px-4 py-2 bg-white rounded shadow-lg;
+
+    @screen sm {
+      @apply px-6 py-3 text-lg;
+    }
+  }
+
+  .card-body {
+    @apply p-2;
+
+    @screen sm {
+      @apply p-4;
+    }
+  }
+}

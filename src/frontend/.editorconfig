@@ -1,0 +1,10 @@
+root = false
+
+[*]
+indent_size = 2
+
+[*.{html,scss,js,ts}]
+quote_type = single
+
+[*.ts]
+max_line_length = 100

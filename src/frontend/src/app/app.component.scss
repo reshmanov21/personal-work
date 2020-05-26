@@ -1,0 +1,104 @@
+.wrapper {
+  @apply grid overflow-x-hidden h-screen;
+
+  grid-template-areas:
+    'menu-btn summary'
+    'tabs tabs'
+    'main main';
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto auto 1fr;
+
+  &.open {
+    .filters {
+      @apply shadow-2xl;
+
+      transform: translateX(0);
+    }
+  }
+
+  @screen md {
+    grid-template-areas:
+      'filters filters'
+      'summary main'
+      'tabs    main';
+    grid-template-columns: auto 1fr;
+    grid-template-rows: auto auto 1fr;
+
+    &.open {
+      .filters {
+        transform: none;
+      }
+
+      .tabs,
+      .main-view {
+        transform: none;
+      }
+    }
+  }
+}
+
+@keyframes darken {
+  to {
+    opacity: 0.2;
+  }
+}
+
+.filters,
+.tabs,
+.main-view {
+  @apply transition-transform duration-300 ease-out-custom;
+}
+
+.tabs,
+.main-view {
+  @apply relative;
+}
+
+.menu-btn {
+  grid-area: menu-btn;
+}
+
+.filters {
+  grid-area: filters;
+  box-shadow: 0 0.25rem 0.125rem 0 rgba(0, 0, 0, 0.05);
+
+  top: theme('height.10');
+  width: 100vw;
+  transform: translateX(-100vw);
+
+  @screen sm {
+    width: 80vw;
+    transform: translateX(-80vw);
+  }
+
+  @screen md {
+    @apply top-0;
+
+    width: initial;
+    transform: none;
+  }
+}
+
+.summary {
+  grid-area: summary;
+}
+
+.tabs {
+  grid-area: tabs;
+}
+
+.main-view {
+  @apply overflow-y-auto;
+
+  max-height: calc(
+    theme('height.screen') - theme('height.10') - theme('height.8')
+  );
+
+  @screen md {
+    @apply border-l border-gray-200;
+
+    max-height: calc(theme('height.screen') - theme('height.10'));
+  }
+
+  grid-area: main;
+}

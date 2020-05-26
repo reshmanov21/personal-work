@@ -1,0 +1,35 @@
+<nav class="group flex w-screen md:w-full overflow-x-auto md:block font-highlight">
+  <button
+    class="tab"
+    [routerLink]="'/'"
+    [routerLinkActiveOptions]="{ exact: true }"
+    routerLinkActive="active"
+  >
+    <fa-icon class="mr-3" [fixedWidth]="true" [icon]="faHome"></fa-icon>
+    <span>Dashboard</span>
+  </button>
+  <button class="tab" [routerLink]="'/interactions'" routerLinkActive="active">
+    <fa-icon class="mr-3" [fixedWidth]="true" [icon]="faComments"></fa-icon>
+    <span>Interactions</span>
+  </button>
+  <button class="tab" [routerLink]="'/timelines'" routerLinkActive="active">
+    <fa-icon class="mr-3" [fixedWidth]="true" [icon]="faChartBar"></fa-icon>
+    <span>Timelines</span>
+  </button>
+  <button
+    class="tab"
+    [routerLink]="'/business-intelligence'"
+    routerLinkActive="active"
+  >
+    <fa-icon class="mr-3" [fixedWidth]="true" [icon]="faLightbulb"></fa-icon>
+    <span>Business Intelligence</span>
+  </button>
+  <button
+    class="tab"
+    [routerLink]="'/frequent-contacts'"
+    routerLinkActive="active"
+  >
+    <fa-icon class="mr-3" [fixedWidth]="true" [icon]="faUserClock"></fa-icon>
+    <span>Frequent Contacts</span>
+  </button>
+</nav>

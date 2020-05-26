@@ -1,0 +1,29 @@
+.tab {
+  @apply flex items-center h-8 px-4 text-xs text-left outline-none font-bold text-gray-800 cursor-pointer
+   border-transparent rounded-none transition-colors;
+
+  &.active {
+    @apply text-white bg-blue-500;
+
+    @screen md {
+      @apply bg-transparent text-blue-500 border-blue-500;
+    }
+  }
+
+  @screen md {
+    @apply pl-3 border-l-4;
+
+    &:hover,
+    &:focus {
+      @apply text-blue-600 border-blue-600;
+    }
+
+    &:active {
+      @apply text-blue-700 border-blue-700;
+    }
+  }
+
+  span {
+    @apply whitespace-no-wrap;
+  }
+}

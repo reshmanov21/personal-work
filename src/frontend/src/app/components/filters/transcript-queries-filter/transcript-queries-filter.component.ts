@@ -1,0 +1,81 @@
+import { Component, OnInit } from '@angular/core';
+import { TranscriptSearchFilter } from 'src/app/models/search-filter';
+import { FiltersService } from 'src/app/services/filters.service';
+import { wordSearchTypes, searchPersonTypes } from 'src/app/models/word-search-types';
+
+import { faTimes } from '@fortawesome/free-solid-svg-icons';
+
+@Component({
+  selector: 'app-transcript-queries-filter',
+  template: `
+    <div class="group flex" *ngIf="transcriptQueries.length > 0">
+      <app-filter heading="Transcript Queries" [selectedValues]="transcriptDisplay">
+        <table class="table">
+          <thead>
+            <th class="mr-2">Query</th>
+            <th class="mr-2">With</th>
+            <th class="mr-2">By</th>
+            <th></th>
+          </thead>
+          <tbody>
+            <tr class="group" *ngFor="let query of transcriptQueries">
+              <td>{{ query.key }}</td>
+              <td class="text-gray-600">
+                {{ wordSearchTypes[query.wordSearchType] }}
+              </td>
+              <td class="text-gray-600">
+                {{ searchPersonTypes[query.searchPersonType] }}
+              </td>
+              <td>
+                <button
+                  class="flex items-center justify-center w-6 invisible group-hover:visible text-sm text-gray-500"
+                  (click)="removeTranscriptQuery(query)"
+                >
+                  <fa-icon [icon]="faTimes" [transform]="'scale-5'"></fa-icon>
+                </button>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </app-filter>
+      <button
+        class="px-2 outline-none flex items-center justify-center
+md:invisible md:group-hover:visible text-gray-600 md:text-gray-400
+hover:text-gray-500 active:text-gray-600 text-xs"
+        (click)="clearTranscriptQueries()"
+      >
+        <fa-icon [icon]="faTimes" [fixedWidth]="true"></fa-icon>
+      </button>
+    </div>
+  `,
+  styles: [],
+})
+export class TranscriptQueriesFilterComponent {
+  faTimes = faTimes;
+  wordSearchTypes = wordSearchTypes;
+  searchPersonTypes = searchPersonTypes;
+
+  public get transcriptQueries(): TranscriptSearchFilter[] {
+    return this.filtersService.transcriptQueries;
+  }
+
+  public get transcriptDisplay(): string[] {
+    return this.filtersService.transcriptQueries.map(
+      (x) =>
+        `${x.key} <sup class="text-xs text-indigo-500 rounded-sm">${x.searchPersonType[0]}</sup>`
+    );
+  }
+
+  constructor(public filtersService: FiltersService) {}
+
+  public removeTranscriptQuery(query: TranscriptSearchFilter) {
+    const index = this.transcriptQueries.indexOf(query);
+    this.transcriptQueries.splice(index, 1);
+    this.filtersService.refreshFilters();
+  }
+
+  public clearTranscriptQueries(): void {
+    this.filtersService.transcriptQueries = [];
+    this.filtersService.refreshFilters();
+  }
+}

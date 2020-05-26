@@ -1,0 +1,556 @@
+<div class="card">
+  <form class="card-body flex justify-between" *ngIf="form" [formGroup]="form">
+    <div class="flex-grow">
+      <div class="mb-4">
+        <div
+          class="flex items-baseline text-sm leading-5 font-medium text-gray-700"
+        >
+          <button class="btn sm mr-2" (click)="addDimension()">add</button>
+          Dimensions
+        </div>
+        <ng-container formArrayName="dimensions">
+          <div
+            *ngFor="let _ of dimensions.controls; let i = index"
+            class="mt-1 relative rounded-md shadow-sm"
+          >
+            <input
+              [formControlName]="i"
+              class="form-input block w-full pr-12"
+              style="font-family: monospace;"
+              placeholder="dimension"
+            />
+            <div
+              class="absolute inset-y-0 right-0 flex items-center w-6 text-gray-400"
+            >
+              <button (click)="removeDimension(i)">
+                <fa-icon [icon]="faTimes"></fa-icon>
+              </button>
+            </div>
+          </div>
+        </ng-container>
+        <div *ngIf="dimensions.controls.length < 1" class="text-gray-400">
+          No dimensions
+        </div>
+      </div>
+      <div class="mb-4">
+        <div
+          class="flex items-baseline text-sm leading-5 font-medium text-gray-700"
+        >
+          <button class="btn sm mr-2" (click)="addFunction()">add</button>
+          Functions
+        </div>
+        <ng-container formArrayName="functions">
+          <div
+            *ngFor="let _ of functions.controls; let i = index"
+            class="mt-1 relative rounded-md shadow-sm"
+          >
+            <input
+              [formControlName]="i"
+              class="form-input block w-full pr-12"
+              style="font-family: monospace;"
+              placeholder="function"
+            />
+            <div
+              class="absolute inset-y-0 right-0 flex items-center w-6 text-gray-400"
+            >
+              <button (click)="removeFunction(i)">
+                <fa-icon [icon]="faTimes"></fa-icon>
+              </button>
+            </div>
+          </div>
+        </ng-container>
+        <div *ngIf="functions.controls.length < 1" class="text-gray-400">
+          No functions
+        </div>
+      </div>
+      <div class="mb-4">
+        <div
+          class="flex items-baseline text-sm leading-5 font-medium text-gray-700"
+        >
+          <button class="btn sm mr-2" (click)="addAttribute()">add</button>
+          Attributes
+        </div>
+        <ng-container formArrayName="attributes">
+          <div
+            *ngFor="let _ of attributes.controls; let i = index"
+            class="mt-1 relative rounded-md shadow-sm"
+          >
+            <input
+              [formControlName]="i"
+              class="form-input block w-full pr-12"
+              style="font-family: monospace;"
+              placeholder="attribute"
+            />
+            <div
+              class="absolute inset-y-0 right-0 flex items-center w-6 text-gray-400"
+            >
+              <button (click)="removeAttribute(i)">
+                <fa-icon [icon]="faTimes"></fa-icon>
+              </button>
+            </div>
+          </div>
+        </ng-container>
+        <div *ngIf="attributes.controls.length < 1" class="text-gray-400">
+          No attributes
+        </div>
+      </div>
+      <div>
+        <div
+          class="flex items-baseline text-sm leading-5 font-medium text-gray-700"
+        >
+          <button class="btn sm mr-2" (click)="addSortOrder()">add</button>
+          Sort Orders
+        </div>
+        <ng-container formArrayName="sortOrders">
+          <div
+            *ngFor="let _ of sortOrders.controls; let i = index"
+            class="mt-1 relative rounded-md shadow-sm"
+          >
+            <input
+              [formControlName]="i"
+              class="form-input block w-full pr-12"
+              style="font-family: monospace;"
+              placeholder="sort order"
+            />
+            <div
+              class="absolute inset-y-0 right-0 flex items-center w-6 text-gray-400"
+            >
+              <button (click)="removeSortOrder(i)">
+                <fa-icon [icon]="faTimes"></fa-icon>
+              </button>
+            </div>
+          </div>
+          <div *ngIf="sortOrders.controls.length < 1" class="text-gray-400">
+            No sort orders
+          </div>
+        </ng-container>
+      </div>
+    </div>
+    <div class="flex flex-col ml-4">
+      <div class="mb-4">
+        <label
+          class="flex items-center text-sm leading-5 font-medium text-gray-700"
+          for="page"
+        >
+          Page
+        </label>
+        <div class="mt-1 relative rounded-md shadow-sm">
+          <input
+            id="page"
+            formControlName="page"
+            type="number"
+            class="form-input block w-full sm:text-sm sm:leading-5"
+            placeholder="sort order"
+          />
+        </div>
+      </div>
+      <div class="mb-4">
+        <label
+          class="flex items-center text-sm leading-5 font-medium text-gray-700"
+          for="pageSize"
+        >
+          Page Size
+        </label>
+        <div class="mt-1 relative rounded-md shadow-sm">
+          <input
+            id="pageSize"
+            formControlName="pageSize"
+            type="number"
+            class="form-input block w-full sm:text-sm sm:leading-5"
+            placeholder="sort order"
+          />
+        </div>
+      </div>
+      <div class="mt-auto">
+        <label class="inline-flex items-center">
+          <input
+            type="checkbox"
+            class="form-checkbox"
+            [checked]="autoHistory"
+            (change)="autoHistory = $event.target.checked"
+          />
+          <span class="ml-2">Auto Run</span>
+        </label>
+      </div>
+      <div>
+        <label class="inline-flex items-center">
+          <input
+            type="checkbox"
+            class="form-checkbox"
+            [checked]="autoDraw"
+            (change)="autoDraw = $event.target.checked"
+          />
+          <span class="ml-2">Auto Draw</span>
+        </label>
+      </div>
+      <div class="flex flex-col mt-2">
+        <button class="btn mb-2 bg-green-200" (click)="run()">Run</button>
+        <button class="btn" (click)="starInHistory()">Star Query</button>
+      </div>
+    </div>
+  </form>
+</div>
+
+<div class="card">
+  <div class="card-heading">
+    Charting
+    <div>
+      <button
+        [disabled]="!chartInStableState"
+        class="btn mr-2"
+        (click)="draw()"
+      >
+        draw
+      </button>
+      <button
+        [disabled]="!chartInStableState"
+        class="btn"
+        (click)="downloadChart()"
+      >
+        save
+      </button>
+    </div>
+  </div>
+  <div class="card-body">
+    <div class="flex flex-wrap -m-2">
+      <div class="flex m-2">
+        <p class="mr-2 font-bold text-sm leading-5 font-medium text-gray-700">
+          {{
+            chartType === 'treemap' ? 'name' : chartType === 'bar' ? 'y' : 'x'
+          }}:
+        </p>
+        <div class="flex flex-wrap items-center -m-1">
+          <button
+            class="m-1 px-2 py-0 bg-gray-200 text-gray-700 rounded-full text-sm cursor-not-allowed outline-none"
+            *ngIf="keys.length < 1"
+          >
+            none
+          </button>
+          <button
+            class="m-1 px-2 py-0 bg-gray-200 text-gray-700 rounded-full text-sm outline-none"
+            [ngClass]="{
+              'bg-blue-200 text-blue-700': x === key
+            }"
+            *ngFor="let key of keys"
+            (click)="x = key"
+          >
+            {{ key | replace: '_':' ' }}
+          </button>
+        </div>
+      </div>
+      <div class="flex m-2">
+        <p class="mr-2 font-bold text-sm leading-5 font-medium text-gray-700">
+          {{
+            chartType === 'treemap' ? 'value' : chartType === 'bar' ? 'x' : 'y'
+          }}:
+        </p>
+        <div class="flex flex-wrap items-center -m-1">
+          <button
+            class="m-1 px-2 py-0 bg-gray-200 text-gray-700 rounded-full text-sm cursor-not-allowed outline-none"
+            *ngIf="keys.length < 1"
+          >
+            none
+          </button>
+          <button
+            class="m-1 px-2 py-0 bg-gray-200 text-gray-700 rounded-full text-sm outline-none"
+            [ngClass]="{
+              'bg-blue-200 text-blue-700': y === key
+            }"
+            *ngFor="let key of keys"
+            (click)="y = key"
+          >
+            {{ key | replace: '_':' ' }}
+          </button>
+        </div>
+      </div>
+      <div class="flex m-2">
+        <p class="mr-2 font-bold text-sm leading-5 font-medium text-gray-700">
+          group on:
+        </p>
+        <div class="flex flex-wrap items-center -m-1">
+          <button
+            class="m-1 px-2 py-0 bg-gray-200 text-gray-700 rounded-full text-sm outline-none"
+            [ngClass]="{
+              'bg-blue-200 text-blue-700': group === undefined,
+              'cursor-not-allowed': !canSetGroup
+            }"
+            [disabled]="!canSetGroup"
+            (click)="group = undefined"
+          >
+            none
+          </button>
+          <button
+            *ngFor="let key of keys"
+            class="m-1 px-2 py-0 bg-gray-200 text-gray-700 rounded-full text-sm outline-none"
+            [ngClass]="{
+              'bg-blue-200 text-blue-700': group === key,
+              'cursor-not-allowed': !canSetGroup
+            }"
+            [disabled]="!canSetGroup"
+            (click)="group = key"
+          >
+            {{ key | replace: '_':' ' }}
+          </button>
+        </div>
+      </div>
+      <div class="flex m-2">
+        <p class="mr-2 font-bold text-sm leading-5 font-medium text-gray-700">
+          stack:
+        </p>
+        <div class="flex flex-wrap items-center -m-1">
+          <button
+            *ngFor="let mode of stackModes"
+            class="m-1 px-2 py-0 bg-gray-200 text-gray-700 rounded-full text-sm outline-none"
+            [ngClass]="{
+              'bg-blue-200 text-blue-700': stackMode === mode,
+              'cursor-not-allowed': !canSetStack
+            }"
+            [disabled]="!canSetStack"
+            (click)="stackMode = mode"
+          >
+            {{ mode }}
+          </button>
+        </div>
+      </div>
+      <div class="flex m-2">
+        <p class="mr-2 font-bold text-sm leading-5 font-medium text-gray-700">
+          type:
+        </p>
+        <div class="flex flex-wrap items-center -m-1">
+          <button
+            class="m-1 px-2 py-0 bg-gray-200 text-gray-700 rounded-full text-sm outline-none"
+            [ngClass]="{
+              'bg-blue-200 text-blue-700': chartType === ctype
+            }"
+            *ngFor="let ctype of chartTypes"
+            (click)="chartType = ctype"
+          >
+            {{ ctype }}
+          </button>
+        </div>
+      </div>
+    </div>
+    <ng-template #nothingChart>
+      <div class="my-6">Loading...</div>
+    </ng-template>
+    <div
+      *ngIf="data$ | async as data; else nothingChart"
+      [class.my-6]="!data.data"
+    >
+      <div *ngIf="data.loading">Loading...</div>
+      <app-alert type="error" *ngIf="data.error" [message]="data.error">
+      </app-alert>
+      <app-alert type="warn" *ngIf="data.warn" [message]="data.warn">
+      </app-alert>
+      <div
+        [hidden]="!data.data || chartType === 'none'"
+        class="my-2"
+        style="height: 60vh;"
+        #chart
+      ></div>
+      <span
+        *ngIf="data.data && chartType === 'none'"
+        class="flex items-center justify-center h-32 text-gray-400"
+      >
+        Select a chart type
+      </span>
+    </div>
+    <div *ngIf="chartType !== 'treemap'" class="flex flex-wrap -m-2">
+      <div class="flex m-2">
+        <p class="mr-2 font-bold text-sm leading-5 font-medium text-gray-700">
+          legend:
+        </p>
+        <div class="flex flex-wrap items-center -m-1">
+          <button
+            class="m-1 px-2 py-0 bg-gray-200 text-gray-700 rounded-full text-sm outline-none"
+            [ngClass]="{
+              'bg-blue-200 text-blue-700': !showLegend
+            }"
+            (click)="showLegend = false"
+          >
+            hide
+          </button>
+          <button
+            class="m-1 px-2 py-0 bg-gray-200 text-gray-700 rounded-full text-sm outline-none"
+            [ngClass]="{
+              'bg-blue-200 text-blue-700': showLegend
+            }"
+            (click)="showLegend = true"
+          >
+            show
+          </button>
+        </div>
+      </div>
+      <div class="flex m-2">
+        <p class="mr-2 font-bold text-sm leading-5 font-medium text-gray-700">
+          layout:
+        </p>
+        <div class="flex flex-wrap items-center -m-1">
+          <button
+            *ngFor="let layout of legendLayouts"
+            class="m-1 px-2 py-0 bg-gray-200 text-gray-700 rounded-full text-sm outline-none"
+            [ngClass]="{
+              'bg-blue-200 text-blue-700': legendLayout === layout
+            }"
+            (click)="legendLayout = layout"
+          >
+            {{ layout }}
+          </button>
+        </div>
+      </div>
+      <div class="flex m-2">
+        <p class="mr-2 font-bold text-sm leading-5 font-medium text-gray-700">
+          position:
+        </p>
+        <div class="flex flex-wrap items-center -m-1">
+          <button
+            *ngFor="let position of legendPositions"
+            class="m-1 px-2 py-0 bg-gray-200 text-gray-700 rounded-full text-sm outline-none"
+            [ngClass]="{
+              'bg-blue-200 text-blue-700': legendPosition === position
+            }"
+            (click)="legendPosition = position"
+          >
+            {{ position }}
+          </button>
+        </div>
+      </div>
+      <div class="flex m-2">
+        <p class="mr-2 font-bold text-sm leading-5 font-medium text-gray-700">
+          alignment:
+        </p>
+        <div class="flex flex-wrap items-center -m-1">
+          <button
+            *ngFor="let alignment of legendAlignments"
+            class="m-1 px-2 py-0 bg-gray-200 text-gray-700 rounded-full text-sm outline-none"
+            [ngClass]="{
+              'bg-blue-200 text-blue-700': legendAlignment === alignment
+            }"
+            (click)="legendAlignment = alignment"
+          >
+            {{ alignment }}
+          </button>
+        </div>
+      </div>
+      <div class="flex m-2">
+        <p class="mr-2 font-bold text-sm leading-5 font-medium text-gray-700">
+          x-axis label:
+        </p>
+        <div class="flex flex-wrap items-center -m-1">
+          <button
+            class="m-1 px-2 py-0 bg-gray-200 text-gray-700 rounded-full text-sm outline-none"
+            [ngClass]="{
+              'bg-blue-200 text-blue-700': !xAxis
+            }"
+            (click)="xAxis = false"
+          >
+            hide
+          </button>
+          <button
+            class="m-1 px-2 py-0 bg-gray-200 text-gray-700 rounded-full text-sm outline-none"
+            [ngClass]="{
+              'bg-blue-200 text-blue-700': xAxis
+            }"
+            (click)="xAxis = true"
+          >
+            show
+          </button>
+        </div>
+      </div>
+      <div class="flex m-2">
+        <p class="mr-2 font-bold text-sm leading-5 font-medium text-gray-700">
+          y-axis labels:
+        </p>
+        <div class="flex flex-wrap items-center -m-1">
+          <button
+            class="m-1 px-2 py-0 bg-gray-200 text-gray-700 rounded-full text-sm outline-none"
+            [ngClass]="{
+              'bg-blue-200 text-blue-700': !yAxis
+            }"
+            (click)="yAxis = false"
+          >
+            hide
+          </button>
+          <button
+            class="m-1 px-2 py-0 bg-gray-200 text-gray-700 rounded-full text-sm outline-none"
+            [ngClass]="{
+              'bg-blue-200 text-blue-700': yAxis
+            }"
+            (click)="yAxis = true"
+          >
+            show
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-heading">Data</div>
+  <ng-template #nothingData>
+    <div class="card-body my-2">Loading...</div>
+  </ng-template>
+  <div
+    class="card-body"
+    *ngIf="data$ | async as data; else nothingData"
+    [class.my-2]="!data.data"
+  >
+    <div *ngIf="data.loading">Loading...</div>
+    <app-alert type="error" *ngIf="data.error" [message]="data.error">
+    </app-alert>
+    <app-alert type="warn" *ngIf="data.warn" [message]="data.warn"> </app-alert>
+    <app-sortable-table
+      *ngIf="data.data"
+      [data]="data.data"
+      [(sortOn)]="sortOn"
+      [(ascending)]="sortAscending"
+    ></app-sortable-table>
+  </div>
+</div>
+
+<div class="card">
+  <div class="card-heading">
+    History <button class="btn" (click)="clearHistory()">clear</button>
+  </div>
+  <div class="card-body">
+    <ul>
+      <li
+        class="flex items-center justify-between p-2"
+        *ngFor="let h of history; let i = index"
+        [class.bg-gray-200]="i % 2 === 0"
+        [class.bg-green-200]="h.star"
+      >
+        <code class="text-xs">{{ h.value | json }}</code>
+        <div class="flex items-center">
+          <button class="btn sm mr-2" (click)="setFromHistory(h)">
+            use
+          </button>
+          <button class="btn sm bg-red-200" (click)="removeHistoryItem(h)">
+            delete
+          </button>
+        </div>
+      </li>
+    </ul>
+  </div>
+  <div class="card-body">
+    <app-alert *ngIf="importError" [message]="importError"></app-alert>
+    <div
+      class="flex items-center justify-between mt-4 text-sm leading-5 font-medium text-gray-700"
+    >
+      <label for="pasteHistory">
+        Custom import
+      </label>
+      <button [disabled]="!pastetext" class="btn" (click)="setHisoryFromText()">
+        Import
+      </button>
+    </div>
+    <textarea
+      [(ngModel)]="pastetext"
+      id="pasteHistory"
+      class="form-textarea mt-1 block w-full"
+      rows="3"
+      placeholder="Paste history item here"
+    ></textarea>
+  </div>
+</div>

@@ -1,0 +1,91 @@
+<div
+  class="vs-pagination-content"
+  [ngClass]="{
+    buttonsDotted: buttonsDotted,
+    circle: circle,
+    square: square,
+    disabled: disabled,
+    notMargin: notMargin
+  }"
+>
+  <button
+    class="vs-pagination__arrow prev"
+    [disabled]="infinite ? false : value <= 1"
+    (click)="previous()"
+  >
+    <span #arrowPrev>
+      <ng-content select="[arrowPrev]"></ng-content>
+    </span>
+    <i-feather
+      class="feather"
+      *ngIf="arrowPrev.children.length === 0"
+      name="chevron-left"
+    ></i-feather>
+  </button>
+
+  <div #ref [class.vs-pagination__slot]="ref.children.length !== 0">
+    <ng-content></ng-content>
+  </div>
+
+  <div
+    #pagination
+    class="vs-pagination"
+    *ngIf="!onlyArrows && ref.children.length === 0"
+  >
+    <ng-container *ngFor="let button of buttons">
+      <button
+        *ngIf="!button.dotted"
+        [id]="'btn' + button.num"
+        class="vs-pagination__button"
+        [ngClass]="{
+          active: button.num === value,
+          prevActive: button.num === value - 1,
+          nextActive: button.num === value + 1,
+          disabled: button.disabled,
+          loading: button.loading
+        }"
+        (click)="value = button.num"
+      >
+        {{ buttonsDotted ? '' : button.num }}
+      </button>
+      <div
+        *ngIf="button.dotted"
+        class="vs-pagination__dotted"
+        [class.next]="value === lengthNumber ? false : button.next"
+        (click)="dotted(button)"
+      >
+        <span class="dotted">...</span>
+        <span class="con-arrows">
+          <i-feather name="chevrons-left"></i-feather>
+        </span>
+      </div>
+    </ng-container>
+  </div>
+
+  <button
+    class="vs-pagination__arrow next"
+    [disabled]="infinite ? false : value >= lengthNumber"
+    (click)="next()"
+  >
+    <span #arrowNext>
+      <ng-content select="[arrowNext]"></ng-content>
+    </span>
+
+    <i-feather
+      *ngIf="arrowNext.children.length === 0"
+      name="chevron-right"
+    ></i-feather>
+  </button>
+
+  <div
+    class="vs-pagination__active"
+    [class.move]="activeClassMove"
+    [style.left]="leftActive + 'px'"
+  >
+    {{ buttonsDotted ? '' : value }}
+  </div>
+
+  <div class="vs-pagination__progress">
+    <div class="progress" [style.width]="getProgress + '%'"></div>
+  </div>
+</div>

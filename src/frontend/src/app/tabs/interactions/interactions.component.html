@@ -1,0 +1,449 @@
+<div class="m-4 p-2 card">
+  <app-alert type="error" *ngIf="chartError" [message]="chartError"></app-alert>
+  <app-alert type="warn" *ngIf="chartWarn" [message]="chartWarn"></app-alert>
+  <div class="h-24" *ngIf="!chartError && !chartWarn" #timelineChart></div>
+</div>
+
+<div class="flex items-center justify-between m-4">
+  <h1 class="flex items-center text-lg lg:text-3xl font-normal lg:font-light">
+    <span class="mr-4">Interaction Selection</span>
+    <span
+      *ngIf="!error && !warn"
+      class="hidden sm:inline-block mr-2 px-3 py-1 text-xs lg:text-lg bg-gray-200 rounded-full font-normal text-gray-700"
+    >
+      <ng-container *ngIf="!loading && pagination">
+        <span
+          class="text-indigo-500"
+          [innerHTML]="rows(pagination.rows)"
+        ></span>
+        <span class="px-1 text-gray-600">of</span>
+        <span>{{ pagination.totalRows || 0 }}</span>
+        <span class="ml-1 text-gray-600">Rows</span>
+      </ng-container>
+      <span *ngIf="loading">loading</span>
+    </span>
+  </h1>
+  <div #columnDropdownButton>
+    <button
+      class="flex items-center py-1 px-3 outline-none font-bold rounded"
+      [ngClass]="{
+        'bg-gray-300 hover:bg-gray-400 text-gray-800': !columnDropdown.isOpen,
+        'bg-blue-300 hover:bg-blue-400 text-blue-800': columnDropdown.isOpen
+      }"
+      (click)="columnDropdown.open()"
+    >
+      <span class="hidden md:inline">Columns</span>
+      <fa-icon
+        class="md:hidden"
+        [ngClass]="{
+          'text-gray-800': !columnDropdown.isOpen,
+          'text-blue-800': columnDropdown.isOpen
+        }"
+        [icon]="faTh"
+      ></fa-icon>
+    </button>
+    <app-dropdown
+      #columnDropdown
+      [connectedTo]="columnDropdownButton"
+      [closeDropdownOnClick]="false"
+    >
+      <div class="shadow-lg bg-white mt-2 p-4">
+        <div class="float-right mb-4">
+          <button class="btn" (click)="resetColumns()">Reset</button>
+        </div>
+        <div *ngIf="columnOrder.length === 0">Loading...</div>
+        <ul
+          class="clear-both list-none mb-0 columns-drag-boundary divide-y divide-gray-400"
+          cdkDropList
+          (cdkDropListDropped)="columnOrderChanges($event)"
+        >
+          <li
+            class="flex items-center justify-between pl-1 text-sm bg-white"
+            *ngFor="let column of columnOrder"
+            cdkDrag
+            cdkDragBoundary=".columns-drag-boundary"
+            cdkDragLockAxis="y"
+          >
+            <app-checkbox
+              [loading]="columnStates[column].loading"
+              checked="checked"
+              (checkedChange)="setColumnState(column, $event)"
+            >
+              <span>{{ column }}</span>
+            </app-checkbox>
+            <fa-icon
+              class="py-1 px-3 text-xs hover:text-blue-300 text-gray-600 cursor-move"
+              [icon]="faGripLinesVertical"
+              cdkDragHandle
+            ></fa-icon>
+          </li>
+        </ul>
+        <div class="mb-2"></div>
+        <ul class="clear-both list-none mb-0 columns-drag-boundary">
+          <li
+            class="flex items-center justify-between pl-1 text-sm bg-white"
+            *ngFor="let column of notSelectedColumns"
+          >
+            <app-checkbox
+              [loading]="columnStates[column].loading"
+              (checkedChange)="setColumnState(column, $event)"
+            >
+              <span>{{ column }}</span>
+            </app-checkbox>
+          </li>
+        </ul>
+      </div>
+    </app-dropdown>
+  </div>
+</div>
+
+<div
+  class="sm:hidden m-2 px-3 py-1 text-xs lg:text-lg bg-gray-200 rounded-full font-normal text-gray-700"
+>
+  <ng-container *ngIf="!loading && pagination">
+    <span class="text-indigo-500" [innerHTML]="rows(pagination.rows)"></span>
+    <span class="px-1 text-gray-600">of</span>
+    <span>{{ pagination.totalRows || 0 }}</span>
+    <span class="ml-1 text-gray-600">Rows</span>
+  </ng-container>
+  <span *ngIf="loading">loading</span>
+</div>
+<div class="mx-4 relative">
+  <div
+    class="absolute top-0 bottom-0 font-semibold flex flex-col items-center justify-center w-full text-2xl text-indigo-500"
+    *ngIf="loading"
+  >
+    <p class="m-4">Loading...</p>
+  </div>
+  <app-alert type="error" *ngIf="error" [message]="error"> </app-alert>
+  <app-alert type="warn" *ngIf="warn" [message]="warn"> </app-alert>
+
+  <table
+    *ngIf="!error && !warn"
+    class="w-full text-left text-gray-700"
+    [class.opacity-25]="loading"
+  >
+    <thead
+      class="font-bold text-xs griod text-gray-500 uppercase tracking-wider"
+    >
+      <th></th>
+
+      <th *ngFor="let column of columnOrder">
+        {{ column }}
+      </th>
+    </thead>
+    <tbody>
+      <tr
+        *ngFor="let interaction of data"
+        [routerLink]="['/interactions', interaction.call_recording_id]"
+        class="h-10 text-2xs md:text-xs lg:text-sm hover:text-blue-500 rounded bg-white border shadow-sm hover:shadow-lg transition-shadow duration-200 ease-out cursor-pointer"
+      >
+        <!-- set the width to something, it will stretch for content -->
+        <td class="w-1 rounded-l">
+          <fa-stack class="block m-1 mr-2 text-sm md:text-lg text-blue-500">
+            <fa-icon
+              [icon]="faCircle"
+              [fixedWidth]="true"
+              [transform]="
+                interaction.call_direction !== 'Unknown'
+                  ? 'left-2 up-2 shrink-2'
+                  : ''
+              "
+              stackItemSize="2x"
+            ></fa-icon>
+            <fa-icon
+              [icon]="faHeadset"
+              [inverse]="true"
+              [fixedWidth]="true"
+              [transform]="
+                interaction.call_direction !== 'Unknown'
+                  ? 'left-4 up-4 shrink-2'
+                  : ''
+              "
+              stackItemSize="1x"
+              *ngIf="interaction.interaction_type === 'Voice'"
+            ></fa-icon>
+            <fa-icon
+              [icon]="faComment"
+              [inverse]="true"
+              [fixedWidth]="true"
+              [transform]="
+                interaction.call_direction !== 'Unknown'
+                  ? 'left-4 up-4 shrink-2'
+                  : ''
+              "
+              stackItemSize="1x"
+              *ngIf="interaction.interaction_type === 'Chat'"
+            ></fa-icon>
+            <fa-icon
+              class="text-indigo-500"
+              [icon]="faCircle"
+              [fixedWidth]="true"
+              [transform]="'right-10 down-8 grow-2'"
+              stackItemSize="1x"
+              *ngIf="interaction.call_direction !== 'unknown'"
+            ></fa-icon>
+            <fa-icon
+              [icon]="faSignInAlt"
+              [inverse]="true"
+              [fixedWidth]="true"
+              [transform]="'right-10 down-8 shrink-6 rotate-180'"
+              stackItemSize="1x"
+              *ngIf="interaction.call_direction === 'inbound'"
+            ></fa-icon>
+            <fa-icon
+              [icon]="faSignOutAlt"
+              [inverse]="true"
+              [fixedWidth]="true"
+              [transform]="'right-11 down-8 shrink-6'"
+              stackItemSize="1x"
+              *ngIf="interaction.call_direction === 'outbound'"
+            ></fa-icon>
+          </fa-stack>
+        </td>
+
+        <ng-container *ngFor="let column of columnOrder" [ngSwitch]="column">
+          <td
+            *ngSwitchCase="'Queue'"
+            class="break-word"
+            [class.text-gray-400]="!interaction.call_queue"
+          >
+            {{ (interaction.call_queue | replace: '_':' ') || 'Not specified' }}
+          </td>
+          <td *ngSwitchCase="'Customer'">
+            {{ interaction.customer_number }}
+          </td>
+          <td *ngSwitchCase="'Agent'">
+            <div class="leading-none">
+              {{ interaction.agent_name }}
+            </div>
+            <div class="text-2xs md:text-xs text-gray-400">
+              {{ interaction.call_agent_id || 'Not specified' }}
+            </div>
+          </td>
+          <td *ngSwitchCase="'Timestamp'">
+            {{
+              interaction.call_recording_timestamp
+                | amLocal
+                | amDateFormat: 'lll'
+            }}
+          </td>
+          <td
+            *ngSwitchCase="'Duration'"
+            [title]="
+              interaction.call_recording_duration_secs
+                | durationToTime: 'seconds'
+            "
+          >
+            {{
+              interaction.call_recording_duration_secs | amDuration: 'seconds'
+            }}
+          </td>
+          <td class="break-words" *ngSwitchCase="'ANI'">
+            {{ interaction.call_ani | replace: ',':', ' }}
+          </td>
+          <td class="p-1 text-xs" *ngSwitchCase="'Motives'">
+            <span *ngIf="interaction.motive.length === 0" class="text-gray-400">
+              None
+            </span>
+            <div *ngIf="interaction.motive.length > 0">
+              <span
+                class="px-1 rounded-l whitespace-no-wrap"
+                [ngClass]="{
+                  'bg-indigo-500 text-indigo-100':
+                    interaction.motive[0].motive_a,
+                  'bg-gray-200 text-gray-700': !interaction.motive[0].motive_a
+                }"
+                >{{ interaction.motive[0].motive_a || 'None' }}</span
+              >
+              <span
+                class="px-1 rounded-r whitespace-no-wrap"
+                [ngClass]="{
+                  'bg-blue-500 text-blue-100': interaction.motive[0].motive_b,
+                  'bg-gray-200 text-gray-700': !interaction.motive[0].motive_b
+                }"
+                >{{ interaction.motive[0].motive_b || 'None' }}</span
+              >
+            </div>
+            <ng-container *ngIf="interaction.motive.length > 1">
+              <button
+                #motivesButton
+                class="text-2xs"
+                (click)="
+                  extraMotivesDropdown.toggle(true);
+                  $event.stopImmediatePropagation()
+                "
+              >
+                <span class="text-indigo-500"
+                  >+{{ interaction.motive.length - 1 }}</span
+                >
+                others
+              </button>
+              <app-dropdown
+                #extraMotivesDropdown
+                [connectedTo]="motivesButton"
+                [placement]="'left'"
+              >
+                <div class="p-2 bg-white text-xs shadow-lg">
+                  <table class="table table-sm">
+                    <thead>
+                      <tr>
+                        <th>Motive A</th>
+                        <th>Motive B</th>
+                        <th>Turn</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr *ngFor="let interactionMotive of interaction.motive">
+                        <td>{{ interactionMotive.motive_a }}</td>
+                        <td>{{ interactionMotive.motive_b }}</td>
+                        <td>{{ interactionMotive.motive_sentence }}</td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </app-dropdown>
+            </ng-container>
+          </td>
+          <td *ngSwitchCase="'RCCs'">
+            <div class="grid grid-cols-2 col-gap-2 w-16">
+              <div
+                [class.text-gray-300]="!interaction.rcc_present_count"
+                title="Present"
+              >
+                <span [class.text-indigo-500]="interaction.rcc_present_count"
+                  >P</span
+                >
+                {{ interaction.rcc_present_count || 0 }}
+              </div>
+              <div
+                [class.text-gray-300]="!interaction.rcc_required_count"
+                title="Required"
+              >
+                <span [class.text-indigo-500]="interaction.rcc_required_count"
+                  >R</span
+                >
+                {{ interaction.rcc_required_count || 0 }}
+              </div>
+              <div
+                [class.text-gray-300]="!interaction.rcc_hit_count"
+                title="Hit"
+              >
+                <span [class.text-indigo-500]="interaction.rcc_hit_count"
+                  >H</span
+                >
+                {{ interaction.rcc_hit_count || 0 }}
+              </div>
+              <div
+                [class.text-gray-300]="!interaction.rcc_miss_count"
+                title="Miss"
+              >
+                <span [class.text-indigo-500]="interaction.rcc_miss_count"
+                  >M</span
+                >
+                {{ interaction.rcc_miss_count || 0 }}
+              </div>
+            </div>
+          </td>
+          <td class="break-words" *ngSwitchCase="'Releasing Party'">
+            {{ interaction.call_releasing_party | replace: ',':', ' }}
+          </td>
+          <td *ngSwitchCase="'Type'">
+            {{ interaction.interaction_type }}
+          </td>
+          <td *ngSwitchCase="'Direction'">
+            {{ interaction.call_direction }}
+          </td>
+
+          <td class="p-1" *ngSwitchCase="'Sentiment'">
+            <div
+              class="flex mb-1 text-sm"
+              title="Sentiment per minute"
+            >
+              Score
+              <span
+                class="pl-2"
+                [class.font-bold]="interaction.sentiment_per_min !== 0"
+                [ngClass]="{
+                  'text-green-600': interaction.sentiment_per_min > 0,
+                  'text-gray-600': interaction.sentiment_per_min === 0,
+                  'text-red-600': interaction.sentiment_per_min < 0
+                }"
+                >{{ interaction.sentiment_per_min }}</span
+              ><span class="self-end text-xs text-gray-400">/m</span>
+            </div>
+            <div class="w-24 h-8">
+              <app-sparkline [data]="interaction.sentiment"></app-sparkline>
+            </div>
+          </td>
+
+          <td class="p-1" *ngSwitchCase="'Offers'">
+            <span *ngIf="interaction.offers.length === 0" class="text-gray-400">
+              None
+            </span>
+            <ng-container
+              *ngFor="let offer of interaction.offers; let last = last"
+            >
+              {{ offer.offer_speed
+              }}<ng-container *ngIf="!last">,</ng-container>
+            </ng-container>
+          </td>
+
+          <td class="p-1" *ngSwitchCase="'Orders'">
+            <div [class.text-gray-400]="interaction.call_order.length === 0">
+              {{ interaction.call_order[0]?.order_number || 'None' }}
+            </div>
+            <ng-container *ngIf="interaction.call_order.length > 1">
+              <button
+                class="text-2xs"
+                #ordersButton
+                (click)="
+                  ordersDropdown.toggle(true); $event.stopImmediatePropagation()
+                "
+              >
+                <span class="text-indigo-500"
+                  >+{{ interaction.call_order.length - 1 }}</span
+                >
+                others
+              </button>
+              <app-dropdown #ordersDropdown [connectedTo]="ordersButton">
+                <div class="p-3 bg-white text-xs shadow space-y-2" menu>
+                  <div *ngFor="let order of interaction.call_order">
+                    {{ order.order_number }}
+                  </div>
+                </div>
+              </app-dropdown>
+            </ng-container>
+          </td>
+
+          <td class="p-1" *ngSwitchCase="'Amounts'">
+            <span *ngIf="interaction.amount.length === 0" class="text-gray-400">
+              None
+            </span>
+            <ng-container
+              *ngFor="let amount of interaction.amount; let last = last"
+            >
+              {{ amount.amount_item
+              }}<ng-container *ngIf="!last">,</ng-container>
+            </ng-container>
+          </td>
+        </ng-container>
+
+        <!-- <td class="text-2xl rounded-r text-green-500">
+          <fa-icon
+            *ngIf="interaction.interaction_type === 'Call'"
+            [icon]="faPlay"
+          ></fa-icon>
+        </td> -->
+      </tr>
+    </tbody>
+  </table>
+</div>
+
+<app-pagination
+  *ngIf="loading || data"
+  class="my-4"
+  [length]="pagination?.totalPages || 1"
+  [(value)]="page"
+  progress="true"
+></app-pagination>

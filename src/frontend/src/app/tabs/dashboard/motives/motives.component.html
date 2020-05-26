@@ -1,0 +1,91 @@
+<div class="card">
+  <div class="card-heading">
+    <p class="text-base sm:text-xl">Motives</p>
+
+    <div class="inline-flex text-xs md:text-base">
+      <button
+        class="py-1 px-3 border border-r-0 border-gray-400 outline-none rounded-none rounded-l"
+        [ngClass]="{
+          'hover:bg-gray-400 text-gray-700': showBreakdown,
+          'bg-blue-300 hover:bg-blue-400 text-blue-800': !showBreakdown
+        }"
+        (click)="showBreakdown = false"
+      >
+        Chart
+      </button>
+      <button
+        class="py-1 px-3 border border-l-0 border-gray-400 outline-none rounded-none rounded-r"
+        [ngClass]="{
+          'hover:bg-gray-400 text-gray-700': !showBreakdown,
+          'bg-blue-300 hover:bg-blue-400 text-blue-800': showBreakdown
+        }"
+        (click)="showBreakdown = true"
+      >
+        Table
+      </button>
+    </div>
+  </div>
+  <div class="card-body" [hidden]="showBreakdown">
+    <h5 class="mb-4">Motives A</h5>
+    <ng-container *ngIf="motivesALoading$ | async as chart">
+      <div
+        #motivesA
+        class="chart"
+        [hidden]="chart.loading || chart.error || chart.warn"
+      ></div>
+      <div
+        class="flex items-center justify-center h-24"
+        [class.hidden]="!chart.loading"
+      >
+        Loading...
+      </div>
+      <app-alert type="error" *ngIf="chart.error" [message]="chart.error">
+      </app-alert>
+      <app-alert type="warn" *ngIf="chart.warn" [message]="chart.warn">
+      </app-alert>
+    </ng-container>
+    <h5 class="mt-6 mb-4">Motives B</h5>
+    <ng-container *ngIf="motivesBLoading$ | async as chart">
+      <div
+        #motivesB
+        class="chart"
+        [hidden]="chart.loading || chart.error || chart.warn"
+      ></div>
+      <div
+        class="flex items-center justify-center h-24"
+        [class.hidden]="!chart.loading"
+      >
+        Loading...
+      </div>
+      <app-alert type="error" *ngIf="chart.error" [message]="chart.error">
+      </app-alert>
+      <app-alert type="warn" *ngIf="chart.warn" [message]="chart.warn">
+      </app-alert>
+    </ng-container>
+  </div>
+  <div
+    class="card-body"
+    [hidden]="!showBreakdown"
+    *ngIf="motivesBreakdown$ | async as breakdown"
+  >
+    <app-alert
+      *ngIf="breakdown.error"
+      heading="Failed to load motives breakdown"
+      [message]="breakdown.error"
+    ></app-alert>
+    <app-alert
+      type="warn"
+      *ngIf="breakdown.warn"
+      [message]="breakdown.warn"
+    ></app-alert>
+    <ng-container *ngIf="breakdown.loading">
+      Loading...
+    </ng-container>
+    <app-sortable-table
+      *ngIf="breakdown.data"
+      [data]="breakdown.data"
+      sortOn="Count"
+      [click]="motiveClick"
+    ></app-sortable-table>
+  </div>
+</div>

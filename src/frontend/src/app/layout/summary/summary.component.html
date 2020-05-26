@@ -1,0 +1,63 @@
+<section
+  class="flex items-center h-full md:block md:p-2 font-highlight font-normal md:font-bold"
+  *ngIf="filtersService.summary$ | async as summary"
+>
+  <header class="hidden md:block text-gray-500 font-normal text-sm">
+    Interactions
+  </header>
+  <div
+    class="flex items-start mr-6 pl-2 pr-6 md:mr-0 md:px-0 md:my-2 border-r border-blue-300 md:border-r-0"
+  >
+    <fa-stack class="hidden md:block mr-1 text-sm text-blue-400">
+      <fa-icon [icon]="faCircle" stackItemSize="2x"></fa-icon>
+      <fa-icon [icon]="faFilter" [inverse]="true" stackItemSize="1x"></fa-icon>
+    </fa-stack>
+    <div>
+      <div class="md:hidden text-2xs text-blue-300">
+        Showing
+      </div>
+      <div class="text-xs md:text-base leading-none">
+        <ng-container *ngIf="summary.data">
+          {{ summary.data.filter_records | number }}
+        </ng-container>
+        <ng-container *ngIf="summary.loading">Loading...</ng-container>
+        <ng-container *ngIf="summary.error">Error</ng-container>
+      </div>
+      <div class="hidden md:block mt-1 leading-3 text-2xs text-blue-500">
+        Showing
+      </div>
+    </div>
+  </div>
+  <div class="flex items-start w-24 md:w-auto md:my-2 md:pl-0">
+    <fa-stack class="hidden md:block mr-1 text-sm text-blue-400">
+      <fa-icon [icon]="faCircle" stackItemSize="2x"></fa-icon>
+      <fa-icon [icon]="faEquals" [inverse]="true" stackItemSize="1x"></fa-icon>
+    </fa-stack>
+
+    <div>
+      <div class="md:hidden text-2xs text-blue-300">
+        Total
+      </div>
+      <div class="text-xs md:text-base leading-none">
+        <ng-container *ngIf="summary.data">
+          {{ summary.data.total_records | number }}
+        </ng-container>
+        <ng-container *ngIf="summary.loading">Loading...</ng-container>
+        <ng-container *ngIf="summary.error">Error</ng-container>
+      </div>
+      <div class="hidden md:block mt-1 leading-3 text-2xs text-blue-500">
+        Total
+      </div>
+    </div>
+  </div>
+  <div class="hidden md:flex items-center rounded-sm p-1">
+    <div
+      class="flex items-center justify-center relative rounded-sm w-full h-1 bg-gray-400"
+    >
+      <div
+        class="absolute top-0 bottom-0 left-0 w-0 rounded-sm bg-blue-500 transition-all duration-500 ease-out-custom"
+        [style.width]="percent(summary.data)"
+      ></div>
+    </div>
+  </div>
+</section>

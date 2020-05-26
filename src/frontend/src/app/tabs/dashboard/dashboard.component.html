@@ -1,0 +1,117 @@
+<div class="my-4 sm:mx-4">
+  <ng-container *ngIf="filtersService.summary$ | async as summary">
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 md:gap-4 lg:gap-8 mb-12">
+      <app-summary-box
+        [icon]="faFilter"
+        heading="Filtered Interactions"
+        colour="bg-blue-500"
+        textColour="text-blue-200"
+        [value]="
+          (summary.data?.filter_records | number) ||
+          summary.error ||
+          summary.warn ||
+          'Loading...'
+        "
+      ></app-summary-box>
+
+      <app-summary-box
+        [icon]="faExclamation"
+        heading="With Disclosures"
+        colour=" bg-green-500"
+        textColour="text-green-200"
+        [value]="
+          (summary.data?.calls_with_rcc | number) ||
+          summary.error ||
+          summary.warn ||
+          'Loading...'
+        "
+      ></app-summary-box>
+
+      <app-summary-box
+        [icon]="faPercent"
+        heading="% With Disclosures"
+        colour="bg-orange-500"
+        textColour="text-orange-200"
+        [value]="
+          (summary.data?.percent_with_rcc | number) ||
+          summary.error ||
+          summary.warn ||
+          'Loading...'
+        "
+      ></app-summary-box>
+
+      <app-summary-box
+        [icon]="faClock"
+        heading="Average Duration"
+        colour="bg-purple-500"
+        textColour="text-purple-200"
+        [title]="
+          summary.data?.average_call_duration | durationToTime: 'seconds'
+        "
+        [value]="
+          (summary.data &&
+            (summary.data?.average_call_duration | amDuration: 'seconds')) ||
+          summary.error ||
+          summary.warn ||
+          'Loading...'
+        "
+      ></app-summary-box>
+    </div>
+  </ng-container>
+
+  <div class="card">
+    <div class="card-heading">Average Call Time Per State</div>
+    <div
+      *ngIf="mapData$ | async as mapData"
+      class="card-body flex items-center justify-center"
+      style="height: 360px;"
+    >
+      <div class="h-full w-full" #mapContainer></div>
+      <div *ngIf="mapData.loading">Loading...</div>
+    </div>
+  </div>
+
+  <div class="flex flex-col lg:flex-row lg:items-start mt-4">
+    <div class="card lg:w-1/2 lg:mr-4 mb-4 lg:mb-0">
+      <div class="card-heading">RCC Disclosures</div>
+
+      <div *ngIf="rccDisclosures$ | async as disclosures" class="card-body">
+        <div
+          #scoreContainer
+          [hidden]="
+            disclosures.loading || disclosures.error || disclosures.warn
+          "
+        ></div>
+        <div
+          class="flex items-center justify-center h-24"
+          [class.hidden]="!disclosures.loading"
+        >
+          Loading...
+        </div>
+        <app-alert
+          type="error"
+          *ngIf="disclosures.error"
+          [message]="disclosures.error"
+        >
+        </app-alert>
+        <app-alert
+          type="warn"
+          *ngIf="disclosures.warn"
+          [message]="disclosures.warn"
+        >
+        </app-alert>
+        <app-sortable-table
+          *ngIf="disclosures.data?.length > 0"
+          [data]="disclosures.data"
+          sortOn="Hit %"
+          [postfix]="{ 'Hit %': '%' }"
+          [click]="rccClick"
+        ></app-sortable-table>
+      </div>
+    </div>
+
+    <div class="lg:flex-1">
+      <app-motives></app-motives>
+    </div>
+  </div>
+</div>
