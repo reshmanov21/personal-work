@@ -270,13 +270,10 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
                 }),
                 switchMap((interaction) => {
                   if (!!interaction.data) {
-                    this._audioUrl = this.media.getMediaUrl(interaction.data.call_recording_id); //links.mp3;
+                    this._audioUrl = this.media.getMediaUrl(interaction.data.call_recording_id); // links.mp3;
 
                     return this.media.getTranscript(interaction.data.call_recording_id).pipe(
                       tap((links) => {}),
-                      // switchMap((links) =>
-
-                      // ),
                       loadingMap((x) => {
                         const words = x.transcript.words;
                         const paragraphs: Paragraph[] = [];

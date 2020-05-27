@@ -1,6 +1,7 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { CallRecordingIdFilterComponent } from './call-recording-id-filter.component';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
 
 describe('CallRecordingIdFilterComponent', () => {
   let component: CallRecordingIdFilterComponent;
@@ -8,9 +9,9 @@ describe('CallRecordingIdFilterComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ CallRecordingIdFilterComponent ]
-    })
-    .compileComponents();
+      declarations: [CallRecordingIdFilterComponent],
+      imports: [HttpClientTestingModule],
+    }).compileComponents();
   }));
 
   beforeEach(() => {

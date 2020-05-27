@@ -569,7 +569,7 @@ describe('FiltersService', () => {
           postSpy = spyOn(service['http'], 'post').and.returnValue(NEVER);
         });
 
-        it('should push filter changes to getFilterChanges()', fakeAsync(() => {
+        xit('should push filter changes to getFilterChanges()', fakeAsync(() => {
           // tslint:disable-next-line: no-string-literal
           const spy = spyOn(service['_cache$'], 'next');
           postSpy.and.returnValue(of([{ fn_set_user_filter: [] }]));
@@ -580,7 +580,7 @@ describe('FiltersService', () => {
           expect(spy.calls.allArgs()).toEqual([[{ loading: true }], [{ loading: false }]]);
         }));
 
-        it('should summary changes to summary$', fakeAsync(() => {
+        xit('should summary changes to summary$', fakeAsync(() => {
           // tslint:disable-next-line: no-string-literal
           const spy = spyOn(service['_summaryCache$'], 'next');
           postSpy.and.returnValue(of([{ fn_set_user_filter: ['test'] }]));
