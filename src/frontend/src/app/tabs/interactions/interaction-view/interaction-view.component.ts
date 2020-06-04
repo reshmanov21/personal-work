@@ -208,8 +208,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
     private media: S3mediaService,
     private zone: NgZone,
     private filtersService: FiltersService,
-    private scroll: ScrollDispatcher,
-    private location: Location
+    private scroll: ScrollDispatcher
   ) {}
 
   ngOnInit(): void {
@@ -270,67 +269,70 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
                 }),
                 switchMap((interaction) => {
                   if (!!interaction.data) {
-                    this._audioUrl = this.media.getMediaUrl(interaction.data.call_recording_id); // links.mp3;
+                    return forkJoin([
+                      this.media
+                        .getMediaUrl(interaction.data.call_recording_id)
+                        .pipe(tap((result) => (this._audioUrl = result.url))),
+                      this.media.getTranscript(interaction.data.call_recording_id).pipe(
+                        tap((links) => {}),
+                        loadingMap((x) => {
+                          const words = x.transcript.words;
+                          const paragraphs: Paragraph[] = [];
 
-                    return this.media.getTranscript(interaction.data.call_recording_id).pipe(
-                      tap((links) => {}),
-                      loadingMap((x) => {
-                        const words = x.transcript.words;
-                        const paragraphs: Paragraph[] = [];
+                          let currentParagraph: Paragraph;
 
-                        let currentParagraph: Paragraph;
+                          for (let i = 0; i < words.length; i++) {
+                            const word = words[i];
 
-                        for (let i = 0; i < words.length; i++) {
-                          const word = words[i];
+                            if (word.m === 'turn') {
+                              currentParagraph = {
+                                turn: word.w as TranscriptTurn,
+                                start: word.s / 1000,
+                                end: word.e / 1000,
+                                words: [],
+                              };
 
-                          if (word.m === 'turn') {
-                            currentParagraph = {
-                              turn: word.w as TranscriptTurn,
-                              start: word.s / 1000,
-                              end: word.e / 1000,
-                              words: [],
-                            };
+                              paragraphs.push(currentParagraph);
+                            } else {
+                              const nextWord: TranscriptWord = {
+                                index: word.p,
+                                type: word.m === 'punc' ? 'punctuation' : 'word',
+                                start: word.s / 1000,
+                                end: word.e / 1000,
+                                word: word.w,
+                              };
 
-                            paragraphs.push(currentParagraph);
-                          } else {
-                            const nextWord: TranscriptWord = {
-                              index: word.p,
-                              type: word.m === 'punc' ? 'punctuation' : 'word',
-                              start: word.s / 1000,
-                              end: word.e / 1000,
-                              word: word.w,
-                            };
+                              if (i + 1 < words.length && words[i + 1].m === 'punc') {
+                                nextWord.word += words[i + 1].w;
 
-                            if (i + 1 < words.length && words[i + 1].m === 'punc') {
-                              nextWord.word += words[i + 1].w;
+                                i += 1;
+                              }
 
-                              i += 1;
+                              currentParagraph.words.push(nextWord);
                             }
-
-                            currentParagraph.words.push(nextWord);
                           }
-                        }
 
-                        this.transcript = paragraphs;
+                          this.transcript = paragraphs;
 
-                        const mappedSentiment = this.interaction.sentiment.map((s) => {
-                          return [paragraphs[s[0]]?.start || x.length / 1000, s[1]];
-                        });
+                          const mappedSentiment = this.interaction.sentiment.map((s) => {
+                            return [paragraphs[s[0]]?.start || x.length / 1000, s[1]];
+                          });
 
-                        this.sentimentChart
-                          .line(mappedSentiment)
-                          .normal()
-                          .stroke('2 #9ae6b4')
-                          .negativeStroke('2 #feb2b2');
+                          this.sentimentChart
+                            .line(mappedSentiment)
+                            .normal()
+                            .stroke('2 #9ae6b4')
+                            .negativeStroke('2 #feb2b2');
 
-                        this.sentimentChart.xScale(anychart.scales.linear());
-                        (this.sentimentChart.xScale() as anychart.scales.Linear)
-                          .minimum(0)
-                          .maximum(x.length / 1000);
+                          this.sentimentChart.xScale(anychart.scales.linear());
+                          (this.sentimentChart.xScale() as anychart.scales.Linear)
+                            .minimum(0)
+                            .maximum(x.length / 1000);
 
-                        return x.mediaId;
-                      })
-                    );
+                          return x.mediaId;
+                        })
+                      ),
+                    ]);
                   } else {
                     return of({ loading: true });
                   }
