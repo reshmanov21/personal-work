@@ -50,9 +50,7 @@ export interface PageNumbers {
   pageSize: number;
 }
 
-interface FnGetChart<T> {
-  fn_get_chart_data: ChartData<T> | ChartPageData<T> | ChartError | ChartWarning;
-}
+type FnGetChart<T> = ChartData<T> | ChartPageData<T> | ChartError | ChartWarning;
 
 export const emptyDatefilters: FilterNameValue[] = [
   { filter_name: 'date_from', filter_value: '1970-01-01' },
@@ -168,7 +166,7 @@ export class ChartService {
           }
 
           return this.http
-            .post<FnGetChart<T>[]>('fn_get_chart2', override.data, {
+            .post<FnGetChart<T>>('fn_get_chart2', override.data, {
               params: {
                 chartId,
                 pageNumber: pageNumbers.data.page.toString(),
@@ -177,49 +175,36 @@ export class ChartService {
             })
             .pipe(
               switchMap((x) => {
-                if (!x || !Array.isArray(x) || x.length === 0) {
-                  return of({ loading: false, error: 'Nothing returned by api' });
-                }
-
-                if (x.length > 1) {
+                if (isChartError(x)) {
                   return of({
                     loading: false,
-                    error: `Api unexpectedly returned more than 1 element (${x.length}) returned by api`,
+                    error: x.Chart_Api_Error,
                   });
                 }
 
-                const raw = x[0].fn_get_chart_data;
-
-                if (isChartError(raw)) {
+                if (isChartWarning(x)) {
                   return of({
                     loading: false,
-                    error: raw.Chart_Api_Error,
+                    warn: x.Chart_Api_Warning,
                   });
                 }
 
-                if (isChartWarning(raw)) {
-                  return of({
-                    loading: false,
-                    warn: raw.Chart_Api_Warning,
-                  });
-                }
-
-                if (isChartPageData<T>(raw)) {
+                if (isChartPageData<T>(x)) {
                   return of({
                     loading: false,
                     pagination: {
-                      rows: raw.rows,
-                      totalRows: raw.totalRows,
-                      page: raw.page,
-                      totalPages: raw.totalPages,
+                      rows: x.rows,
+                      totalRows: x.totalRows,
+                      page: x.page,
+                      totalPages: x.totalPages,
                     },
-                    data: raw.chartData,
+                    data: x.chartData,
                   });
                 }
 
                 return of({
                   loading: false,
-                  data: raw.chartData,
+                  data: x.chartData,
                 });
               })
             );

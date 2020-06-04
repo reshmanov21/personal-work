@@ -85,18 +85,14 @@ export interface FilterNameValue {
   filter_value: string | number | null;
 }
 
-export interface FnGetFilterLists {
-  fn_get_filter_lists: ListNameValue[];
-}
+type FnGetFilterLists = ListNameValue[];
 
-export interface FnCreateSession {
-  fn_create_session: [
-    { new_session: string },
-    InteractionSummary | FilterError | FilterWarning,
-    UserFilters,
-    { user_data: UserData }
-  ];
-}
+type FnCreateSession = [
+  { new_session: string },
+  InteractionSummary | FilterError | FilterWarning,
+  UserFilters,
+  { user_data: UserData }
+];
 
 export interface ListNameValue {
   list_name: FilterNames;
@@ -289,16 +285,16 @@ export class FiltersService {
     this._summaryCache$.next({ loading: true });
 
     zip(
-      http.get<FnGetFilterLists[]>('fn_get_filter_lists', IGNORE_SESSION_HEADERS),
-      http.get<FnCreateSession[]>('fn_create_session', IGNORE_SESSION_HEADERS)
+      http.get<FnGetFilterLists>('fn_get_filter_lists', IGNORE_SESSION_HEADERS),
+      http.get<FnCreateSession>('fn_create_session', IGNORE_SESSION_HEADERS)
     )
       .pipe(
         map(([filters, userFilters]) => ({
-          filters: filters[0].fn_get_filter_lists,
-          session: userFilters[0].fn_create_session[0].new_session,
-          interactionSummary: userFilters[0].fn_create_session[1],
-          userFilters: userFilters[0].fn_create_session[2].user_filters,
-          userData: userFilters[0].fn_create_session[3].user_data,
+          filters,
+          session: userFilters[0].new_session,
+          interactionSummary: userFilters[1],
+          userFilters: userFilters[2].user_filters,
+          userData: userFilters[3].user_data,
         }))
       )
       .subscribe(
@@ -555,13 +551,10 @@ export class FiltersService {
         }),
         switchMap((postBody) => this.http.post('fn_set_user_filter', postBody)),
         switchMap(() =>
-          this.http.get<
-            {
-              fn_get_user_filter: [InteractionSummary, UserFilters] | FilterError | FilterWarning;
-            }[]
-          >('fn_get_user_filters')
-        ),
-        map((x) => x[0].fn_get_user_filter)
+          this.http.get<[InteractionSummary, UserFilters] | FilterError | FilterWarning>(
+            'fn_get_user_filters'
+          )
+        )
       )
       .subscribe((result) => {
         this._cache$.next({ loading: false });

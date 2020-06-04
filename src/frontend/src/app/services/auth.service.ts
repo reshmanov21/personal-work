@@ -21,11 +21,7 @@ export class AuthService {
   constructor(private oauthService: OAuthService, private config: AppConfigService) {}
 
   public startup() {
-    console.log('now login please');
-
     return new Promise((res, rej) => {
-      console.log(this.config.config);
-
       const authCodeFlowConfig: AuthConfig = {
         // Url of the Identity Provider
         issuer: this.config.config.aim_endpoint,
@@ -62,14 +58,7 @@ export class AuthService {
 
       this.oauthService.configure(authCodeFlowConfig);
 
-      this.oauthService
-        .loadDiscoveryDocument()
-        .then((_) => console.log('discovery', _))
-        .catch((err) => console.error(err));
-
       return this.oauthService.loadDiscoveryDocumentAndLogin().then((success) => {
-        console.log('loaded discovery');
-
         if (!success) {
           rej();
         }

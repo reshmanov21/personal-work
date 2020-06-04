@@ -13,15 +13,13 @@ export class AuthInterceptor implements HttpInterceptor {
   constructor(private sessionService: SessionService, private config: AppConfigService) {}
 
   intercept(request: HttpRequest<unknown>, next: HttpHandler): Observable<HttpEvent<unknown>> {
-    if (!this.config.config || request.url.startsWith('http') || request.url.startsWith('/')) {
+    if (!this.config.config || !request.url.startsWith(this.config.config.api_endpoint)) {
       return next.handle(request);
     }
 
     if (request.headers.has(X_IGNORE_SESSION_HEADER)) {
-      request.headers.delete(X_IGNORE_SESSION_HEADER);
-
       const req = request.clone({
-        setParams: { userToken: 'demo_user' },
+        headers: request.headers.delete(X_IGNORE_SESSION_HEADER),
       });
 
       return next.handle(req);
@@ -30,7 +28,7 @@ export class AuthInterceptor implements HttpInterceptor {
     return this.sessionService.currentSession.pipe(
       map((session) =>
         request.clone({
-          setParams: { userToken: 'demo_user', sessionId: session },
+          setParams: { sessionId: session },
         })
       ),
       switchMap((req) => next.handle(req))

@@ -18,11 +18,7 @@ export class AppComponent implements AfterViewInit {
   constructor(private auth: AuthService) {}
 
   ngAfterViewInit(): void {
-    console.log('starting up');
-
     this.auth.startup().then(() => {
-      console.log('logged in');
-
       this.loggedIn = true;
     });
   }

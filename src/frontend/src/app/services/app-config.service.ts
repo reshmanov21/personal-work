@@ -21,8 +21,6 @@ export class AppConfigService {
   constructor(private http: HttpClient) {}
 
   public loadAppConfig() {
-    console.log('config first');
-
     return new Promise((res, rej) => {
       fetch('/appsettings.json', { method: 'GET' }).then((data) => {
         data.json().then((json) => {

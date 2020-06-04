@@ -24,15 +24,12 @@ export class UserDataService {
             switchMap((data) => {
               data.interactionColumns = columns;
 
-              return this.http.put<[{ fn_put_session_data: UserData }]>(
-                'fn_put_session_data',
-                data
-              );
+              return this.http.put<UserData>('fn_put_session_data', data);
             })
           )
         )
       )
-      .subscribe((data) => this._currentUserData$.next(data[0].fn_put_session_data));
+      .subscribe((data) => this._currentUserData$.next(data));
   }
 
   public setUserData(userData: UserData) {

@@ -8,7 +8,6 @@ export class BaseUrlInterceptor implements HttpInterceptor {
   constructor(private config: AppConfigService) {}
 
   intercept(request: HttpRequest<unknown>, next: HttpHandler): Observable<HttpEvent<unknown>> {
-    console.log('new request', request.url);
     if (!this.config.config || request.url.startsWith('http') || request.url.startsWith('/')) {
       return next.handle(request);
     }
