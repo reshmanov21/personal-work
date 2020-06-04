@@ -67,18 +67,14 @@ describe('FiltersService', () => {
       let sessionServiceMock: SessionService;
 
       beforeEach(() => {
-        filtersMock = {
-          fn_get_filter_lists: [],
-        };
+        filtersMock = [];
 
-        createSessionMock = {
-          fn_create_session: [
-            { new_session: 'test' },
-            {} as any,
-            { user_filters: [] },
-            { user_data: 'userdata' as any },
-          ],
-        };
+        createSessionMock = [
+          { new_session: 'test' },
+          {} as any,
+          { user_filters: [] },
+          { user_data: 'userdata' as any },
+        ];
 
         userDataServiceMock = {
           setUserData: jasmine.createSpy('setUserData'),
@@ -89,8 +85,7 @@ describe('FiltersService', () => {
         } as any;
 
         httpMock = {
-          get: (url: string) =>
-            of(url === 'fn_create_session' ? [createSessionMock] : [filtersMock]),
+          get: (url: string) => of(url === 'fn_create_session' ? createSessionMock : filtersMock),
         } as any;
       });
 
@@ -110,9 +105,7 @@ describe('FiltersService', () => {
 
       describe('filter lists from `fn_get_filter_lists` api', () => {
         it('should set filters object', () => {
-          filtersMock = {
-            fn_get_filter_lists: [{ list_name: 'call_group', list_values: ['test1', 'test2'] }],
-          };
+          filtersMock = [{ list_name: 'call_group', list_values: ['test1', 'test2'] }];
 
           service = new FiltersService(httpMock, sessionServiceMock, userDataServiceMock);
 
@@ -125,9 +118,7 @@ describe('FiltersService', () => {
         });
 
         it('should allow for falsy `list_values`', () => {
-          filtersMock = {
-            fn_get_filter_lists: [{ list_name: 'call_group', list_values: undefined }],
-          };
+          filtersMock = [{ list_name: 'call_group', list_values: undefined }];
 
           service = new FiltersService(httpMock, sessionServiceMock, userDataServiceMock);
 
@@ -139,13 +130,11 @@ describe('FiltersService', () => {
 
       describe('user filters from `fn_create_session` api', () => {
         beforeEach(() => {
-          filtersMock = {
-            fn_get_filter_lists: [{ list_name: 'call_group', list_values: ['test1', 'test2'] }],
-          };
+          filtersMock = [{ list_name: 'call_group', list_values: ['test1', 'test2'] }];
         });
 
         it('should set selected filters to `true`', () => {
-          createSessionMock.fn_create_session[2] = {
+          createSessionMock[2] = {
             user_filters: [{ filter_name: 'call_group', filter_value: 'test1' }],
           };
 
@@ -156,7 +145,7 @@ describe('FiltersService', () => {
         });
 
         it('should support multiple filter value objects of the same name', () => {
-          createSessionMock.fn_create_session[2] = {
+          createSessionMock[2] = {
             user_filters: [
               { filter_name: 'call_group', filter_value: 'test1' },
               { filter_name: 'call_group', filter_value: 'test2' },
@@ -170,7 +159,7 @@ describe('FiltersService', () => {
         });
 
         it('should ignore user filters with falsy value', () => {
-          createSessionMock.fn_create_session[2] = {
+          createSessionMock[2] = {
             user_filters: [{ filter_name: 'call_group', filter_value: undefined }],
           };
 
@@ -181,7 +170,7 @@ describe('FiltersService', () => {
         });
 
         it('should set from if `date_from` is set', () => {
-          createSessionMock.fn_create_session[2] = {
+          createSessionMock[2] = {
             user_filters: [{ filter_name: 'date_from', filter_value: '1000-10-10' }],
           };
 
@@ -191,7 +180,7 @@ describe('FiltersService', () => {
         });
 
         it('should set to if `date_to` is set', () => {
-          createSessionMock.fn_create_session[2] = {
+          createSessionMock[2] = {
             user_filters: [{ filter_name: 'date_to', filter_value: '1000-10-10' }],
           };
 
@@ -202,7 +191,7 @@ describe('FiltersService', () => {
 
         describe('transcriptQueries', () => {
           it('should set agent queries if `agent_tsvector` is set', () => {
-            createSessionMock.fn_create_session[2] = {
+            createSessionMock[2] = {
               user_filters: [{ filter_name: 'agent_tsvector', filter_value: 'DIPPYDO' }],
             };
 
@@ -214,7 +203,7 @@ describe('FiltersService', () => {
           });
 
           it('should set caller queries if `caller_tsvector` is set', () => {
-            createSessionMock.fn_create_session[2] = {
+            createSessionMock[2] = {
               user_filters: [{ filter_name: 'caller_tsvector', filter_value: 'testabc123' }],
             };
 
@@ -226,7 +215,7 @@ describe('FiltersService', () => {
           });
 
           it('should set agent queries to `either` if `agent_tsvector` then `caller_tsvector` are the same', () => {
-            createSessionMock.fn_create_session[2] = {
+            createSessionMock[2] = {
               user_filters: [
                 { filter_name: 'agent_tsvector', filter_value: 'test555' },
                 { filter_name: 'caller_tsvector', filter_value: 'test555' },
@@ -241,7 +230,7 @@ describe('FiltersService', () => {
           });
 
           it('should set customer queries to `either` if `caller_tsvector` then `agent_tsvector` are the same', () => {
-            createSessionMock.fn_create_session[2] = {
+            createSessionMock[2] = {
               user_filters: [
                 { filter_name: 'caller_tsvector', filter_value: 'test999' },
                 { filter_name: 'agent_tsvector', filter_value: 'test999' },
@@ -257,7 +246,7 @@ describe('FiltersService', () => {
         });
 
         it('should set rccRequred to `true` if `rcc_required` is `1`', () => {
-          createSessionMock.fn_create_session[2] = {
+          createSessionMock[2] = {
             user_filters: [{ filter_name: 'rcc_required', filter_value: '1' }],
           };
 
@@ -267,7 +256,7 @@ describe('FiltersService', () => {
         });
 
         it('should set rccPresent to `true` if `rcc_present` is `1`', () => {
-          createSessionMock.fn_create_session[2] = {
+          createSessionMock[2] = {
             user_filters: [{ filter_name: 'rcc_present', filter_value: '1' }],
           };
 
@@ -277,7 +266,7 @@ describe('FiltersService', () => {
         });
 
         it('should set rccHit to `true` if `rcc_hit` is `1`', () => {
-          createSessionMock.fn_create_session[2] = {
+          createSessionMock[2] = {
             user_filters: [{ filter_name: 'rcc_hit', filter_value: '1' }],
           };
 
@@ -287,7 +276,7 @@ describe('FiltersService', () => {
         });
 
         it('should set rccHit to `false` if `rcc_miss` is `1`', () => {
-          createSessionMock.fn_create_session[2] = {
+          createSessionMock[2] = {
             user_filters: [{ filter_name: 'rcc_miss', filter_value: '1' }],
           };
 
@@ -297,7 +286,7 @@ describe('FiltersService', () => {
         });
 
         it('should set durationFrom if `duration_from` is set', () => {
-          createSessionMock.fn_create_session[2] = {
+          createSessionMock[2] = {
             user_filters: [{ filter_name: 'duration_from', filter_value: '999' }],
           };
 
@@ -307,7 +296,7 @@ describe('FiltersService', () => {
         });
 
         it('should set durationTo if `duration_to` is set', () => {
-          createSessionMock.fn_create_session[2] = {
+          createSessionMock[2] = {
             user_filters: [{ filter_name: 'duration_to', filter_value: '999' }],
           };
 
@@ -317,7 +306,7 @@ describe('FiltersService', () => {
         });
 
         it('should set sentimentFrom if `sentiment_from` is set', () => {
-          createSessionMock.fn_create_session[2] = {
+          createSessionMock[2] = {
             user_filters: [{ filter_name: 'sentiment_from', filter_value: '999' }],
           };
 
@@ -327,7 +316,7 @@ describe('FiltersService', () => {
         });
 
         it('should set sentimentTo if `sentiment_to` is set', () => {
-          createSessionMock.fn_create_session[2] = {
+          createSessionMock[2] = {
             user_filters: [{ filter_name: 'sentiment_to', filter_value: '999' }],
           };
 
@@ -337,7 +326,7 @@ describe('FiltersService', () => {
         });
 
         it('should set transferCountFrom if `transfer_count_from` is set', () => {
-          createSessionMock.fn_create_session[2] = {
+          createSessionMock[2] = {
             user_filters: [{ filter_name: 'transfer_count_from', filter_value: '999' }],
           };
 
@@ -347,7 +336,7 @@ describe('FiltersService', () => {
         });
 
         it('should set transferCountTo if `transfer_count_to` is set', () => {
-          createSessionMock.fn_create_session[2] = {
+          createSessionMock[2] = {
             user_filters: [{ filter_name: 'transfer_count_to', filter_value: '999' }],
           };
 
@@ -376,7 +365,7 @@ describe('FiltersService', () => {
               percent_with_rcc: 999,
             };
 
-            createSessionMock.fn_create_session[1] = summary;
+            createSessionMock[1] = summary;
             const expected = cold('a', { a: { loading: false, data: summary } });
 
             service = new FiltersService(httpMock, sessionServiceMock, userDataServiceMock);
@@ -389,7 +378,7 @@ describe('FiltersService', () => {
               Filter_Api_Error: 'test error',
             };
 
-            createSessionMock.fn_create_session[1] = error;
+            createSessionMock[1] = error;
             const expected = cold('a', { a: { loading: false, error: error.Filter_Api_Error } });
 
             service = new FiltersService(httpMock, sessionServiceMock, userDataServiceMock);
@@ -402,7 +391,7 @@ describe('FiltersService', () => {
               Filter_Api_Warning: 'test warning',
             };
 
-            createSessionMock.fn_create_session[1] = warn;
+            createSessionMock[1] = warn;
             const expected = cold('a', { a: { loading: false, warn: warn.Filter_Api_Warning } });
 
             service = new FiltersService(httpMock, sessionServiceMock, userDataServiceMock);

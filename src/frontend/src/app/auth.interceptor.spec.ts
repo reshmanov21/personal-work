@@ -24,7 +24,9 @@ describe('AuthInterceptor', () => {
       },
     } as any;
 
-    interceptor = new AuthInterceptor(sessionServiceMock, { config: {} } as any);
+    interceptor = new AuthInterceptor(sessionServiceMock, {
+      config: { api_endpoint: 'myapi' },
+    } as any);
 
     httpRequestMock = {
       url: 'myapi',
@@ -70,13 +72,6 @@ describe('AuthInterceptor', () => {
         expect(spy).toHaveBeenCalledWith(X_IGNORE_SESSION_HEADER);
       });
 
-      it('should clone request with userToken in setParams', () => {
-        const spy = spyOn(httpRequestMock, 'clone');
-        interceptor.intercept(httpRequestMock as any, httpHandlerMock as any);
-
-        expect(spy).toHaveBeenCalledWith({ setParams: { userToken: 'demo_user' } });
-      });
-
       it('should call handle with new request', () => {
         const mockCloneReturn = { testRequest: 'test123' };
         httpRequestMock.clone = () => mockCloneReturn;
@@ -97,18 +92,6 @@ describe('AuthInterceptor', () => {
 
         expect(spy).toHaveBeenCalled();
       });
-
-      it('should clone request with userToken in setParams', fakeAsync(() => {
-        const spy = spyOn(httpRequestMock, 'clone');
-
-        interceptor.intercept(httpRequestMock as any, httpHandlerMock as any).subscribe();
-
-        tick(1);
-
-        expect(spy).toHaveBeenCalledWith({
-          setParams: { userToken: 'demo_user', sessionId: 'test123' },
-        });
-      }));
 
       it('should call handle with new request', fakeAsync(() => {
         const mockCloneReturn = { testRequest: 'test123' };

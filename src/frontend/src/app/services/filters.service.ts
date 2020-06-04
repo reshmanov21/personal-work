@@ -85,9 +85,9 @@ export interface FilterNameValue {
   filter_value: string | number | null;
 }
 
-type FnGetFilterLists = ListNameValue[];
+export type FnGetFilterLists = ListNameValue[];
 
-type FnCreateSession = [
+export type FnCreateSession = [
   { new_session: string },
   InteractionSummary | FilterError | FilterWarning,
   UserFilters,
