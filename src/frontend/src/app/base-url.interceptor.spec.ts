@@ -8,15 +8,17 @@ describe('BaseUrlInterceptor', () => {
   let httpHandlerMock: { handle: jasmine.Spy };
 
   beforeEach(() => {
-    interceptor = new BaseUrlInterceptor('http://localhost/api/');
+    interceptor = new BaseUrlInterceptor({
+      config: { api_endpoint: 'http://localhost/api/' },
+    } as any);
 
     httpRequestMock = {
       url: 'my-service',
-      clone: (request: any) => request
+      clone: (request: any) => request,
     };
 
     httpHandlerMock = {
-      handle: jasmine.createSpy('handle')
+      handle: jasmine.createSpy('handle'),
     };
   });
 
@@ -24,16 +26,11 @@ describe('BaseUrlInterceptor', () => {
     expect(interceptor).toBeTruthy();
   });
 
-  it('should have base baseUrl set', () => {
-    // tslint:disable-next-line: no-string-literal
-    expect(interceptor['baseUrl']).toBe('http://localhost/api/');
-  });
-
   it('should prepend baseUrl to HttpRequests url', () => {
     interceptor.intercept(httpRequestMock as HttpRequest<unknown>, httpHandlerMock);
 
     expect(httpHandlerMock.handle).toHaveBeenCalledWith({
-      url: 'http://localhost/api/my-service'
+      url: 'http://localhost/api/my-service',
     } as any);
   });
 

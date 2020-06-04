@@ -5,9 +5,6 @@
 export const environment = {
   production: false,
   hmr: false,
-  // baseUrl: 'http://renaisance-development-2020-740254098.us-west-2.elb.amazonaws.com:8080/',
-  baseUrl: 'http://renaissance-test-2020-1321283600.us-west-2.elb.amazonaws.com:8080/'
-  // baseUrl: 'http://Renaissance-Performance-2020-366819665.us-west-2.elb.amazonaws.com:8080/'
 };
 
 /*

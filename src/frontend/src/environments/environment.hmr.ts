@@ -5,10 +5,6 @@
 export const environment = {
     production: false,
     hmr: true,
-    // baseUrl: 'http://red/centurylink/api/',
-    // baseUrl: 'http://192.168.0.189/centurylink/api/',
-    // baseUrl: 'http://localhost.fiddler/centurylink/api/',
-    baseUrl: 'http://danielwebaccess-1744669937.us-west-2.elb.amazonaws.com:8080/'
 };
 
 /*

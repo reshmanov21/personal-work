@@ -27,7 +27,7 @@
             "polyfills": "src/polyfills.ts",
             "tsConfig": "tsconfig.app.json",
             "aot": true,
-            "assets": ["src/favicon.ico", "src/assets"],
+            "assets": ["src/favicon.ico", "src/appsettings.json", "src/assets"],
             "styles": [
               "node_modules/anychart/dist/css/anychart-ui.min.css",
               "node_modules/anychart/dist/fonts/css/anychart-font.min.css",
@@ -108,7 +108,7 @@
             "karmaConfig": "karma.conf.js",
             "codeCoverage": true,
             "sourceMap": true,
-            "assets": ["src/favicon.ico", "src/assets"],
+            "assets": ["src/favicon.ico", "src/appsettings.json", "src/assets"],
             "styles": ["src/styles.scss"],
             "scripts": []
           }

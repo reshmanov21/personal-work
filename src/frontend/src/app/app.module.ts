@@ -2,7 +2,7 @@
 /// <reference path="../../node_modules/anychart/dist/index.d.ts"/>
 
 import { BrowserModule } from '@angular/platform-browser';
-import { NgModule } from '@angular/core';
+import { NgModule, APP_INITIALIZER } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { ScrollingModule } from '@angular/cdk/scrolling';
 import { DragDropModule } from '@angular/cdk/drag-drop';
@@ -82,6 +82,21 @@ import { DateFilterComponent } from './components/filters/date-filter/date-filte
 import { TranscriptQueriesFilterComponent } from './components/filters/transcript-queries-filter/transcript-queries-filter.component';
 import { CallRecordingIdFilterComponent } from './components/filters/call-recording-id-filter/call-recording-id-filter.component';
 import { AnychartComponent } from './charts/anychart/anychart.component';
+import { AppConfigService } from './services/app-config.service';
+import { AuthService } from './services/auth.service';
+import { OAuthModule } from 'angular-oauth2-oidc';
+
+const appInitializerFn = (appConfig: AppConfigService) => {
+  return () => {
+    return appConfig.loadAppConfig();
+  };
+};
+
+const authFn = (auth: AuthService) => {
+  return () => {
+    return auth.startup();
+  };
+};
 
 @NgModule({
   declarations: [
@@ -161,9 +176,19 @@ import { AnychartComponent } from './charts/anychart/anychart.component';
     ClickOutsideModule,
     FontAwesomeModule,
     IconsModule,
+    OAuthModule.forRoot({
+      resourceServer: {
+        sendAccessToken: true,
+      },
+    }),
   ],
   providers: [
-    { provide: 'BASE_URL', useValue: environment.baseUrl },
+    {
+      provide: APP_INITIALIZER,
+      useFactory: appInitializerFn,
+      multi: true,
+      deps: [AppConfigService],
+    },
     { provide: HTTP_INTERCEPTORS, useClass: BaseUrlInterceptor, multi: true },
     { provide: HTTP_INTERCEPTORS, useClass: AuthInterceptor, multi: true },
   ],

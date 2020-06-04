@@ -9,7 +9,7 @@ import { Observable } from 'rxjs';
   providedIn: 'root',
 })
 export class S3mediaService {
-  constructor(@Inject('BASE_URL') private baseUrl: string, private http: HttpClient) {}
+  constructor(private http: HttpClient) {}
 
   public getMediaLinks(externalId: string): Observable<{ mp3: string; transcript: string }> {
     // return this.http.get<{ mp3: string; transcript: string }>('http://localhost:5000', {

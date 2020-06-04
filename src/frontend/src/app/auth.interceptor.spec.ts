@@ -2,11 +2,13 @@ import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { AuthInterceptor, X_IGNORE_SESSION_HEADER } from './auth.interceptor';
 import { SessionService } from './services/session.service';
 import { of } from 'rxjs';
+import { OAuthService, OAuthModule } from 'angular-oauth2-oidc';
 
 describe('AuthInterceptor', () => {
   let interceptor: AuthInterceptor;
 
   let httpRequestMock: {
+    url: string;
     headers: { has: (header: string) => boolean; delete: (header: string) => void };
     clone: (request: any) => any;
   };
@@ -22,9 +24,10 @@ describe('AuthInterceptor', () => {
       },
     } as any;
 
-    interceptor = new AuthInterceptor(sessionServiceMock);
+    interceptor = new AuthInterceptor(sessionServiceMock, { config: {} } as any);
 
     httpRequestMock = {
+      url: 'myapi',
       headers: { has: () => false, delete: () => {} },
       clone: (request: any) => request,
     };
@@ -39,6 +42,7 @@ describe('AuthInterceptor', () => {
   beforeEach(() =>
     TestBed.configureTestingModule({
       providers: [AuthInterceptor],
+      imports: [OAuthModule],
     })
   );
 

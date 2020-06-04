@@ -1,4 +1,4 @@
-<div class="wrapper" [class.open]="menuOpen">
+<div *ngIf="loggedIn" class="wrapper" [class.open]="menuOpen">
   <app-filters
     class="filters z-10 fixed md:sticky h-screen md:h-10 bg-white"
   ></app-filters>
