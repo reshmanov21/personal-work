@@ -3,7 +3,7 @@ import { HttpClient } from '@angular/common/http';
 import { Transcript, InteractionTranscript } from '../models/transcript';
 import { Loadable } from '../models/loading';
 import { catchError, map } from 'rxjs/operators';
-import { Observable } from 'rxjs';
+import { Observable, of } from 'rxjs';
 import { AppConfigService } from './app-config.service';
 
 @Injectable({
@@ -45,6 +45,12 @@ export class S3mediaService {
   // }
 
   public getMediaUrl(callRecordingId: string): Observable<{ url: string }> {
+    return of({ url: 'http://localhost:8080/source-audio.mp3' });
+
+    // return of({
+    //   url: this.config.config.api_endpoint + 'api/media/audio-stream?call_recording_id=' + callRecordingId,
+    // });
+
     // if (file === '20200319-1338_ext2221503032_03_19_2020_13_38_04_07429_NTGDPQAM2VO04') {
     //   return 'http://localhost:8081/fridaydemofixed.opus';
     // }
@@ -55,9 +61,9 @@ export class S3mediaService {
     //   '&key=0b9bb5fc-97d8-4b09-84ac-1a4b82db1af3'
     // );
 
-    return this.http.get<{ url: string }>(
-      this.config.config.api_endpoint + 'api/media/audio?call_recording_id=' + callRecordingId
-    );
+    // return this.http.get<{ url: string }>(
+    //   this.config.config.api_endpoint + 'api/media/audio?call_recording_id=' + callRecordingId
+    // );
 
     // return "http://localhost:8080/livetest.mp3";
 

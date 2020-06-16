@@ -1,0 +1,13 @@
+.error {
+  animation: error 2s forwards;
+}
+
+@keyframes error {
+  0%,
+  100% {
+    background-color: transparent;
+  }
+  20% {
+    background-color: theme('colors.red.500');
+  }
+}

@@ -1,13 +1,14 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { FiltersService, UserFilters, FilterNameValue } from './filters.service';
-import { shareReplay, switchMap } from 'rxjs/operators';
+import { shareReplay, switchMap, map, startWith } from 'rxjs/operators';
 import { Observable, combineLatest, of } from 'rxjs';
 import { ApiResult } from '../models/api-results';
 import { Loadable } from '../models/loading';
 import moment from 'moment';
 
 export type ConfigItemNames =
+  | 'chart_name'
   | 'dimension_list'
   | 'attribute_list'
   | 'function_list'
@@ -115,6 +116,13 @@ export class ChartService {
 
   constructor(private http: HttpClient, private filtersService: FiltersService) {}
 
+  public getSavedCharts(): Observable<Loadable<string[]>> {
+    return this.http.get<{ chart_name: string[] }>('fn_get_chart_list').pipe(
+      map((x) => ({ loading: false, data: x.chart_name })),
+      startWith({ loading: true })
+    );
+  }
+
   public getChart<T>(
     chartId: string,
     pageUpdates?: Observable<PageNumbers>,
@@ -215,5 +223,15 @@ export class ChartService {
     }
 
     return this._chart$[chartId] as Observable<ApiResult<T[]>>;
+  }
+
+  public getChartConfig(chartName: string): Observable<ChartConfig> {
+    return this.http.get<ChartConfig>('fn_get_chart_config', { params: { chartName } });
+  }
+
+  public saveChartConfig(chartName: string, config: ChartConfig): Promise<void> {
+    return this.http
+      .put<void>('fn_set_chart_config', config, { params: { chartName } })
+      .toPromise();
   }
 }

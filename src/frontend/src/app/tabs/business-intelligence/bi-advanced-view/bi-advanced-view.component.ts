@@ -1,14 +1,15 @@
 import { Component, OnInit, ViewChild, ElementRef, EventEmitter, OnDestroy } from '@angular/core';
 import { FormGroup, FormArray, FormControl } from '@angular/forms';
 import { Subject, Observable, zip, combineLatest } from 'rxjs';
-import { debounceTime, filter, takeUntil, tap, map, startWith } from 'rxjs/operators';
-import { ChartService, PageNumbers, Overrides } from 'src/app/services/chart.service';
+import { debounceTime, filter, takeUntil, tap, map, startWith, switchMap } from 'rxjs/operators';
+import { ChartService, PageNumbers, Overrides, ChartConfig } from 'src/app/services/chart.service';
 import { loadingIfTap, loadingTap, filterLoading } from 'src/app/map-with-loading';
 import { faTimes } from '@fortawesome/free-solid-svg-icons';
 import { groupByArray } from 'src/app/models/group-by-array';
 
 import moment from 'moment';
 import { ApiResult } from 'src/app/models/api-results';
+import { Loadable } from 'src/app/models/loading';
 
 interface BiHistory {
   when: string;
@@ -45,6 +46,8 @@ export class BiAdvancedViewComponent implements OnInit, OnDestroy {
   private overrideUpdates$ = new Subject<Overrides>();
   private calcQueue = new EventEmitter();
 
+  public chartConfigLoadUpdates$ = new Subject<string>();
+
   @ViewChild('chart')
   public chartElement: ElementRef<HTMLElement>;
 
@@ -54,6 +57,8 @@ export class BiAdvancedViewComponent implements OnInit, OnDestroy {
   public attributes: FormArray;
   public functions: FormArray;
   public sortOrders: FormArray;
+  public clearFilters: FormArray;
+  public substituteFilters: FormArray;
 
   public importError = '';
   public pastetext = '';
@@ -73,6 +78,8 @@ export class BiAdvancedViewComponent implements OnInit, OnDestroy {
 
   public legendPositions = ['top', 'bottom', 'right', 'left'];
   public legendAlignments = ['center', 'top', 'bottom', 'right', 'left'];
+
+  public savedCharts$: Observable<Loadable<string[]>>;
 
   public get xAxis(): boolean {
     return this._xAxis;
@@ -209,7 +216,30 @@ export class BiAdvancedViewComponent implements OnInit, OnDestroy {
     return !!this.chart;
   }
 
-  constructor(public chartService: ChartService) {}
+  public get saveChart(): () => Promise<void> {
+    return () => {
+      const chartName = this.form.get('chartName').value;
+      const values = this.form.value;
+
+      return this.chartService.saveChartConfig(chartName, {
+        chart_config: [
+          {
+            config_item: 'chart_name',
+            config_value: chartName,
+          },
+          {
+            config_item: 'attribute_list',
+            config_value: values.attributes,
+          },
+          { config_item: 'dimension_list', config_value: values.dimensions },
+          { config_item: 'function_list', config_value: values.functions },
+          { config_item: 'sort_order', config_value: values.sortOrders },
+        ],
+      });
+    };
+  }
+
+  constructor(private chartService: ChartService) {}
 
   ngOnInit(): void {
     try {
@@ -223,6 +253,7 @@ export class BiAdvancedViewComponent implements OnInit, OnDestroy {
     }
 
     this.form = new FormGroup({
+      chartName: new FormControl(),
       dimensions: new FormArray(
         this.history[0]?.value.dimensions?.map((x: string) => new FormControl(x)) || []
       ),
@@ -235,6 +266,12 @@ export class BiAdvancedViewComponent implements OnInit, OnDestroy {
       sortOrders: new FormArray(
         this.history[0]?.value.sortOrders?.map((x: string) => new FormControl(x)) || []
       ),
+      clearFilters: new FormArray(
+        this.history[0]?.value.clearFilters?.map((x: string) => new FormControl(x)) || []
+      ),
+      substituteFilters: new FormArray(
+        this.history[0]?.value.substituteFilters?.map((x: string) => new FormControl(x)) || []
+      ),
       page: new FormControl(this.history[0]?.value.page || 0),
       pageSize: new FormControl(this.history[0]?.value.pageSize || 0),
     });
@@ -243,6 +280,8 @@ export class BiAdvancedViewComponent implements OnInit, OnDestroy {
     this.attributes = this.form.get('attributes') as FormArray;
     this.functions = this.form.get('functions') as FormArray;
     this.sortOrders = this.form.get('sortOrders') as FormArray;
+    this.clearFilters = this.form.get('clearFilters') as FormArray;
+    this.substituteFilters = this.form.get('substituteFilters') as FormArray;
 
     this.form.valueChanges
       .pipe(
@@ -395,6 +434,58 @@ export class BiAdvancedViewComponent implements OnInit, OnDestroy {
         takeUntil(this.destroy$)
       )
       .subscribe();
+
+    this.savedCharts$ = this.chartService.getSavedCharts();
+
+    this.chartConfigLoadUpdates$
+      .pipe(
+        switchMap((chart) => this.chartService.getChartConfig(chart)),
+        takeUntil(this.destroy$)
+      )
+      .subscribe((config) => {
+        this.dimensions.clear();
+        this.attributes.clear();
+        this.functions.clear();
+        this.sortOrders.clear();
+        this.clearFilters.clear();
+        this.substituteFilters.clear();
+
+        config.chart_config
+          .find((x) => x.config_item === 'dimension_list')
+          .config_value?.forEach((x: any) => {
+            this.dimensions.push(new FormControl(x));
+          });
+
+        config.chart_config
+          .find((x) => x.config_item === 'attribute_list')
+          .config_value?.forEach((x: any) => {
+            this.attributes.push(new FormControl(x));
+          });
+
+        config.chart_config
+          .find((x) => x.config_item === 'function_list')
+          .config_value?.forEach((x: any) => {
+            this.functions.push(new FormControl(x));
+          });
+
+        config.chart_config
+          .find((x) => x.config_item === 'sort_order')
+          .config_value?.forEach((x: any) => {
+            this.sortOrders.push(new FormControl(x));
+          });
+
+        config.chart_config
+          .find((x) => x.config_item === 'clear_filter')
+          .config_value?.forEach((x: any) => {
+            this.clearFilters.push(new FormControl(x));
+          });
+
+        config.chart_config
+          .find((x) => x.config_item === 'substitute_filters')
+          .config_value?.forEach((x: any) => {
+            this.substituteFilters.push(new FormControl(x));
+          });
+      });
   }
 
   ngOnDestroy(): void {
@@ -473,9 +564,15 @@ export class BiAdvancedViewComponent implements OnInit, OnDestroy {
         { config_item: 'dimension_list', config_value: values.dimensions },
         { config_item: 'function_list', config_value: values.functions },
         { config_item: 'sort_order', config_value: values.sortOrders },
+        { config_item: 'clear_filter', config_value: values.clearFilters },
+        { config_item: 'substitute_filters', config_value: values.substituteFilters },
       ],
       user_filters: [],
     });
+  }
+
+  public loadChart(chartName: string) {
+    this.chartConfigLoadUpdates$.next(chartName);
   }
 
   public setFromHistory(history: BiHistory) {
@@ -488,6 +585,8 @@ export class BiAdvancedViewComponent implements OnInit, OnDestroy {
     this.attributes.clear();
     this.functions.clear();
     this.sortOrders.clear();
+    this.clearFilters.clear();
+    this.substituteFilters.clear();
 
     value.dimensions?.forEach((x: any) => {
       this.dimensions.push(new FormControl(x));
@@ -503,6 +602,14 @@ export class BiAdvancedViewComponent implements OnInit, OnDestroy {
 
     value.sortOrders?.forEach((x: any) => {
       this.sortOrders.push(new FormControl(x));
+    });
+
+    value.clearFilters?.forEach((x: any) => {
+      this.clearFilters.push(new FormControl(x));
+    });
+
+    value.substituteFilters?.forEach((x: any) => {
+      this.substituteFilters.push(new FormControl(x));
     });
   }
 
@@ -550,5 +657,21 @@ export class BiAdvancedViewComponent implements OnInit, OnDestroy {
 
   removeSortOrder(index: number) {
     this.sortOrders.removeAt(index);
+  }
+
+  addClearFilter() {
+    this.clearFilters.push(new FormControl(''));
+  }
+
+  removeClearFilter(index: number) {
+    this.clearFilters.removeAt(index);
+  }
+
+  addSubstituteFilters() {
+    this.substituteFilters.push(new FormControl(''));
+  }
+
+  removeSubstituteFilters(index: number) {
+    this.substituteFilters.removeAt(index);
   }
 }
