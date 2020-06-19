@@ -295,7 +295,7 @@ export class BiAdvancedViewComponent implements OnInit, OnDestroy {
       });
 
     this.data$ = this.chartService
-      .getChart<unknown>('dynamic_bi', this.pageUpdates$, this.overrideUpdates$, true)
+      .getChart<unknown>('dynamic_bi', this.pageUpdates$, this.overrideUpdates$)
       .pipe(
         loadingTap((data) => {
           this.keys = Object.keys(data[0]);

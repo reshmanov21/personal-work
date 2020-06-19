@@ -224,8 +224,7 @@ export class BiSimpleViewComponent implements OnInit, OnDestroy {
       .getChart<{ row_id: number; interaction_count: number; [key: string]: unknown }>(
         'dynamic_bi',
         undefined,
-        this.overrideUpdates$,
-        true
+        this.overrideUpdates$
       )
       .pipe(
         loadingTap(() => {

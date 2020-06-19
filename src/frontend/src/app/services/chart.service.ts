@@ -112,8 +112,6 @@ export function isChartPageData<T>(object: any): object is ChartPageData<T> {
   providedIn: 'root',
 })
 export class ChartService {
-  private _chart$: { [chartId: string]: Observable<ApiResult<unknown>> } = {};
-
   constructor(private http: HttpClient, private filtersService: FiltersService) {}
 
   public getSavedCharts(): Observable<Loadable<string[]>> {
@@ -126,103 +124,93 @@ export class ChartService {
   public getChart<T>(
     chartId: string,
     pageUpdates?: Observable<PageNumbers>,
-    configOverride?: Observable<Overrides>,
-    ignoreCache = false
+    configOverride?: Observable<Overrides>
   ): Observable<ApiResult<T[]>> {
-    if (ignoreCache || !this._chart$[chartId]) {
-      let page$: Observable<Loadable<PageNumbers>>;
-      let config$: Observable<Loadable<Overrides>>;
+    let page$: Observable<Loadable<PageNumbers>>;
+    let config$: Observable<Loadable<Overrides>>;
 
-      if (pageUpdates) {
-        page$ = new Observable((sub) => {
-          pageUpdates.subscribe(
-            (pages) => {
-              sub.next({ loading: true });
-              sub.next({ loading: false, data: pages });
-            },
-            (error) => sub.error(error),
-            () => sub.complete()
-          );
-        });
-      } else {
-        page$ = of({ loading: false, data: { page: 0, pageSize: 0 } });
-      }
-
-      if (configOverride) {
-        config$ = new Observable((sub) => {
-          configOverride.subscribe(
-            (conf) => {
-              sub.next({ loading: true });
-              sub.next({ loading: false, data: conf });
-            },
-            (error) => sub.error(error),
-            () => sub.complete()
-          );
-        });
-      } else {
-        config$ = of({ loading: false, data: { user_filters: [], chart_config: [] } });
-      }
-
-      this._chart$[chartId] = combineLatest([
-        this.filtersService.getFilterChanges(),
-        page$,
-        config$,
-      ]).pipe(
-        switchMap(([filterChanges, pageNumbers, override]) => {
-          if (filterChanges.loading || pageNumbers.loading || override.loading) {
-            return of({ loading: true });
-          }
-
-          return this.http
-            .post<FnGetChart<T>>('fn_get_chart2', override.data, {
-              params: {
-                chartId,
-                pageNumber: pageNumbers.data.page.toString(),
-                pageSize: pageNumbers.data.pageSize.toString(),
-              },
-            })
-            .pipe(
-              switchMap((x) => {
-                if (isChartError(x)) {
-                  return of({
-                    loading: false,
-                    error: x.Chart_Api_Error,
-                  });
-                }
-
-                if (isChartWarning(x)) {
-                  return of({
-                    loading: false,
-                    warn: x.Chart_Api_Warning,
-                  });
-                }
-
-                if (isChartPageData<T>(x)) {
-                  return of({
-                    loading: false,
-                    pagination: {
-                      rows: x.rows,
-                      totalRows: x.totalRows,
-                      page: x.page,
-                      totalPages: x.totalPages,
-                    },
-                    data: x.chartData,
-                  });
-                }
-
-                return of({
-                  loading: false,
-                  data: x.chartData,
-                });
-              })
-            );
-        }),
-        // catchError((err) => of({ loading: false, error: err })),
-        shareReplay(1)
-      );
+    if (pageUpdates) {
+      page$ = new Observable((sub) => {
+        pageUpdates.subscribe(
+          (pages) => {
+            sub.next({ loading: true });
+            sub.next({ loading: false, data: pages });
+          },
+          (error) => sub.error(error),
+          () => sub.complete()
+        );
+      });
+    } else {
+      page$ = of({ loading: false, data: { page: 0, pageSize: 0 } });
     }
 
-    return this._chart$[chartId] as Observable<ApiResult<T[]>>;
+    if (configOverride) {
+      config$ = new Observable((sub) => {
+        configOverride.subscribe(
+          (conf) => {
+            sub.next({ loading: true });
+            sub.next({ loading: false, data: conf });
+          },
+          (error) => sub.error(error),
+          () => sub.complete()
+        );
+      });
+    } else {
+      config$ = of({ loading: false, data: { user_filters: [], chart_config: [] } });
+    }
+
+    return combineLatest([this.filtersService.getFilterChanges(), page$, config$]).pipe(
+      tap((_) => console.log('update to chart', chartId)),
+      switchMap(([filterChanges, pageNumbers, override]) => {
+        if (filterChanges.loading || pageNumbers.loading || override.loading) {
+          return of({ loading: true });
+        }
+
+        return this.http
+          .post<FnGetChart<T>>('fn_get_chart2', override.data, {
+            params: {
+              chartId,
+              pageNumber: pageNumbers.data.page.toString(),
+              pageSize: pageNumbers.data.pageSize.toString(),
+            },
+          })
+          .pipe(
+            switchMap((x) => {
+              if (isChartError(x)) {
+                return of({
+                  loading: false,
+                  error: x.Chart_Api_Error,
+                });
+              }
+
+              if (isChartWarning(x)) {
+                return of({
+                  loading: false,
+                  warn: x.Chart_Api_Warning,
+                });
+              }
+
+              if (isChartPageData<T>(x)) {
+                return of({
+                  loading: false,
+                  pagination: {
+                    rows: x.rows,
+                    totalRows: x.totalRows,
+                    page: x.page,
+                    totalPages: x.totalPages,
+                  },
+                  data: x.chartData,
+                });
+              }
+
+              return of({
+                loading: false,
+                data: x.chartData,
+              });
+            })
+          );
+      })
+    );
   }
 
   public getChartConfig(chartName: string): Observable<ChartConfig> {
@@ -247,8 +235,7 @@ export class ChartService {
       .get<unknown>('fn_get_bookmark', {
         params: { bookmark, copyDates: copyDates.toString() },
       })
-      .pipe(tap((result) => console.log('get bookmark', result)),
-      switchMap(_ => this.filtersService.refreshFilters()));
+      .pipe(tap((result) => console.log('get bookmark', result)));
   }
 
   public setBookmark(bookmark: string): Observable<unknown> {
