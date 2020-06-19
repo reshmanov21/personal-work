@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { FiltersService, UserFilters, FilterNameValue } from './filters.service';
-import { shareReplay, switchMap, map, startWith } from 'rxjs/operators';
+import { shareReplay, switchMap, map, startWith, tap } from 'rxjs/operators';
 import { Observable, combineLatest, of } from 'rxjs';
 import { ApiResult } from '../models/api-results';
 import { Loadable } from '../models/loading';
@@ -233,5 +233,27 @@ export class ChartService {
     return this.http
       .put<void>('fn_set_chart_config', config, { params: { chartName } })
       .toPromise();
+  }
+
+  public getBookmarks(): Observable<string[]> {
+    return this.http.get<{ bookmark_name: string[] }>('fn_get_bookmark_list').pipe(
+      tap((result) => console.log('get bookmark list', result)),
+      map((result) => result.bookmark_name)
+    );
+  }
+
+  public getBookmark(bookmark: string, copyDates: boolean): Observable<unknown> {
+    return this.http
+      .get<unknown>('fn_get_bookmark', {
+        params: { bookmark, copyDates: copyDates.toString() },
+      })
+      .pipe(tap((result) => console.log('get bookmark', result)),
+      switchMap(_ => this.filtersService.refreshFilters()));
+  }
+
+  public setBookmark(bookmark: string): Observable<unknown> {
+    return this.http
+      .put<unknown>('fn_set_bookmark', undefined, { params: { bookmark } })
+      .pipe(tap((result) => console.log('set bookmark', result)));
   }
 }

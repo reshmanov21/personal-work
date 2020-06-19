@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 
 export interface AppConfig {
-  aim_endpoint: string;
+  iam_endpoint: string;
   client_id: string;
   require_https: boolean;
   api_endpoint: string;

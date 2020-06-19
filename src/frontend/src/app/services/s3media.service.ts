@@ -1,8 +1,14 @@
-import { Injectable, Inject } from '@angular/core';
+import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { Transcript, InteractionTranscript } from '../models/transcript';
-import { Loadable } from '../models/loading';
-import { catchError, map } from 'rxjs/operators';
+
+import {
+  InteractionTranscript,
+  Paragraph,
+  TranscriptTurn,
+  TranscriptWord,
+} from '../models/transcript';
+
+import { map } from 'rxjs/operators';
 import { Observable, of } from 'rxjs';
 import { AppConfigService } from './app-config.service';
 
@@ -12,7 +18,53 @@ import { AppConfigService } from './app-config.service';
 export class S3mediaService {
   constructor(private config: AppConfigService, private http: HttpClient) {}
 
-  public getTranscript(url: string): Observable<Loadable<InteractionTranscript>> {
+  public getTranscript(
+    url: string
+  ): Observable<{ paragraphs: Paragraph[]; transcript: InteractionTranscript }> {
+    const httpCall = this.http.get<InteractionTranscript>('http://localhost:8080/transcript.json');
+
+    return httpCall.pipe(
+      map((x) => {
+        const words = x.transcript.words;
+        const paragraphs: Paragraph[] = [];
+
+        let currentParagraph: Paragraph;
+
+        for (let i = 0; i < words.length; i++) {
+          const word = words[i];
+
+          if (word.m === 'turn') {
+            currentParagraph = {
+              turn: word.w as TranscriptTurn,
+              start: word.s / 1000,
+              end: word.e / 1000,
+              words: [],
+            };
+
+            paragraphs.push(currentParagraph);
+          } else {
+            const nextWord: TranscriptWord = {
+              index: word.p,
+              type: word.m === 'punc' ? 'punctuation' : 'word',
+              start: word.s / 1000,
+              end: word.e / 1000,
+              word: word.w,
+            };
+
+            if (i + 1 < words.length && words[i + 1].m === 'punc') {
+              nextWord.word += words[i + 1].w;
+
+              i += 1;
+            }
+
+            currentParagraph.words.push(nextWord);
+          }
+        }
+
+        return { paragraphs, transcript: x };
+      })
+    );
+
     // return this.http
     //   .get<InteractionTranscript>('http://localhost:5000/transcript?call_recording_id=' + url)
     //   .pipe(map((transcript) => ({ loading: false, data: transcript })));
@@ -22,11 +74,11 @@ export class S3mediaService {
     //   })
     //   .pipe(map((transcript) => ({ loading: false, data: transcript })));
 
-    return this.http
-      .get<InteractionTranscript>(this.config.config.api_endpoint + 'api/media/transcript', {
-        params: { call_recording_id: url },
-      })
-      .pipe(map((transcript) => ({ loading: false, data: transcript })));
+    // return this.http
+    //   .get<InteractionTranscript>(this.config.config.api_endpoint + 'api/media/transcript', {
+    //     params: { call_recording_id: url },
+    //   })
+    //   .pipe(map((transcript) => ({ loading: false, data: transcript })));
 
     // return this.http
     //   .get<InteractionTranscript>(
@@ -45,7 +97,7 @@ export class S3mediaService {
   // }
 
   public getMediaUrl(callRecordingId: string): Observable<{ url: string }> {
-    return of({ url: 'http://localhost:8080/source-audio.mp3' });
+    return of({ url: 'http://localhost:8080/01071caa-698d-4aea-bc1c-dc5e1a1ef3ad.mka' });
 
     // return of({
     //   url: this.config.config.api_endpoint + 'api/media/audio-stream?call_recording_id=' + callRecordingId,

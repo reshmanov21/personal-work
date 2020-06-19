@@ -50,3 +50,21 @@ export interface Metadata {
 export interface Extended {
   Sender: string;
 }
+
+export type TranscriptTurn = 'Agent' | 'Caller';
+export type WordType = 'word' | 'punctuation';
+
+export interface Paragraph {
+  turn: TranscriptTurn;
+  start: number;
+  end: number;
+  words: TranscriptWord[];
+}
+
+export interface TranscriptWord {
+  index: number;
+  type: WordType;
+  start: number;
+  end: number;
+  word: string;
+}

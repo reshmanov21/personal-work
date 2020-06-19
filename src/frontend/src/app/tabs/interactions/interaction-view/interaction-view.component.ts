@@ -7,7 +7,7 @@ import {
   OnInit,
   OnDestroy,
 } from '@angular/core';
-import { Location } from '@angular/common';
+
 import { Router, ActivatedRoute } from '@angular/router';
 import { switchMap, map, takeUntil, filter, tap } from 'rxjs/operators';
 import { forkJoin, of, Subject, fromEvent } from 'rxjs';
@@ -46,6 +46,7 @@ import {
   MotiveFormatted,
 } from 'src/app/models/interaction';
 import { ScrollDispatcher } from '@angular/cdk/overlay';
+import { Paragraph } from 'src/app/models/transcript';
 
 export enum AccordionPane {
   calls = 'calls',
@@ -53,24 +54,6 @@ export enum AccordionPane {
   rccs = 'rccs',
   motives = 'motives',
   offers = 'offers',
-}
-
-type TranscriptTurn = 'Agent' | 'Caller';
-type WordType = 'word' | 'punctuation';
-
-export interface Paragraph {
-  turn: TranscriptTurn;
-  start: number;
-  end: number;
-  words: TranscriptWord[];
-}
-
-export interface TranscriptWord {
-  index: number;
-  type: WordType;
-  start: number;
-  end: number;
-  word: string;
 }
 
 export interface Sequence {
@@ -274,48 +257,14 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
                         .getMediaUrl(interaction.data.call_recording_id)
                         .pipe(tap((result) => (this._audioUrl = result.url))),
                       this.media.getTranscript(interaction.data.call_recording_id).pipe(
-                        tap((links) => {}),
-                        loadingMap((x) => {
-                          const words = x.transcript.words;
-                          const paragraphs: Paragraph[] = [];
-
-                          let currentParagraph: Paragraph;
-
-                          for (let i = 0; i < words.length; i++) {
-                            const word = words[i];
-
-                            if (word.m === 'turn') {
-                              currentParagraph = {
-                                turn: word.w as TranscriptTurn,
-                                start: word.s / 1000,
-                                end: word.e / 1000,
-                                words: [],
-                              };
-
-                              paragraphs.push(currentParagraph);
-                            } else {
-                              const nextWord: TranscriptWord = {
-                                index: word.p,
-                                type: word.m === 'punc' ? 'punctuation' : 'word',
-                                start: word.s / 1000,
-                                end: word.e / 1000,
-                                word: word.w,
-                              };
-
-                              if (i + 1 < words.length && words[i + 1].m === 'punc') {
-                                nextWord.word += words[i + 1].w;
-
-                                i += 1;
-                              }
-
-                              currentParagraph.words.push(nextWord);
-                            }
-                          }
-
-                          this.transcript = paragraphs;
+                        tap((result) => {
+                          this.transcript = result.paragraphs;
 
                           const mappedSentiment = this.interaction.sentiment.map((s) => {
-                            return [paragraphs[s[0]]?.start || x.length / 1000, s[1]];
+                            return [
+                              result.paragraphs[s[0]]?.start || result.transcript.length / 1000,
+                              s[1],
+                            ];
                           });
 
                           this.sentimentChart
@@ -327,9 +276,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
                           this.sentimentChart.xScale(anychart.scales.linear());
                           (this.sentimentChart.xScale() as anychart.scales.Linear)
                             .minimum(0)
-                            .maximum(x.length / 1000);
-
-                          return x.mediaId;
+                            .maximum(result.transcript.length / 1000);
                         })
                       ),
                     ]);

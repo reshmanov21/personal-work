@@ -24,7 +24,7 @@ export class AuthService {
     return new Promise((res, rej) => {
       const authCodeFlowConfig: AuthConfig = {
         // Url of the Identity Provider
-        issuer: this.config.config.aim_endpoint,
+        issuer: this.config.config.iam_endpoint,
 
         // URL of the SPA to redirect the user to after login
         redirectUri: window.location.origin + '/',

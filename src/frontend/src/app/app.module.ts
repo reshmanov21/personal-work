@@ -86,6 +86,7 @@ import { AppConfigService } from './services/app-config.service';
 import { AuthService } from './services/auth.service';
 import { OAuthModule } from 'angular-oauth2-oidc';
 import { PromisableButtonComponent } from './components/promisable-button/promisable-button.component';
+import { BookmarksComponent } from './components/bookmarks/bookmarks.component';
 
 const appInitializerFn = (appConfig: AppConfigService) => {
   return () => {
@@ -162,6 +163,7 @@ const authFn = (auth: AuthService) => {
     CallRecordingIdFilterComponent,
     AnychartComponent,
     PromisableButtonComponent,
+    BookmarksComponent,
   ],
   imports: [
     BrowserModule,
