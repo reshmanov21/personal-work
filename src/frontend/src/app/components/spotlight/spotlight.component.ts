@@ -155,7 +155,7 @@ export class SpotlightComponent implements OnInit, OnDestroy {
   // tslint:disable-next-line: no-shadowed-variable
   public updateFilters(filter: SearchFilter): void {
     filter.selected = !filter.selected;
-    this.filtersService.refreshFilters();
+    this.filtersService.updateFilters();
   }
 
   public addTranscriptQuery() {
@@ -167,7 +167,7 @@ export class SpotlightComponent implements OnInit, OnDestroy {
       )
     );
 
-    this.filtersService.refreshFilters();
+    this.filtersService.updateFilters();
     this.hideSpotlight();
   }
 }

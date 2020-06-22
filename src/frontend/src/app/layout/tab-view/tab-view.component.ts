@@ -14,10 +14,4 @@ export class TabViewComponent {
   faUserClock = faUserClock;
   faLightbulb = faLightbulb;
   faChartBar = faChartBar;
-
-  constructor(private auth: AuthService) {}
-
-  public logout() {
-    this.auth.signout();
-  }
 }

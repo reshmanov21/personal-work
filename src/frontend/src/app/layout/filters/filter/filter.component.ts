@@ -54,7 +54,7 @@ export class FilterComponent implements AfterViewInit, OnDestroy {
   ngOnDestroy(): void {
     if (this.filters && this.filters.some((x) => x.selected)) {
       this.filters.forEach((x) => (x.selected = false));
-      this.filtersService.refreshFilters();
+      this.filtersService.updateFilters();
     }
   }
 

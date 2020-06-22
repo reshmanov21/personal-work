@@ -1,6 +1,8 @@
 import { Component, AfterViewInit } from '@angular/core';
 import { faBars, faTimes } from '@fortawesome/free-solid-svg-icons';
 import { AuthService } from './services/auth.service';
+import { MatBottomSheet } from '@angular/material/bottom-sheet';
+import { BookmarksComponent } from './components/bookmarks/bookmarks.component';
 
 @Component({
   selector: 'app-root',
@@ -15,11 +17,21 @@ export class AppComponent implements AfterViewInit {
 
   public menuOpen = false;
 
-  constructor(private auth: AuthService) {}
+  constructor(private auth: AuthService, private _bottomSheet: MatBottomSheet) {}
 
   ngAfterViewInit(): void {
     this.auth.startup().then(() => {
       this.loggedIn = true;
     });
+  }
+
+  public openBookmarks(): void {
+    console.log('openning');
+
+    this._bottomSheet.open(BookmarksComponent);
+  }
+
+  public logout() {
+    this.auth.signout();
   }
 }

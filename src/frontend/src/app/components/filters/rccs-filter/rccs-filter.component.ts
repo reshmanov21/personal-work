@@ -167,7 +167,7 @@ export class RccsFilterComponent implements OnDestroy {
       console.log(this.filtersService.rccs);
       console.log(this.filtersService.motivesA, this.filtersService.motivesB);
 
-      this.filtersService.refreshFilters();
+      this.filtersService.updateFilters();
     }
   }
 

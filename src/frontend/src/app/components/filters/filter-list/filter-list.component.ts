@@ -57,12 +57,12 @@ export class FilterListComponent implements OnDestroy {
     ) {
       this.filtersService.motivesA.forEach((x) => (x.selected = false));
       this.filtersService.motivesB.forEach((x) => (x.selected = false));
-      this.filtersService.refreshFilters();
+      this.filtersService.updateFilters();
     }
   }
 
   public updateFilters(filter: SearchFilter): void {
     filter.selected = !filter.selected;
-    this.filtersService.refreshFilters();
+    this.filtersService.updateFilters();
   }
 }

@@ -88,6 +88,11 @@ import { OAuthModule } from 'angular-oauth2-oidc';
 import { PromisableButtonComponent } from './components/promisable-button/promisable-button.component';
 import { BookmarksComponent } from './components/bookmarks/bookmarks.component';
 
+import {
+  MatBottomSheetModule,
+  MAT_BOTTOM_SHEET_DEFAULT_OPTIONS,
+} from '@angular/material/bottom-sheet';
+
 const appInitializerFn = (appConfig: AppConfigService) => {
   return () => {
     return appConfig.loadAppConfig();
@@ -180,6 +185,7 @@ const authFn = (auth: AuthService) => {
     ClickOutsideModule,
     FontAwesomeModule,
     IconsModule,
+    MatBottomSheetModule,
     OAuthModule.forRoot({
       resourceServer: {
         sendAccessToken: true,

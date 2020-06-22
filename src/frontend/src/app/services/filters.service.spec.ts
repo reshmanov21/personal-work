@@ -527,7 +527,7 @@ describe('FiltersService', () => {
         // tslint:disable-next-line: no-string-literal
         service['_refresh$'] = { next: jasmine.createSpy('refresh') } as any;
 
-        service.refreshFilters();
+        service.updateFilters();
 
         // tslint:disable-next-line: no-string-literal
         expect(service['_refresh$'].next).toHaveBeenCalledTimes(1);
@@ -549,7 +549,7 @@ describe('FiltersService', () => {
         }
 
         function refreshFilters() {
-          service.refreshFilters();
+          service.updateFilters();
           tick(100);
         }
 

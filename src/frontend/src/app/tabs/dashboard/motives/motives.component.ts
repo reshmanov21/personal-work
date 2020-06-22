@@ -102,7 +102,7 @@ export class MotivesComponent implements OnInit, OnDestroy {
     this.motivesAChart.listen('pointClick', (item: any) => {
       const name = item.point.get('x');
       this.filtersService.filters.call_motive_a[name].selected = true;
-      this.filtersService.refreshFilters();
+      this.filtersService.updateFilters();
     });
 
     this.motivesBChart = anychart.bar().background('transparent');
@@ -110,7 +110,7 @@ export class MotivesComponent implements OnInit, OnDestroy {
     this.motivesBChart.listen('pointClick', (item: any) => {
       const name = item.point.get('x');
       this.filtersService.filters.call_motive_b[name].selected = true;
-      this.filtersService.refreshFilters();
+      this.filtersService.updateFilters();
     });
 
     this.motivesBreakdown$ = this.chartService.getChart<Motive>('interaction_motives').pipe(
@@ -172,11 +172,11 @@ export class MotivesComponent implements OnInit, OnDestroy {
 
   public selectA(a: string): void {
     this.filtersService.filters.call_motive_a[a].selected = true;
-    this.filtersService.refreshFilters();
+    this.filtersService.updateFilters();
   }
 
   public selectB(b: string): void {
     this.filtersService.filters.call_motive_b[b].selected = true;
-    this.filtersService.refreshFilters();
+    this.filtersService.updateFilters();
   }
 }

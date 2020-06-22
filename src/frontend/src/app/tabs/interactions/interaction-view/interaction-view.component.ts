@@ -242,8 +242,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
                     },
                   ],
                   user_filters: this.emptyFiltersForId(id),
-                }),
-                true
+                })
               )
               .pipe(
                 loadingMap((x) => x[0]),
@@ -293,8 +292,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
                 of({
                   chart_config: [],
                   user_filters: this.emptyFiltersForId(id),
-                }),
-                true
+                })
               )
               .pipe(
                 loadingMap((x) => (Array.isArray(x) ? x : [])),
@@ -308,8 +306,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
                 of({
                   chart_config: [],
                   user_filters: this.emptyFiltersForId(id),
-                }),
-                true
+                })
               )
               .pipe(
                 loadingMap((x) => (Array.isArray(x) ? x : [])),
@@ -461,7 +458,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
 
   public selectRcc(rcc: RccFormatted) {
     this.filtersService.rccs.find((x) => x.key === rcc.rcc_name).selected = true;
-    this.filtersService.refreshFilters();
+    this.filtersService.updateFilters();
   }
 
   public selectOffer(offer: OfferFormatted) {

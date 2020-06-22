@@ -160,11 +160,13 @@ export class ChartService {
     }
 
     return combineLatest([this.filtersService.getFilterChanges(), page$, config$]).pipe(
-      tap((_) => console.log('update to chart', chartId)),
+      tap(() => console.log('update to chart ::PRELOAD::', chartId)),
       switchMap(([filterChanges, pageNumbers, override]) => {
         if (filterChanges.loading || pageNumbers.loading || override.loading) {
           return of({ loading: true });
         }
+
+        console.log('update to chart', chartId);
 
         return this.http
           .post<FnGetChart<T>>('fn_get_chart2', override.data, {
@@ -235,7 +237,12 @@ export class ChartService {
       .get<unknown>('fn_get_bookmark', {
         params: { bookmark, copyDates: copyDates.toString() },
       })
-      .pipe(tap((result) => console.log('get bookmark', result)));
+      .pipe(
+        tap((result) => {
+          console.log('get bookmark', result);
+          this.filtersService.refreshFilters();
+        })
+      );
   }
 
   public setBookmark(bookmark: string): Observable<unknown> {

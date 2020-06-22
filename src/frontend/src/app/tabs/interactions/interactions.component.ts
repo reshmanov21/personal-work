@@ -198,7 +198,7 @@ export class InteractionsComponent implements OnInit, OnDestroy {
       const range = this.timelineChart.getSelectedRange();
       this.filterService.from = moment(range.firstSelected);
       this.filterService.to = moment(range.lastSelected);
-      this.filterService.refreshFilters();
+      this.filterService.updateFilters();
     });
 
     Object.keys(this.columnMappings).forEach((x) => (this.columnStates[x] = { loading: false }));
@@ -236,8 +236,7 @@ export class InteractionsComponent implements OnInit, OnDestroy {
             { config_item: 'sort_order', config_value: ['call_recording_date'] },
           ],
           user_filters: emptyDatefilters,
-        }),
-        true
+        })
       )
       .pipe(
         loadingMap((data) => data.map((x) => [x.call_recording_date, x.interaction_count])),
@@ -293,8 +292,7 @@ export class InteractionsComponent implements OnInit, OnDestroy {
 
             return overrides;
           })
-        ),
-        true
+        )
       )
       .pipe(
         pagniationTap((pagination) => (this.pagination = pagination)),

@@ -157,7 +157,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
           this.clicked = (e) => {
             const state = data[e.pointIndex];
             this.filtersService.states.find((x) => x.key === state.id).selected = true;
-            this.filtersService.refreshFilters();
+            this.filtersService.updateFilters();
           };
         })
       );
@@ -174,6 +174,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   public selectRcc(rcc: string) {
     this.filtersService.filters.rcc_name[rcc].selected = true;
-    this.filtersService.refreshFilters();
+    this.filtersService.updateFilters();
   }
 }

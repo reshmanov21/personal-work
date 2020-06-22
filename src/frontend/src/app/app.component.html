@@ -18,11 +18,17 @@
       <fa-icon [class.hidden]="!menuOpen" [icon]="faTimes"></fa-icon>
     </button>
   </div>
-  <app-bookmarks class="bookmarks sticky top-0 bg-gray-800 md:bg-white text-white md:text-gray-800"></app-bookmarks>
+
   <app-summary
     class="summary sticky top-0 bg-gray-800 md:bg-white text-white md:text-gray-800"
   ></app-summary>
   <app-tab-view class="tabs h-8 md:h-auto md:bg-white"></app-tab-view>
+  <div
+    class="account sticky top-0 bg-gray-800 md:bg-white text-white md:text-gray-800"
+  >
+    <button class="btn" (click)="openBookmarks()">Set bookmarks</button>
+    <button (click)="logout()">Logout</button>
+  </div>
   <main class="main-view" cdkScrollable>
     <router-outlet></router-outlet>
   </main>

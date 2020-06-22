@@ -2,7 +2,7 @@
   @apply grid overflow-x-hidden h-screen;
 
   grid-template-areas:
-    'menu-btn summary bookmarks'
+    'menu-btn summary account'
     'tabs tabs'
     'main main';
   grid-template-columns: auto 1fr auto;
@@ -19,8 +19,8 @@
   @screen md {
     grid-template-areas:
       'filters   filters'
-      'bookmarks main'
       'summary   main'
+      'account   main'
       'tabs      main';
     grid-template-columns: auto 1fr;
     grid-template-rows: auto auto auto 1fr;
@@ -84,8 +84,8 @@
   grid-area: summary;
 }
 
-.bookmarks {
-  grid-area: bookmarks;
+.account {
+  grid-area: account;
 }
 
 .tabs {

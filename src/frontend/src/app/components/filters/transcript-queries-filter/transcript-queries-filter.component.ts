@@ -71,11 +71,11 @@ export class TranscriptQueriesFilterComponent {
   public removeTranscriptQuery(query: TranscriptSearchFilter) {
     const index = this.transcriptQueries.indexOf(query);
     this.transcriptQueries.splice(index, 1);
-    this.filtersService.refreshFilters();
+    this.filtersService.updateFilters();
   }
 
   public clearTranscriptQueries(): void {
     this.filtersService.transcriptQueries = [];
-    this.filtersService.refreshFilters();
+    this.filtersService.updateFilters();
   }
 }

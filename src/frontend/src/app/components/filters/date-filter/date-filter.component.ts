@@ -137,7 +137,7 @@ export class DateFilterComponent {
         onChange: (selectedDates) => {
           this.filtersService.from = moment(selectedDates[0]);
           this.filtersService.to = moment(selectedDates[1]);
-          this.filtersService.refreshFilters();
+          this.filtersService.updateFilters();
         },
       });
     } else if (this._picker) {
@@ -167,7 +167,7 @@ export class DateFilterComponent {
 
   private updatePickerRange() {
     this._picker.setDate([this.filtersService.from.toDate(), this.filtersService.to.toDate()]);
-    this.filtersService.refreshFilters();
+    this.filtersService.updateFilters();
   }
 
   private litePickerFormat() {

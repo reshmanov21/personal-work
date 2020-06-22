@@ -104,19 +104,19 @@ export class TimelinesComponent implements OnInit, OnDestroy {
     this.setCommonChartVariables(this.rccsChart, (item: any) => {
       const rcc = this.rccsChart.getSeriesAt(item.itemIndex).name();
       this.filtersService.filters.rcc_name[rcc].selected = true;
-      this.filtersService.refreshFilters();
+      this.filtersService.updateFilters();
     });
 
     this.setCommonChartVariables(this.motivesAChart, (item: any) => {
       const a = this.motivesAChart.getSeriesAt(item.itemIndex).name();
       this.filtersService.filters.call_motive_a[a].selected = true;
-      this.filtersService.refreshFilters();
+      this.filtersService.updateFilters();
     });
 
     this.setCommonChartVariables(this.motivesBChart, (item: any) => {
       const b = this.motivesBChart.getSeriesAt(item.itemIndex).name();
       this.filtersService.filters.call_motive_b[b].selected = true;
-      this.filtersService.refreshFilters();
+      this.filtersService.updateFilters();
     });
 
     this.setCommonChartVariables(this.interactionVolumesChart);
