@@ -32,6 +32,7 @@ describe('DashboardComponent', () => {
         rcc_name: { testrcc: testRccFilter },
       },
       refreshFilters: () => {},
+      updateFilters: () => {},
     } as any;
 
     chartServiceMock = {
@@ -147,8 +148,8 @@ describe('DashboardComponent', () => {
       expect(testRccFilter.selected).toBeTrue();
     });
 
-    it('should call refreshFilters() on FilterService', () => {
-      const spy = spyOn(filtersServiceMock, 'refreshFilters');
+    it('should call updateFilters() on FilterService', () => {
+      const spy = spyOn(filtersServiceMock, 'updateFilters');
       component.selectRcc('testrcc');
 
       expect(spy).toHaveBeenCalled();

@@ -22,6 +22,7 @@ describe('RccsFilterComponent', () => {
       transcriptQueries: [],
       rccs: [],
       refreshFilters: () => {},
+      updateFilters: () => {},
     } as any;
 
     TestBed.configureTestingModule({
@@ -100,9 +101,9 @@ describe('RccsFilterComponent', () => {
       });
     });
 
-    it('should call FiltersService.refreshFiltes()', () => {
+    it('should call FiltersService.updateFilters()', () => {
       filtersServiceMock.rccHit = true;
-      const spy = spyOn(filtersServiceMock, 'refreshFilters');
+      const spy = spyOn(filtersServiceMock, 'updateFilters');
 
       component.ngOnDestroy();
 

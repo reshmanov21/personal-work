@@ -8,7 +8,6 @@ import { FilterCategory } from '../models/filter-category';
 import { InteractionSummary } from '../models/interaction-summary';
 import { Loading, Loadable } from '../models/loading';
 import { ApiResult } from '../models/api-results';
-import { IGNORE_SESSION_HEADERS } from '../auth.interceptor';
 import { SessionService } from './session.service';
 
 import moment, { Moment } from 'moment';
@@ -285,8 +284,8 @@ export class FiltersService {
     this._summaryCache$.next({ loading: true });
 
     zip(
-      http.get<FnGetFilterLists>('fn_get_filter_lists', IGNORE_SESSION_HEADERS),
-      http.get<FnCreateSession>('fn_create_session', IGNORE_SESSION_HEADERS)
+      http.get<FnGetFilterLists>('fn_get_filter_lists'),
+      http.get<FnCreateSession>('fn_create_session')
     ).subscribe(
       ([filters, userFilters]) => {
         userDataService.setUserData(userFilters[3].user_data);

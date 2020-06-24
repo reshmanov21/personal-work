@@ -1,0 +1,68 @@
+:host {
+  @apply flex items-center justify-center h-screen;
+
+  background: linear-gradient(
+    66deg,
+    theme('backgroundColor.purple.200'),
+    theme('backgroundColor.indigo.400')
+  );
+
+  background-size: 400% 400%;
+
+  animation: fancyBackground 25s ease infinite;
+}
+
+@keyframes fancyBackground {
+  0% {
+    background-position: 0% 37%;
+  }
+  50% {
+    background-position: 100% 64%;
+  }
+  100% {
+    background-position: 0% 37%;
+  }
+}
+
+.alert {
+  @apply mb-4 p-4 border-l-4;
+}
+
+.alert-success {
+  @apply bg-green-100 border-green-300 text-green-900;
+}
+
+.alert-warning {
+  @apply bg-yellow-100 border-yellow-500 text-yellow-900;
+}
+
+.alert-error {
+  @apply bg-red-100 border-red-500 text-red-900;
+}
+
+.alert-info {
+  @apply bg-teal-100 border-teal-300 text-teal-900;
+}
+
+.form-container {
+  @apply w-10/12;
+
+  animation: boxin 1s ease-in-out forwards;
+}
+
+@screen md {
+  .form-container {
+    width: 600px;
+  }
+}
+
+@keyframes boxin {
+  0% {
+    opacity: 0;
+    transform: translateY(-0.5rem);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

@@ -1,8 +1,7 @@
 import { TestBed, fakeAsync, tick } from '@angular/core/testing';
-import { AuthInterceptor, X_IGNORE_SESSION_HEADER } from './auth.interceptor';
+import { AuthInterceptor } from './auth.interceptor';
 import { SessionService } from './services/session.service';
 import { of } from 'rxjs';
-import { OAuthService, OAuthModule } from 'angular-oauth2-oidc';
 
 describe('AuthInterceptor', () => {
   let interceptor: AuthInterceptor;
@@ -24,9 +23,13 @@ describe('AuthInterceptor', () => {
       },
     } as any;
 
-    interceptor = new AuthInterceptor(sessionServiceMock, {
-      config: { api_endpoint: 'myapi' },
-    } as any);
+    interceptor = new AuthInterceptor(
+      sessionServiceMock,
+      {
+        config: { api_endpoint: 'myapi' },
+      } as any,
+      {} as any
+    );
 
     httpRequestMock = {
       url: 'myapi',
@@ -37,74 +40,13 @@ describe('AuthInterceptor', () => {
     httpHandlerMock = { handle: () => of({}) };
   });
 
-  it('should be created', () => {
-    expect(interceptor).toBeTruthy();
-  });
-
   beforeEach(() =>
     TestBed.configureTestingModule({
       providers: [AuthInterceptor],
-      imports: [OAuthModule],
     })
   );
 
   it('should be created', () => {
     expect(interceptor).toBeTruthy();
-  });
-
-  describe('intercept', () => {
-    it('should check for X_IGNORE_SESSION_HEADER', () => {
-      const spy = spyOn(httpRequestMock.headers, 'has');
-      interceptor.intercept(httpRequestMock as any, httpHandlerMock as any);
-
-      expect(spy).toHaveBeenCalledWith(X_IGNORE_SESSION_HEADER);
-    });
-
-    describe('with X_IGNORE_SESSION_HEADER', () => {
-      beforeEach(() => {
-        httpRequestMock.headers.has = () => true;
-      });
-
-      it('should delete header', () => {
-        const spy = spyOn(httpRequestMock.headers, 'delete');
-        interceptor.intercept(httpRequestMock as any, httpHandlerMock as any);
-
-        expect(spy).toHaveBeenCalledWith(X_IGNORE_SESSION_HEADER);
-      });
-
-      it('should call handle with new request', () => {
-        const mockCloneReturn = { testRequest: 'test123' };
-        httpRequestMock.clone = () => mockCloneReturn;
-
-        const spy = spyOn(httpHandlerMock, 'handle');
-
-        interceptor.intercept(httpRequestMock as any, httpHandlerMock as any);
-
-        expect(spy).toHaveBeenCalledWith(mockCloneReturn);
-      });
-    });
-
-    describe('without X_IGNORE_SESSION_HEADER', () => {
-      it('should get currentSession from SessionService', () => {
-        const spy = spyOnProperty(sessionServiceMock, 'currentSession').and.callThrough();
-
-        interceptor.intercept(httpRequestMock as any, httpHandlerMock as any);
-
-        expect(spy).toHaveBeenCalled();
-      });
-
-      it('should call handle with new request', fakeAsync(() => {
-        const mockCloneReturn = { testRequest: 'test123' };
-        httpRequestMock.clone = () => mockCloneReturn;
-
-        const spy = spyOn(httpHandlerMock, 'handle').and.callThrough();
-
-        interceptor.intercept(httpRequestMock as any, httpHandlerMock as any).subscribe();
-
-        tick(1);
-
-        expect(spy).toHaveBeenCalledWith(mockCloneReturn);
-      }));
-    });
   });
 });

@@ -15,7 +15,7 @@ describe('TranscriptQueriesFilterComponent', () => {
     filtersServiceMock = {
       transcriptQueries: [],
       getFilterChanges: () => NEVER,
-      refreshFilters: () => {},
+      updateFilters: () => {},
     } as any;
 
     TestBed.configureTestingModule({
@@ -52,8 +52,8 @@ describe('TranscriptQueriesFilterComponent', () => {
       expect(filtersServiceMock.transcriptQueries.length).toEqual(0);
     });
 
-    it('should call FiltersService.refreshFilters()', () => {
-      const spy = spyOn(filtersServiceMock, 'refreshFilters');
+    it('should call FiltersService.updateFilters()', () => {
+      const spy = spyOn(filtersServiceMock, 'updateFilters');
       component.clearTranscriptQueries();
 
       expect(spy).toHaveBeenCalled();
@@ -77,8 +77,8 @@ describe('TranscriptQueriesFilterComponent', () => {
       expect(filtersServiceMock.transcriptQueries[1]).not.toEqual(transcriptQueryToRemove);
     });
 
-    it('should call FiltersService.refreshFilters()', () => {
-      const spy = spyOn(filtersServiceMock, 'refreshFilters');
+    it('should call FiltersService.updateFilters()', () => {
+      const spy = spyOn(filtersServiceMock, 'updateFilters');
       component.removeTranscriptQuery(transcriptQueryToRemove);
 
       expect(spy).toHaveBeenCalled();

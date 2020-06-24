@@ -4,13 +4,10 @@ import {
   FnGetFilterLists,
   FilterError,
   FilterWarning,
-  UserFilters,
-  FilterNameValue,
 } from './filters.service';
-import { of, NEVER, ReplaySubject } from 'rxjs';
+import { of, NEVER } from 'rxjs';
 import { fakeAsync, tick } from '@angular/core/testing';
 import { cold } from 'jasmine-marbles';
-import { IGNORE_SESSION_HEADERS } from '../auth.interceptor';
 import { HttpClient } from '@angular/common/http';
 import { UserDataService } from './user-data.service';
 import { SessionService } from './session.service';
@@ -53,8 +50,8 @@ describe('FiltersService', () => {
 
       expect(httpMock.get).toHaveBeenCalledTimes(2);
       expect(httpMock.get.calls.allArgs()).toEqual([
-        ['fn_get_filter_lists', IGNORE_SESSION_HEADERS],
-        ['fn_create_session', IGNORE_SESSION_HEADERS],
+        ['fn_get_filter_lists'],
+        ['fn_create_session'],
       ]);
     });
 
@@ -522,17 +519,7 @@ describe('FiltersService', () => {
       expect(service.totalInFilter('rcc_name')).toEqual(2);
     });
 
-    describe('refreshFilters()', () => {
-      it('should update filters', () => {
-        // tslint:disable-next-line: no-string-literal
-        service['_refresh$'] = { next: jasmine.createSpy('refresh') } as any;
-
-        service.updateFilters();
-
-        // tslint:disable-next-line: no-string-literal
-        expect(service['_refresh$'].next).toHaveBeenCalledTimes(1);
-      });
-
+    describe('updateFilters()', () => {
       describe('http post details', () => {
         let postSpy: jasmine.Spy;
 
@@ -548,7 +535,7 @@ describe('FiltersService', () => {
           );
         }
 
-        function refreshFilters() {
+        function updateFilters() {
           service.updateFilters();
           tick(100);
         }
@@ -563,7 +550,7 @@ describe('FiltersService', () => {
           const spy = spyOn(service['_cache$'], 'next');
           postSpy.and.returnValue(of([{ fn_set_user_filter: [] }]));
 
-          refreshFilters();
+          updateFilters();
 
           expect(spy).toHaveBeenCalledTimes(2);
           expect(spy.calls.allArgs()).toEqual([[{ loading: true }], [{ loading: false }]]);
@@ -574,7 +561,7 @@ describe('FiltersService', () => {
           const spy = spyOn(service['_summaryCache$'], 'next');
           postSpy.and.returnValue(of([{ fn_set_user_filter: ['test'] }]));
 
-          refreshFilters();
+          updateFilters();
 
           expect(spy).toHaveBeenCalledTimes(2);
           expect(spy.calls.allArgs()).toEqual([
@@ -586,7 +573,7 @@ describe('FiltersService', () => {
         it('should set `date_from`', fakeAsync(() => {
           service.from = moment('1000-10-10T05:05:55');
 
-          refreshFilters();
+          updateFilters();
 
           shouldContain('date_from', ['1000-10-10']);
         }));
@@ -594,7 +581,7 @@ describe('FiltersService', () => {
         it('should set `date_to`', fakeAsync(() => {
           service.to = moment('1000-10-10T05:05:55');
 
-          refreshFilters();
+          updateFilters();
 
           shouldContain('date_to', ['1000-10-10']);
         }));
@@ -603,7 +590,7 @@ describe('FiltersService', () => {
           it('should set `true` to `1`', fakeAsync(() => {
             service.rccRequired = true;
 
-            refreshFilters();
+            updateFilters();
 
             shouldContain('rcc_required', ['1']);
           }));
@@ -611,7 +598,7 @@ describe('FiltersService', () => {
           it('should set `false` to `null`', fakeAsync(() => {
             service.rccRequired = false;
 
-            refreshFilters();
+            updateFilters();
 
             shouldContain('rcc_required', [null]);
           }));
@@ -621,7 +608,7 @@ describe('FiltersService', () => {
           it('should set `true` to `1`', fakeAsync(() => {
             service.rccPresent = true;
 
-            refreshFilters();
+            updateFilters();
 
             shouldContain('rcc_present', ['1']);
           }));
@@ -629,7 +616,7 @@ describe('FiltersService', () => {
           it('should set `false` to `null`', fakeAsync(() => {
             service.rccPresent = false;
 
-            refreshFilters();
+            updateFilters();
 
             shouldContain('rcc_present', [null]);
           }));
@@ -639,7 +626,7 @@ describe('FiltersService', () => {
           it('should set `true` to `1`', fakeAsync(() => {
             service.rccHit = true;
 
-            refreshFilters();
+            updateFilters();
 
             shouldContain('rcc_hit', ['1']);
           }));
@@ -647,7 +634,7 @@ describe('FiltersService', () => {
           it('should set `false` to `null`', fakeAsync(() => {
             service.rccHit = false;
 
-            refreshFilters();
+            updateFilters();
 
             shouldContain('rcc_hit', [null]);
           }));
@@ -655,7 +642,7 @@ describe('FiltersService', () => {
           it('should set `undefined` to `null`', fakeAsync(() => {
             service.rccHit = undefined;
 
-            refreshFilters();
+            updateFilters();
 
             shouldContain('rcc_hit', [null]);
           }));
@@ -665,7 +652,7 @@ describe('FiltersService', () => {
           it('should set rccHit as `true` to `null`', fakeAsync(() => {
             service.rccHit = true;
 
-            refreshFilters();
+            updateFilters();
 
             shouldContain('rcc_miss', [null]);
           }));
@@ -673,7 +660,7 @@ describe('FiltersService', () => {
           it('should set rccHit as `false` to `1`', fakeAsync(() => {
             service.rccHit = false;
 
-            refreshFilters();
+            updateFilters();
 
             shouldContain('rcc_miss', ['1']);
           }));
@@ -681,7 +668,7 @@ describe('FiltersService', () => {
           it('should set rccHit as `undefined` to `null`', fakeAsync(() => {
             service.rccHit = undefined;
 
-            refreshFilters();
+            updateFilters();
 
             shouldContain('rcc_hit', [null]);
           }));
@@ -691,7 +678,7 @@ describe('FiltersService', () => {
           it('should set number to a string of that number', fakeAsync(() => {
             service.durationFrom = 1;
 
-            refreshFilters();
+            updateFilters();
 
             shouldContain('duration_from', ['1']);
           }));
@@ -699,7 +686,7 @@ describe('FiltersService', () => {
           it('should set undefined to null', fakeAsync(() => {
             service.durationFrom = undefined;
 
-            refreshFilters();
+            updateFilters();
 
             shouldContain('duration_from', [null]);
           }));
@@ -709,7 +696,7 @@ describe('FiltersService', () => {
           it('should set number to a string of that number', fakeAsync(() => {
             service.durationTo = 1;
 
-            refreshFilters();
+            updateFilters();
 
             shouldContain('duration_to', ['1']);
           }));
@@ -717,7 +704,7 @@ describe('FiltersService', () => {
           it('should set undefined to null', fakeAsync(() => {
             service.durationFrom = undefined;
 
-            refreshFilters();
+            updateFilters();
 
             shouldContain('duration_to', [null]);
           }));
@@ -727,7 +714,7 @@ describe('FiltersService', () => {
           it('should set number to a string of that number', fakeAsync(() => {
             service.sentimentFrom = 1;
 
-            refreshFilters();
+            updateFilters();
 
             shouldContain('sentiment_from', ['1']);
           }));
@@ -735,7 +722,7 @@ describe('FiltersService', () => {
           it('should set undefined to null', fakeAsync(() => {
             service.sentimentFrom = undefined;
 
-            refreshFilters();
+            updateFilters();
 
             shouldContain('sentiment_from', [null]);
           }));
@@ -745,7 +732,7 @@ describe('FiltersService', () => {
           it('should set number to a string of that number', fakeAsync(() => {
             service.sentimentTo = 1;
 
-            refreshFilters();
+            updateFilters();
 
             shouldContain('sentiment_to', ['1']);
           }));
@@ -753,7 +740,7 @@ describe('FiltersService', () => {
           it('should set undefined to null', fakeAsync(() => {
             service.sentimentTo = undefined;
 
-            refreshFilters();
+            updateFilters();
 
             shouldContain('sentiment_to', [null]);
           }));
@@ -763,7 +750,7 @@ describe('FiltersService', () => {
           it('should set number to a string of that number', fakeAsync(() => {
             service.transferCountFrom = 1;
 
-            refreshFilters();
+            updateFilters();
 
             shouldContain('transfer_count_from', ['1']);
           }));
@@ -771,7 +758,7 @@ describe('FiltersService', () => {
           it('should set undefined to null', fakeAsync(() => {
             service.transferCountFrom = undefined;
 
-            refreshFilters();
+            updateFilters();
 
             shouldContain('transfer_count_from', [null]);
           }));
@@ -781,7 +768,7 @@ describe('FiltersService', () => {
           it('should set number to a string of that number', fakeAsync(() => {
             service.transferCountTo = 1;
 
-            refreshFilters();
+            updateFilters();
 
             shouldContain('transfer_count_to', ['1']);
           }));
@@ -789,7 +776,7 @@ describe('FiltersService', () => {
           it('should set undefined to null', fakeAsync(() => {
             service.transferCountTo = undefined;
 
-            refreshFilters();
+            updateFilters();
 
             shouldContain('transfer_count_to', [null]);
           }));
@@ -799,7 +786,7 @@ describe('FiltersService', () => {
           it('should be set from `agent` transcriptQueries types', fakeAsync(() => {
             service.transcriptQueries = [new TranscriptSearchFilter('test', 'agent', 'any')];
 
-            refreshFilters();
+            updateFilters();
 
             shouldContain('agent_tsvector', ['test']);
           }));
@@ -807,7 +794,7 @@ describe('FiltersService', () => {
           it('should be set from `either` transcriptQueries types', fakeAsync(() => {
             service.transcriptQueries = [new TranscriptSearchFilter('test', 'either', 'any')];
 
-            refreshFilters();
+            updateFilters();
 
             shouldContain('agent_tsvector', ['test']);
           }));
@@ -819,7 +806,7 @@ describe('FiltersService', () => {
               new TranscriptSearchFilter('test2', 'either', 'any'),
             ];
 
-            refreshFilters();
+            updateFilters();
 
             shouldContain('agent_tsvector', ['test', 'test1', 'test2']);
           }));
@@ -829,7 +816,7 @@ describe('FiltersService', () => {
           it('should be set from `customer` transcriptQueries types', fakeAsync(() => {
             service.transcriptQueries = [new TranscriptSearchFilter('test', 'customer', 'any')];
 
-            refreshFilters();
+            updateFilters();
 
             shouldContain('caller_tsvector', ['test']);
           }));
@@ -837,7 +824,7 @@ describe('FiltersService', () => {
           it('should be set from `either` transcriptQueries types', fakeAsync(() => {
             service.transcriptQueries = [new TranscriptSearchFilter('test', 'either', 'any')];
 
-            refreshFilters();
+            updateFilters();
 
             shouldContain('caller_tsvector', ['test']);
           }));
@@ -849,7 +836,7 @@ describe('FiltersService', () => {
               new TranscriptSearchFilter('test2', 'either', 'any'),
             ];
 
-            refreshFilters();
+            updateFilters();
 
             shouldContain('caller_tsvector', ['test', 'test1', 'test2']);
           }));
@@ -863,7 +850,7 @@ describe('FiltersService', () => {
             },
           };
 
-          refreshFilters();
+          updateFilters();
 
           shouldContain('call_group', ['selectedvalue']);
         }));

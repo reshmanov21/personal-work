@@ -44,6 +44,7 @@ export class BookmarksComponent implements OnInit {
     this._selectedBookmark = v;
 
     if (v) {
+      // tslint:disable-next-line: angular-rxjs-takeuntil-before-subscribe
       this.chartService.getBookmark(v, this.copyDates).subscribe();
       this._bottomSheetRef.dismiss();
     }
@@ -59,6 +60,7 @@ export class BookmarksComponent implements OnInit {
   }
 
   public save() {
+    // tslint:disable-next-line: angular-rxjs-takeuntil-before-subscribe
     this.chartService.setBookmark(this.bookmarkName).subscribe();
   }
 }

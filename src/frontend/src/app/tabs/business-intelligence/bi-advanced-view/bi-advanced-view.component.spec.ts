@@ -487,34 +487,6 @@ describe('BiAdvancedViewComponent', () => {
       // tslint:disable-next-line: no-string-literal
       expect(component['pageUpdates$']).toBeObservable(expected);
     });
-
-    it('should push an update to overrideUpdates$', () => {
-      // tslint:disable-next-line: no-string-literal
-      component['overrideUpdates$'] = new ReplaySubject<any>();
-      component.form = {
-        value: { attributes: 'a', dimensions: 'd', functions: 'f', sortOrders: 's' },
-      } as any;
-
-      const expected = cold('a', {
-        a: {
-          chart_config: [
-            {
-              config_item: 'attribute_list',
-              config_value: 'a',
-            },
-            { config_item: 'dimension_list', config_value: 'd' },
-            { config_item: 'function_list', config_value: 'f' },
-            { config_item: 'sort_order', config_value: 's' },
-          ],
-          user_filters: [],
-        },
-      });
-
-      component.run();
-
-      // tslint:disable-next-line: no-string-literal
-      expect(component['overrideUpdates$']).toBeObservable(expected);
-    });
   });
 
   describe('history', () => {
@@ -526,6 +498,8 @@ describe('BiAdvancedViewComponent', () => {
         component.attributes = new FormArray([]);
         component.functions = new FormArray([]);
         component.sortOrders = new FormArray([]);
+        component.clearFilters = new FormArray([]);
+        component.substituteFilters = new FormArray([]);
       });
 
       it('should set page and pageSize values', () => {

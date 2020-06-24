@@ -36,13 +36,4 @@ describe('ChartService', () => {
       expect(isChartPageData({ something: 'test' })).toBeFalse();
     });
   });
-
-  describe('getChart()', () => {
-    it('should return cached chart if chartId already exists in cache', () => {
-      // tslint:disable-next-line: no-string-literal
-      service['_chart$'] = { test: 'test' as any };
-
-      expect(service.getChart('test')).toEqual('test' as any);
-    });
-  });
 });

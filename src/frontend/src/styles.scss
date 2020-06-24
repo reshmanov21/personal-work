@@ -16,7 +16,9 @@ $custom-typography: mat-typography-config(
 @include mat-core($custom-typography);
 
 .mat-bottom-sheet-container {
-  @apply p-0 rounded-t !important;
+  padding: 0;
+  border-top-left-radius: theme('borderRadius.default') !important;
+  border-top-right-radius: theme('borderRadius.default') !important;
 }
 
 .flatpickr-calendar {

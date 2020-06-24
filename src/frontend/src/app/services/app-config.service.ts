@@ -1,10 +1,6 @@
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
 
 export interface AppConfig {
-  iam_endpoint: string;
-  client_id: string;
-  require_https: boolean;
   api_endpoint: string;
 }
 
@@ -18,10 +14,8 @@ export class AppConfigService {
     return this.appConfig;
   }
 
-  constructor(private http: HttpClient) {}
-
   public loadAppConfig() {
-    return new Promise((res, rej) => {
+    return new Promise((res, _) => {
       fetch('/appsettings.json', { method: 'GET' }).then((data) => {
         data.json().then((json) => {
           this.appConfig = json as AppConfig;

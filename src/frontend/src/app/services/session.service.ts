@@ -6,13 +6,13 @@ import { take } from 'rxjs/operators';
   providedIn: 'root',
 })
 export class SessionService {
-  private _currentSession = new ReplaySubject<string>();
+  private _session: string;
 
-  public get currentSession(): Observable<string> {
-    return this._currentSession.pipe(take(1));
+  public get currentSession(): string {
+    return this._session;
   }
 
   public setSession(session: string): void {
-    this._currentSession.next(session);
+    this._session = session;
   }
 }

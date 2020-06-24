@@ -29,7 +29,7 @@ describe('MotivesComponent', () => {
 
     filtersServiceMock = {
       filters: { call_motive_a: { testA: testFilterA }, call_motive_b: { testB: testFilterB } },
-      refreshFilters: () => {},
+      updateFilters: () => {},
     } as any;
 
     chartServiceMock = {
@@ -111,8 +111,8 @@ describe('MotivesComponent', () => {
       expect(testFilterA.selected).toBeTrue();
     });
 
-    it('should call refreshFilters() on FilterService', () => {
-      const spy = spyOn(filtersServiceMock, 'refreshFilters');
+    it('should call updateFilters() on FilterService', () => {
+      const spy = spyOn(filtersServiceMock, 'updateFilters');
       component.selectA('testA');
 
       expect(spy).toHaveBeenCalled();
@@ -126,8 +126,8 @@ describe('MotivesComponent', () => {
       expect(testFilterB.selected).toBeTrue();
     });
 
-    it('should call refreshFilters() on FilterService', () => {
-      const spy = spyOn(filtersServiceMock, 'refreshFilters');
+    it('should call updateFilters() on FilterService', () => {
+      const spy = spyOn(filtersServiceMock, 'updateFilters');
       component.selectB('testB');
 
       expect(spy).toHaveBeenCalled();

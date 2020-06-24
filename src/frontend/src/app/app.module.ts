@@ -83,25 +83,15 @@ import { TranscriptQueriesFilterComponent } from './components/filters/transcrip
 import { CallRecordingIdFilterComponent } from './components/filters/call-recording-id-filter/call-recording-id-filter.component';
 import { AnychartComponent } from './charts/anychart/anychart.component';
 import { AppConfigService } from './services/app-config.service';
-import { AuthService } from './services/auth.service';
-import { OAuthModule } from 'angular-oauth2-oidc';
 import { PromisableButtonComponent } from './components/promisable-button/promisable-button.component';
 import { BookmarksComponent } from './components/bookmarks/bookmarks.component';
 
-import {
-  MatBottomSheetModule,
-  MAT_BOTTOM_SHEET_DEFAULT_OPTIONS,
-} from '@angular/material/bottom-sheet';
+import { MatBottomSheetModule } from '@angular/material/bottom-sheet';
+import { LoginComponent } from './layout/login/login.component';
 
 const appInitializerFn = (appConfig: AppConfigService) => {
   return () => {
     return appConfig.loadAppConfig();
-  };
-};
-
-const authFn = (auth: AuthService) => {
-  return () => {
-    return auth.startup();
   };
 };
 
@@ -169,6 +159,7 @@ const authFn = (auth: AuthService) => {
     AnychartComponent,
     PromisableButtonComponent,
     BookmarksComponent,
+    LoginComponent,
   ],
   imports: [
     BrowserModule,
@@ -186,11 +177,6 @@ const authFn = (auth: AuthService) => {
     FontAwesomeModule,
     IconsModule,
     MatBottomSheetModule,
-    OAuthModule.forRoot({
-      resourceServer: {
-        sendAccessToken: true,
-      },
-    }),
   ],
   providers: [
     {

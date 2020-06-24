@@ -8,7 +8,7 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { FilterComponent } from './layout/filters/filter/filter.component';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { SummaryComponent } from './layout/summary/summary.component';
-import { OAuthModule, OAuthService } from 'angular-oauth2-oidc';
+import { MatBottomSheetModule } from '@angular/material/bottom-sheet';
 
 describe('AppComponent', () => {
   beforeEach(async(() => {
@@ -20,16 +20,12 @@ describe('AppComponent', () => {
         TabViewComponent,
         SummaryComponent,
       ],
-      providers: [FormBuilder, OAuthService],
+      providers: [FormBuilder],
       imports: [
         RouterTestingModule,
         FontAwesomeModule,
         HttpClientTestingModule,
-        OAuthModule.forRoot({
-          resourceServer: {
-            sendAccessToken: true,
-          },
-        }),
+        MatBottomSheetModule,
       ],
     }).compileComponents();
   }));
