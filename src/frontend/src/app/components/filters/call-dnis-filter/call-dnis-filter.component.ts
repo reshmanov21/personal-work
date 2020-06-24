@@ -7,7 +7,7 @@ import { FiltersService } from 'src/app/services/filters.service';
     <app-list-filter
       heading="Call DNIS"
       [list]="filtersService.callDnis"
-      (listChanged)="filtersService.refreshFilters()"
+      (listChanged)="filtersService.updateFilters()"
     ></app-list-filter>
   `,
   styles: [],

@@ -8,7 +8,7 @@ import { FiltersService } from 'src/app/services/filters.service';
       heading="Transfers"
       [(from)]="filtersService.transferCountFrom"
       [(to)]="filtersService.transferCountTo"
-      (valueChanged)="filtersService.refreshFilters()"
+      (valueChanged)="filtersService.updateFilters()"
     ></app-range-filter>
   `,
   styles: [],

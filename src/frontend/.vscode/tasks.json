@@ -1,18 +1,40 @@
 {
-    // See https://go.microsoft.com/fwlink/?LinkId=733558 
-    // for the documentation about the tasks.json format
-    "version": "2.0.0",
-    "tasks": [
-        {
-            "type": "npm",
-            "script": "build",
-            "problemMatcher": [
-                "$tsc"
-            ],
-            "group": {
-                "kind": "build",
-                "isDefault": true
-            }
-        }
-    ]
+  // See https://go.microsoft.com/fwlink/?LinkId=733558
+  // for the documentation about the tasks.json format
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "type": "npm",
+      "script": "build",
+      "problemMatcher": [
+        "$tsc"
+      ],
+      "group": {
+        "kind": "build",
+        "isDefault": true
+      }
+    },
+    {
+      "label": "build-prod",
+      "type": "npm",
+      "script": "build:prod",
+      "problemMatcher": [
+        "$tsc"
+      ],
+      "group": "build"
+    },
+    {
+      "label": "deploy",
+      "type": "shell",
+      "command": "rsync",
+      "args": [
+        "-azvP",
+        "--delete",
+        "dist/project-renaissance/*",
+        "webtest:/opt/crx-renaissance-test"
+      ],
+      "dependsOn": "build-prod",
+      "problemMatcher": []
+    }
+  ]
 }

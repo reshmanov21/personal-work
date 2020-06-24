@@ -8,7 +8,7 @@ import { FiltersService } from 'src/app/services/filters.service';
       heading="Sentiment"
       [(from)]="filtersService.sentimentFrom"
       [(to)]="filtersService.sentimentTo"
-      (valueChanged)="filtersService.refreshFilters()"
+      (valueChanged)="filtersService.updateFilters()"
     ></app-range-filter>
   `,
   styles: [],

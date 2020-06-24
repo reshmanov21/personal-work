@@ -32,7 +32,7 @@ import { faCheck, faSlidersH, faCircle } from '@fortawesome/free-solid-svg-icons
               [class.text-blue-500]="filtersService.rccRequired"
               (click)="
                 filtersService.rccRequired = !filtersService.rccRequired;
-                filtersService.refreshFilters()
+                filtersService.updateFilters()
               "
             >
               <fa-icon
@@ -58,7 +58,7 @@ import { faCheck, faSlidersH, faCircle } from '@fortawesome/free-solid-svg-icons
               [class.text-blue-500]="filtersService.rccPresent"
               (click)="
                 filtersService.rccPresent = !filtersService.rccPresent;
-                filtersService.refreshFilters()
+                filtersService.updateFilters()
               "
             >
               <fa-icon
@@ -87,7 +87,7 @@ import { faCheck, faSlidersH, faCircle } from '@fortawesome/free-solid-svg-icons
               [class.text-blue-500]="filtersService.rccHit"
               (click)="
                 filtersService.rccHit = filtersService.rccHit !== true ? true : undefined;
-                filtersService.refreshFilters()
+                filtersService.updateFilters()
               "
             >
               <fa-icon
@@ -113,7 +113,7 @@ import { faCheck, faSlidersH, faCircle } from '@fortawesome/free-solid-svg-icons
               [class.text-blue-500]="filtersService.rccHit === false"
               (click)="
                 filtersService.rccHit = filtersService.rccHit !== false ? false : undefined;
-                filtersService.refreshFilters()
+                filtersService.updateFilters()
               "
             >
               <fa-icon

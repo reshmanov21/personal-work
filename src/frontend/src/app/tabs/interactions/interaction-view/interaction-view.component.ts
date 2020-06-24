@@ -251,34 +251,34 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
                 }),
                 switchMap((interaction) => {
                   if (!!interaction.data) {
-                    return forkJoin([
-                      this.media
-                        .getMediaUrl(interaction.data.call_recording_id)
-                        .pipe(tap((result) => (this._audioUrl = result.url))),
-                      this.media.getTranscript(interaction.data.call_recording_id).pipe(
-                        tap((result) => {
-                          this.transcript = result.paragraphs;
+                    return this.media.getMediaUrls(interaction.data.call_recording_id).pipe(
+                      tap((urls) => (this._audioUrl = urls.audioUrl)),
+                      switchMap((urls) =>
+                        this.media.getTranscript(urls.transcriptUrl).pipe(
+                          tap((result) => {
+                            this.transcript = result.paragraphs;
 
-                          const mappedSentiment = this.interaction.sentiment.map((s) => {
-                            return [
-                              result.paragraphs[s[0]]?.start || result.transcript.length / 1000,
-                              s[1],
-                            ];
-                          });
+                            const mappedSentiment = this.interaction.sentiment.map((s) => {
+                              return [
+                                result.paragraphs[s[0]]?.start || result.transcript.length / 1000,
+                                s[1],
+                              ];
+                            });
 
-                          this.sentimentChart
-                            .line(mappedSentiment)
-                            .normal()
-                            .stroke('2 #9ae6b4')
-                            .negativeStroke('2 #feb2b2');
+                            this.sentimentChart
+                              .line(mappedSentiment)
+                              .normal()
+                              .stroke('2 #9ae6b4')
+                              .negativeStroke('2 #feb2b2');
 
-                          this.sentimentChart.xScale(anychart.scales.linear());
-                          (this.sentimentChart.xScale() as anychart.scales.Linear)
-                            .minimum(0)
-                            .maximum(result.transcript.length / 1000);
-                        })
-                      ),
-                    ]);
+                            this.sentimentChart.xScale(anychart.scales.linear());
+                            (this.sentimentChart.xScale() as anychart.scales.Linear)
+                              .minimum(0)
+                              .maximum(result.transcript.length / 1000);
+                          })
+                        )
+                      )
+                    );
                   } else {
                     return of({ loading: true });
                   }

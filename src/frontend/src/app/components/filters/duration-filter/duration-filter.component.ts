@@ -8,7 +8,7 @@ import { FiltersService } from 'src/app/services/filters.service';
     timescale="seconds"
     [(from)]="filtersService.durationFrom"
     [(to)]="filtersService.durationTo"
-    (valueChanged)="filtersService.refreshFilters()"
+    (valueChanged)="filtersService.updateFilters()"
   ></app-range-filter>`,
   styles: [],
 })
