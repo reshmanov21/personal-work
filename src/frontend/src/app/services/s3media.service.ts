@@ -21,7 +21,7 @@ export class S3mediaService {
   public getMediaUrls(
     callRecordingId: string
   ): Observable<{ audioUrl: string; transcriptUrl: string }> {
-    return this.http.get<{ audioUrl: string; transcriptUrl: string }>('api/media/urls', {
+    return this.http.get<{ audioUrl: string; transcriptUrl: string }>('media/urls', {
       params: { callRecordingId },
     });
   }
