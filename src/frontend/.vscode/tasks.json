@@ -24,6 +24,19 @@
       "group": "build"
     },
     {
+      "label": "deploy-vol",
+      "type": "shell",
+      "command": "rsync",
+      "args": [
+        "-azvP",
+        "--delete",
+        "dist/project-renaissance/*",
+        "webvol:/opt/crx-renother-vol"
+      ],
+      "dependsOn": "build-prod",
+      "problemMatcher": []
+    },
+    {
       "label": "deploy",
       "type": "shell",
       "command": "rsync",

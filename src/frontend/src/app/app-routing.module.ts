@@ -6,21 +6,17 @@ import { BusinessIntelligenceComponent } from './tabs/business-intelligence/busi
 import { FrequentContactsComponent } from './tabs/frequent-contacts/frequent-contacts.component';
 import { TimelinesComponent } from './tabs/timelines/timelines.component';
 import { InteractionViewComponent } from './tabs/interactions/interaction-view/interaction-view.component';
-import { AuthGuard } from './guards/auth.guard';
-import { LoginComponent } from './layout/login/login.component';
 
 const routes: Routes = [
-  { path: 'interactions', component: InteractionsComponent, canActivate: [AuthGuard] },
-  { path: 'interactions/:id', component: InteractionViewComponent, canActivate: [AuthGuard] },
-  { path: 'timelines', component: TimelinesComponent, canActivate: [AuthGuard] },
+  { path: 'interactions', component: InteractionsComponent },
+  { path: 'interactions/:id', component: InteractionViewComponent },
+  { path: 'timelines', component: TimelinesComponent },
   {
     path: 'business-intelligence',
     component: BusinessIntelligenceComponent,
-    canActivate: [AuthGuard],
   },
-  { path: 'frequent-contacts', component: FrequentContactsComponent, canActivate: [AuthGuard] },
-  { path: 'login', component: LoginComponent },
-  { path: '**', component: DashboardComponent, canActivate: [AuthGuard] },
+  { path: 'frequent-contacts', component: FrequentContactsComponent },
+  { path: '**', component: DashboardComponent },
 ];
 
 @NgModule({

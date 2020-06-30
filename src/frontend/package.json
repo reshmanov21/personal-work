@@ -29,6 +29,7 @@
     "@fortawesome/free-regular-svg-icons": "^5.13.0",
     "@fortawesome/free-solid-svg-icons": "^5.13.0",
     "angular-feather": "^6.0.8",
+    "angular-oauth2-oidc": "^9.2.2",
     "anychart": "^8.7.1",
     "d3": "^5.16.0",
     "flatpickr": "^4.6.3",

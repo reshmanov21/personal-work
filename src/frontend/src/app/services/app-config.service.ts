@@ -1,6 +1,9 @@
 import { Injectable } from '@angular/core';
 
 export interface AppConfig {
+  iam_endpoint: string;
+  client_id: string;
+  require_https: boolean;
   api_endpoint: string;
 }
 

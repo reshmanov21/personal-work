@@ -1,49 +1,75 @@
 import { Injectable } from '@angular/core';
 import { AppConfigService } from './app-config.service';
-import { HttpClient } from '@angular/common/http';
-import { Observable } from 'rxjs';
-import { tap } from 'rxjs/operators';
-import { Router, ActivatedRoute } from '@angular/router';
+import { OAuthService, AuthConfig } from 'angular-oauth2-oidc';
 
 @Injectable({
   providedIn: 'root',
 })
 export class AuthService {
-  public get accessToken(): string {
-    return localStorage.getItem('access_token');
+  constructor(private config: AppConfigService, private oauthService: OAuthService) {}
+
+  public startup() {
+    return new Promise((res, rej) => {
+      let issuerUrl = '';
+
+      if (this.config.config.iam_endpoint.startsWith('http')) {
+        issuerUrl = this.config.config.iam_endpoint;
+      } else {
+        issuerUrl = window.location.origin + this.config.config.iam_endpoint;
+      }
+
+      const authCodeFlowConfig: AuthConfig = {
+        // Url of the Identity Provider
+        issuer: issuerUrl,
+
+        // URL of the SPA to redirect the user to after login
+        redirectUri: window.location.origin + '/',
+
+        requireHttps: this.config.config.require_https,
+
+        // The SPA's id. The SPA is registerd with this id at the auth-server
+        // clientId: 'server.code',
+        clientId: this.config.config.client_id,
+
+        // Just needed if your auth server demands a secret. In general, this
+        // is a sign that the auth server is not configured with SPAs in mind
+        // and it might not enforce further best practices vital for security
+        // such applications.
+        // dummyClientSecret: 'secret',
+        responseType: 'code',
+
+        // set the scope for the permissions the client should request
+        // The first four are defined by OIDC.
+        // Important: Request offline_access to get a refresh token
+        // The api scope is a usecase specific one
+        scope: '',
+
+        showDebugInformation: true,
+
+        silentRefreshTimeout: 0.9,
+
+        // Not recommented:
+        // disablePKCI: true,
+      };
+
+      this.oauthService.configure(authCodeFlowConfig);
+
+      return this.oauthService.loadDiscoveryDocumentAndLogin().then((success) => {
+        if (!success) {
+          rej();
+        }
+
+        this.oauthService.setupAutomaticSilentRefresh();
+        res(success);
+      });
+    });
   }
 
-  constructor(
-    private http: HttpClient,
-    private config: AppConfigService,
-    private router: Router,
-    private route: ActivatedRoute
-  ) {}
-
-  public async login(username: string, password: string): Promise<void> {
-    if (this.hasValidAccessToken()) {
-      return;
-    }
-
-    const token = await this.http
-      .post<{ access_token: string }>('local_keycloak_login', undefined, {
-        headers: {
-          Authorization: 'Basic ' + btoa(`${username}:${password}`),
-        },
-      })
-      .toPromise();
-
-    console.log('token got', token, 'access_token', token.access_token);
-
-    localStorage.setItem('access_token', token.access_token.toString());
+  public login(): void {
+    this.oauthService.initLoginFlow();
   }
 
   public signout(): void {
-    localStorage.removeItem('access_token');
-    this.router.navigate(['/login']);
-  }
-
-  public hasValidAccessToken(): boolean {
-    return !!localStorage.getItem('access_token');
+    this.oauthService.logOut();
   }
 }

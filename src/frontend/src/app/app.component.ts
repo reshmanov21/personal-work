@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, AfterViewInit } from '@angular/core';
 import { faBars, faTimes } from '@fortawesome/free-solid-svg-icons';
 import { AuthService } from 'src/app/services/auth.service';
 import { MatBottomSheet } from '@angular/material/bottom-sheet';
@@ -7,7 +7,7 @@ import { BookmarksComponent } from 'src/app/components/bookmarks/bookmarks.compo
 @Component({
   selector: 'app-root',
   template: `
-    <div *ngIf="authenticated" class="wrapper" [class.open]="menuOpen">
+    <div *ngIf="loggedIn" class="wrapper" [class.open]="menuOpen">
       <app-filters class="filters z-10 fixed md:sticky h-screen md:h-10 bg-white"></app-filters>
       <div
         class="menu-btn sticky top-0 flex items-center justify-center md:hidden h-10 w-10 md:mr-2 bg-gray-800"
@@ -40,25 +40,23 @@ import { BookmarksComponent } from 'src/app/components/bookmarks/bookmarks.compo
         <router-outlet></router-outlet>
       </main>
     </div>
-    <div *ngIf="!authenticated">
-      <router-outlet></router-outlet>
-    </div>
   `,
   styleUrls: ['./app.component.scss'],
 })
-export class AppComponent {
+export class AppComponent implements AfterViewInit {
   faBars = faBars;
   faTimes = faTimes;
 
   public loggedIn = false;
-
   public menuOpen = false;
 
-  public get authenticated(): boolean {
-    return this.auth.hasValidAccessToken();
-  }
-
   constructor(private auth: AuthService, private _bottomSheet: MatBottomSheet) {}
+
+  ngAfterViewInit(): void {
+    this.auth.startup().then(() => {
+      this.loggedIn = true;
+    });
+  }
 
   public openBookmarks(): void {
     this._bottomSheet.open(BookmarksComponent);

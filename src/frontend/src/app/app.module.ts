@@ -87,7 +87,7 @@ import { PromisableButtonComponent } from './components/promisable-button/promis
 import { BookmarksComponent } from './components/bookmarks/bookmarks.component';
 
 import { MatBottomSheetModule } from '@angular/material/bottom-sheet';
-import { LoginComponent } from './layout/login/login.component';
+import { OAuthModule } from 'angular-oauth2-oidc';
 
 const appInitializerFn = (appConfig: AppConfigService) => {
   return () => {
@@ -159,7 +159,6 @@ const appInitializerFn = (appConfig: AppConfigService) => {
     AnychartComponent,
     PromisableButtonComponent,
     BookmarksComponent,
-    LoginComponent,
   ],
   imports: [
     BrowserModule,
@@ -177,6 +176,11 @@ const appInitializerFn = (appConfig: AppConfigService) => {
     FontAwesomeModule,
     IconsModule,
     MatBottomSheetModule,
+    OAuthModule.forRoot({
+      resourceServer: {
+        sendAccessToken: true,
+      },
+    }),
   ],
   providers: [
     {

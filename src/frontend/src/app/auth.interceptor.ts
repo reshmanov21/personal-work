@@ -18,20 +18,14 @@ export class AuthInterceptor implements HttpInterceptor {
       return next.handle(request);
     }
 
-    let setHeaders: { [param: string]: string };
     let setParams: { [param: string]: string };
 
     if (this.sessionService.currentSession) {
       setParams = { sessionId: this.sessionService.currentSession };
     }
 
-    if (!request.headers.has('Authorization') && this.auth.accessToken) {
-      setHeaders = { Authorization: 'Bearer ' + this.auth.accessToken };
-    }
-
     return next.handle(
       request.clone({
-        setHeaders,
         setParams,
       })
     );
