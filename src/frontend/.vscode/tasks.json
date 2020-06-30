@@ -33,6 +33,19 @@
         "dist/project-renaissance/*",
         "webtest:/opt/crx-renaissance-test"
       ],
+      // "dependsOn": "build-prod",
+      "problemMatcher": []
+    },
+    {
+      "label": "deploy-dev",
+      "type": "shell",
+      "command": "rsync",
+      "args": [
+        "-azvP",
+        "--delete",
+        "dist/project-renaissance/*",
+        "webdev:/opt/crx-renaissance-dev"
+      ],
       "dependsOn": "build-prod",
       "problemMatcher": []
     }

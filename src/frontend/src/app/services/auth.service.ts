@@ -26,15 +26,16 @@ export class AuthService {
     }
 
     const token = await this.http
-      .post('local_keycloak_login', undefined, {
+      .post<{ access_token: string }>('local_keycloak_login', undefined, {
         headers: {
           Authorization: 'Basic ' + btoa(`${username}:${password}`),
         },
-        responseType: 'text',
       })
       .toPromise();
 
-    localStorage.setItem('access_token', token.toString());
+    console.log('token got', token, 'access_token', token.access_token);
+
+    localStorage.setItem('access_token', token.access_token.toString());
   }
 
   public signout(): void {
