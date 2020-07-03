@@ -6,6 +6,10 @@ import { OAuthService, AuthConfig } from 'angular-oauth2-oidc';
   providedIn: 'root',
 })
 export class AuthService {
+  public get accessToken(): string {
+    return this.oauthService.getAccessToken();
+  }
+
   constructor(private config: AppConfigService, private oauthService: OAuthService) {}
 
   public startup() {

@@ -176,11 +176,7 @@ const appInitializerFn = (appConfig: AppConfigService) => {
     FontAwesomeModule,
     IconsModule,
     MatBottomSheetModule,
-    OAuthModule.forRoot({
-      resourceServer: {
-        sendAccessToken: true,
-      },
-    }),
+    OAuthModule.forRoot(),
   ],
   providers: [
     {

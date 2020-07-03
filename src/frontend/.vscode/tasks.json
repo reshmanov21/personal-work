@@ -30,6 +30,8 @@
       "args": [
         "-azvP",
         "--delete",
+        "--exclude",
+        "appsettings.json",
         "dist/project-renaissance/*",
         "webvol:/opt/crx-renother-vol"
       ],
@@ -43,6 +45,8 @@
       "args": [
         "-azvP",
         "--delete",
+        "--exclude",
+        "appsettings.json",
         "dist/project-renaissance/*",
         "webtest:/opt/crx-renother-test"
       ],
@@ -56,6 +60,8 @@
       "args": [
         "-azvP",
         "--delete",
+        "--exclude",
+        "appsettings.json",
         "dist/project-renaissance/*",
         "webdev:/opt/crx-renother-dev"
       ],
