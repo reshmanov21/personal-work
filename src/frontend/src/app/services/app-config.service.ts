@@ -1,4 +1,4 @@
-import { Injectable } from '@angular/core';
+import { Injectable, isDevMode } from '@angular/core';
 
 export interface AppConfig {
   iam_endpoint: string;
@@ -19,12 +19,14 @@ export class AppConfigService {
 
   public loadAppConfig() {
     return new Promise((res, _) => {
-      fetch('/appsettings.json', { method: 'GET' }).then((data) => {
-        data.json().then((json) => {
-          this.appConfig = json as AppConfig;
-          res(json);
-        });
-      });
+      fetch(`/appsettings${isDevMode() ? '.development' : ''}.json`, { method: 'GET' }).then(
+        (data) => {
+          data.json().then((json) => {
+            this.appConfig = json as AppConfig;
+            res(json);
+          });
+        }
+      );
     });
   }
 }

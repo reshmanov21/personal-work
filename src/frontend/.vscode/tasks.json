@@ -37,16 +37,16 @@
       "problemMatcher": []
     },
     {
-      "label": "deploy",
+      "label": "deploy-test",
       "type": "shell",
       "command": "rsync",
       "args": [
         "-azvP",
         "--delete",
         "dist/project-renaissance/*",
-        "webtest:/opt/crx-renaissance-test"
+        "webtest:/opt/crx-renother-test"
       ],
-      // "dependsOn": "build-prod",
+      "dependsOn": "build-prod",
       "problemMatcher": []
     },
     {
@@ -57,7 +57,7 @@
         "-azvP",
         "--delete",
         "dist/project-renaissance/*",
-        "webdev:/opt/crx-renaissance-dev"
+        "webdev:/opt/crx-renother-dev"
       ],
       "dependsOn": "build-prod",
       "problemMatcher": []
