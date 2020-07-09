@@ -35,7 +35,7 @@ import { ChartService, emptyUserFilters } from 'src/app/services/chart.service';
 import { loadingMap, loadingTap } from 'src/app/map-with-loading';
 import { S3mediaService } from 'src/app/services/s3media.service';
 
-import { FiltersService } from 'src/app/services/filters.service';
+import { FiltersService, FilterNameValue } from 'src/app/services/filters.service';
 import {
   InteractionFormatted,
   InteractionUnformatted,
@@ -447,30 +447,30 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
     this.audioElement.nativeElement.currentTime = 0;
   }
 
-  public selectMotiveA(motive: MotiveFormatted) {
+  public selectMotiveA(motive: MotiveFormatted): void {
     // TODO: Select offer
   }
 
-  public selectMotiveB(motive: MotiveFormatted) {
+  public selectMotiveB(motive: MotiveFormatted): void {
     // TODO: Select offer
   }
 
-  public selectRcc(rcc: RccFormatted) {
+  public selectRcc(rcc: RccFormatted): void {
     this.filtersService.rccs.find((x) => x.key === rcc.rcc_name).selected = true;
     this.filtersService.updateFilters();
   }
 
-  public selectOffer(offer: OfferFormatted) {
+  public selectOffer(offer: OfferFormatted): void {
     // TODO: Select offer
   }
 
-  public selectTurn(turn?: number) {
+  public selectTurn(turn?: number): void {
     if (turn > 0) {
       this.setTime(this.transcript[turn - 1].start);
     }
   }
 
-  private emptyFiltersForId(id: string) {
+  private emptyFiltersForId(id: string): FilterNameValue[] {
     const emptyConfig = emptyUserFilters;
     emptyConfig.find((x) => x.filter_name === 'call_recording_id').filter_value = id;
 

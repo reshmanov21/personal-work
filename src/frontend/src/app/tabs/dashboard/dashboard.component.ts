@@ -172,7 +172,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
     return { Name: (data: string, _: RccNamed) => this.selectRcc(data) };
   }
 
-  public selectRcc(rcc: string) {
+  public selectRcc(rcc: string): void {
     this.filtersService.filters.rcc_name[rcc].selected = true;
     this.filtersService.updateFilters();
   }

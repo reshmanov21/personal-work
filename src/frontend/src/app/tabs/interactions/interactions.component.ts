@@ -160,7 +160,7 @@ export class InteractionsComponent implements OnInit, OnDestroy {
       .xAxis()
       .labels()
       // tslint:disable-next-line: space-before-function-paren
-      .format(function () {
+      .format(function (): string {
         return anychart.format.dateTime(this.tickValue, 'yyyy');
       })
       .fontColor('#000000')
@@ -171,7 +171,7 @@ export class InteractionsComponent implements OnInit, OnDestroy {
       .xAxis()
       .minorLabels()
       // tslint:disable-next-line: space-before-function-paren
-      .format(function () {
+      .format(function (): string {
         return anychart.format.dateTime(this.tickValue, 'MMM, d');
       })
       .fontColor('#000000')
@@ -337,7 +337,7 @@ export class InteractionsComponent implements OnInit, OnDestroy {
     return rows.replace('-', ' <span class="text-gray-500">to</span> ');
   }
 
-  public setColumnState(column: string, state: boolean) {
+  public setColumnState(column: string, state: boolean): void {
     this.columnStates[column].loading = true;
 
     if (state) {
@@ -350,7 +350,7 @@ export class InteractionsComponent implements OnInit, OnDestroy {
     this.updateColumns();
   }
 
-  public columnOrderChanges(event: CdkDragDrop<ColumnState[]>) {
+  public columnOrderChanges(event: CdkDragDrop<ColumnState[]>): void {
     this.columnOrder.forEach((column) => {
       this.columnStates[column].loading = true;
     });
@@ -360,12 +360,12 @@ export class InteractionsComponent implements OnInit, OnDestroy {
     this.updateColumns();
   }
 
-  public resetColumns() {
+  public resetColumns(): void {
     this.columnOrder = this.defaultColumns;
     this.updateColumns();
   }
 
-  private updateColumns() {
+  private updateColumns(): void {
     if (this.columnOrder.length === 0) {
       return;
     }

@@ -59,7 +59,7 @@ export class BookmarksComponent implements OnInit {
     this.bookmarks$ = this.chartService.getBookmarks();
   }
 
-  public save() {
+  public save(): void {
     // tslint:disable-next-line: angular-rxjs-takeuntil-before-subscribe
     this.chartService.setBookmark(this.bookmarkName).subscribe();
   }

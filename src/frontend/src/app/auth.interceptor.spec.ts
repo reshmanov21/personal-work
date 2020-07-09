@@ -1,7 +1,7 @@
 import { TestBed, fakeAsync, tick } from '@angular/core/testing';
 import { AuthInterceptor } from './auth.interceptor';
 import { SessionService } from './services/session.service';
-import { of } from 'rxjs';
+import { of, Observable } from 'rxjs';
 
 describe('AuthInterceptor', () => {
   let interceptor: AuthInterceptor;
@@ -18,7 +18,7 @@ describe('AuthInterceptor', () => {
 
   beforeEach(() => {
     sessionServiceMock = {
-      get currentSession() {
+      get currentSession(): Observable<string> {
         return of('test123');
       },
     } as any;

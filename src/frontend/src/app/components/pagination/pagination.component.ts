@@ -228,11 +228,11 @@ export class PaginationComponent implements OnInit {
     }
   }
 
-  private get isMobile() {
+  private get isMobile(): boolean {
     return window.innerWidth < 600;
   }
 
-  get getProgress() {
+  public get getProgress(): number {
     let percent = 0;
 
     percent = (this.value * 100) / this.lengthNumber;

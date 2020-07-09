@@ -500,30 +500,30 @@ export class BiAdvancedViewComponent implements OnInit, OnDestroy {
     this.destroy$.complete();
   }
 
-  public calcCharts() {
+  public calcCharts(): void {
     console.log('emmitting');
 
     this.calcQueue.emit();
   }
 
-  public downloadChart() {
+  public downloadChart(): void {
     if (this.chart) {
       this.chart.saveAsPng();
     }
   }
 
-  public draw() {
+  public draw(): void {
     if (this.chart) {
       this.chart.draw();
     }
   }
 
-  public starInHistory() {
+  public starInHistory(): void {
     this.history.unshift({ when: new Date().toISOString(), value: this.form.value, star: true });
     localStorage.setItem('bi_values', JSON.stringify(this.history));
   }
 
-  public setHisoryFromText() {
+  public setHisoryFromText(): void {
     this.importError = '';
 
     if (!this.pastetext) {
@@ -548,7 +548,7 @@ export class BiAdvancedViewComponent implements OnInit, OnDestroy {
     }
   }
 
-  public run() {
+  public run(): void {
     const values = this.form.value;
     const latest = { when: new Date().toISOString(), value: values, star: false };
 
@@ -574,11 +574,11 @@ export class BiAdvancedViewComponent implements OnInit, OnDestroy {
     });
   }
 
-  public loadChart(chartName: string) {
+  public loadChart(chartName: string): void {
     this.chartConfigLoadUpdates$.next(chartName);
   }
 
-  public setFromHistory(history: BiHistory) {
+  public setFromHistory(history: BiHistory): void {
     const value = history.value;
 
     this.form.get('page').setValue(value.page);
@@ -616,12 +616,12 @@ export class BiAdvancedViewComponent implements OnInit, OnDestroy {
     });
   }
 
-  public clearHistory() {
+  public clearHistory(): void {
     this.history = [];
     localStorage.removeItem('bi_values');
   }
 
-  public removeHistoryItem(item: BiHistory) {
+  public removeHistoryItem(item: BiHistory): void {
     const index = this.history.indexOf(item);
 
     if (index > -1) {
@@ -630,51 +630,51 @@ export class BiAdvancedViewComponent implements OnInit, OnDestroy {
     }
   }
 
-  addDimension() {
+  public addDimension(): void {
     this.dimensions.push(new FormControl(''));
   }
 
-  removeDimension(index: number) {
+  public removeDimension(index: number): void {
     this.dimensions.removeAt(index);
   }
 
-  addAttribute() {
+  public addAttribute(): void {
     this.attributes.push(new FormControl(''));
   }
 
-  removeAttribute(index: number) {
+  public removeAttribute(index: number): void {
     this.attributes.removeAt(index);
   }
 
-  addFunction() {
+  public addFunction(): void {
     this.functions.push(new FormControl(''));
   }
 
-  removeFunction(index: number) {
+  public removeFunction(index: number): void {
     this.functions.removeAt(index);
   }
 
-  addSortOrder() {
+  public addSortOrder(): void {
     this.sortOrders.push(new FormControl(''));
   }
 
-  removeSortOrder(index: number) {
+  public removeSortOrder(index: number): void {
     this.sortOrders.removeAt(index);
   }
 
-  addClearFilter() {
+  public addClearFilter(): void {
     this.clearFilters.push(new FormControl(''));
   }
 
-  removeClearFilter(index: number) {
+  public removeClearFilter(index: number): void {
     this.clearFilters.removeAt(index);
   }
 
-  addSubstituteFilters() {
+  public addSubstituteFilters(): void {
     this.substituteFilters.push(new FormControl(''));
   }
 
-  removeSubstituteFilters(index: number) {
+  public removeSubstituteFilters(index: number): void {
     this.substituteFilters.removeAt(index);
   }
 }

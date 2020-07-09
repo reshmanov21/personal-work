@@ -1,7 +1,10 @@
 import { DataPoint } from './data-point';
 import { AxisDomain } from 'd3';
 
-export function movingAverage(d: DataPoint<AxisDomain>[], numberOfDataPoints: number) {
+export function movingAverage(
+  d: DataPoint<AxisDomain>[],
+  numberOfDataPoints: number
+): { x: AxisDomain; value: number }[] {
   return d.map((row: DataPoint<AxisDomain>, index: number, array: DataPoint<AxisDomain>[]) => {
     const start = Math.max(0, index - numberOfDataPoints);
     const end = index;

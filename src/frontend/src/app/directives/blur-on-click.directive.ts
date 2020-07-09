@@ -2,13 +2,13 @@ import { Directive, ElementRef, Renderer2, HostListener } from '@angular/core';
 
 @Directive({
   // tslint:disable-next-line: directive-selector
-  selector: '[blur]'
+  selector: '[blur]',
 })
 export class BlurOnClickDirective {
   constructor(private elem: ElementRef<HTMLElement>) {}
 
   @HostListener('click')
-  clickEvent() {
+  clickEvent(): void {
     this.elem.nativeElement.blur();
   }
 }

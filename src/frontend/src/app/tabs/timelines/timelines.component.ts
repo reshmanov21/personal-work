@@ -228,7 +228,7 @@ export class TimelinesComponent implements OnInit, OnDestroy {
   private setCommonChartVariables(
     chart: anychart.charts.Cartesian,
     clickCallback?: (item: any) => void
-  ) {
+  ): void {
     chart.background('transparent');
 
     chart.crosshair().enabled(true).yLabel(false).yStroke(null);

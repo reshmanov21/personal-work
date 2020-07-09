@@ -42,7 +42,7 @@ export class PromisableButtonComponent implements OnInit {
 
   ngOnInit(): void {}
 
-  public run() {
+  public run(): void {
     this.loading = true;
 
     this.promise()

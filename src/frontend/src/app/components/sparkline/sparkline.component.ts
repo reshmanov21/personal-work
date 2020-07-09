@@ -23,7 +23,7 @@ export class SparklineComponent implements OnInit {
 
   constructor(private viewContainerRef: ViewContainerRef) {}
 
-  ngOnInit() {
+  ngOnInit(): void {
     this.chart = anychart.line().padding(0, 0, 0, 0).xAxis(false).yAxis(false).tooltip(false);
     this.chart.line(this.dataSet).normal().stroke('2 #9ae6b4').negativeStroke('2 #feb2b2');
     this.chart.container(this.viewContainerRef.element.nativeElement).draw();

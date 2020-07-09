@@ -67,7 +67,7 @@ export class DropdownComponent implements OnDestroy {
   private ref: OverlayRef;
   private _sub: Subscription;
 
-  public open(didStopPropagation = false) {
+  public open(didStopPropagation = false): void {
     if (!this.ref) {
       // if the object is closed via scrolling then this sub will still be active
       // we need to unsub otherwise it will close!
@@ -139,7 +139,7 @@ export class DropdownComponent implements OnDestroy {
     this.close();
   }
 
-  public close() {
+  public close(): void {
     this._sub?.unsubscribe();
     this.ref?.dispose();
     this.ref = undefined;

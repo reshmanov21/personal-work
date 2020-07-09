@@ -524,7 +524,7 @@ describe('FiltersService', () => {
       describe('http post details', () => {
         let postSpy: jasmine.Spy;
 
-        function shouldContain(filterName: string, filterValues: any[]) {
+        function shouldContain(filterName: string, filterValues: any[]): void {
           const filters = postSpy.calls
             .allArgs()[0][1]
             .user_filters.filter((x: any) => x.filter_name === filterName);
@@ -536,7 +536,7 @@ describe('FiltersService', () => {
           );
         }
 
-        function updateFilters() {
+        function updateFilters(): void {
           service.updateFilters();
           tick(100);
         }

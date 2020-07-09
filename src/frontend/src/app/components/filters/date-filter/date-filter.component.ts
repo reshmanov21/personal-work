@@ -256,7 +256,7 @@ export class DateFilterComponent implements OnDestroy {
     }
   }
 
-  public openPicker($event: FocusEvent | MouseEvent, el: HTMLElement) {
+  public openPicker($event: FocusEvent | MouseEvent, el: HTMLElement): void {
     this._picker.open($event, el);
   }
 
@@ -299,22 +299,22 @@ export class DateFilterComponent implements OnDestroy {
     this.dates.setValue({ from: this.format(dates.from), to: this.format(dates.to) });
   }
 
-  private updateDisplay(dates: { from: string; to: string }) {
+  private updateDisplay(dates: { from: string; to: string }): void {
     this.dateDisplay = [
       `<span class="text-xs text-indigo-500 rounded-sm">from</span> ${dates.from}`,
       `<span class="text-xs text-indigo-500 rounded-sm">to</span> ${dates.to}`,
     ];
   }
 
-  private format(date: Date) {
+  private format(date: Date): string {
     return format(date, 'P', { locale: this.dateFnsConfig.locale() });
   }
 
-  private parse(date: string) {
+  private parse(date: string): Date {
     return parse(date, 'P', new Date(), { locale: this.dateFnsConfig.locale() });
   }
 
-  private litePickerFormat() {
+  private litePickerFormat(): string {
     return this.dateFnsConfig
       .locale()
       .formatLong.date({ width: 'short' })

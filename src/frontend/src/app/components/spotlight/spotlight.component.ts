@@ -18,7 +18,7 @@ import { wordSearchTypes, searchPersonTypes } from 'src/app/models/word-search-t
 import { Subject } from 'rxjs';
 import { map, debounceTime, tap, filter, takeUntil } from 'rxjs/operators';
 
-import * as Fuse from 'fuse.js';
+import Fuse from 'fuse.js';
 
 @Component({
   selector: 'app-spotlight',
@@ -67,7 +67,7 @@ export class SpotlightComponent implements OnInit, OnDestroy {
   }
 
   @HostListener('window:keydown', ['$event'])
-  keyEvent(event: KeyboardEvent) {
+  keyEvent(event: KeyboardEvent): void {
     if (
       !this.spotlightVisible &&
       event.getModifierState('Control') &&
@@ -106,7 +106,9 @@ export class SpotlightComponent implements OnInit, OnDestroy {
                   tokenize: true,
                   threshold: 0.2,
                   keys: ['name', 'value'],
-                }).search(value);
+                })
+                  .search(value)
+                  .map((x) => x.item);
 
                 return cat;
               })
@@ -129,7 +131,7 @@ export class SpotlightComponent implements OnInit, OnDestroy {
     this.destroy$.complete();
   }
 
-  public toggleSpotlight() {
+  public toggleSpotlight(): void {
     if (this.spotlightVisible) {
       this.hideSpotlight();
     } else {
@@ -137,7 +139,7 @@ export class SpotlightComponent implements OnInit, OnDestroy {
     }
   }
 
-  private showSpotlight() {
+  private showSpotlight(): void {
     this.spotlightVisible = true;
 
     setTimeout(() => {
@@ -145,7 +147,7 @@ export class SpotlightComponent implements OnInit, OnDestroy {
     });
   }
 
-  private hideSpotlight() {
+  private hideSpotlight(): void {
     this.spotlightVisible = false;
     this.searchValue = '';
     this.selectedWordSearchType = 'any';
@@ -158,7 +160,7 @@ export class SpotlightComponent implements OnInit, OnDestroy {
     this.filtersService.updateFilters();
   }
 
-  public addTranscriptQuery() {
+  public addTranscriptQuery(): void {
     this.filtersService.transcriptQueries.push(
       new TranscriptSearchFilter(
         this.searchValue,

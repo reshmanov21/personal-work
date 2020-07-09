@@ -62,7 +62,7 @@ export class AppComponent implements AfterViewInit {
     this._bottomSheet.open(BookmarksComponent);
   }
 
-  public logout() {
+  public logout(): void {
     this.auth.signout();
   }
 }

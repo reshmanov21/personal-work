@@ -12,7 +12,7 @@ export class AuthService {
 
   constructor(private config: AppConfigService, private oauthService: OAuthService) {}
 
-  public startup() {
+  public startup(): Promise<boolean> {
     return new Promise((res, rej) => {
       let issuerUrl = '';
 

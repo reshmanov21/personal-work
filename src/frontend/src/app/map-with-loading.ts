@@ -3,7 +3,10 @@ import { switchMap, tap, filter, map } from 'rxjs/operators';
 import { Loadable } from './models/loading';
 import { PaginationResult, ApiResult } from './models/api-results';
 
-export function loadingIfTap<T>(next: (value: T) => void, loading: () => void) {
+export function loadingIfTap<T>(
+  next: (value: T) => void,
+  loading: () => void
+): MonoTypeOperatorFunction<Loadable<any>> {
   return tap((value: Loadable<T>) => {
     if (value.warn || value.error) {
       return;
@@ -17,11 +20,11 @@ export function loadingIfTap<T>(next: (value: T) => void, loading: () => void) {
   });
 }
 
-export function filterLoading<T>() {
+export function filterLoading<T>(): MonoTypeOperatorFunction<Loadable<T>> {
   return filter((value: Loadable<T>) => !value.loading);
 }
 
-export function ifLoadingTap<T>(next: () => void) {
+export function ifLoadingTap<T>(next: () => void): MonoTypeOperatorFunction<Loadable<T>> {
   return tap((value: Loadable<T>) => {
     if (value.loading) {
       next();
@@ -29,7 +32,9 @@ export function ifLoadingTap<T>(next: () => void) {
   });
 }
 
-export function pagniationTap<T>(next: (pagination: PaginationResult) => void) {
+export function pagniationTap<T>(
+  next: (pagination: PaginationResult) => void
+): MonoTypeOperatorFunction<Loadable<T>> {
   return tap((value: ApiResult<T>) => {
     if (!value.error && !value.warn && !value.loading) {
       next(value.pagination);
@@ -37,7 +42,7 @@ export function pagniationTap<T>(next: (pagination: PaginationResult) => void) {
   });
 }
 
-export function loadingTap<T>(next: (value: T) => void) {
+export function loadingTap<T>(next: (value: T) => void): MonoTypeOperatorFunction<Loadable<T>> {
   return tap((value: Loadable<T>) => {
     if (!value.error && !value.warn && !value.loading) {
       next(value.data);

@@ -32,11 +32,11 @@ export class UserDataService {
       .subscribe((data) => this._currentUserData$.next(data));
   }
 
-  public setUserData(userData: UserData) {
+  public setUserData(userData: UserData): void {
     this._currentUserData$.next(userData);
   }
 
-  public updateInteractionColumns(columns: string[]) {
+  public updateInteractionColumns(columns: string[]): void {
     this._interactionUpdate$.next(columns);
   }
 }

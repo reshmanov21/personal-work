@@ -17,7 +17,7 @@ export class AppConfigService {
     return this.appConfig;
   }
 
-  public loadAppConfig() {
+  public loadAppConfig(): Promise<unknown> {
     return new Promise((res, _) => {
       fetch(`/appsettings${isDevMode() ? '.development' : ''}.json`, { method: 'GET' }).then(
         (data) => {

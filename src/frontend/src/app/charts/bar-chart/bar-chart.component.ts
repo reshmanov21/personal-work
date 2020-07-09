@@ -42,7 +42,7 @@ export class BarChartComponent implements OnInit, OnChanges {
   private _averageLine: Line<DataPoint<AxisDomain>>;
   private _averagePath: Selection<SVGPathElement, unknown, null, undefined>;
 
-  private get _xaxisFn() {
+  private get _xaxisFn(): any {
     return (g: Selection<BaseType, unknown, BaseType, unknown>) =>
       g
         .attr(
@@ -54,7 +54,7 @@ export class BarChartComponent implements OnInit, OnChanges {
         .style('font-size', this.tickFontSize + 'px');
   }
 
-  private get _yaxisFn() {
+  private get _yaxisFn(): any {
     return (g: Selection<BaseType, unknown, BaseType, unknown>) =>
       g
         .attr('transform', `translate(${this.margin.left + this.leftAxisMargin},0)`)
@@ -213,7 +213,7 @@ ${element.value}`
     this.updateCharts();
   }
 
-  private callout(globalX: number) {
+  private callout(globalX: number): any {
     const svgWidth = this.width;
 
     return (g, value) => {
@@ -258,7 +258,7 @@ ${element.value}`
     };
   }
 
-  private updateCharts() {
+  private updateCharts(): void {
     if (!this._bar) {
       return;
     }

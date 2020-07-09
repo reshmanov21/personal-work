@@ -6,7 +6,7 @@ export function testChartContainers(
     setChart: (chartMock: any) => void;
     setContainer: (container: any) => void;
   }[]
-) {
+): void {
   describe('chart containers', () => {
     let chartMock: { container: jasmine.Spy; draw: jasmine.Spy };
 

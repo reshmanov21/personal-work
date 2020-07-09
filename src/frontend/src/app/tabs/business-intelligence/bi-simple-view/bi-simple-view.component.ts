@@ -314,7 +314,7 @@ export class BiSimpleViewComponent implements OnInit, OnDestroy {
     this.destroy$.complete();
   }
 
-  public run() {
+  public run(): void {
     if (!this._selectedDimension) {
       return;
     }

@@ -68,7 +68,7 @@ export class TranscriptQueriesFilterComponent {
 
   constructor(public filtersService: FiltersService) {}
 
-  public removeTranscriptQuery(query: TranscriptSearchFilter) {
+  public removeTranscriptQuery(query: TranscriptSearchFilter): void {
     const index = this.transcriptQueries.indexOf(query);
     this.transcriptQueries.splice(index, 1);
     this.filtersService.updateFilters();
