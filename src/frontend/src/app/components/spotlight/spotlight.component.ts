@@ -15,10 +15,10 @@ import { FiltersService, filterNameMapping } from 'src/app/services/filters.serv
 import { SearchPersonType, WordSearchType } from 'src/app/services/filter-update.type';
 import { wordSearchTypes, searchPersonTypes } from 'src/app/models/word-search-types';
 
+import { Subject } from 'rxjs';
 import { map, debounceTime, tap, filter, takeUntil } from 'rxjs/operators';
 
 import * as Fuse from 'fuse.js';
-import { Subject } from 'rxjs';
 
 @Component({
   selector: 'app-spotlight',
@@ -87,11 +87,6 @@ export class SpotlightComponent implements OnInit, OnDestroy {
     });
   }
 
-  ngOnDestroy(): void {
-    this.destroy$.next();
-    this.destroy$.complete();
-  }
-
   ngOnInit(): void {
     this.globalFilterSearchForm
       .get('search')
@@ -127,6 +122,11 @@ export class SpotlightComponent implements OnInit, OnDestroy {
         this.filteredResults = results;
         this.filtering = false;
       });
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 
   public toggleSpotlight() {

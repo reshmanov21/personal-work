@@ -1,8 +1,8 @@
 import { Pipe, PipeTransform } from '@angular/core';
-import moment, { unitOfTime } from 'moment';
+import { formatDuration } from 'date-fns';
 
 @Pipe({
-  name: 'durationToTime'
+  name: 'durationToTime',
 })
 export class DurationToTimePipe implements PipeTransform {
   private formatInt(int: number): string {
@@ -12,11 +12,20 @@ export class DurationToTimePipe implements PipeTransform {
     return `${int}`;
   }
 
-  transform(value: number, unit: unitOfTime.DurationConstructor = 'milliseconds'): string {
-    const duration = moment.duration(+value, unit);
-    const seconds = duration.seconds();
-    const minutes = duration.minutes();
-    const hours = duration.hours();
+  transform(value: string | number, humanize = false): string {
+    value = +value;
+
+    const hours = Math.floor(value / 3600);
+    const minutes = Math.floor((value / 60) % 60);
+    const seconds = Math.floor(value % 60);
+
+    if (humanize) {
+      return formatDuration({
+        hours,
+        minutes,
+        seconds,
+      });
+    }
 
     if (hours > 0) {
       return `${this.formatInt(hours)}:${this.formatInt(minutes)}:${this.formatInt(seconds)}`;

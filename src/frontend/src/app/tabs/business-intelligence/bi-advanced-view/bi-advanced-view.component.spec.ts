@@ -15,8 +15,6 @@ import { ReplaySubject } from 'rxjs';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { BiAdvancedViewComponent } from './bi-advanced-view.component';
 
-import moment from 'moment';
-
 describe('BiAdvancedViewComponent', () => {
   let component: BiAdvancedViewComponent;
   let fixture: ComponentFixture<BiAdvancedViewComponent>;
@@ -353,7 +351,7 @@ describe('BiAdvancedViewComponent', () => {
       const spy = spyOn(localStorage, 'setItem');
       component.form = { value: 'test123' } as any;
 
-      jasmine.clock().mockDate(moment('1000-10-10T10:10:10.000Z').toDate());
+      jasmine.clock().mockDate(new Date('1000-10-10T10:10:10.000Z'));
 
       component.starInHistory();
 
@@ -386,7 +384,7 @@ describe('BiAdvancedViewComponent', () => {
       const spy = spyOn(localStorage, 'setItem');
       component.pastetext = '{"test": true}';
 
-      jasmine.clock().mockDate(moment('1000-10-10T10:10:10.000Z').toDate());
+      jasmine.clock().mockDate(new Date('1000-10-10T10:10:10.000Z'));
 
       component.setHisoryFromText();
 
@@ -464,7 +462,7 @@ describe('BiAdvancedViewComponent', () => {
       const spy = spyOn(localStorage, 'setItem');
       component.form = { value: 'test123' } as any;
 
-      jasmine.clock().mockDate(moment('1000-10-10T10:10:10.000Z').toDate());
+      jasmine.clock().mockDate(new Date('1000-10-10T10:10:10.000Z'));
       component.run();
       jasmine.clock().uninstall();
 

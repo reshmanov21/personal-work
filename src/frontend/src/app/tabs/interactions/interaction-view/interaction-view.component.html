@@ -32,25 +32,22 @@
             <span class="lg:hidden">
               {{
                 interaction.call_recording_timestamp
-                  | amFromUtc
-                  | amLocal
-                  | amDateFormat: 'lll'
+                  | parseUTC
+                  | dfnsFormat: 'PPpp'
               }}
             </span>
             <span class="hidden lg:inline xl:hidden">
               {{
                 interaction.call_recording_timestamp
-                  | amFromUtc
-                  | amLocal
-                  | amDateFormat: 'llll'
+                  | parseUTC
+                  | dfnsFormat: 'PPPPpppp'
               }}
             </span>
             <span class="hidden xl:inline">
               {{
                 interaction.call_recording_timestamp
-                  | amFromUtc
-                  | amLocal
-                  | amDateFormat: 'LLLL'
+                  | parseUTC
+                  | dfnsFormat: 'PPPPpppp'
               }}
             </span>
           </div>
@@ -58,10 +55,7 @@
         <div>
           <div class="text-xs text-gray-600 uppercase">Duration</div>
           <div>
-            {{
-              interaction.call_recording_duration_secs
-                | durationToTime: 'seconds'
-            }}
+            {{ interaction.call_recording_duration_secs | durationToTime }}
           </div>
         </div>
 
@@ -177,7 +171,7 @@
       crossorigin="anonymous"
     ></audio>
     <div
-      class="-mb-6 self-center px-2 py-1 text-sm bg-blue-500 text-blue-100 text-sm rounded shadow-lg"
+      class="-mb-6 self-center px-2 py-1 bg-blue-500 text-blue-100 text-sm rounded shadow-lg"
     >
       <div class="py-1 px-2" *ngIf="!audioReady">Loading Audio...</div>
       <div class="flex" *ngIf="audioReady">
@@ -204,10 +198,10 @@
         <div
           class="flex items-center justify-between mx-2 sm:mx-6 py-1 w-24 text-sm sm:text-base"
         >
-          <span>{{ currentTimeSeconds || 0 | durationToTime: 'seconds' }}</span>
+          <span>{{ currentTimeSeconds || 0 | durationToTime }}</span>
           <span class="mx-2">/</span>
           <span class="text-blue-200">
-            {{ durationSeconds || 0 | durationToTime: 'seconds' }}
+            {{ durationSeconds || 0 | durationToTime }}
           </span>
         </div>
         <span class="hidden sm:inline-block">
@@ -268,7 +262,7 @@
             >
               <span class="px-2 bg-gray-600">{{ i + 1 }}</span>
               <span class="px-2 bg-gray-800"
-                >{{ paragraph.start | durationToTime: 'seconds' }}
+                >{{ paragraph.start | durationToTime }}
               </span>
               <span class="px-2">{{ paragraph.turn }}</span>
             </button>
@@ -340,22 +334,21 @@
             <tr *ngFor="let call of callSequence">
               <td>{{ call.call_cti_id }}</td>
               <td>{{ call.agent_name }}</td>
-              <td
-                [title]="
-                  call.call_recording_duration_secs | durationToTime: 'seconds'
-                "
-              >
-                {{ call.call_recording_duration_secs | amDuration: 'seconds' }}
+              <td [title]="call.call_recording_duration_secs | durationToTime">
+                {{ call.call_recording_duration_secs | durationToTime: true }}
               </td>
               <td
                 [title]="
                   call.call_recording_timestamp
-                    | amFromUtc
-                    | amLocal
-                    | amDateFormat: 'LLLL'
+                    | parseUTC
+                    | dfnsFormat: 'PPPPpppp'
                 "
               >
-                {{ call.call_recording_timestamp | amFromUtc | amTimeAgo }}
+                {{
+                  call.call_recording_timestamp
+                    | parseUTC
+                    | dfnsFormatDistanceToNow: { addSuffix: true }
+                }}
               </td>
             </tr>
           </tbody>
@@ -397,24 +390,24 @@
               <td>{{ transfer.call_cti_id }}</td>
               <td>{{ transfer.agent_name }}</td>
               <td
-                [title]="
-                  transfer.call_recording_duration_secs
-                    | durationToTime: 'seconds'
-                "
+                [title]="transfer.call_recording_duration_secs | durationToTime"
               >
                 {{
-                  transfer.call_recording_duration_secs | amDuration: 'seconds'
+                  transfer.call_recording_duration_secs | durationToTime: true
                 }}
               </td>
               <td
                 [title]="
                   transfer.call_recording_timestamp
-                    | amFromUtc
-                    | amLocal
-                    | amDateFormat: 'LLLL'
+                    | parseUTC
+                    | dfnsFormat: 'PPPPpppp'
                 "
               >
-                {{ transfer.call_recording_timestamp | amFromUtc | amTimeAgo }}
+                {{
+                  transfer.call_recording_timestamp
+                    | parseUTC
+                    | dfnsFormatDistanceToNow: { addSuffix: true }
+                }}
               </td>
             </tr>
           </tbody>

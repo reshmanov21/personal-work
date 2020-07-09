@@ -14,7 +14,6 @@ import { FiltersService } from 'src/app/services/filters.service';
 import { groupByArray } from 'src/app/models/group-by-array';
 import { ActivatedRoute, Router } from '@angular/router';
 import { DataPoint, DataGraph } from 'src/app/models/data-point';
-import moment from 'moment';
 import { AxisDomain } from 'd3';
 
 @Component({
@@ -241,7 +240,7 @@ export class BiSimpleViewComponent implements OnInit, OnDestroy {
               .filter((row) => row[this._selectedDimension])
               .map((row) =>
                 this._selectedDimension === 'call_recording_date'
-                  ? moment(row[this._selectedDimension]).local().date()
+                  ? new Date(row[this._selectedDimension] as string).getDate()
                   : (row[this._selectedDimension] as string | number)
               );
 
@@ -263,7 +262,7 @@ export class BiSimpleViewComponent implements OnInit, OnDestroy {
                 .map((row) => ({
                   x:
                     this._selectedDimension === 'call_recording_date'
-                      ? moment(row[this._selectedDimension]).local().date()
+                      ? new Date(row[this._selectedDimension] as string).getDate()
                       : (row[this._selectedDimension] as string | number),
                   value: row.interaction_count,
                 }));
@@ -289,7 +288,7 @@ export class BiSimpleViewComponent implements OnInit, OnDestroy {
               .map((row) => ({
                 x:
                   this._selectedDimension === 'call_recording_date'
-                    ? moment(row[this._selectedDimension]).toDate()
+                    ? new Date(row[this._selectedDimension] as string)
                     : (row[this._selectedDimension] as string | number),
                 value: row.interaction_count,
               }));

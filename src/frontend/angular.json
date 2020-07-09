@@ -33,11 +33,7 @@
               "src/appsettings.development.json",
               "src/assets"
             ],
-            "styles": [
-              "node_modules/anychart/dist/css/anychart-ui.min.css",
-              "node_modules/anychart/dist/fonts/css/anychart-font.min.css",
-              "src/styles.scss"
-            ],
+            "styles": ["src/base.scss", "src/styles.scss"],
             "scripts": []
           },
           "configurations": {
@@ -119,7 +115,7 @@
               "src/appsettings.development.json",
               "src/assets"
             ],
-            "styles": ["src/styles.scss"],
+            "styles": ["src/base.scss", "src/styles.scss"],
             "scripts": []
           }
         },

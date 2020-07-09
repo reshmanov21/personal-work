@@ -45,12 +45,10 @@
         heading="Average Duration"
         colour="bg-purple-500"
         textColour="text-purple-200"
-        [title]="
-          summary.data?.average_call_duration | durationToTime: 'seconds'
-        "
+        [title]="summary.data?.average_call_duration | durationToTime"
         [value]="
           (summary.data &&
-            (summary.data?.average_call_duration | amDuration: 'seconds')) ||
+            (summary.data?.average_call_duration | durationToTime)) ||
           summary.error ||
           summary.warn ||
           'Loading...'

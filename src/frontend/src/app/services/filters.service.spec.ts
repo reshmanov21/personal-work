@@ -13,7 +13,8 @@ import { UserDataService } from './user-data.service';
 import { SessionService } from './session.service';
 import { SearchFilter, TranscriptSearchFilter } from '../models/search-filter';
 import { InteractionSummary } from '../models/interaction-summary';
-import moment from 'moment';
+
+import { formatISO } from 'date-fns';
 
 describe('FiltersService', () => {
   let service: FiltersService;
@@ -173,7 +174,7 @@ describe('FiltersService', () => {
 
           service = new FiltersService(httpMock, sessionServiceMock, userDataServiceMock);
 
-          expect(service.from.format('YYYY-MM-DD')).toEqual('1000-10-10');
+          expect(formatISO(service.from, { representation: 'date' })).toEqual('1000-10-10');
         });
 
         it('should set to if `date_to` is set', () => {
@@ -183,7 +184,7 @@ describe('FiltersService', () => {
 
           service = new FiltersService(httpMock, sessionServiceMock, userDataServiceMock);
 
-          expect(service.to.format('YYYY-MM-DD')).toEqual('1000-10-10');
+          expect(formatISO(service.to, { representation: 'date' })).toEqual('1000-10-10');
         });
 
         describe('transcriptQueries', () => {
@@ -571,7 +572,7 @@ describe('FiltersService', () => {
         }));
 
         it('should set `date_from`', fakeAsync(() => {
-          service.from = moment('1000-10-10T05:05:55');
+          service.from = new Date('1000-10-10T05:05:55');
 
           updateFilters();
 
@@ -579,7 +580,7 @@ describe('FiltersService', () => {
         }));
 
         it('should set `date_to`', fakeAsync(() => {
-          service.to = moment('1000-10-10T05:05:55');
+          service.to = new Date('1000-10-10T05:05:55');
 
           updateFilters();
 

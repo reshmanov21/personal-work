@@ -4,9 +4,9 @@ import { loadingMap, loadingTap } from 'src/app/map-with-loading';
 import { FiltersService } from 'src/app/services/filters.service';
 import { ChartService } from 'src/app/services/chart.service';
 import { groupByArray } from 'src/app/models/group-by-array';
-
-import moment from 'moment';
 import { Loading } from 'src/app/models/loading';
+
+import { compareDesc } from 'date-fns';
 
 export interface InteractionTimeline {
   row_id: number;
@@ -126,7 +126,9 @@ export class TimelinesComponent implements OnInit, OnDestroy {
       .pipe(
         loadingMap((data) =>
           data
-            .sort((a, b) => moment(a.call_recording_date).diff(moment(b.call_recording_date)))
+            .sort((a, b) =>
+              compareDesc(new Date(b.call_recording_date), new Date(a.call_recording_date))
+            )
             .map((x) => [x.call_recording_date, x.interaction_count])
         ),
         loadingTap((data) => {
@@ -143,7 +145,9 @@ export class TimelinesComponent implements OnInit, OnDestroy {
             name: x.key,
             data: anychart.data.set(
               x.values
-                .sort((a, b) => moment(a.call_recording_date).diff(moment(b.call_recording_date)))
+                .sort((a, b) =>
+                  compareDesc(new Date(b.call_recording_date), new Date(a.call_recording_date))
+                )
                 .map((v) => [v.call_recording_date, v.interaction_count])
             ),
           }));
@@ -169,7 +173,9 @@ export class TimelinesComponent implements OnInit, OnDestroy {
               name: x.key,
               data: anychart.data.set(
                 x.values
-                  .sort((a, b) => moment(a.call_recording_date).diff(moment(b.call_recording_date)))
+                  .sort((a, b) =>
+                    compareDesc(new Date(b.call_recording_date), new Date(a.call_recording_date))
+                  )
                   .map((v) => [v.call_recording_date, v.interaction_count])
               ),
             }));
@@ -195,7 +201,9 @@ export class TimelinesComponent implements OnInit, OnDestroy {
               name: x.key,
               data: anychart.data.set(
                 x.values
-                  .sort((a, b) => moment(a.call_recording_date).diff(moment(b.call_recording_date)))
+                  .sort((a, b) =>
+                    compareDesc(new Date(b.call_recording_date), new Date(a.call_recording_date))
+                  )
                   .map((v) => [v.call_recording_date, v.interaction_count])
               ),
             }));

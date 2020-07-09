@@ -16,9 +16,6 @@ import { BrowserAnimationsModule } from '@angular/platform-browser/animations';
 import { TabViewComponent } from './layout/tab-view/tab-view.component';
 import { DashboardComponent } from './tabs/dashboard/dashboard.component';
 
-import { MomentModule } from 'ngx-moment';
-import { ClickOutsideModule } from 'ng-click-outside';
-
 import { InteractionsComponent } from './tabs/interactions/interactions.component';
 import { TimelinesComponent } from './tabs/timelines/timelines.component';
 import { BusinessIntelligenceComponent } from './tabs/business-intelligence/business-intelligence.component';
@@ -27,7 +24,6 @@ import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { MotivesComponent } from './tabs/dashboard/motives/motives.component';
 import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
 
-import { environment } from 'src/environments/environment';
 import { BaseUrlInterceptor } from './base-url.interceptor';
 import { AuthInterceptor } from './auth.interceptor';
 import { FilterComponent } from './layout/filters/filter/filter.component';
@@ -87,12 +83,29 @@ import { PromisableButtonComponent } from './components/promisable-button/promis
 import { BookmarksComponent } from './components/bookmarks/bookmarks.component';
 
 import { MatBottomSheetModule } from '@angular/material/bottom-sheet';
+import { DateFnsModule } from 'ngx-date-fns';
 import { OAuthModule } from 'angular-oauth2-oidc';
+import { ParseUtcPipe } from './pipes/parse-utc';
+
+import { DateFnsConfigurationService } from 'ngx-date-fns';
+import { enUS, enAU } from 'date-fns/locale';
 
 const appInitializerFn = (appConfig: AppConfigService) => {
   return () => {
     return appConfig.loadAppConfig();
   };
+};
+
+const dateFnsConfigurationInitialiserFn = () => {
+  const config = new DateFnsConfigurationService();
+
+  if (navigator.language.toLowerCase() === 'en-au') {
+    config.setLocale(enAU);
+  } else {
+    config.setLocale(enUS);
+  }
+
+  return config;
 };
 
 @NgModule({
@@ -159,6 +172,7 @@ const appInitializerFn = (appConfig: AppConfigService) => {
     AnychartComponent,
     PromisableButtonComponent,
     BookmarksComponent,
+    ParseUtcPipe,
   ],
   imports: [
     BrowserModule,
@@ -171,11 +185,10 @@ const appInitializerFn = (appConfig: AppConfigService) => {
     DragDropModule,
     OverlayModule,
     PortalModule,
-    MomentModule,
-    ClickOutsideModule,
     FontAwesomeModule,
     IconsModule,
     MatBottomSheetModule,
+    DateFnsModule.forRoot(),
     OAuthModule.forRoot(),
   ],
   providers: [
@@ -187,6 +200,7 @@ const appInitializerFn = (appConfig: AppConfigService) => {
     },
     { provide: HTTP_INTERCEPTORS, useClass: BaseUrlInterceptor, multi: true },
     { provide: HTTP_INTERCEPTORS, useClass: AuthInterceptor, multi: true },
+    { provide: DateFnsConfigurationService, useFactory: dateFnsConfigurationInitialiserFn },
   ],
   bootstrap: [AppComponent],
 })

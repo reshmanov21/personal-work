@@ -1,4 +1,5 @@
 module.exports = {
+  purge: ['./src/**/*.html', './src/**/*.scss', './src/**/*.ts'],
   theme: {
     fontFamily: {
       sans: [

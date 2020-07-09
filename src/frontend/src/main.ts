@@ -6,8 +6,6 @@ import { environment } from './environments/environment';
 
 import { hmrBootstrap } from './hmr';
 
-import 'moment/locale/en-au.js';
-
 import 'anychart/dist/js/anychart-base.min.js';
 import 'anychart/dist/js/anychart-circular-gauge.min.js';
 import 'anychart/dist/js/anychart-treemap.min.js';

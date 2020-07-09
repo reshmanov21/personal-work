@@ -9,8 +9,6 @@ import { DropdownComponent } from 'src/app/components/dropdown/dropdown.componen
 import { FilterComponent } from './filter/filter.component';
 import { SpotlightComponent } from 'src/app/components/spotlight/spotlight.component';
 import { RangeFilterComponent } from './range-filter/range-filter.component';
-import { SearchFilter, TranscriptSearchFilter } from 'src/app/models/search-filter';
-import { Moment } from 'moment';
 import { NEVER } from 'rxjs';
 
 describe('FiltersComponent', () => {

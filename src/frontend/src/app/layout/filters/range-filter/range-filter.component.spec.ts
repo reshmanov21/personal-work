@@ -25,7 +25,7 @@ describe('RangeFilterComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
     expect(component.heading).toBeUndefined();
-    expect(component.timescale).toBeUndefined();
+    expect(component.isSeconds).toBeFalse();
     expect(component.from).toBeUndefined();
     expect(component.to).toBeUndefined();
     expect(component.fromChange).toEqual(new EventEmitter<number | undefined>());
@@ -75,7 +75,7 @@ describe('RangeFilterComponent', () => {
       );
     });
 
-    it('should return from value if from is set without timescale', () => {
+    it('should return from value if from is set without isSeconds set', () => {
       component.from = 999;
 
       expect(component.rangeDisplay[0]).toEqual(
@@ -83,7 +83,7 @@ describe('RangeFilterComponent', () => {
       );
     });
 
-    it('should return to value if to is set without timescale', () => {
+    it('should return to value if to is set without isSeconds set', () => {
       component.to = 999;
 
       expect(component.rangeDisplay[1]).toEqual(
@@ -91,33 +91,33 @@ describe('RangeFilterComponent', () => {
       );
     });
 
-    it('should return transformed from value if from is set with timescale', () => {
+    it('should return transformed from value if from is set with isSeconds set', () => {
       const spy = jasmine.createSpy('transform').and.returnValue('transform_test');
       // tslint:disable-next-line: no-string-literal
       component['timePipe'] = { transform: spy } as any;
 
-      component.timescale = 'seconds';
+      component.isSeconds = true;
       component.from = 999;
 
       const result = component.rangeDisplay[0];
 
-      expect(spy).toHaveBeenCalledWith(999, 'seconds');
+      expect(spy).toHaveBeenCalledWith(999);
       expect(result).toEqual(
         `<span class="text-xs text-indigo-500 rounded-sm">from</span> transform_test`
       );
     });
 
-    it('should return transformed to value if from is set with timescale', () => {
+    it('should return transformed to value if from is set with isSeconds set', () => {
       const spy = jasmine.createSpy('transform').and.returnValue('transform_test');
       // tslint:disable-next-line: no-string-literal
       component['timePipe'] = { transform: spy } as any;
 
-      component.timescale = 'seconds';
+      component.isSeconds = true;
       component.to = 999;
 
       const result = component.rangeDisplay[1];
 
-      expect(spy).toHaveBeenCalledWith(999, 'seconds');
+      expect(spy).toHaveBeenCalledWith(999);
       expect(result).toEqual(
         `<span class="text-xs text-indigo-500 rounded-sm">to</span> transform_test`
       );

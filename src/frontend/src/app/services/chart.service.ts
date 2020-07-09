@@ -5,7 +5,7 @@ import { shareReplay, switchMap, map, startWith, tap } from 'rxjs/operators';
 import { Observable, combineLatest, of } from 'rxjs';
 import { ApiResult } from '../models/api-results';
 import { Loadable } from '../models/loading';
-import moment from 'moment';
+import { endOfYear, formatISO } from 'date-fns';
 
 export type ConfigItemNames =
   | 'chart_name'
@@ -55,7 +55,10 @@ type FnGetChart<T> = ChartData<T> | ChartPageData<T> | ChartError | ChartWarning
 
 export const emptyDatefilters: FilterNameValue[] = [
   { filter_name: 'date_from', filter_value: '1970-01-01' },
-  { filter_name: 'date_to', filter_value: moment().endOf('year').format('YYYY-MM-DD') },
+  {
+    filter_name: 'date_to',
+    filter_value: formatISO(endOfYear(new Date()), { representation: 'date' }),
+  },
 ];
 
 export const emptyUserFilters: FilterNameValue[] = [
@@ -160,13 +163,10 @@ export class ChartService {
     }
 
     return combineLatest([this.filtersService.getFilterChanges(), page$, config$]).pipe(
-      tap(() => console.log('update to chart ::PRELOAD::', chartId)),
       switchMap(([filterChanges, pageNumbers, override]) => {
         if (filterChanges.loading || pageNumbers.loading || override.loading) {
           return of({ loading: true });
         }
-
-        console.log('update to chart', chartId);
 
         return this.http
           .post<FnGetChart<T>>('fn_get_chart2', override.data, {

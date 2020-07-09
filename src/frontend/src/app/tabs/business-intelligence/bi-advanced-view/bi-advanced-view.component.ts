@@ -7,9 +7,10 @@ import { loadingIfTap, loadingTap, filterLoading } from 'src/app/map-with-loadin
 import { faTimes } from '@fortawesome/free-solid-svg-icons';
 import { groupByArray } from 'src/app/models/group-by-array';
 
-import moment from 'moment';
 import { ApiResult } from 'src/app/models/api-results';
 import { Loadable } from 'src/app/models/loading';
+
+import { isValid, compareAsc, compareDesc } from 'date-fns';
 
 interface BiHistory {
   when: string;
@@ -244,7 +245,7 @@ export class BiAdvancedViewComponent implements OnInit, OnDestroy {
   ngOnInit(): void {
     try {
       this.history = (JSON.parse(localStorage.getItem('bi_values')) as BiHistory[]).sort((a, b) =>
-        moment(b.when).diff(moment(a.when))
+        compareAsc(new Date(b.when), new Date(a.when))
       );
     } catch (error) {
       this.importError = `Failed to load history: ${
@@ -355,11 +356,13 @@ export class BiAdvancedViewComponent implements OnInit, OnDestroy {
                       const anum = Number.parseFloat(aval);
                       const bnum = Number.parseFloat(bval);
 
-                      const adate = moment(aval);
-                      const bdate = moment(bval);
+                      const adate = new Date(aval);
+                      const bdate = new Date(bval);
 
-                      if (adate.isValid() && bdate.isValid()) {
-                        return this._sortAscending ? adate.diff(bdate) : bdate.diff(adate);
+                      if (isValid(adate) && isValid(bdate)) {
+                        return this._sortAscending
+                          ? compareAsc(bdate, adate)
+                          : compareDesc(bdate, adate);
                       } else if (!Number.isNaN(anum) && !Number.isNaN(bnum)) {
                         return this._sortAscending ? anum - bnum : bnum - anum;
                       } else if (typeof aval === 'string' && typeof bval === 'string') {
@@ -516,7 +519,7 @@ export class BiAdvancedViewComponent implements OnInit, OnDestroy {
   }
 
   public starInHistory() {
-    this.history.unshift({ when: moment().toISOString(), value: this.form.value, star: true });
+    this.history.unshift({ when: new Date().toISOString(), value: this.form.value, star: true });
     localStorage.setItem('bi_values', JSON.stringify(this.history));
   }
 
@@ -531,7 +534,7 @@ export class BiAdvancedViewComponent implements OnInit, OnDestroy {
       const obj = JSON.parse(this.pastetext);
 
       const item = {
-        when: moment().toISOString(),
+        when: new Date().toISOString(),
         star: false,
         value: obj,
       };
@@ -547,7 +550,7 @@ export class BiAdvancedViewComponent implements OnInit, OnDestroy {
 
   public run() {
     const values = this.form.value;
-    const latest = { when: moment().toISOString(), value: values, star: false };
+    const latest = { when: new Date().toISOString(), value: values, star: false };
 
     if (JSON.stringify(latest.value) !== JSON.stringify(this.history[0]?.value)) {
       this.history.unshift(latest);

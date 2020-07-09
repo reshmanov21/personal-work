@@ -2,7 +2,6 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { RccsFilterComponent } from './rccs-filter.component';
 import { FiltersService } from 'src/app/services/filters.service';
-import { Moment } from 'moment';
 import { SearchFilter } from 'src/app/models/search-filter';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 
@@ -10,7 +9,7 @@ describe('RccsFilterComponent', () => {
   let component: RccsFilterComponent;
   let fixture: ComponentFixture<RccsFilterComponent>;
 
-  let momentMock: Moment;
+  let momentMock: any;
   let filtersServiceMock: FiltersService;
 
   beforeEach(async(() => {

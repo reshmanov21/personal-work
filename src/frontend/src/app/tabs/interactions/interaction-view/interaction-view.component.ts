@@ -35,7 +35,6 @@ import { ChartService, emptyUserFilters } from 'src/app/services/chart.service';
 import { loadingMap, loadingTap } from 'src/app/map-with-loading';
 import { S3mediaService } from 'src/app/services/s3media.service';
 
-import * as Peaks from 'peaks.js';
 import { FiltersService } from 'src/app/services/filters.service';
 import {
   InteractionFormatted,
@@ -89,7 +88,7 @@ const columns: string[] = [
   'amount',
 ];
 
-declare var WaveSurfer: any;
+import * as Peaks from 'peaks.js';
 
 @Component({
   selector: 'app-interaction-view',

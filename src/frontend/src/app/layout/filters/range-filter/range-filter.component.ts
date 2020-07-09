@@ -8,7 +8,6 @@ import {
   OnDestroy,
 } from '@angular/core';
 import { DurationToTimePipe } from 'src/app/pipes/duration-to-time.pipe';
-import { unitOfTime } from 'moment';
 import { FilterComponent } from '../filter/filter.component';
 
 @Component({
@@ -27,7 +26,7 @@ export class RangeFilterComponent implements AfterViewInit, OnDestroy {
   public heading: string;
 
   @Input()
-  public timescale: unitOfTime.DurationConstructor;
+  public isSeconds = false;
 
   public get from(): number | undefined {
     return this._from;
@@ -68,15 +67,15 @@ export class RangeFilterComponent implements AfterViewInit, OnDestroy {
     return [
       `<span class="text-xs text-indigo-500 rounded-sm">from</span> ${
         this.from
-          ? this.timescale
-            ? this.timePipe.transform(this.from, this.timescale)
+          ? this.isSeconds
+            ? this.timePipe.transform(this.from)
             : this.from
           : 'any'
       }`,
       `<span class="text-xs text-indigo-500 rounded-sm">to</span> ${
         this.to
-          ? this.timescale
-            ? this.timePipe.transform(this.to, this.timescale)
+          ? this.isSeconds
+            ? this.timePipe.transform(this.to)
             : this.to
           : 'any'
       }`,

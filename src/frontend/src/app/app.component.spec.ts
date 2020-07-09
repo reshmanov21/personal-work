@@ -9,6 +9,7 @@ import { FilterComponent } from './layout/filters/filter/filter.component';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { SummaryComponent } from './layout/summary/summary.component';
 import { MatBottomSheetModule } from '@angular/material/bottom-sheet';
+import { OAuthModule } from 'angular-oauth2-oidc';
 
 describe('AppComponent', () => {
   beforeEach(async(() => {
@@ -26,6 +27,7 @@ describe('AppComponent', () => {
         FontAwesomeModule,
         HttpClientTestingModule,
         MatBottomSheetModule,
+        OAuthModule.forRoot()
       ],
     }).compileComponents();
   }));

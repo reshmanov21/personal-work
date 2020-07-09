@@ -3,7 +3,6 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 import { InteractionViewComponent } from './interaction-view.component';
 import { RouterTestingModule } from '@angular/router/testing';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
-import { MomentModule } from 'ngx-moment';
 import { DurationToTimePipe } from 'src/app/pipes/duration-to-time.pipe';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { AccordionComponent } from 'src/app/components/accordion/accordion.component';
@@ -24,7 +23,7 @@ describe('InteractionViewComponent', () => {
         InteractionViewComponent,
         DurationToTimePipe,
       ],
-      imports: [RouterTestingModule, HttpClientTestingModule, MomentModule, FontAwesomeModule],
+      imports: [RouterTestingModule, HttpClientTestingModule, FontAwesomeModule],
     }).compileComponents();
   }));
 

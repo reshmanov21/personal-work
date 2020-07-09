@@ -10,9 +10,10 @@ import { Loading, Loadable } from '../models/loading';
 import { ApiResult } from '../models/api-results';
 import { SessionService } from './session.service';
 
-import moment, { Moment } from 'moment';
 import { UserData } from '../models/user-data';
 import { UserDataService } from './user-data.service';
+
+import { startOfYear, endOfYear, formatISO, parseISO } from 'date-fns';
 
 export type FilterNames =
   | 'date_from'
@@ -123,8 +124,8 @@ export class FiltersService {
   private _summaryCache$ = new ReplaySubject<Loadable<InteractionSummary>>(1);
   private _filtersLoading$ = new ReplaySubject<boolean>(1);
 
-  public from: Moment = moment().add(-1, 'week');
-  public to: Moment = moment().add(1, 'day');
+  public from: Date = startOfYear(new Date());
+  public to: Date = endOfYear(new Date());
   public transcriptQueries: TranscriptSearchFilter[] = [];
   public durationFrom: number | undefined;
   public durationTo: number | undefined;
@@ -342,16 +343,17 @@ export class FiltersService {
           this._summaryCache$.next({ loading: true });
         }),
         switchMap((shouldSetFilters) => {
-          console.log('filter was updated here', shouldSetFilters);
-
           if (shouldSetFilters) {
             const postBody: UserFilters = {
               user_filters: [
                 {
                   filter_name: 'date_from',
-                  filter_value: this.from.format('YYYY-MM-DD'),
+                  filter_value: formatISO(this.from, { representation: 'date' }),
                 },
-                { filter_name: 'date_to', filter_value: this.to.format('YYYY-MM-DD') },
+                {
+                  filter_name: 'date_to',
+                  filter_value: formatISO(this.to, { representation: 'date' }),
+                },
                 { filter_name: 'rcc_required', filter_value: this.rccRequired ? '1' : null },
                 { filter_name: 'rcc_present', filter_value: this.rccPresent ? '1' : null },
                 { filter_name: 'rcc_hit', filter_value: this.rccHit === true ? '1' : null },
@@ -523,12 +525,12 @@ export class FiltersService {
       }
 
       if (userFilter.filter_name === 'date_from') {
-        this.from = moment(userFilter.filter_value);
+        this.from = parseISO(userFilter.filter_value as string);
         return;
       }
 
       if (userFilter.filter_name === 'date_to') {
-        this.to = moment(userFilter.filter_value);
+        this.to = parseISO(userFilter.filter_value as string);
         return;
       }
 

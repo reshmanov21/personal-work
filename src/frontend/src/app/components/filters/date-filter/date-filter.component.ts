@@ -1,10 +1,53 @@
-import { Component, OnInit, ViewChild, ElementRef } from '@angular/core';
+import { Component, OnInit, ViewChild, ElementRef, OnDestroy } from '@angular/core';
 import { FiltersService } from 'src/app/services/filters.service';
 
 import { faCalendar } from '@fortawesome/free-solid-svg-icons';
 
-import * as moment from 'moment';
+import {
+  parse,
+  format,
+  isValid,
+  addDays,
+  addWeeks,
+  addMonths,
+  addYears,
+  startOfDay,
+  startOfWeek,
+  startOfMonth,
+  startOfYear,
+  endOfDay,
+  endOfWeek,
+  endOfMonth,
+  endOfYear,
+  Locale,
+} from 'date-fns';
+
+import { DateFnsConfigurationService } from 'ngx-date-fns';
+
 import flatpickr from 'flatpickr';
+import { english } from 'flatpickr/dist/l10n/default';
+import {
+  FormGroup,
+  FormBuilder,
+  Validators,
+  ValidationErrors,
+  ValidatorFn,
+  FormControl,
+} from '@angular/forms';
+import { map, filter, tap, debounceTime, takeUntil } from 'rxjs/operators';
+import { Subject } from 'rxjs';
+
+function validateDate(formatString: string, locale: Locale): ValidatorFn {
+  return (control: FormControl): ValidationErrors | null => {
+    return isValid(parse(control.value, formatString, new Date(), { locale }))
+      ? null
+      : {
+          validateDate: {
+            value: control.value,
+          },
+        };
+  };
+}
 
 @Component({
   selector: 'app-date-filter',
@@ -32,7 +75,7 @@ import flatpickr from 'flatpickr';
             </button>
             <!-- <input hidden #datePicker /> -->
           </div>
-          <div class="flex flex-wrap -mx-3">
+          <form class="flex flex-wrap -mx-3" [formGroup]="dates">
             <div class="w-full md:w-1/2 px-3 mb-4 md:mb-0 input-with-label">
               <label for="fromDateInput">
                 From
@@ -41,9 +84,27 @@ import flatpickr from 'flatpickr';
                 id="fromDateInput"
                 type="text"
                 placeholder="From"
-                [(ngModel)]="fromDate"
-                [ngModelOptions]="{ updateOn: 'blur' }"
+                formControlName="from"
+                [ngClass]="{
+                  'border border-red-500':
+                    dates.controls.from.errors &&
+                    (dates.controls.from.dirty || dates.controls.from.touched)
+                }"
               />
+              <div
+                class="flex flex-col"
+                *ngIf="
+                  dates.controls.from.errors &&
+                  (dates.controls.from.dirty || dates.controls.from.touched)
+                "
+              >
+                <small *ngIf="dates.controls.from.errors.required" class="text-red-500">
+                  This field is required
+                </small>
+                <small *ngIf="dates.controls.from.errors.validateDate" class="text-red-500">
+                  Invalid date (format {{ localeFormat }})
+                </small>
+              </div>
             </div>
             <div class="w-full md:w-1/2 px-3 input-with-label">
               <label for="toDateInput">
@@ -53,11 +114,28 @@ import flatpickr from 'flatpickr';
                 id="toDateInput"
                 type="text"
                 placeholder="To"
-                [(ngModel)]="toDate"
-                [ngModelOptions]="{ updateOn: 'blur' }"
+                formControlName="to"
+                [ngClass]="{
+                  'border border-red-500':
+                    dates.controls.to.errors &&
+                    (dates.controls.to.dirty || dates.controls.to.touched)
+                }"
               />
+              <div
+                class="flex flex-col"
+                *ngIf="
+                  dates.controls.to.errors && (dates.controls.to.dirty || dates.controls.to.touched)
+                "
+              >
+                <small *ngIf="dates.controls.to.errors.required" class="text-red-500">
+                  This field is required
+                </small>
+                <small *ngIf="dates.controls.to.errors.validateDate" class="text-red-500">
+                  Invalid date (format {{ localeFormat }})
+                </small>
+              </div>
             </div>
-          </div>
+          </form>
         </div>
         <div class="ml-4 min-w-64">
           <p class="text-sm text-gray-500 mb-2">Commonly used</p>
@@ -77,46 +155,74 @@ import flatpickr from 'flatpickr';
   `,
   styles: [],
 })
-export class DateFilterComponent {
+export class DateFilterComponent implements OnDestroy {
   faCalendar = faCalendar;
 
   private _picker: flatpickr.Instance;
+  private destroy$ = new Subject<void>();
 
   @ViewChild('datePicker')
   private datePicker: ElementRef<HTMLElement>;
 
   public datePickerContainer: HTMLElement[];
+  public dateDisplay = [];
+  public dates: FormGroup;
+  public localeFormat: string;
 
-  public get fromDate(): string {
-    return this.filtersService.from.format('L');
+  constructor(
+    private dateFnsConfig: DateFnsConfigurationService,
+    fb: FormBuilder,
+    filtersService: FiltersService
+  ) {
+    this.localeFormat = dateFnsConfig.locale().formatLong.date({ width: 'short' });
+
+    this.dates = fb.group({
+      from: ['', [Validators.required, validateDate('P', dateFnsConfig.locale())]],
+      to: ['', [Validators.required, validateDate('P', dateFnsConfig.locale())]],
+    });
+
+    this.dates.valueChanges
+      .pipe(
+        tap((dates) => {
+          this.updateDisplay(dates);
+        }),
+        debounceTime(500),
+        map((dates) => ({ from: this.parse(dates.from), to: this.parse(dates.to) })),
+        filter((dates) => isValid(dates.from) && isValid(dates.to)),
+        takeUntil(this.destroy$)
+      )
+      .subscribe((dates) => {
+        this._picker?.setDate([dates.from, dates.to]);
+        filtersService.from = dates.from;
+        filtersService.to = dates.to;
+        filtersService.updateFilters();
+      });
+
+    this.dates.setValue({
+      from: this.format(filtersService.from),
+      to: this.format(filtersService.to),
+    });
+
+    filtersService
+      .getFilterChanges()
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(() => {
+        this._picker?.setDate([filtersService.from, filtersService.to]);
+
+        const dates = {
+          from: this.format(filtersService.from),
+          to: this.format(filtersService.to),
+        };
+
+        this.updateDisplay(dates);
+        this.dates.setValue(dates, { emitEvent: false });
+      });
   }
 
-  public set fromDate(v: string) {
-    this.filtersService.from = moment(v, moment.localeData().longDateFormat('L'));
-    this.updatePickerRange();
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
-
-  public get toDate(): string {
-    return this.filtersService.to.format('L');
-  }
-
-  public set toDate(v: string) {
-    this.filtersService.to = moment(v, moment.localeData().longDateFormat('L'));
-    this.updatePickerRange();
-  }
-
-  public get dateDisplay(): string[] {
-    return [
-      `<span class="text-xs text-indigo-500 rounded-sm">from</span> ${this.filtersService.from.format(
-        'L'
-      )}`,
-      `<span class="text-xs text-indigo-500 rounded-sm">to</span> ${this.filtersService.to.format(
-        'L'
-      )}`,
-    ];
-  }
-
-  constructor(private filtersService: FiltersService) {}
 
   public renderPicker(isActive: boolean): void {
     if (!this._picker && isActive) {
@@ -124,10 +230,10 @@ export class DateFilterComponent {
         mode: 'range',
         weekNumbers: true,
         dateFormat: this.litePickerFormat(),
-        defaultDate: [this.filtersService.from.toDate(), this.filtersService.to.toDate()],
-        locale: {
-          firstDayOfWeek: moment().localeData().firstDayOfWeek(),
-        } as any,
+        defaultDate: [this.parse(this.dates.value.from), this.parse(this.dates.value.to)],
+        locale: Object.assign(english, {
+          firstDayOfWeek: this.dateFnsConfig.locale().options.weekStartsOn,
+        } as flatpickr.Locale),
         onOpen: (_, __, instance) => {
           this.datePickerContainer = [instance.calendarContainer];
         },
@@ -135,9 +241,12 @@ export class DateFilterComponent {
           this.datePickerContainer = undefined;
         },
         onChange: (selectedDates) => {
-          this.filtersService.from = moment(selectedDates[0]);
-          this.filtersService.to = moment(selectedDates[1]);
-          this.filtersService.updateFilters();
+          if (selectedDates[1]) {
+            this.dates.setValue({
+              from: this.format(selectedDates[0]),
+              to: this.format(selectedDates[1]),
+            });
+          }
         },
       });
     } else if (this._picker) {
@@ -151,34 +260,69 @@ export class DateFilterComponent {
     this._picker.open($event, el);
   }
 
-  public setRange(span: moment.unitOfTime.Diff, modifier?: number): void {
-    let from = moment().startOf(span);
-    let to = moment().endOf(span);
+  public setRange(span: 'day' | 'week' | 'month' | 'year', modifier = 0): void {
+    let dates: { from: Date; to: Date };
 
-    if (modifier) {
-      from = from.add(modifier, span);
-      to = to.add(modifier, span);
+    switch (span) {
+      case 'day':
+        dates = {
+          from: addDays(startOfDay(new Date()), modifier),
+          to: addDays(endOfDay(new Date()), modifier),
+        };
+        break;
+
+      case 'week':
+        dates = {
+          from: addWeeks(startOfWeek(new Date()), modifier),
+          to: addWeeks(endOfWeek(new Date()), modifier),
+        };
+        break;
+
+      case 'month':
+        dates = {
+          from: addMonths(startOfMonth(new Date()), modifier),
+          to: addMonths(endOfMonth(new Date()), modifier),
+        };
+        break;
+
+      case 'year':
+        dates = {
+          from: addYears(startOfYear(new Date()), modifier),
+          to: addYears(endOfYear(new Date()), modifier),
+        };
+        break;
+
+      default:
+        break;
     }
 
-    this.filtersService.from = from;
-    this.filtersService.to = to;
-    this.updatePickerRange();
+    this.dates.setValue({ from: this.format(dates.from), to: this.format(dates.to) });
   }
 
-  private updatePickerRange() {
-    this._picker.setDate([this.filtersService.from.toDate(), this.filtersService.to.toDate()]);
-    this.filtersService.updateFilters();
+  private updateDisplay(dates: { from: string; to: string }) {
+    this.dateDisplay = [
+      `<span class="text-xs text-indigo-500 rounded-sm">from</span> ${dates.from}`,
+      `<span class="text-xs text-indigo-500 rounded-sm">to</span> ${dates.to}`,
+    ];
+  }
+
+  private format(date: Date) {
+    return format(date, 'P', { locale: this.dateFnsConfig.locale() });
+  }
+
+  private parse(date: string) {
+    return parse(date, 'P', new Date(), { locale: this.dateFnsConfig.locale() });
   }
 
   private litePickerFormat() {
-    return moment
-      .localeData()
-      .longDateFormat('L')
-      .replace('YYYY', 'Y')
-      .replace('YY', 'y')
+    return this.dateFnsConfig
+      .locale()
+      .formatLong.date({ width: 'short' })
+      .replace('yyyy', 'Y')
+      .replace('yy', 'y')
       .replace('MM', 'm')
       .replace('M', 'n')
-      .replace('DD', 'd')
-      .replace('D', 'j');
+      .replaceAll('d', 'j')
+      .replace('jj', 'd');
   }
 }

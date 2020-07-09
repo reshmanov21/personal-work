@@ -9,8 +9,7 @@ import { DropdownComponent } from 'src/app/components/dropdown/dropdown.componen
 import { PaginationComponent } from 'src/app/components/pagination/pagination.component';
 import { IconsModule } from 'src/app/icons/icons.module';
 import { AlertComponent } from 'src/app/components/alert/alert.component';
-import { Router, ActivatedRoute } from '@angular/router';
-import * as dragDrop from '@angular/cdk/drag-drop';
+import { ActivatedRoute } from '@angular/router';
 import { OverlayModule } from '@angular/cdk/overlay';
 
 describe('InteractionsComponent', () => {

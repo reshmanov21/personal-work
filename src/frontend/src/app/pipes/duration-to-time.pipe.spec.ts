@@ -11,15 +11,11 @@ describe('DurationToTimePipe', () => {
     expect(pipe).toBeTruthy();
   });
 
-  it('should transform from milliseconds by default', () => {
-    expect(pipe.transform(1000)).toEqual('00:01');
+  it('should transform from seconds', () => {
+    expect(pipe.transform(1)).toEqual('00:01');
   });
 
-  it('should transform hours', () => {
-    expect(pipe.transform(2, 'hours')).toEqual('02:00:00');
-  });
-
-  it('should transform minutes', () => {
-    expect(pipe.transform(20, 'minutes')).toEqual('20:00');
+  it('humanise should transform to words', () => {
+    expect(pipe.transform(1, true)).toEqual('1 second');
   });
 });

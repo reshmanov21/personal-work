@@ -1,7 +1,7 @@
 import { Component, Input, ElementRef, OnChanges, SimpleChanges, OnDestroy } from '@angular/core';
 import { DataPoint } from 'src/app/models/data-point';
-
 import { movingAverage } from 'src/app/models/moving-average';
+
 import { AxisDomain } from 'd3';
 import * as d3 from 'd3';
 

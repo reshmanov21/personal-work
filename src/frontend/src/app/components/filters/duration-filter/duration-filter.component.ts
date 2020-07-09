@@ -5,7 +5,7 @@ import { FiltersService } from 'src/app/services/filters.service';
   selector: 'app-duration-filter',
   template: `<app-range-filter
     heading="Duration"
-    timescale="seconds"
+    [isSeconds]="true"
     [(from)]="filtersService.durationFrom"
     [(to)]="filtersService.durationTo"
     (valueChanged)="filtersService.updateFilters()"

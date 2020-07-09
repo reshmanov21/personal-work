@@ -30,12 +30,14 @@ import { PaginationResult } from 'src/app/models/api-results';
 import { UserDataService } from 'src/app/services/user-data.service';
 import { moveItemInArray, CdkDragDrop } from '@angular/cdk/drag-drop';
 import { FiltersService } from 'src/app/services/filters.service';
-import moment from 'moment';
 import {
   InteractionFormatted,
   InteractionUnformatted,
   formatInteraction,
 } from 'src/app/models/interaction';
+
+import { DateFnsConfigurationService } from 'ngx-date-fns';
+import { format } from 'date-fns';
 
 export interface ColumnState {
   loading: boolean;
@@ -139,7 +141,8 @@ export class InteractionsComponent implements OnInit, OnDestroy {
     private route: ActivatedRoute,
     private router: Router,
     private userDataService: UserDataService,
-    private filterService: FiltersService
+    private filterService: FiltersService,
+    private dateFnsConfig: DateFnsConfigurationService
   ) {}
 
   ngOnInit(): void {
@@ -186,18 +189,22 @@ export class InteractionsComponent implements OnInit, OnDestroy {
     this.timelineChart.listen('selectedrangechange', () => {
       const range = this.timelineChart.getSelectedRange();
 
-      const start = moment(range.firstSelected).local();
-      const end = moment(range.lastSelected).local();
+      const start = anychart.format.parseDateTime(range.firstSelected);
+      const end = anychart.format.parseDateTime(range.lastSelected);
 
-      if (start.isValid() && end.isValid()) {
-        this.timelineChart.title(start.format('LL') + ' to ' + end.format('LL'));
+      if (start && end) {
+        this.timelineChart.title(
+          format(start, 'PP', { locale: this.dateFnsConfig.locale() }) +
+            ' to ' +
+            format(end, 'PP', { locale: this.dateFnsConfig.locale() })
+        );
       }
     });
 
     this.timelineChart.listen('selectedrangechangefinish', () => {
       const range = this.timelineChart.getSelectedRange();
-      this.filterService.from = moment(range.firstSelected);
-      this.filterService.to = moment(range.lastSelected);
+      this.filterService.from = new Date(range.firstSelected);
+      this.filterService.to = new Date(range.lastSelected);
       this.filterService.updateFilters();
     });
 
@@ -243,10 +250,7 @@ export class InteractionsComponent implements OnInit, OnDestroy {
         loadingTap((data) => {
           this.chartData.addData(data);
 
-          this.timelineChart.selectRange(
-            this.filterService.from.toDate(),
-            this.filterService.to.toDate()
-          );
+          this.timelineChart.selectRange(this.filterService.from, this.filterService.to);
         }),
         takeUntil(this.destroy$)
       )

@@ -224,19 +224,16 @@
           <td *ngSwitchCase="'Timestamp'">
             {{
               interaction.call_recording_timestamp
-                | amLocal
-                | amDateFormat: 'lll'
+                | parseUTC
+                | dfnsFormat: 'PPpp'
             }}
           </td>
           <td
             *ngSwitchCase="'Duration'"
-            [title]="
-              interaction.call_recording_duration_secs
-                | durationToTime: 'seconds'
-            "
+            [title]="interaction.call_recording_duration_secs | durationToTime"
           >
             {{
-              interaction.call_recording_duration_secs | amDuration: 'seconds'
+              interaction.call_recording_duration_secs | durationToTime: true
             }}
           </td>
           <td class="break-words" *ngSwitchCase="'ANI'">
@@ -356,10 +353,7 @@
           </td>
 
           <td class="p-1" *ngSwitchCase="'Sentiment'">
-            <div
-              class="flex mb-1 text-sm"
-              title="Sentiment per minute"
-            >
+            <div class="flex mb-1 text-sm" title="Sentiment per minute">
               Score
               <span
                 class="pl-2"

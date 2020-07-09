@@ -1,30 +1,40 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { DateFilterComponent } from './date-filter.component';
-import { Moment } from 'moment';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { FiltersService } from 'src/app/services/filters.service';
+import { FormsModule, FormBuilder, ReactiveFormsModule } from '@angular/forms';
+
+import { DateFnsConfigurationService } from 'ngx-date-fns';
+
+import { enAU } from 'date-fns/locale';
+import { NEVER } from 'rxjs';
 
 describe('DateFilterComponent', () => {
   let component: DateFilterComponent;
   let fixture: ComponentFixture<DateFilterComponent>;
 
-  let momentMock: Moment;
   let filtersServiceMock: FiltersService;
 
   beforeEach(async(() => {
-    momentMock = { format: () => '1000-10-10' } as any;
-
     filtersServiceMock = {
-      from: momentMock,
-      to: momentMock,
-      refreshFilters: () => {},
+      from: new Date(),
+      to: new Date(),
+      getFilterChanges: () => NEVER,
+      updateFilters: () => {},
     } as any;
+
+    const dateConfig = new DateFnsConfigurationService();
+    dateConfig.setLocale(enAU);
 
     TestBed.configureTestingModule({
       declarations: [DateFilterComponent],
-      providers: [{ provide: FiltersService, useValue: filtersServiceMock }],
-      imports: [HttpClientTestingModule],
+      providers: [
+        FormBuilder,
+        { provide: FiltersService, useValue: filtersServiceMock },
+        { provide: DateFnsConfigurationService, useValue: dateConfig },
+      ],
+      imports: [HttpClientTestingModule, ReactiveFormsModule],
     }).compileComponents();
   }));
 
@@ -36,23 +46,6 @@ describe('DateFilterComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
-    expect(component.fromDate).toBeTruthy();
-    expect(component.toDate).toBeTruthy();
     expect(component.dateDisplay).toBeTruthy();
-  });
-
-  describe('dateDisplay', () => {
-    it('should return formatted from/to dates as an array', () => {
-      const spy = spyOn(momentMock, 'format').and.returnValue('1010/10/10');
-
-      const display = component.dateDisplay;
-
-      expect(spy).toHaveBeenCalledTimes(2);
-      expect(spy).toHaveBeenCalledWith('L');
-      expect(display).toEqual([
-        `<span class="text-xs text-indigo-500 rounded-sm">from</span> 1010/10/10`,
-        `<span class="text-xs text-indigo-500 rounded-sm">to</span> 1010/10/10`,
-      ]);
-    });
   });
 });
