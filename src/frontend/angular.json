@@ -34,7 +34,17 @@
               "src/assets"
             ],
             "styles": ["src/base.scss", "src/styles.scss"],
-            "scripts": []
+            "scripts": [
+              // TODO: Remove when @angular-builders/custom-webpack is out of beta and fixes
+              // the issue with angular not loading when chunked
+              "node_modules/anychart/dist/js/anychart-base.min.js",
+              "node_modules/anychart/dist/js/anychart-circular-gauge.min.js",
+              "node_modules/anychart/dist/js/anychart-treemap.min.js",
+              "node_modules/anychart/dist/js/anychart-exports.min.js",
+              "node_modules/anychart/dist/js/anychart-ui.min.js",
+              "node_modules/anychart/dist/js/anychart-map.min.js",
+              "node_modules/anychart/dist/js/anychart-stock.min.js"
+            ]
           },
           "configurations": {
             "production": {

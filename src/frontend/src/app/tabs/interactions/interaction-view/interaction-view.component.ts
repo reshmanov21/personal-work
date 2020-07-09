@@ -88,7 +88,7 @@ const columns: string[] = [
   'amount',
 ];
 
-import * as Peaks from 'peaks.js';
+import { init, PeaksInstance, PeaksOptions } from 'peaks.js';
 
 @Component({
   selector: 'app-interaction-view',
@@ -118,7 +118,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
   private scrollTimeout: number;
   private isScrollingFromTranscript = false;
 
-  private wave: Peaks.PeaksInstance;
+  private wave: PeaksInstance;
   private selectedAccordion: AccordionPane[];
   private destroy$ = new Subject<void>();
 
@@ -329,7 +329,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
   ngAfterViewInit(): void {
     const audioContext = new AudioContext();
 
-    const options: Peaks.PeaksOptions = {
+    const options: PeaksOptions = {
       containers: {
         overview: this.waveformElement.nativeElement,
       },
@@ -351,7 +351,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
         this.audioReady = true;
       });
 
-    this.wave = Peaks.init(options, () => {
+    this.wave = init(options, () => {
       // This callback looses scope
       // need deletage to the angular zone to set that it's loaded
       this.zone.run(() => {
