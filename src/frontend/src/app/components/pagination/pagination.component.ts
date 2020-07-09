@@ -25,7 +25,7 @@ export class PaginationComponent implements OnInit {
   private _value = 1;
   private _max = 9;
 
-  private lastTimeout: NodeJS.Timeout;
+  private lastTimeout: number;
 
   public get value(): number {
     return this._value;

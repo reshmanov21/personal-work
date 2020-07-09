@@ -115,7 +115,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
 
   private _audioUrl: string;
 
-  private scrollTimeout: NodeJS.Timeout;
+  private scrollTimeout: number;
   private isScrollingFromTranscript = false;
 
   private wave: Peaks.PeaksInstance;
