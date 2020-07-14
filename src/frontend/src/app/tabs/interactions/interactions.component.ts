@@ -1,4 +1,4 @@
-import { Component, OnInit, OnDestroy, ElementRef, ViewChild } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 
 import {
   faCircle,
@@ -15,29 +15,20 @@ import {
   faGripLinesVertical,
 } from '@fortawesome/free-solid-svg-icons';
 
-import {
-  ChartService,
-  PageNumbers,
-  emptyDatefilters,
-  Overrides,
-} from 'src/app/services/chart.service';
+import { ChartService, PageNumbers, Overrides } from 'src/app/services/chart.service';
 
-import { loadingMap, pagniationTap, loadingTap } from 'src/app/map-with-loading';
-import { Subject, ReplaySubject, of } from 'rxjs';
-import { takeUntil, map, startWith, filter, takeWhile } from 'rxjs/operators';
+import { pagniationTap, loadingTap } from 'src/app/map-with-loading';
+import { Subject, ReplaySubject } from 'rxjs';
+import { takeUntil, map, startWith, filter, tap } from 'rxjs/operators';
 import { ActivatedRoute, Router } from '@angular/router';
 import { PaginationResult } from 'src/app/models/api-results';
 import { UserDataService } from 'src/app/services/user-data.service';
 import { moveItemInArray, CdkDragDrop } from '@angular/cdk/drag-drop';
-import { FiltersService } from 'src/app/services/filters.service';
 import {
   InteractionFormatted,
   InteractionUnformatted,
   formatInteraction,
 } from 'src/app/models/interaction';
-
-import { DateFnsConfigurationService } from 'ngx-date-fns';
-import { format } from 'date-fns';
 
 export interface ColumnState {
   loading: boolean;
@@ -93,9 +84,6 @@ export class InteractionsComponent implements OnInit, OnDestroy {
   private destroy$ = new Subject<void>();
   private pageUpdates$ = new ReplaySubject<PageNumbers>(1);
 
-  private timelineChart: anychart.charts.Stock;
-  private chartData: anychart.data.Table;
-
   public columnOrder: string[] = [];
   public columnStates: { [key: string]: ColumnState } = {};
 
@@ -104,10 +92,6 @@ export class InteractionsComponent implements OnInit, OnDestroy {
   public data: InteractionFormatted[];
   public error?: string | unknown;
   public warn?: string | unknown;
-
-  public chartLoading = true;
-  public chartError?: string | unknown;
-  public chartWarn?: string | unknown;
 
   public get notSelectedColumns(): string[] {
     return Object.keys(this.columnMappings).filter((x) => this.columnOrder.indexOf(x) === -1);
@@ -129,85 +113,14 @@ export class InteractionsComponent implements OnInit, OnDestroy {
     }
   }
 
-  @ViewChild('timelineChart')
-  set timelineContainer(v: ElementRef<HTMLDivElement>) {
-    if (v) {
-      this.timelineChart.container(v.nativeElement).draw();
-    }
-  }
-
   constructor(
     private chartService: ChartService,
     private route: ActivatedRoute,
     private router: Router,
-    private userDataService: UserDataService,
-    private filterService: FiltersService,
-    private dateFnsConfig: DateFnsConfigurationService
+    private userDataService: UserDataService
   ) {}
 
   ngOnInit(): void {
-    this.timelineChart = anychart.stock().padding(0);
-    this.timelineChart.plot().enabled(false);
-    this.chartData = anychart.data.table();
-
-    const scroller = this.timelineChart.scroller().height('100%');
-
-    const mapping = this.chartData.mapAs({ value: 1 });
-    scroller.column(mapping);
-
-    // set major labels text format
-    scroller
-      .xAxis()
-      .labels()
-      // tslint:disable-next-line: space-before-function-paren
-      .format(function (): string {
-        return anychart.format.dateTime(this.tickValue, 'yyyy');
-      })
-      .fontColor('#000000')
-      .fontSize(9);
-
-    // set minor labels text format
-    scroller
-      .xAxis()
-      .minorLabels()
-      // tslint:disable-next-line: space-before-function-paren
-      .format(function (): string {
-        return anychart.format.dateTime(this.tickValue, 'MMM, d');
-      })
-      .fontColor('#000000')
-      .fontSize(9);
-
-    this.timelineChart
-      .title()
-      .text('Loading timeline...')
-      .fontFamily(
-        // tslint:disable-next-line: max-line-length
-        'Poppins, -apple-system, BlinkMacSystemFont, Segoe UI, Roboto, Oxygen, Ubuntu, Cantarell, Fira Sans, Droid Sans, Helvetica Neue, sans-serif'
-      )
-      .padding(0, 0, 10, 0);
-
-    this.timelineChart.listen('selectedrangechange', () => {
-      const range = this.timelineChart.getSelectedRange();
-
-      const start = anychart.format.parseDateTime(range.firstSelected);
-      const end = anychart.format.parseDateTime(range.lastSelected);
-
-      if (start && end) {
-        this.timelineChart.title(
-          format(start, 'PP', { locale: this.dateFnsConfig.locale() }) +
-            ' to ' +
-            format(end, 'PP', { locale: this.dateFnsConfig.locale() })
-        );
-      }
-    });
-
-    this.timelineChart.listen('selectedrangechangefinish', () => {
-      const range = this.timelineChart.getSelectedRange();
-      this.filterService.from = new Date(range.firstSelected);
-      this.filterService.to = new Date(range.lastSelected);
-      this.filterService.updateFilters();
-    });
-
     Object.keys(this.columnMappings).forEach((x) => (this.columnStates[x] = { loading: false }));
 
     this.userDataService.currentSession.pipe(takeUntil(this.destroy$)).subscribe((data) => {
@@ -220,45 +133,6 @@ export class InteractionsComponent implements OnInit, OnDestroy {
         this.columnOrder = data.interactionColumns;
       }
     });
-
-    this.chartService
-      .getChart<{
-        rowId: number;
-        call_recording_date: string;
-        interaction_count: string;
-      }>(
-        'dynamic_bi',
-        undefined,
-        of({
-          chart_config: [
-            {
-              config_item: 'attribute_list',
-              config_value: ['call_recording_id', 'call_recording_date'],
-            },
-            { config_item: 'dimension_list', config_value: ['call_recording_date'] },
-            {
-              config_item: 'function_list',
-              config_value: ['count(call_recording_id) as interaction_count'],
-            },
-            { config_item: 'sort_order', config_value: ['call_recording_date'] },
-          ],
-          user_filters: emptyDatefilters,
-        })
-      )
-      .pipe(
-        loadingMap((data) => data.map((x) => [x.call_recording_date, x.interaction_count])),
-        loadingTap((data) => {
-          this.chartData.addData(data);
-
-          this.timelineChart.selectRange(this.filterService.from, this.filterService.to);
-        }),
-        takeUntil(this.destroy$)
-      )
-      .subscribe((result) => {
-        this.chartLoading = result.loading;
-        this.chartError = result.error;
-        this.chartWarn = result.warn;
-      });
 
     this.chartService
       .getChart<InteractionUnformatted>(

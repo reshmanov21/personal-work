@@ -1,6 +1,14 @@
 <div class="p-2">
   <div class="p-2 text-sm shadow-lg bg-white">
-    <div class="h-8 flex items-center" *ngIf="!interaction">
+    <div class="mb-4">
+      <a
+        [routerLink]="['/interactions']"
+        [queryParams]="{ page: interactionPage }"
+      >
+        <fa-icon [icon]="faAngleLeft"></fa-icon> Back to Interactions
+      </a>
+    </div>
+    <div class="h-10 flex items-center" *ngIf="!interaction">
       Loading Interaction Details...
     </div>
     <div *ngIf="interaction" class="flex items-stretch">
@@ -135,6 +143,7 @@
   </div>
 
   <section
+    *ngIf="!isChat"
     class="waveform sticky mt-2 flex flex-col mb-6 p-2 bg-white shadow-lg"
     style="z-index: 1;"
   >
@@ -335,7 +344,10 @@
               <td>{{ call.call_cti_id }}</td>
               <td>{{ call.agent_name }}</td>
               <td [title]="call.call_recording_duration_secs | durationToTime">
-                {{ call.call_recording_duration_secs | durationToTime: true }}
+                {{
+                  call.call_recording_duration_secs
+                    | durationToTime: { humanize: true }
+                }}
               </td>
               <td
                 [title]="
@@ -393,7 +405,8 @@
                 [title]="transfer.call_recording_duration_secs | durationToTime"
               >
                 {{
-                  transfer.call_recording_duration_secs | durationToTime: true
+                  transfer.call_recording_duration_secs
+                    | durationToTime: { humanize: true }
                 }}
               </td>
               <td

@@ -26,12 +26,13 @@ import {
   faCheck,
   faTimes,
   faArrowLeft,
+  faAngleLeft,
 } from '@fortawesome/free-solid-svg-icons';
 
 import { faCircle } from '@fortawesome/free-regular-svg-icons';
 
 import { AccordionItemComponent } from 'src/app/components/accordion-item/accordion-item.component';
-import { ChartService, emptyUserFilters } from 'src/app/services/chart.service';
+import { ChartService, getEmptyUserFilters } from 'src/app/services/chart.service';
 import { loadingMap, loadingTap } from 'src/app/map-with-loading';
 import { S3mediaService } from 'src/app/services/s3media.service';
 
@@ -110,6 +111,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
   faCheck = faCheck;
   faTimes = faTimes;
   faArrowLeft = faArrowLeft;
+  faAngleLeft = faAngleLeft;
 
   accordionPane = AccordionPane;
 
@@ -121,6 +123,10 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
   private wave: PeaksInstance;
   private selectedAccordion: AccordionPane[];
   private destroy$ = new Subject<void>();
+
+  public isChat = false;
+
+  public interactionPage: number;
 
   public followTranscript = true;
 
@@ -176,7 +182,9 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
 
   @ViewChild('sentiment')
   set sentimentElement(v: ElementRef<HTMLElement>) {
-    this.sentimentChart.container(v.nativeElement).draw();
+    if (v) {
+      this.sentimentChart.container(v.nativeElement).draw();
+    }
   }
 
   public isAccordionSelected(pane: AccordionPane): boolean {
@@ -220,6 +228,12 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
         this.followTranscript = false;
       });
 
+    this.route.queryParamMap
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(
+        (params) => (this.interactionPage = params.has('page') ? +params.get('page') : undefined)
+      );
+
     this.route.paramMap
       .pipe(
         map((params) => params.get('id')),
@@ -247,6 +261,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
                 loadingMap((x) => x[0]),
                 loadingTap((interaction) => {
                   this.interaction = formatInteraction(interaction);
+                  this.isChat = interaction.interaction_type === 'Chat';
                 }),
                 switchMap((interaction) => {
                   if (!!interaction.data) {
@@ -471,7 +486,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
   }
 
   private emptyFiltersForId(id: string): FilterNameValue[] {
-    const emptyConfig = emptyUserFilters;
+    const emptyConfig = getEmptyUserFilters();
     emptyConfig.find((x) => x.filter_name === 'call_recording_id').filter_value = id;
 
     return emptyConfig;

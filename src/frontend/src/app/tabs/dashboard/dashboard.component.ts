@@ -1,6 +1,8 @@
 import { Component, ViewChild, ElementRef, OnDestroy, OnInit, AfterViewInit } from '@angular/core';
 import { of, Subject, Observable } from 'rxjs';
 
+import { MatTableDataSource } from '@angular/material/table';
+
 import {
   faCircle,
   faFilter,
@@ -12,10 +14,11 @@ import {
 
 import { loadingMap, loadingTap } from 'src/app/map-with-loading';
 import { FiltersService } from 'src/app/services/filters.service';
-import { ChartService, emptyUserFilters } from 'src/app/services/chart.service';
+import { ChartService, getEmptyUserFilters } from 'src/app/services/chart.service';
 import { Loadable } from 'src/app/models/loading';
 import { tap } from 'rxjs/operators';
 import { ApiResult } from 'src/app/models/api-results';
+import { MatSort } from '@angular/material/sort';
 
 export interface Rcc {
   row_id: number;
@@ -57,16 +60,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
   private destroy$ = new Subject<void>();
 
   private mapChart: anychart.charts.Map;
-  private scoreChart: anychart.charts.CircularGauge;
-
-  @ViewChild('scoreContainer')
-  set scoreContainer(v: ElementRef<HTMLElement>) {
-    if (!v) {
-      return;
-    }
-
-    this.scoreChart.container(v.nativeElement).draw();
-  }
 
   @ViewChild('mapContainer')
   set mapChartContainer(v: ElementRef<HTMLElement>) {
@@ -85,7 +78,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
   constructor(private chartService: ChartService, public filtersService: FiltersService) {}
 
   ngOnInit(): void {
-    this.scoreChart = anychart.gauges.circular();
     this.mapChart = anychart
       .map()
       .geoData('anychart.maps.united_states_of_america')
@@ -93,31 +85,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
       .geoIdField('name');
 
     this.mapChart.listen('pointClick', (e: any) => this.clicked(e));
-
-    this.scoreChart
-      .background('transparent')
-      .title('Score')
-      .startAngle(270)
-      .sweepAngle(180)
-      .needle(0)
-      .enabled(true)
-      .startRadius('-5%')
-      .endRadius('80%')
-      .middleRadius(0)
-      .startWidth('0.1%')
-      .endWidth('0.1%')
-      .middleWidth('5%');
-
-    this.scoreChart.title().fontSize('8px');
-
-    const axis = this.scoreChart.axis().startAngle(270).sweepAngle(180);
-
-    axis.labels().enabled(false);
-
-    (axis.scale().minimum(0) as anychart.scales.Linear).maximum(100);
-
-    axis.minorTicks().enabled(false);
-    axis.ticks().enabled(false);
 
     this.rccDisclosures$ = this.chartService.getChart<Rcc>('rcc_summary').pipe(
       loadingMap((x) =>
@@ -129,16 +96,14 @@ export class DashboardComponent implements OnInit, OnDestroy {
           Hit: d.rcc_hit,
           'Hit %': d.rcc_hit_percent,
         }))
-      ),
-      // TODO: rcc score chart api
-      loadingTap(() => this.scoreChart.data([20]))
+      )
     );
 
     this.mapData$ = this.chartService
       .getChart<StateTimes>(
         'daniel_test_ave_time_per_org',
         undefined,
-        of({ chart_config: [], user_filters: emptyUserFilters })
+        of({ chart_config: [], user_filters: getEmptyUserFilters() })
       )
       .pipe(
         loadingTap((raw) => {

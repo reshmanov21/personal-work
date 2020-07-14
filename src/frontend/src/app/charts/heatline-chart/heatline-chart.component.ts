@@ -1,5 +1,8 @@
 import { Component, OnInit, Input, ElementRef } from '@angular/core';
-import { DataGraph, DataPoint } from 'src/app/models/data-point';
+import { DataPoint } from 'src/app/models/data-point';
+import { isDate, format } from 'date-fns';
+import { DateFnsConfigurationService } from 'ngx-date-fns';
+
 import { AxisDomain } from 'd3';
 import * as d3 from 'd3';
 
@@ -12,10 +15,10 @@ export class HeatlineChartComponent implements OnInit {
   private textHeight = 20;
 
   @Input()
-  public barWidth = 3;
+  public barWidth = 4;
 
   @Input()
-  public barGap = 1;
+  public barGap = 2;
 
   @Input()
   public barHeight = 18;
@@ -40,12 +43,17 @@ export class HeatlineChartComponent implements OnInit {
     left: 2,
   };
 
-  constructor(private element: ElementRef<HTMLElement>) {}
+  constructor(
+    private element: ElementRef<HTMLElement>,
+    private dateFnsConfig: DateFnsConfigurationService
+  ) {}
 
   ngOnInit(): void {
     if (!this.data) {
       throw new Error('Cannot render chat without `data` being set. `data` is a required input.');
     }
+
+    const useDateHandling = isDate(this.data[0].x);
 
     const remap = {};
     this.data.forEach((d) => {
@@ -60,6 +68,10 @@ export class HeatlineChartComponent implements OnInit {
     if (typeof this.data[0].x === 'string') {
       xDomain = this.data.map((d) => d.x);
       xFilled = xDomain;
+    } else if (useDateHandling) {
+      const data = this.data.map((d) => d.x as Date);
+      xDomain = d3.extent(data);
+      xFilled = data;
     } else {
       xDomain = d3.extent(this.data.map((d) => d.x) as any);
       xFilled = d3.range(
@@ -73,8 +85,8 @@ export class HeatlineChartComponent implements OnInit {
       x = d3.scaleLinear().domain(xDomain as number[]);
     } else if (typeof this.data[0].x === 'string') {
       x = d3.scaleBand().domain(xDomain as string[]);
-    } else if (typeof this.data[0].x.valueOf === 'function') {
-      x = d3.scaleTime().domain(xDomain as (Date | { valueOf(): number })[]);
+    } else if (useDateHandling) {
+      x = d3.scaleTime().domain(xDomain as Date[]);
     }
 
     // set the dimensions and margins of the graph
@@ -119,15 +131,6 @@ export class HeatlineChartComponent implements OnInit {
       y.domain([0, 1]);
     }
 
-    console.log(
-      y.domain(),
-      y.range(),
-      d3
-        .scaleLinear()
-        .domain([0, 1, 10])
-        .range(['#e2e8f0', '#c3dafe', '#4c51bf' as any])(0)
-    );
-
     const bars = svg
       .selectAll()
       .data(xFilled)
@@ -147,7 +150,7 @@ export class HeatlineChartComponent implements OnInit {
         .attr('fill', '#999')
         .attr('alignment-baseline', 'middle')
         .attr('transform', `translate(0, ${height - this.margin.bottom - this.textHeight / 2})`)
-        .text(xDomain[0] as any);
+        .text(this.format(xDomain[0]));
 
       const endText = svg
         .append('text')
@@ -161,21 +164,27 @@ export class HeatlineChartComponent implements OnInit {
             height - this.margin.bottom - this.textHeight / 2
           })`
         )
-        .text(xDomain[xDomain.length - 1] as any);
+        .text(this.format(xDomain[xDomain.length - 1]));
 
       bars
         .on('mouseout', (_, i, elements) => {
-          startText.text(xDomain[0] as any);
-          endText.text(xDomain[xDomain.length - 1] as any);
+          startText.text(this.format(xDomain[0]));
+          endText.text(this.format(xDomain[xDomain.length - 1] as any));
           bars.attr('opacity', 1);
           d3.select(elements[i]).attr('height', this.barHeight);
         })
         .on('mousemove', (d, i, elements) => {
-          startText.text(d.valueOf ? d.valueOf() : (d as number));
-          endText.text(remap[d.valueOf ? d.valueOf() : (d as number)] ?? '0');
+          startText.text(this.format(d));
+          endText.text(this.format(remap[d.valueOf ? d.valueOf() : (d as number)]) ?? '0');
           bars.attr('opacity', 0.5);
           d3.select(elements[i]).attr('height', height).attr('opacity', 1);
         });
     }
+  }
+
+  private format(value: AxisDomain): string {
+    return isDate(value)
+      ? format(value as Date, 'P', { locale: this.dateFnsConfig.locale() })
+      : (value as any);
   }
 }

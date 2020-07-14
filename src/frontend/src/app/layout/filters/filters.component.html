@@ -59,6 +59,17 @@
       </ul>
     </app-dropdown>
 
+    <button
+      (click)="clearFilters()"
+      class="flex items-center justify-center relative h-8 md:h-10 w-full md:w-10 outline-none text-white bg-blue-500 hover:bg-blue-600 focus:bg-blue-600 rounded-none cursor-pointer"
+      type="button"
+      #button
+      aria-label="Clear all filters"
+    >
+      <span class="md:hidden mr-4">Clear all Filters</span>
+      <fa-icon [icon]="faEraser"></fa-icon>
+    </button>
+
     <app-spotlight></app-spotlight>
   </div>
 </div>

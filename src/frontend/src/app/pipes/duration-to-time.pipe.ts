@@ -12,14 +12,17 @@ export class DurationToTimePipe implements PipeTransform {
     return `${int}`;
   }
 
-  transform(value: string | number, humanize = false): string {
+  transform(
+    value: string | number,
+    options?: { humanize?: boolean; approximate?: boolean }
+  ): string {
     value = +value;
 
     const hours = Math.floor(value / 3600);
-    const minutes = Math.floor((value / 60) % 60);
-    const seconds = Math.floor(value % 60);
+    const minutes = options?.approximate && hours > 0 ? 0 : Math.floor((value / 60) % 60);
+    const seconds = options?.approximate && (hours > 0 || minutes > 0) ? 0 : Math.floor(value % 60);
 
-    if (humanize) {
+    if (options?.humanize) {
       return formatDuration({
         hours,
         minutes,

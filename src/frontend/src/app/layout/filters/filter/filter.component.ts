@@ -1,4 +1,13 @@
-import { Component, ViewChild, Input, AfterViewInit, OnDestroy, Output, EventEmitter } from '@angular/core';
+import {
+  Component,
+  ViewChild,
+  Input,
+  AfterViewInit,
+  OnDestroy,
+  Output,
+  EventEmitter,
+} from '@angular/core';
+
 import { SearchFilter } from 'src/app/models/search-filter';
 import { FiltersService } from 'src/app/services/filters.service';
 import { DropdownComponent } from 'src/app/components/dropdown/dropdown.component';

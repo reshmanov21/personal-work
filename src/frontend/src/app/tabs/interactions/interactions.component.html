@@ -1,7 +1,5 @@
 <div class="m-4 p-2 card">
-  <app-alert type="error" *ngIf="chartError" [message]="chartError"></app-alert>
-  <app-alert type="warn" *ngIf="chartWarn" [message]="chartWarn"></app-alert>
-  <div class="h-24" *ngIf="!chartError && !chartWarn" #timelineChart></div>
+  <app-brush-timeline class="h-24"></app-brush-timeline>
 </div>
 
 <div class="flex items-center justify-between m-4">
@@ -136,6 +134,7 @@
       <tr
         *ngFor="let interaction of data"
         [routerLink]="['/interactions', interaction.call_recording_id]"
+        [queryParams]="{ page: page }"
         class="h-10 text-2xs md:text-xs lg:text-sm hover:text-blue-500 rounded bg-white border shadow-sm hover:shadow-lg transition-shadow duration-200 ease-out cursor-pointer"
       >
         <!-- set the width to something, it will stretch for content -->
@@ -233,7 +232,8 @@
             [title]="interaction.call_recording_duration_secs | durationToTime"
           >
             {{
-              interaction.call_recording_duration_secs | durationToTime: true
+              interaction.call_recording_duration_secs
+                | durationToTime: { humanize: true, approximate: true }
             }}
           </td>
           <td class="break-words" *ngSwitchCase="'ANI'">

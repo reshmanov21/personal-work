@@ -596,12 +596,13 @@
     <app-alert type="error" *ngIf="data.error" [message]="data.error">
     </app-alert>
     <app-alert type="warn" *ngIf="data.warn" [message]="data.warn"> </app-alert>
-    <app-sortable-table
+    <app-table
       *ngIf="data.data"
       [data]="data.data"
       [(sortOn)]="sortOn"
-      [(ascending)]="sortAscending"
-    ></app-sortable-table>
+      [direction]="sortAscending ? 'asc' : 'desc'"
+      (directionChange)="sortAscending = $event === 'asc'"
+    ></app-table>
   </div>
 </div>
 

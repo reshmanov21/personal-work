@@ -61,43 +61,45 @@ export const emptyDatefilters: FilterNameValue[] = [
   },
 ];
 
-export const emptyUserFilters: FilterNameValue[] = [
-  { filter_name: 'call_recording_id', filter_value: null },
-  { filter_name: 'call_ani', filter_value: null },
-  { filter_name: 'call_dnis', filter_value: null },
-  { filter_name: 'call_cti_id', filter_value: null },
-  { filter_name: 'call_day_of_week', filter_value: null },
-  { filter_name: 'agent_name', filter_value: null },
-  { filter_name: 'call_supervisor', filter_value: null },
-  { filter_name: 'call_direction', filter_value: null },
-  { filter_name: 'call_queue', filter_value: null },
-  { filter_name: 'call_site', filter_value: null },
-  { filter_name: 'call_group', filter_value: null },
-  { filter_name: 'call_market', filter_value: null },
-  { filter_name: 'call_xucid', filter_value: null },
-  { filter_name: 'customer_number', filter_value: null },
-  { filter_name: 'customer_state', filter_value: null },
-  { filter_name: 'customer_region', filter_value: null },
-  { filter_name: 'business_line', filter_value: null },
-  { filter_name: 'call_motive_a', filter_value: null },
-  { filter_name: 'call_motive_b', filter_value: null },
-  { filter_name: 'agent_tsvector', filter_value: null },
-  { filter_name: 'caller_tsvector', filter_value: null },
-  { filter_name: 'rcc_name', filter_value: null },
-  { filter_name: 'rcc_required', filter_value: null },
-  { filter_name: 'rcc_present', filter_value: null },
-  { filter_name: 'rcc_hit', filter_value: null },
-  { filter_name: 'rcc_miss', filter_value: null },
-  { filter_name: 'duration_from', filter_value: null },
-  { filter_name: 'duration_to', filter_value: null },
-  { filter_name: 'sentiment_from', filter_value: null },
-  { filter_name: 'sentiment_to', filter_value: null },
-  { filter_name: 'transfer_count_from', filter_value: null },
-  { filter_name: 'transfer_count_to', filter_value: null },
-  { filter_name: 'from_queue', filter_value: null },
-  { filter_name: 'to_queue', filter_value: null },
-  { filter_name: 'interaction_type', filter_value: null },
-];
+export function getEmptyUserFilters(): FilterNameValue[] {
+  return [
+    { filter_name: 'call_recording_id', filter_value: null },
+    { filter_name: 'call_ani', filter_value: null },
+    { filter_name: 'call_dnis', filter_value: null },
+    { filter_name: 'call_cti_id', filter_value: null },
+    { filter_name: 'call_day_of_week', filter_value: null },
+    { filter_name: 'agent_name', filter_value: null },
+    { filter_name: 'call_supervisor', filter_value: null },
+    { filter_name: 'call_direction', filter_value: null },
+    { filter_name: 'call_queue', filter_value: null },
+    { filter_name: 'call_site', filter_value: null },
+    { filter_name: 'call_group', filter_value: null },
+    { filter_name: 'call_market', filter_value: null },
+    { filter_name: 'call_xucid', filter_value: null },
+    { filter_name: 'customer_number', filter_value: null },
+    { filter_name: 'customer_state', filter_value: null },
+    { filter_name: 'customer_region', filter_value: null },
+    { filter_name: 'business_line', filter_value: null },
+    { filter_name: 'call_motive_a', filter_value: null },
+    { filter_name: 'call_motive_b', filter_value: null },
+    { filter_name: 'agent_tsvector', filter_value: null },
+    { filter_name: 'caller_tsvector', filter_value: null },
+    { filter_name: 'rcc_name', filter_value: null },
+    { filter_name: 'rcc_required', filter_value: null },
+    { filter_name: 'rcc_present', filter_value: null },
+    { filter_name: 'rcc_hit', filter_value: null },
+    { filter_name: 'rcc_miss', filter_value: null },
+    { filter_name: 'duration_from', filter_value: null },
+    { filter_name: 'duration_to', filter_value: null },
+    { filter_name: 'sentiment_from', filter_value: null },
+    { filter_name: 'sentiment_to', filter_value: null },
+    { filter_name: 'transfer_count_from', filter_value: null },
+    { filter_name: 'transfer_count_to', filter_value: null },
+    { filter_name: 'from_queue', filter_value: null },
+    { filter_name: 'to_queue', filter_value: null },
+    { filter_name: 'interaction_type', filter_value: null },
+  ];
+}
 
 export function isChartError(object: any): object is ChartError {
   return 'Chart_Api_Error' in object;
@@ -151,6 +153,7 @@ export class ChartService {
       config$ = new Observable((sub) => {
         configOverride.subscribe(
           (conf) => {
+            console.log(':::config override', conf, chartId);
             sub.next({ loading: true });
             sub.next({ loading: false, data: conf });
           },

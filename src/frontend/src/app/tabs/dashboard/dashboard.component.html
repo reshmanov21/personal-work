@@ -69,17 +69,11 @@
     </div>
   </div>
 
-  <div class="flex flex-col lg:flex-row lg:items-start mt-4">
-    <div class="card lg:w-1/2 lg:mr-4 mb-4 lg:mb-0">
+  <div class="flex flex-col xl:flex-row xl:items-start mt-4">
+    <div class="card xl:w-1/2 xl:mr-4 mb-4 xl:mb-0">
       <div class="card-heading">RCC Disclosures</div>
 
       <div *ngIf="rccDisclosures$ | async as disclosures" class="card-body">
-        <div
-          #scoreContainer
-          [hidden]="
-            disclosures.loading || disclosures.error || disclosures.warn
-          "
-        ></div>
         <div
           class="flex items-center justify-center h-24"
           [class.hidden]="!disclosures.loading"
@@ -98,17 +92,17 @@
           [message]="disclosures.warn"
         >
         </app-alert>
-        <app-sortable-table
+        <app-table
           *ngIf="disclosures.data?.length > 0"
           [data]="disclosures.data"
-          sortOn="Hit %"
+          sortOn="Required"
           [postfix]="{ 'Hit %': '%' }"
           [click]="rccClick"
-        ></app-sortable-table>
+        ></app-table>
       </div>
     </div>
 
-    <div class="lg:flex-1">
+    <div class="xl:flex-1">
       <app-motives></app-motives>
     </div>
   </div>

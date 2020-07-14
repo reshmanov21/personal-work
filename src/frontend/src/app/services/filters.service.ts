@@ -499,8 +499,19 @@ export class FiltersService {
     this._refreshFilters$.next();
   }
 
-  private setFilters(filters: UserFilters): void {
-    this.transcriptQueries = [];
+  public clearFilters(): void {
+    this.resetFields();
+
+    Object.values(this.filters).forEach((filterGroup) => {
+      Object.values(filterGroup).forEach((filter) => {
+        filter.selected = false;
+      });
+    });
+
+    this.updateFilters();
+  }
+
+  private resetFields(): void {
     this.durationFrom = undefined;
     this.durationTo = undefined;
     this.sentimentFrom = undefined;
@@ -512,12 +523,17 @@ export class FiltersService {
     this.rccPresent = false;
     this.rccHit = undefined;
 
+    this.transcriptQueries = [];
     this.customerNumbers = [];
     this.callAnis = [];
     this.callDnis = [];
     this.callCtiIds = [];
     this.callXucIds = [];
     this.callRecordingIds = [];
+  }
+
+  private setFilters(filters: UserFilters): void {
+    this.resetFields();
 
     filters.user_filters.forEach((userFilter) => {
       if (!userFilter.filter_value) {

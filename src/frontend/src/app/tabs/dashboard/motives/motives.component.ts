@@ -97,7 +97,7 @@ export class MotivesComponent implements OnInit, OnDestroy {
       )
       .subscribe((tab) => (this._showBreakdown = tab === 'table'));
 
-    this.motivesAChart = anychart.bar().background('transparent');
+    this.motivesAChart = this.newChart();
 
     this.motivesAChart.listen('pointClick', (item: any) => {
       const name = item.point.get('x');
@@ -105,7 +105,7 @@ export class MotivesComponent implements OnInit, OnDestroy {
       this.filtersService.updateFilters();
     });
 
-    this.motivesBChart = anychart.bar().background('transparent');
+    this.motivesBChart = this.newChart();
 
     this.motivesBChart.listen('pointClick', (item: any) => {
       const name = item.point.get('x');
@@ -130,7 +130,7 @@ export class MotivesComponent implements OnInit, OnDestroy {
     );
 
     this.motivesALoading$ = this.chartService
-      .getChart<MotiveA>('motive_a_interactions', of({ page: 1, pageSize: 11 }))
+      .getChart<MotiveA>('motive_a_interactions', of({ page: 1, pageSize: 10 }))
       .pipe(
         loadingTap((result) => {
           const data = result
@@ -144,7 +144,7 @@ export class MotivesComponent implements OnInit, OnDestroy {
       );
 
     this.motivesBLoading$ = this.chartService
-      .getChart<MotiveB>('motive_b_interactions', of({ page: 1, pageSize: 11 }))
+      .getChart<MotiveB>('motive_b_interactions', of({ page: 1, pageSize: 10 }))
       .pipe(
         loadingTap((result) => {
           const data = result
@@ -178,5 +178,19 @@ export class MotivesComponent implements OnInit, OnDestroy {
   public selectB(b: string): void {
     this.filtersService.filters.call_motive_b[b].selected = true;
     this.filtersService.updateFilters();
+  }
+
+  private newChart(): anychart.charts.Cartesian {
+    const chart = anychart.bar().background('transparent');
+    chart
+      .xAxis()
+      .labels()
+      .width(150)
+      .fontSize(10)
+      .hAlign('right')
+      .wordWrap('break-word')
+      .wordBreak('break-all');
+
+    return chart;
   }
 }

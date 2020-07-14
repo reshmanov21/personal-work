@@ -20,6 +20,7 @@ import {
   endOfMonth,
   endOfYear,
   Locale,
+  parseISO,
 } from 'date-fns';
 
 import { DateFnsConfigurationService } from 'ngx-date-fns';
@@ -36,6 +37,7 @@ import {
 } from '@angular/forms';
 import { map, filter, tap, debounceTime, takeUntil } from 'rxjs/operators';
 import { Subject } from 'rxjs';
+import { loadingTap } from 'src/app/map-with-loading';
 
 function validateDate(formatString: string, locale: Locale): ValidatorFn {
   return (control: FormControl): ValidationErrors | null => {
@@ -149,6 +151,9 @@ function validateDate(formatString: string, locale: Locale): ValidatorFn {
             <a tabindex="0" (click)="setRange('year')">This Year</a>
             <a tabindex="0" (click)="setRange('year', -1)">Last Year</a>
           </div>
+          <div class="mt-4">
+            <a tabindex="0" (click)="setRange('everything')">Everything</a>
+          </div>
         </div>
       </div>
     </app-filter>
@@ -158,6 +163,8 @@ function validateDate(formatString: string, locale: Locale): ValidatorFn {
 export class DateFilterComponent implements OnDestroy {
   faCalendar = faCalendar;
 
+  private firstDate = startOfYear(new Date('1900-01-01'));
+  private lastDate = endOfYear(new Date());
   private _picker: flatpickr.Instance;
   private destroy$ = new Subject<void>();
 
@@ -214,9 +221,21 @@ export class DateFilterComponent implements OnDestroy {
           to: this.format(filtersService.to),
         };
 
+        console.log('new dates coming up ', dates);
+
         this.updateDisplay(dates);
         this.dates.setValue(dates, { emitEvent: false });
       });
+
+    filtersService.summary$
+      .pipe(
+        loadingTap((summary) => {
+          this.firstDate = parseISO(summary.first_date);
+          this.lastDate = parseISO(summary.last_date);
+        }),
+        takeUntil(this.destroy$)
+      )
+      .subscribe();
   }
 
   ngOnDestroy(): void {
@@ -260,7 +279,7 @@ export class DateFilterComponent implements OnDestroy {
     this._picker.open($event, el);
   }
 
-  public setRange(span: 'day' | 'week' | 'month' | 'year', modifier = 0): void {
+  public setRange(span: 'day' | 'week' | 'month' | 'year' | 'everything', modifier = 0): void {
     let dates: { from: Date; to: Date };
 
     switch (span) {
@@ -292,6 +311,15 @@ export class DateFilterComponent implements OnDestroy {
         };
         break;
 
+      case 'everything':
+        dates = {
+          from: this.firstDate,
+          to: this.lastDate,
+        };
+        console.log(dates);
+
+        break;
+
       default:
         break;
     }
@@ -315,14 +343,16 @@ export class DateFilterComponent implements OnDestroy {
   }
 
   private litePickerFormat(): string {
-    return this.dateFnsConfig
-      .locale()
-      .formatLong.date({ width: 'short' })
-      .replace('yyyy', 'Y')
-      .replace('yy', 'y')
-      .replace('MM', 'm')
-      .replace('M', 'n')
-      .replaceAll('d', 'j')
-      .replace('jj', 'd');
+    return (
+      (this.dateFnsConfig.locale().formatLong.date({ width: 'short' }) as string)
+        .replace('yyyy', 'Y')
+        .replace('yy', 'y')
+        .replace('MM', 'm')
+        .replace('M', 'n')
+        // because the library requires d for ## day and j for #
+        // it's a stupid system but it works™
+        .replace(/d/g, 'j')
+        .replace('jj', 'd')
+    );
   }
 }

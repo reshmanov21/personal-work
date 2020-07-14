@@ -1,0 +1,244 @@
+import {
+  Component,
+  OnInit,
+  ElementRef,
+  Input,
+  SimpleChanges,
+  OnChanges,
+  HostListener,
+  OnDestroy,
+  ViewChild,
+  AfterViewInit,
+  ViewEncapsulation,
+} from '@angular/core';
+
+import * as d3 from 'd3';
+import { ScaleTime, ScaleLinear, thresholdFreedmanDiaconis } from 'd3';
+import { ChartService, emptyDatefilters } from 'src/app/services/chart.service';
+import { FiltersService } from 'src/app/services/filters.service';
+import { of, Subject } from 'rxjs';
+import { loadingTap } from 'src/app/map-with-loading';
+import { parseISO } from 'date-fns';
+import { takeUntil } from 'rxjs/operators';
+
+export type BrushTimelineData = { date: Date; value: number };
+
+@Component({
+  selector: 'app-brush-timeline',
+  template: `
+    <app-alert type="error" *ngIf="chartError" [message]="chartError"></app-alert>
+    <app-alert type="warn" *ngIf="chartWarn" [message]="chartWarn"></app-alert>
+    <div
+      *ngIf="chartLoading && data.length < 1"
+      class="w-full h-full flex items-center justify-center"
+    >
+      Loading...
+    </div>
+  `,
+  styleUrls: ['./brush-timeline.component.scss'],
+  encapsulation: ViewEncapsulation.None,
+})
+export class BrushTimelineComponent implements OnInit, OnDestroy {
+  private destroy$ = new Subject<void>();
+  private _observer: ResizeObserver;
+
+  private _x: ScaleTime<number, number>;
+  private _y: ScaleLinear<number, number>;
+
+  private _area: d3.Area<BrushTimelineData>;
+  private _path: d3.Selection<SVGPathElement, BrushTimelineData[], null, undefined>;
+  private _brush: d3.BrushBehavior<unknown>;
+
+  public data: BrushTimelineData[] = [];
+  private selectedRange: [Date, Date];
+
+  public chartLoading = true;
+  public chartError?: string | unknown;
+  public chartWarn?: string | unknown;
+
+  @Input()
+  public margin: { top: number; right: number; bottom: number; left: number } = {
+    top: 0,
+    right: 10,
+    bottom: 20,
+    left: 10,
+  };
+
+  @ViewChild('svg')
+  private svgElement: ElementRef<SVGElement>;
+
+  constructor(
+    private element: ElementRef<HTMLElement>,
+    private chartService: ChartService,
+    private filterService: FiltersService
+  ) {}
+
+  ngOnInit(): void {
+    this.selectedRange = [this.filterService.from, this.filterService.to];
+
+    this._x = d3.scaleTime();
+    this._y = d3.scaleLinear();
+
+    const svg = d3
+      .select(this.element.nativeElement)
+      .append('svg')
+      .attr('height', '100%')
+      .attr('width', '100%')
+      .attr('hidden', true);
+
+    this._area = d3
+      .area<BrushTimelineData>()
+      .curve(d3.curveStep)
+      .x((d) => this._x(d.date))
+      .y0(0)
+      .y1((d) => this._y(d.value));
+
+    this._path = svg.append('path').datum(this.data).attr('class', 'area').attr('d', this._area);
+
+    svg.append('g').attr('class', 'xaxis').call(d3.axisBottom(this._x));
+
+    this._brush = d3.brushX().on('end', () => {
+      // if the update is coming from a brush.move() event this will be null
+      // don't update to ensure we don't encounter infinite loops
+      if (!d3.event.sourceEvent) {
+        return;
+      }
+
+      const selection = d3.event.selection;
+
+      if (selection && !isNaN(selection[0]) && !isNaN(selection[1])) {
+        const dateSelection: [Date, Date] = selection.map(this._x.invert);
+
+        console.log(dateSelection);
+
+        this.filterService.from = dateSelection[0];
+        this.filterService.to = dateSelection[1];
+
+        this.filterService.updateFilters();
+      }
+    });
+
+    svg.append('g').attr('class', 'brushy').call(this._brush);
+
+    const rect = this.element.nativeElement.getBoundingClientRect();
+    this.updateSizing(rect.height, rect.width);
+
+    this._observer = new ResizeObserver((entries) => {
+      const height =
+        entries[0].contentBoxSize?.blockSize ??
+        entries[0].borderBoxSize?.blockSize ??
+        entries[0].contentRect?.height;
+      const width =
+        entries[0].contentBoxSize?.inlineSize ??
+        entries[0].borderBoxSize?.blockSize ??
+        entries[0].contentRect?.width;
+
+      this.updateSizing(height, width);
+    });
+
+    this._observer.observe(this.element.nativeElement);
+
+    this.chartService
+      .getChart<{
+        rowId: number;
+        call_recording_date: string;
+        interaction_count: string;
+      }>(
+        'dynamic_bi',
+        undefined,
+        of({
+          chart_config: [
+            {
+              config_item: 'attribute_list',
+              config_value: ['call_recording_id', 'call_recording_date'],
+            },
+            { config_item: 'dimension_list', config_value: ['call_recording_date'] },
+            {
+              config_item: 'function_list',
+              config_value: ['count(call_recording_id) as interaction_count'],
+            },
+            { config_item: 'sort_order', config_value: ['call_recording_date'] },
+          ],
+          user_filters: emptyDatefilters,
+        })
+      )
+      .pipe(
+        loadingTap((data) => {
+          this.data = data.map((x) => ({
+            date: parseISO(
+              x.call_recording_date.endsWith('Z')
+                ? x.call_recording_date
+                : x.call_recording_date + 'Z'
+            ),
+            value: +x.interaction_count,
+          }));
+
+          this.selectedRange = [this.filterService.from, this.filterService.to];
+
+          this.updateCharts();
+
+          // this.chartData.addData(data);
+        }),
+        takeUntil(this.destroy$)
+      )
+      .subscribe((result) => {
+        this.chartLoading = result.loading;
+        this.chartError = result.error;
+        this.chartWarn = result.warn;
+
+        if (result.data) {
+          svg.attr('hidden', undefined);
+        }
+      });
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
+    this._observer.disconnect();
+  }
+
+  public updateCharts(): void {
+    if (!this.data) {
+      return;
+    }
+
+    const dates = d3.extent(this.data.map((x) => x.date));
+
+    this._x.domain(dates);
+    this._y.domain([0, d3.max(this.data.map((x) => x.value))]);
+
+    this._path.datum(this.data).attr('d', this._area);
+
+    d3.select('.xaxis')
+      .transition()
+      .duration(300)
+      .call(d3.axisBottom(this._x) as any);
+
+    const brushy = d3.select('.brushy').call(this._brush);
+
+    if (this.selectedRange) {
+      brushy.call(
+        this._brush.move,
+        [d3.max([dates[0], this.selectedRange[0]]), d3.min([dates[1], this.selectedRange[1]])].map(
+          this._x
+        )
+      );
+    }
+  }
+
+  private updateSizing(height: number, width: number): void {
+    this._x.range([this.margin.left, width - this.margin.left - this.margin.right]);
+    this._y.range([height - this.margin.top - this.margin.bottom, this.margin.top]);
+    this._area.y0(height - this.margin.top - this.margin.bottom);
+
+    d3.select('.xaxis').attr('transform', `translate(0, ${height - this.margin.bottom})`);
+
+    this._brush.extent([
+      [this.margin.left, this.margin.top],
+      [width - this.margin.left - this.margin.right, height - this.margin.top - this.margin.bottom],
+    ]);
+
+    this.updateCharts();
+  }
+}

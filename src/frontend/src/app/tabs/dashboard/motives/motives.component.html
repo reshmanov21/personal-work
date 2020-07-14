@@ -30,7 +30,7 @@
     <ng-container *ngIf="motivesALoading$ | async as chart">
       <div
         #motivesA
-        class="chart"
+        style="height: 20rem;"
         [hidden]="chart.loading || chart.error || chart.warn"
       ></div>
       <div
@@ -48,7 +48,7 @@
     <ng-container *ngIf="motivesBLoading$ | async as chart">
       <div
         #motivesB
-        class="chart"
+        style="height: 20rem;"
         [hidden]="chart.loading || chart.error || chart.warn"
       ></div>
       <div
@@ -81,11 +81,11 @@
     <ng-container *ngIf="breakdown.loading">
       Loading...
     </ng-container>
-    <app-sortable-table
+    <app-table
       *ngIf="breakdown.data"
       [data]="breakdown.data"
       sortOn="Count"
       [click]="motiveClick"
-    ></app-sortable-table>
+    ></app-table>
   </div>
 </div>

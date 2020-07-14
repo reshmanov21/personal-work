@@ -49,7 +49,7 @@ export class MotivesFilterComponent implements AfterViewInit {
     // setting the filters array on app-filter
     if (
       !this.filtersService.motivesA.some((x) => x.selected) &&
-      !this.filtersService.motivesA.some((x) => x.selected)
+      !this.filtersService.motivesB.some((x) => x.selected)
     ) {
       this.filter.openPopup();
     }

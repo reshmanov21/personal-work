@@ -37,7 +37,7 @@ import { PaginationComponent } from './components/pagination/pagination.componen
 import { IconsModule } from './icons/icons.module';
 import { RangeFilterComponent } from './layout/filters/range-filter/range-filter.component';
 import { BlurOnClickDirective } from './directives/blur-on-click.directive';
-import { SortableTableComponent } from './components/sortable-table/sortable-table.component';
+import { TableComponent } from './components/table/table.component';
 import { SummaryBoxComponent } from './components/summary-box/summary-box.component';
 import { SummaryComponent } from './layout/summary/summary.component';
 import { SpotlightComponent } from './components/spotlight/spotlight.component';
@@ -89,6 +89,11 @@ import { ParseUtcPipe } from './pipes/parse-utc';
 
 import { DateFnsConfigurationService } from 'ngx-date-fns';
 import { enUS, enAU } from 'date-fns/locale';
+import { FaSortHeaderComponent } from './components/fa-sort-header/fa-sort-header.component';
+import { MatTableModule } from '@angular/material/table';
+import { CdkTableModule } from '@angular/cdk/table';
+import { MatSortModule } from '@angular/material/sort';
+import { BrushTimelineComponent } from './charts/brush-timeline/brush-timeline.component';
 
 const appInitializerFn = (appConfig: AppConfigService) => {
   return () => {
@@ -129,7 +134,7 @@ const dateFnsConfigurationInitialiserFn = () => {
     PaginationComponent,
     RangeFilterComponent,
     BlurOnClickDirective,
-    SortableTableComponent,
+    TableComponent,
     SummaryBoxComponent,
     SummaryComponent,
     SpotlightComponent,
@@ -173,6 +178,8 @@ const dateFnsConfigurationInitialiserFn = () => {
     PromisableButtonComponent,
     BookmarksComponent,
     ParseUtcPipe,
+    FaSortHeaderComponent,
+    BrushTimelineComponent,
   ],
   imports: [
     BrowserModule,
@@ -188,6 +195,9 @@ const dateFnsConfigurationInitialiserFn = () => {
     FontAwesomeModule,
     IconsModule,
     MatBottomSheetModule,
+    MatSortModule,
+    CdkTableModule,
+    MatTableModule,
     DateFnsModule.forRoot(),
     OAuthModule.forRoot(),
   ],
