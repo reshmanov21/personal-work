@@ -209,17 +209,22 @@ export class FiltersComponent implements OnInit, OnDestroy {
   ];
 
   public get userAccountLink(): string {
-    return this.settings.config.iam_endpoint + '/account';
+    return (
+      this.config.config.iam_endpoint +
+      `/account?referrer=${this.config.config.client_id}&referrer_uri=${encodeURIComponent(
+        location.href
+      )}`
+    );
   }
 
   public get userManageLink(): string {
-    return this.settings.config.iam_endpoint.replace('realms', 'admin') + '/console';
+    return this.config.config.iam_endpoint.replace('realms', 'admin') + '/console';
   }
 
   public filters: ComponentPortal<any>[] = [];
 
   constructor(
-    private settings: AppConfigService,
+    private config: AppConfigService,
     public filtersService: FiltersService,
     public auth: AuthService
   ) {}
