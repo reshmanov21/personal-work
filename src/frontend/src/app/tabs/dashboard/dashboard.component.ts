@@ -101,33 +101,27 @@ export class DashboardComponent implements OnInit, OnDestroy {
       )
     );
 
-    this.mapData$ = this.chartService
-      .getChart<StateTimes>(
-        'daniel_test_ave_time_per_org',
-        undefined,
-        of({ chart_config: [], user_filters: getEmptyUserFilters() })
-      )
-      .pipe(
-        loadingTap((raw) => {
-          const data = raw.map((x) => ({
-            id: x.state,
-            value: x.avg_time,
-          }));
+    this.mapData$ = this.chartService.getChart<StateTimes>('daniel_test_ave_time_per_org').pipe(
+      loadingTap((raw) => {
+        const data = raw.map((x) => ({
+          id: x.state,
+          value: x.avg_time,
+        }));
 
-          const series = this.mapChart
-            .choropleth(data)
-            .geoIdField('name')
-            .colorScale(anychart.scales.linearColor('#f2f2f2', '#42a5f5', '#1976d2'));
+        const series = this.mapChart
+          .choropleth(data)
+          .geoIdField('name')
+          .colorScale(anychart.scales.linearColor('#f2f2f2', '#42a5f5', '#1976d2'));
 
-          series.hovered().fill(series.fill()).stroke(series.stroke());
+        series.hovered().fill(series.fill()).stroke(series.stroke());
 
-          this.clicked = (e) => {
-            const state = data[e.pointIndex];
-            this.filtersService.states.find((x) => x.key === state.id).selected = true;
-            this.filtersService.updateFilters();
-          };
-        })
-      );
+        this.clicked = (e) => {
+          const state = data[e.pointIndex];
+          this.filtersService.states.find((x) => x.key === state.id).selected = true;
+          this.filtersService.updateFilters();
+        };
+      })
+    );
   }
 
   ngOnDestroy(): void {
