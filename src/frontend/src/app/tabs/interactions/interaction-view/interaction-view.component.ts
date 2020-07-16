@@ -202,6 +202,8 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
   ) {}
 
   ngOnInit(): void {
+    this.sentimentChart.credits().enabled(false);
+
     this.scroll
       .scrolled()
       .pipe(

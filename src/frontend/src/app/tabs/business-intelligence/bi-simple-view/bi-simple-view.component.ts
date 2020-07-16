@@ -56,6 +56,7 @@ export class BiSimpleViewComponent implements OnInit, OnDestroy {
   public secondDimensions = [
     'call_recording_hour',
     'call_day_of_week',
+    'agent_name',
     'call_market',
     'call_group',
     'call_queue',
