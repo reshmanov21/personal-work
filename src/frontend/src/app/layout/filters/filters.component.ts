@@ -31,6 +31,7 @@ import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { CallRecordingIdFilterComponent } from 'src/app/components/filters/call-recording-id-filter/call-recording-id-filter.component';
 import { AuthService } from 'src/app/services/auth.service';
+import { AppConfigService } from 'src/app/services/app-config.service';
 
 interface FilterMenuItem {
   seperator?: true;
@@ -50,6 +51,8 @@ export class FiltersComponent implements OnInit, OnDestroy {
   faTimes = faTimes;
   faEraser = faEraser;
   faUser = faUser;
+
+  private destroy$ = new Subject<void>();
 
   public filterMenu: FilterMenuItem[] = [
     {
@@ -205,11 +208,21 @@ export class FiltersComponent implements OnInit, OnDestroy {
     },
   ];
 
-  private destroy$ = new Subject<void>();
+  public get userAccountLink(): string {
+    return this.settings.config.iam_endpoint + '/account';
+  }
+
+  public get userManageLink(): string {
+    return this.settings.config.iam_endpoint.replace('realms', 'admin') + '/console';
+  }
 
   public filters: ComponentPortal<any>[] = [];
 
-  constructor(public filtersService: FiltersService, public auth: AuthService) {}
+  constructor(
+    private settings: AppConfigService,
+    public filtersService: FiltersService,
+    public auth: AuthService
+  ) {}
 
   ngOnInit(): void {
     this.filtersService

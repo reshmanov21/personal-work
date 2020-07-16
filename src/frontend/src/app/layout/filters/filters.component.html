@@ -34,6 +34,7 @@
       #button
       aria-controls="filtersDropdown"
       aria-label="Add a new filter"
+      title="Add a new filter"
     >
       <span class="md:hidden mr-4">Add New Filter</span>
       <fa-icon [icon]="faPlus"></fa-icon>
@@ -65,12 +66,13 @@
       type="button"
       #button
       aria-label="Clear all filters"
+      title="Clear all filters"
     >
       <span class="md:hidden mr-4">Clear all Filters</span>
       <fa-icon [icon]="faEraser"></fa-icon>
     </button>
 
-    <app-spotlight></app-spotlight>
+    <app-spotlight title="Open spotlight"></app-spotlight>
 
     <button
       (click)="userDropper.open()"
@@ -79,17 +81,26 @@
       #userButton
       aria-controls="userDropdown"
       aria-label="Open user menu"
+      title="User Menu"
     >
       <span class="md:hidden mr-4">User</span>
       <fa-icon [icon]="faUser"></fa-icon>
     </button>
     <app-dropdown #userDropper [connectedTo]="userButton">
       <ul id="userDropdown" class="menu mt-2 mr-2 min-w-48" role="menu">
-        <li class="py-2 px-4">
-          Signed in as
-          <br />
-          <strong>{{ auth.userName }}</strong>
+        <li>
+          <a
+            class="block py-2 px-4 hover:no-underline"
+            [href]="userAccountLink"
+            style="color: inherit;"
+          >
+            Signed in as
+            <br />
+            <strong>{{ auth.userName }}</strong>
+          </a>
         </li>
+        <li class="border-b mx-2 pb-2 border-gray-300"></li>
+        <a class="menu-item mt-2" [href]="userManageLink">Manage Users</a>
         <li class="border-b mx-2 pb-2 border-gray-300"></li>
         <li class="menu mt-2">
           <button class="menu-item" (click)="auth.signout()">Logout</button>
