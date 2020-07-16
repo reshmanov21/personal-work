@@ -5,6 +5,7 @@ export interface AppConfig {
   client_id: string;
   require_https: boolean;
   api_endpoint: string;
+  ignore_auth?: boolean;
 }
 
 @Injectable({

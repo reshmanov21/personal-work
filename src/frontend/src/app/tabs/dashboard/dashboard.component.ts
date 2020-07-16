@@ -84,6 +84,8 @@ export class DashboardComponent implements OnInit, OnDestroy {
       .interactivity({ selectionMode: 'none' })
       .geoIdField('name');
 
+    this.mapChart.credits().enabled(false);
+
     this.mapChart.listen('pointClick', (e: any) => this.clicked(e));
 
     this.rccDisclosures$ = this.chartService.getChart<Rcc>('rcc_summary').pipe(

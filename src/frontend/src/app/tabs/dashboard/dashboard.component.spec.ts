@@ -10,7 +10,7 @@ import { MotivesComponent } from './motives/motives.component';
 import { RouterTestingModule } from '@angular/router/testing';
 import { AlertComponent } from 'src/app/components/alert/alert.component';
 import { ChartService } from 'src/app/services/chart.service';
-import { SortableTableComponent } from 'src/app/components/sortable-table/sortable-table.component';
+import { TableComponent } from 'src/app/components/table/table.component';
 import { SummaryComponent } from 'src/app/layout/summary/summary.component';
 import { SummaryBoxComponent } from 'src/app/components/summary-box/summary-box.component';
 import { ElementRef } from '@angular/core';
@@ -62,7 +62,7 @@ describe('DashboardComponent', () => {
         MotivesComponent,
         DashboardComponent,
         DurationToTimePipe,
-        SortableTableComponent,
+        TableComponent,
         SummaryComponent,
         SummaryBoxComponent,
       ],
@@ -94,28 +94,6 @@ describe('DashboardComponent', () => {
 
       chartMock.container.and.returnValue(chartMock);
       chartMock.draw.and.returnValue(chartMock);
-    });
-
-    describe('scoreContainer', () => {
-      beforeEach(() => {
-        // tslint:disable-next-line: no-string-literal
-        component['scoreChart'] = chartMock as any;
-      });
-
-      it('should set chart container and call draw() when element set', () => {
-        const elementMock: ElementRef = { nativeElement: {} };
-        component.scoreContainer = elementMock as any;
-
-        expect(chartMock.container).toHaveBeenCalledWith(elementMock.nativeElement);
-        expect(chartMock.draw).toHaveBeenCalled();
-      });
-
-      it('should not call anything if container is cleared', () => {
-        component.scoreContainer = undefined;
-
-        expect(chartMock.container).toHaveBeenCalledTimes(0);
-        expect(chartMock.draw).toHaveBeenCalledTimes(0);
-      });
     });
 
     describe('mapChartContainer', () => {

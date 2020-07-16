@@ -26,10 +26,11 @@ import { CallDnisFilterComponent } from 'src/app/components/filters/call-dnis-fi
 import { CallCtiIdFilterComponent } from 'src/app/components/filters/call-cti-id-filter/call-cti-id-filter.component';
 import { CallXucIdFilterComponent } from 'src/app/components/filters/call-xuc-id-filter/call-xuc-id-filter.component';
 
-import { faPlus, faTimes, faEraser } from '@fortawesome/free-solid-svg-icons';
+import { faPlus, faTimes, faEraser, faUser } from '@fortawesome/free-solid-svg-icons';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { CallRecordingIdFilterComponent } from 'src/app/components/filters/call-recording-id-filter/call-recording-id-filter.component';
+import { AuthService } from 'src/app/services/auth.service';
 
 interface FilterMenuItem {
   seperator?: true;
@@ -48,6 +49,7 @@ export class FiltersComponent implements OnInit, OnDestroy {
   faPlus = faPlus;
   faTimes = faTimes;
   faEraser = faEraser;
+  faUser = faUser;
 
   public filterMenu: FilterMenuItem[] = [
     {
@@ -207,7 +209,7 @@ export class FiltersComponent implements OnInit, OnDestroy {
 
   public filters: ComponentPortal<any>[] = [];
 
-  constructor(public filtersService: FiltersService) {}
+  constructor(public filtersService: FiltersService, public auth: AuthService) {}
 
   ngOnInit(): void {
     this.filtersService

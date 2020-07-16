@@ -71,5 +71,30 @@
     </button>
 
     <app-spotlight></app-spotlight>
+
+    <button
+      (click)="userDropper.open()"
+      class="flex items-center justify-center relative h-8 md:h-10 w-full md:w-10 outline-none text-white bg-blue-500 hover:bg-blue-600 focus:bg-blue-600 rounded-none cursor-pointer"
+      type="button"
+      #userButton
+      aria-controls="userDropdown"
+      aria-label="Open user menu"
+    >
+      <span class="md:hidden mr-4">User</span>
+      <fa-icon [icon]="faUser"></fa-icon>
+    </button>
+    <app-dropdown #userDropper [connectedTo]="userButton">
+      <ul id="userDropdown" class="menu mt-2 mr-2 min-w-48" role="menu">
+        <li class="py-2 px-4">
+          Signed in as
+          <br />
+          <strong>{{ auth.userName }}</strong>
+        </li>
+        <li class="border-b mx-2 pb-2 border-gray-300"></li>
+        <li class="menu mt-2">
+          <button class="menu-item" (click)="auth.signout()">Logout</button>
+        </li>
+      </ul>
+    </app-dropdown>
   </div>
 </div>

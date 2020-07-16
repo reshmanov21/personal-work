@@ -229,7 +229,7 @@ export class TimelinesComponent implements OnInit, OnDestroy {
     chart: anychart.charts.Cartesian,
     clickCallback?: (item: any) => void
   ): void {
-    chart.background('transparent');
+    chart.background('transparent').credits().enabled(false);
 
     chart.crosshair().enabled(true).yLabel(false).yStroke(null);
 

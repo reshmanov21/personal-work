@@ -16,6 +16,6 @@ describe('DurationToTimePipe', () => {
   });
 
   it('humanise should transform to words', () => {
-    expect(pipe.transform(1, true)).toEqual('1 second');
+    expect(pipe.transform(1, { humanize: true })).toEqual('1 second');
   });
 });

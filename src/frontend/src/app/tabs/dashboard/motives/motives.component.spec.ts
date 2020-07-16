@@ -10,7 +10,7 @@ import { ChartService } from 'src/app/services/chart.service';
 import { FiltersService } from 'src/app/services/filters.service';
 import { SearchFilter } from 'src/app/models/search-filter';
 import { AlertComponent } from 'src/app/components/alert/alert.component';
-import { SortableTableComponent } from 'src/app/components/sortable-table/sortable-table.component';
+import { TableComponent } from 'src/app/components/table/table.component';
 import { Router, ActivatedRoute } from '@angular/router';
 import { ElementRef } from '@angular/core';
 import { testChartContainers } from 'src/app/test-helpers.spec';
@@ -37,7 +37,7 @@ describe('MotivesComponent', () => {
     } as any;
 
     TestBed.configureTestingModule({
-      declarations: [AlertComponent, MotivesComponent, SortableTableComponent],
+      declarations: [AlertComponent, MotivesComponent, TableComponent],
       providers: [
         { provide: FiltersService, useValue: filtersServiceMock },
         { provide: ChartService, useValue: chartServiceMock },

@@ -336,7 +336,7 @@ export class BiAdvancedViewComponent implements OnInit, OnDestroy {
             this.chart = anychart.treeMap();
           }
 
-          this.chart.container(this.chartElement.nativeElement);
+          this.chart.container(this.chartElement.nativeElement).credits().enabled(false);
 
           if (this.group) {
             groupByArray(data, this.group)

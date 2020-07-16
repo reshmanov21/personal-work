@@ -12,6 +12,7 @@ module.exports = {
       },
       minWidth: {
         '32': '8rem',
+        '48': '12rem',
         '64': '16rem',
       },
       maxHeight: {

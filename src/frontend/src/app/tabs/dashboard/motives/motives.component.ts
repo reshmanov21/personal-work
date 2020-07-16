@@ -182,6 +182,7 @@ export class MotivesComponent implements OnInit, OnDestroy {
 
   private newChart(): anychart.charts.Cartesian {
     const chart = anychart.bar().background('transparent');
+
     chart
       .xAxis()
       .labels()
@@ -190,6 +191,8 @@ export class MotivesComponent implements OnInit, OnDestroy {
       .hAlign('right')
       .wordWrap('break-word')
       .wordBreak('break-all');
+
+    chart.credits().enabled(false);
 
     return chart;
   }

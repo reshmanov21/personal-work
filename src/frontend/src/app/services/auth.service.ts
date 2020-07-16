@@ -10,10 +10,20 @@ export class AuthService {
     return this.oauthService.getAccessToken();
   }
 
+  public get userName(): string {
+    // return 'Unknown';
+    return (this.oauthService.getIdentityClaims() as any)?.preferred_username ?? 'Logged out';
+  }
+
   constructor(private config: AppConfigService, private oauthService: OAuthService) {}
 
   public startup(): Promise<boolean> {
     return new Promise((res, rej) => {
+      if (this.config.config.ignore_auth) {
+        res(true);
+        return;
+      }
+
       let issuerUrl = '';
 
       if (this.config.config.iam_endpoint.startsWith('http')) {

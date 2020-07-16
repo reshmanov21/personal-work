@@ -51,6 +51,7 @@ export class AnychartComponent implements OnChanges, OnDestroy {
 
   constructor(private element: ElementRef<HTMLElement>) {
     this.chart = anychart.column().container(this.element.nativeElement).animation(true);
+    this.chart.credits().enabled(false);
     this.dataSet = anychart.data.set();
     this.averageSet = anychart.data.set();
 
