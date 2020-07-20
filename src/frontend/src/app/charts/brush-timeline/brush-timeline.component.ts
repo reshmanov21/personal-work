@@ -13,7 +13,7 @@ import {
 } from '@angular/core';
 
 import * as d3 from 'd3';
-import { ScaleTime, ScaleLinear, thresholdFreedmanDiaconis } from 'd3';
+import { ScaleTime, ScaleLinear, thresholdFreedmanDiaconis, Axis } from 'd3';
 import { ChartService, emptyDatefilters } from 'src/app/services/chart.service';
 import { FiltersService } from 'src/app/services/filters.service';
 import { of, Subject } from 'rxjs';
@@ -45,6 +45,9 @@ export class BrushTimelineComponent implements OnInit, OnDestroy {
   private _x: ScaleTime<number, number>;
   private _y: ScaleLinear<number, number>;
 
+  private _xAxis: Axis<Date>;
+  private _yAxis: Axis<number>;
+
   private _area: d3.Area<BrushTimelineData>;
   private _path: d3.Selection<SVGPathElement, BrushTimelineData[], null, undefined>;
   private _brush: d3.BrushBehavior<unknown>;
@@ -59,9 +62,9 @@ export class BrushTimelineComponent implements OnInit, OnDestroy {
   @Input()
   public margin: { top: number; right: number; bottom: number; left: number } = {
     top: 0,
-    right: 10,
-    bottom: 20,
-    left: 10,
+    right: 0,
+    bottom: 16,
+    left: 28,
   };
 
   @ViewChild('svg')
@@ -95,7 +98,11 @@ export class BrushTimelineComponent implements OnInit, OnDestroy {
 
     this._path = svg.append('path').datum(this.data).attr('class', 'area').attr('d', this._area);
 
-    svg.append('g').attr('class', 'xaxis').call(d3.axisBottom(this._x));
+    this._xAxis = d3.axisBottom<Date>(this._x);
+    this._yAxis = d3.axisLeft<number>(this._y).ticks(2).tickFormat(d3.format('~s'));
+
+    svg.append('g').attr('class', 'xaxis').call(this._xAxis);
+    svg.append('g').attr('class', 'yaxis').call(this._yAxis);
 
     this._brush = d3.brushX().on('end', () => {
       // if the update is coming from a brush.move() event this will be null
@@ -210,10 +217,8 @@ export class BrushTimelineComponent implements OnInit, OnDestroy {
 
     this._path.datum(this.data).attr('d', this._area);
 
-    d3.select('.xaxis')
-      .transition()
-      .duration(300)
-      .call(d3.axisBottom(this._x) as any);
+    d3.select('.xaxis').call(this._xAxis);
+    d3.select('.yaxis').call(this._yAxis);
 
     const brushy = d3.select('.brushy').call(this._brush);
 
@@ -228,15 +233,16 @@ export class BrushTimelineComponent implements OnInit, OnDestroy {
   }
 
   private updateSizing(height: number, width: number): void {
-    this._x.range([this.margin.left, width - this.margin.left - this.margin.right]);
-    this._y.range([height - this.margin.top - this.margin.bottom, this.margin.top]);
-    this._area.y0(height - this.margin.top - this.margin.bottom);
+    this._x.range([this.margin.left, width - this.margin.right]);
+    this._y.range([height - this.margin.bottom, this.margin.top]);
+    this._area.y0(height - this.margin.bottom);
 
     d3.select('.xaxis').attr('transform', `translate(0, ${height - this.margin.bottom})`);
+    d3.select('.yaxis').attr('transform', `translate(${this.margin.left}, 0)`);
 
     this._brush.extent([
       [this.margin.left, this.margin.top],
-      [width - this.margin.left - this.margin.right, height - this.margin.top - this.margin.bottom],
+      [width - this.margin.right, height - this.margin.bottom],
     ]);
 
     this.updateCharts();

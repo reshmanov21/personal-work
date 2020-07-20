@@ -125,6 +125,9 @@ export class DashboardComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.mapChart.dispose();
+    this.mapChart = undefined;
+
     this.destroy$.next();
     this.destroy$.complete();
   }

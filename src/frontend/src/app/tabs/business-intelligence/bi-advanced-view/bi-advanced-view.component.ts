@@ -496,6 +496,9 @@ export class BiAdvancedViewComponent implements OnInit, OnDestroy {
     this.overrideUpdates$.complete();
     this.calcQueue.complete();
 
+    this.chart.dispose();
+    this.chart = undefined;
+
     this.destroy$.next();
     this.destroy$.complete();
   }

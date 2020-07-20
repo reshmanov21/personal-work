@@ -159,6 +159,11 @@ export class MotivesComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.motivesAChart.dispose();
+    this.motivesAChart = undefined;
+    this.motivesBChart.dispose();
+    this.motivesBChart = undefined;
+
     this.destroy$.next();
     this.destroy$.complete();
   }

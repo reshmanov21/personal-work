@@ -399,6 +399,9 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
   }
 
   ngOnDestroy(): void {
+    this.sentimentChart.dispose();
+    this.sentimentChart = undefined;
+
     this.wave.destroy();
 
     this.destroy$.next();

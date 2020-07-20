@@ -353,21 +353,26 @@
           </td>
 
           <td class="p-1" *ngSwitchCase="'Sentiment'">
-            <div class="flex mb-1 text-sm" title="Sentiment per minute">
-              Score
-              <span
-                class="pl-2"
-                [class.font-bold]="interaction.sentiment_per_min !== 0"
-                [ngClass]="{
-                  'text-green-600': interaction.sentiment_per_min > 0,
-                  'text-gray-600': interaction.sentiment_per_min === 0,
-                  'text-red-600': interaction.sentiment_per_min < 0
-                }"
-                >{{ interaction.sentiment_per_min }}</span
-              ><span class="self-end text-xs text-gray-400">/m</span>
-            </div>
-            <div class="w-24 h-8">
-              <app-sparkline [data]="interaction.sentiment"></app-sparkline>
+            <ng-container *ngIf="interaction.sentiment_per_min">
+              <div class="flex mb-1 text-sm" title="Sentiment per minute">
+                Score
+                <span
+                  class="pl-2"
+                  [class.font-bold]="interaction.sentiment_per_min !== 0"
+                  [ngClass]="{
+                    'text-green-600': interaction.sentiment_per_min > 0,
+                    'text-gray-600': interaction.sentiment_per_min === 0,
+                    'text-red-600': interaction.sentiment_per_min < 0
+                  }"
+                  >{{ interaction.sentiment_per_min }}</span
+                ><span class="self-end text-xs text-gray-400">/m</span>
+              </div>
+              <div class="w-24 h-8">
+                <app-sparkline [data]="interaction.sentiment"></app-sparkline>
+              </div>
+            </ng-container>
+            <div class="flex items-center text-gray-400 h-12" *ngIf="!interaction.sentiment_per_min">
+                Not Available
             </div>
           </td>
 

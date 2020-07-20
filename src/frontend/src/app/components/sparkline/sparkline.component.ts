@@ -1,4 +1,4 @@
-import { Component, OnInit, Input, ViewContainerRef } from '@angular/core';
+import { Component, OnInit, Input, ViewContainerRef, OnDestroy } from '@angular/core';
 
 @Component({
   selector: 'app-sparkline',
@@ -12,7 +12,7 @@ import { Component, OnInit, Input, ViewContainerRef } from '@angular/core';
     `,
   ],
 })
-export class SparklineComponent implements OnInit {
+export class SparklineComponent implements OnInit, OnDestroy {
   private dataSet = anychart.data.set();
   private chart: anychart.charts.Cartesian;
 
@@ -28,5 +28,10 @@ export class SparklineComponent implements OnInit {
     this.chart.credits().enabled(false);
     this.chart.line(this.dataSet).normal().stroke('2 #9ae6b4').negativeStroke('2 #feb2b2');
     this.chart.container(this.viewContainerRef.element.nativeElement).draw();
+  }
+
+  ngOnDestroy(): void {
+    this.chart.dispose();
+    this.chart = undefined;
   }
 }

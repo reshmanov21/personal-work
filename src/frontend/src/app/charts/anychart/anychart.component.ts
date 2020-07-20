@@ -46,8 +46,6 @@ export class AnychartComponent implements OnChanges, OnDestroy {
   private chart: anychart.charts.Cartesian;
   private dataSet: anychart.data.Set;
   private averageSet: anychart.data.Set;
-  private columnSeries: anychart.core.cartesian.series.Column;
-  private lineSeries: anychart.core.cartesian.series.Line;
 
   constructor(private element: ElementRef<HTMLElement>) {
     this.chart = anychart.column().container(this.element.nativeElement).animation(true);
@@ -55,8 +53,8 @@ export class AnychartComponent implements OnChanges, OnDestroy {
     this.dataSet = anychart.data.set();
     this.averageSet = anychart.data.set();
 
-    this.columnSeries = this.chart.column(this.dataSet);
-    this.lineSeries = this.chart.line(this.averageSet);
+    this.chart.column(this.dataSet);
+    this.chart.line(this.averageSet);
   }
 
   ngOnChanges(changes: SimpleChanges): void {

@@ -221,6 +221,18 @@ export class TimelinesComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.rccsChart.dispose();
+    this.rccsChart = undefined;
+
+    this.motivesAChart.dispose();
+    this.motivesAChart = undefined;
+
+    this.motivesBChart.dispose();
+    this.motivesBChart = undefined;
+
+    this.interactionVolumesChart.dispose();
+    this.interactionVolumesChart = undefined;
+
     this.destroy$.next();
     this.destroy$.complete();
   }
