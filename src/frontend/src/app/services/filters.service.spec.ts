@@ -31,10 +31,10 @@ describe('FiltersService', () => {
         expect(service.filtersLoading$).toBeObservable(expected);
       });
 
-      it('should push `{ loading: true }` to getFilterChanges()', () => {
+      it('should push `{ loading: true }` to filterChanges$', () => {
         const expected = cold('a', { a: { loading: true } });
 
-        expect(service.getFilterChanges()).toBeObservable(expected);
+        expect(service.filterChanges$).toBeObservable(expected);
       });
 
       it('should push `{ loading: true }` to summary$', () => {
@@ -343,12 +343,12 @@ describe('FiltersService', () => {
           expect(service.transferCountTo).toEqual(999);
         });
 
-        it('should push `{ loading: false }` to getFilterChanges()', () => {
+        it('should push `{ loading: false }` to filterChanges$', () => {
           const expected = cold('a', { a: { loading: false } });
 
           service = new FiltersService(httpMock, sessionServiceMock, userDataServiceMock);
 
-          expect(service.getFilterChanges()).toBeObservable(expected);
+          expect(service.filterChanges$).toBeObservable(expected);
         });
 
         describe('interaction summary', () => {
@@ -546,7 +546,7 @@ describe('FiltersService', () => {
           postSpy = spyOn(service['http'], 'post').and.returnValue(NEVER);
         });
 
-        xit('should push filter changes to getFilterChanges()', fakeAsync(() => {
+        xit('should push filter changes to filterChanges$', fakeAsync(() => {
           // tslint:disable-next-line: no-string-literal
           const spy = spyOn(service['_cache$'], 'next');
           postSpy.and.returnValue(of([{ fn_set_user_filter: [] }]));

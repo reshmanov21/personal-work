@@ -21,8 +21,10 @@ export class AuthInterceptor implements HttpInterceptor {
     let setHeaders: { [param: string]: string };
     let setParams: { [param: string]: string };
 
-    if (!request.headers.has('Authorization') && this.auth.accessToken) {
-      setHeaders = { Authorization: 'Bearer ' + this.auth.accessToken };
+    const accessToken = this.auth.getAccessToken();
+
+    if (!request.headers.has('Authorization') && accessToken) {
+      setHeaders = { Authorization: 'Bearer ' + accessToken };
     }
 
     if (this.sessionService.currentSession) {

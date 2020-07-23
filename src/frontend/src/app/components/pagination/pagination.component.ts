@@ -102,10 +102,6 @@ export class PaginationComponent implements OnInit {
   @Input()
   public loadingItems: number[] = [];
 
-  public get length(): number | string {
-    return this.lengthNumber;
-  }
-
   @Input()
   public set length(v: number | string) {
     if (typeof v === 'number') {

@@ -145,135 +145,27 @@ export class FiltersService {
   public callXucIds: string[] = [];
   public callRecordingIds: string[] = [];
 
-  public get filtersLoading$(): Observable<boolean> {
-    return this._filtersLoading$.asObservable();
-  }
-
-  public get summary$(): Observable<Loadable<InteractionSummary>> {
-    return this._summaryCache$.asObservable();
-  }
-
-  public get queues(): SearchFilter[] {
-    if (this.filters.call_queue) {
-      return Object.values(this.filters.call_queue);
-    }
-
-    return [];
-  }
-
-  public get businessLines(): SearchFilter[] {
-    if (this.filters.business_line) {
-      return Object.values(this.filters.business_line);
-    }
-
-    return [];
-  }
-
-  public get daysOfTheWeek(): SearchFilter[] {
-    if (this.filters.call_day_of_week) {
-      return Object.values(this.filters.call_day_of_week);
-    }
-
-    return [];
-  }
-
-  public get groups(): SearchFilter[] {
-    if (this.filters.call_group) {
-      return Object.values(this.filters.call_group);
-    }
-
-    return [];
-  }
-
-  public get supervisors(): SearchFilter[] {
-    if (this.filters.call_supervisor) {
-      return Object.values(this.filters.call_supervisor);
-    }
-
-    return [];
-  }
-
-  public get agents(): SearchFilter[] {
-    if (this.filters.agent_name) {
-      return Object.values(this.filters.agent_name);
-    }
-
-    return [];
-  }
-
-  public get markets(): SearchFilter[] {
-    if (this.filters.call_market) {
-      return Object.values(this.filters.call_market);
-    }
-
-    return [];
-  }
-
-  public get regions(): SearchFilter[] {
-    if (this.filters.customer_region) {
-      return Object.values(this.filters.customer_region);
-    }
-
-    return [];
-  }
-
-  public get sites(): SearchFilter[] {
-    if (this.filters.call_site) {
-      return Object.values(this.filters.call_site);
-    }
-
-    return [];
-  }
-
-  public get states(): SearchFilter[] {
-    if (this.filters.customer_state) {
-      return Object.values(this.filters.customer_state);
-    }
-
-    return [];
-  }
-
-  public get rccs(): SearchFilter[] {
-    if (this.filters.rcc_name) {
-      return Object.values(this.filters.rcc_name);
-    }
-
-    return [];
-  }
-
-  public get motivesA(): SearchFilter[] {
-    if (this.filters.call_motive_a) {
-      return Object.values(this.filters.call_motive_a);
-    }
-
-    return [];
-  }
-
-  public get motivesB(): SearchFilter[] {
-    if (this.filters.call_motive_b) {
-      return Object.values(this.filters.call_motive_b);
-    }
-
-    return [];
-  }
-
-  public get directions(): SearchFilter[] {
-    if (this.filters.call_direction) {
-      return Object.values(this.filters.call_direction);
-    }
-
-    return [];
-  }
-
-  public get types(): SearchFilter[] {
-    if (this.filters.interaction_type) {
-      return Object.values(this.filters.interaction_type);
-    }
-
-    return [];
-  }
+  public readonly filtersLoading$ = this._filtersLoading$.asObservable();
+  public readonly summary$ = this._summaryCache$.asObservable();
+  public readonly filterChanges$ = this._filterChangesLoading$.asObservable();
 
   public filters: Filters = {};
+
+  public queues: SearchFilter[];
+  public businessLines: SearchFilter[];
+  public daysOfTheWeek: SearchFilter[];
+  public groups: SearchFilter[];
+  public supervisors: SearchFilter[];
+  public agents: SearchFilter[];
+  public markets: SearchFilter[];
+  public regions: SearchFilter[];
+  public sites: SearchFilter[];
+  public states: SearchFilter[];
+  public rccs: SearchFilter[];
+  public motivesA: SearchFilter[];
+  public motivesB: SearchFilter[];
+  public directions: SearchFilter[];
+  public types: SearchFilter[];
 
   constructor(
     private http: HttpClient,
@@ -301,6 +193,22 @@ export class FiltersService {
 
           this.filters[list.list_name] = category;
         });
+
+        this.queues = Object.values(this.filters.call_queue);
+        this.businessLines = Object.values(this.filters.business_line);
+        this.daysOfTheWeek = Object.values(this.filters.call_day_of_week);
+        this.groups = Object.values(this.filters.call_group);
+        this.supervisors = Object.values(this.filters.call_supervisor);
+        this.agents = Object.values(this.filters.agent_name);
+        this.markets = Object.values(this.filters.call_market);
+        this.regions = Object.values(this.filters.customer_region);
+        this.sites = Object.values(this.filters.call_site);
+        this.states = Object.values(this.filters.customer_state);
+        this.rccs = Object.values(this.filters.rcc_name);
+        this.motivesA = Object.values(this.filters.call_motive_a);
+        this.motivesB = Object.values(this.filters.call_motive_b);
+        this.directions = Object.values(this.filters.call_direction);
+        this.types = Object.values(this.filters.interaction_type);
 
         let summaryResult: Loadable<InteractionSummary>;
         const summary = userFilters[1];
@@ -486,10 +394,6 @@ export class FiltersService {
     return Object.values(this.filters[key]).length;
   }
 
-  public getFilterChanges(): Observable<Loading> {
-    return this._filterChangesLoading$.asObservable();
-  }
-
   public updateFilters(): void {
     this._refreshFilters$.next(true);
   }
@@ -651,7 +555,11 @@ export class FiltersService {
         return;
       }
 
-      this.filters[userFilter.filter_name][userFilter.filter_value].selected = true;
+      if (this.filters[userFilter.filter_name][userFilter.filter_value]) {
+        this.filters[userFilter.filter_name][userFilter.filter_value].selected = true;
+      } else {
+        console.warn('filter was not found', userFilter, this.filters[userFilter.filter_name], filters);
+      }
     });
   }
 }

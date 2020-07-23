@@ -9,7 +9,7 @@
           'hover:bg-gray-400 text-gray-700': showBreakdown,
           'bg-blue-300 hover:bg-blue-400 text-blue-800': !showBreakdown
         }"
-        (click)="showBreakdown = false"
+        (click)="toggleBreakdown()"
       >
         Chart
       </button>
@@ -19,7 +19,7 @@
           'hover:bg-gray-400 text-gray-700': !showBreakdown,
           'bg-blue-300 hover:bg-blue-400 text-blue-800': showBreakdown
         }"
-        (click)="showBreakdown = true"
+        (click)="toggleBreakdown()"
       >
         Table
       </button>

@@ -40,21 +40,9 @@ export interface MotiveB {
   templateUrl: './motives.component.html',
 })
 export class MotivesComponent implements OnInit, OnDestroy {
-  private _showBreakdown = false;
-
   private destroy$ = new Subject<void>();
 
-  public get showBreakdown(): boolean {
-    return this._showBreakdown;
-  }
-
-  public set showBreakdown(v: boolean) {
-    this.router.navigate([], {
-      relativeTo: this.route,
-      queryParams: { d: v ? 'table' : 'chart' },
-      queryParamsHandling: 'merge',
-    });
-  }
+  public showBreakdown = false;
 
   @ViewChild('motivesA')
   set motivesAContainer(v: ElementRef<HTMLElement>) {
@@ -82,6 +70,11 @@ export class MotivesComponent implements OnInit, OnDestroy {
 
   public motivesBreakdown$: Observable<ApiResult<MotiveNamed[]>>;
 
+  public motiveClick = {
+    'Motive A': (cell: string) => this.selectA(cell),
+    'Motive B': (cell: string) => this.selectB(cell),
+  };
+
   constructor(
     private route: ActivatedRoute,
     private router: Router,
@@ -95,7 +88,7 @@ export class MotivesComponent implements OnInit, OnDestroy {
         map((q) => q.get('d')),
         takeUntil(this.destroy$)
       )
-      .subscribe((tab) => (this._showBreakdown = tab === 'table'));
+      .subscribe((tab) => (this.showBreakdown = tab === 'table'));
 
     this.motivesAChart = this.newChart();
 
@@ -168,13 +161,6 @@ export class MotivesComponent implements OnInit, OnDestroy {
     this.destroy$.complete();
   }
 
-  public get motiveClick(): any {
-    return {
-      'Motive A': (cell: string) => this.selectA(cell),
-      'Motive B': (cell: string) => this.selectB(cell),
-    };
-  }
-
   public selectA(a: string): void {
     this.filtersService.filters.call_motive_a[a].selected = true;
     this.filtersService.updateFilters();
@@ -183,6 +169,16 @@ export class MotivesComponent implements OnInit, OnDestroy {
   public selectB(b: string): void {
     this.filtersService.filters.call_motive_b[b].selected = true;
     this.filtersService.updateFilters();
+  }
+
+  public toggleBreakdown(): void {
+    this.showBreakdown = !this.showBreakdown;
+
+    this.router.navigate([], {
+      relativeTo: this.route,
+      queryParams: { d: this.showBreakdown ? 'table' : 'chart' },
+      queryParamsHandling: 'merge',
+    });
   }
 
   private newChart(): anychart.charts.Cartesian {

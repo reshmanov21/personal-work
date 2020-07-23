@@ -9,6 +9,8 @@ import {
 } from '@angular/core';
 import { DurationToTimePipe } from 'src/app/pipes/duration-to-time.pipe';
 import { FilterComponent } from '../filter/filter.component';
+import { FiltersService } from 'src/app/services/filters.service';
+import { map } from 'rxjs/operators';
 
 @Component({
   selector: 'app-range-filter',
@@ -63,24 +65,20 @@ export class RangeFilterComponent implements AfterViewInit, OnDestroy {
   @Output()
   public valueChanged = new EventEmitter();
 
-  public get rangeDisplay(): string[] {
-    return [
-      `<span class="text-xs text-indigo-500 rounded-sm">from</span> ${
-        this.from
-          ? this.isSeconds
-            ? this.timePipe.transform(this.from)
-            : this.from
-          : 'any'
-      }`,
-      `<span class="text-xs text-indigo-500 rounded-sm">to</span> ${
-        this.to
-          ? this.isSeconds
-            ? this.timePipe.transform(this.to)
-            : this.to
-          : 'any'
-      }`,
-    ];
-  }
+  public readonly rangeDisplay = this.filtersService.filterChanges$.pipe(
+    map(() => {
+      return [
+        `<span class="text-xs text-indigo-500 rounded-sm">from</span> ${
+          this.from ? (this.isSeconds ? this.timePipe.transform(this.from) : this.from) : 'any'
+        }`,
+        `<span class="text-xs text-indigo-500 rounded-sm">to</span> ${
+          this.to ? (this.isSeconds ? this.timePipe.transform(this.to) : this.to) : 'any'
+        }`,
+      ];
+    })
+  );
+
+  constructor(private filtersService: FiltersService) {}
 
   ngAfterViewInit(): void {
     // if the values aren't set then open the popup

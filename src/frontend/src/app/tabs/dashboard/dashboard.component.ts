@@ -61,6 +61,13 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   private mapChart: anychart.charts.Map;
 
+  public rccClick = {
+    Name: (data: string, _: RccNamed) => this.selectRcc(data),
+  };
+
+  public rccDisclosures$: Observable<ApiResult<RccNamed[]>>;
+  public mapData$: Observable<Loadable<any[]>>;
+
   @ViewChild('mapContainer')
   set mapChartContainer(v: ElementRef<HTMLElement>) {
     if (!v) {
@@ -69,9 +76,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
     this.mapChart.container(v.nativeElement).draw();
   }
-
-  public rccDisclosures$: Observable<ApiResult<RccNamed[]>>;
-  public mapData$: Observable<Loadable<any[]>>;
 
   private clicked = (_: any) => {};
 
@@ -130,10 +134,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
     this.destroy$.next();
     this.destroy$.complete();
-  }
-
-  public get rccClick(): any {
-    return { Name: (data: string, _: RccNamed) => this.selectRcc(data) };
   }
 
   public selectRcc(rcc: string): void {

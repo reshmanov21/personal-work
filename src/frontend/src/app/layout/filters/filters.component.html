@@ -72,7 +72,7 @@
       <fa-icon [icon]="faEraser"></fa-icon>
     </button>
 
-    <app-spotlight title="Open Spektrum"></app-spotlight>
+    <app-spotlight></app-spotlight>
 
     <button
       (click)="userDropper.open()"
@@ -96,7 +96,7 @@
           >
             Signed in as
             <br />
-            <strong>{{ auth.userName }}</strong>
+            <strong>{{ auth.userName$ | async }}</strong>
           </a>
         </li>
         <li class="border-b mx-2 pb-2 border-gray-300"></li>

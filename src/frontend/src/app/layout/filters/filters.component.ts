@@ -231,7 +231,7 @@ export class FiltersComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.filtersService
-      .getFilterChanges()
+      .filterChanges$
       .pipe(
         loadingTap(() => {
           this.filterMenu

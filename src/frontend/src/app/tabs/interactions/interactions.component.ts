@@ -79,8 +79,6 @@ export class InteractionsComponent implements OnInit, OnDestroy {
     'Duration',
   ];
 
-  private _page = 1;
-
   private destroy$ = new Subject<void>();
   private pageUpdates$ = new ReplaySubject<PageNumbers>(1);
 
@@ -93,25 +91,9 @@ export class InteractionsComponent implements OnInit, OnDestroy {
   public error?: string | unknown;
   public warn?: string | unknown;
 
-  public get notSelectedColumns(): string[] {
-    return Object.keys(this.columnMappings).filter((x) => this.columnOrder.indexOf(x) === -1);
-  }
+  public notSelectedColumns: string[] = [];
 
-  public get page(): number {
-    return this._page;
-  }
-
-  public set page(v: number) {
-    if (v && this._page !== v) {
-      this._page = v;
-
-      this.router.navigate([], {
-        relativeTo: this.route,
-        queryParams: { page: v },
-        queryParamsHandling: 'merge',
-      });
-    }
-  }
+  public page = 1;
 
   constructor(
     private chartService: ChartService,
@@ -132,6 +114,10 @@ export class InteractionsComponent implements OnInit, OnDestroy {
       } else {
         this.columnOrder = data.interactionColumns;
       }
+
+      this.notSelectedColumns = Object.keys(this.columnMappings).filter(
+        (x) => this.columnOrder.indexOf(x) === -1
+      );
     });
 
     this.chartService
@@ -196,7 +182,7 @@ export class InteractionsComponent implements OnInit, OnDestroy {
         takeUntil(this.destroy$)
       )
       .subscribe((page) => {
-        this._page = page || 1;
+        this.page = page || 1;
         this.pageUpdates$.next({ page, pageSize: 10 });
       });
   }
@@ -209,6 +195,18 @@ export class InteractionsComponent implements OnInit, OnDestroy {
 
   public rows(rows: string): string {
     return rows.replace('-', ' <span class="text-gray-500">to</span> ');
+  }
+
+  public setPage(page: number): void {
+    if (page && this.page !== page) {
+      this.page = page;
+
+      this.router.navigate([], {
+        relativeTo: this.route,
+        queryParams: { page },
+        queryParamsHandling: 'merge',
+      });
+    }
   }
 
   public setColumnState(column: string, state: boolean): void {
@@ -245,5 +243,9 @@ export class InteractionsComponent implements OnInit, OnDestroy {
     }
 
     this.userDataService.updateInteractionColumns(this.columnOrder);
+
+    this.notSelectedColumns = Object.keys(this.columnMappings).filter(
+      (x) => this.columnOrder.indexOf(x) === -1
+    );
   }
 }

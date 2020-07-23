@@ -54,9 +54,7 @@ export class DropdownComponent implements OnDestroy {
   @ViewChild('menu')
   public menu: TemplateRef<any>;
 
-  public get isOpen(): boolean {
-    return !!this.ref;
-  }
+  public isOpen = false;
 
   constructor(
     private overlay: Overlay,
@@ -98,6 +96,7 @@ export class DropdownComponent implements OnDestroy {
       this.ref.attach(new TemplatePortal(this.menu, this.viewContainerRef));
 
       this.openedStream.emit();
+      this.isOpen = true;
 
       this._sub = merge(fromEvent(document, 'click'), this.scroll.scrolled())
         .pipe(
@@ -144,5 +143,6 @@ export class DropdownComponent implements OnDestroy {
     this.ref?.dispose();
     this.ref = undefined;
     this.closedStream.emit();
+    this.isOpen = false;
   }
 }

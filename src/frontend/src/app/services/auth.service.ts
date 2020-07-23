@@ -1,19 +1,15 @@
 import { Injectable } from '@angular/core';
 import { AppConfigService } from './app-config.service';
 import { OAuthService, AuthConfig } from 'angular-oauth2-oidc';
+import { Observable, Subject, ReplaySubject } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
 })
 export class AuthService {
-  public get accessToken(): string {
-    return this.oauthService.getAccessToken();
-  }
+  private _userName = new ReplaySubject<string>(1);
 
-  public get userName(): string {
-    // return 'Unknown';
-    return (this.oauthService.getIdentityClaims() as any)?.preferred_username ?? 'Logged out';
-  }
+  public readonly userName$ = this._userName.asObservable();
 
   constructor(private config: AppConfigService, private oauthService: OAuthService) {}
 
@@ -73,10 +69,18 @@ export class AuthService {
           rej();
         }
 
+        this._userName.next(
+          (this.oauthService.getIdentityClaims() as any)?.preferred_username ?? 'Logged out'
+        );
+
         this.oauthService.setupAutomaticSilentRefresh();
         res(success);
       });
     });
+  }
+
+  public getAccessToken(): string {
+    return this.oauthService.getAccessToken();
   }
 
   public login(): void {

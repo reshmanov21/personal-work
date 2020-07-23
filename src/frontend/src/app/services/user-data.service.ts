@@ -8,12 +8,10 @@ import { switchMap, take } from 'rxjs/operators';
   providedIn: 'root',
 })
 export class UserDataService {
-  private _currentUserData$ = new ReplaySubject<UserData>();
+  private _currentUserData$ = new ReplaySubject<UserData>(1);
   private _interactionUpdate$ = new Subject<string[]>();
 
-  public get currentSession(): Observable<UserData> {
-    return this._currentUserData$.asObservable();
-  }
+  public readonly currentSession = this._currentUserData$.asObservable();
 
   constructor(private http: HttpClient) {
     this._interactionUpdate$

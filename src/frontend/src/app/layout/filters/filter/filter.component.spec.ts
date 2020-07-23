@@ -32,31 +32,8 @@ describe('FilterComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
-    expect(component.selectedValues).toEqual([]);
     expect(component.heading).toBeUndefined();
     expect(component.filters).toBeUndefined();
-  });
-
-  describe('selectedValues', () => {
-    it('should return empty array if selectedValues is empty', () => {
-      component.selectedValues = [];
-      expect(component.selectedValues).toEqual([]);
-    });
-
-    it('should return empty array if selectedValues is undefined', () => {
-      component.selectedValues = undefined;
-      expect(component.selectedValues).toEqual([]);
-    });
-
-    it('should return selected values if it is set', () => {
-      component.selectedValues = ['test', 'two'];
-      expect(component.selectedValues).toBe(component.selectedValues);
-    });
-
-    it('should return filter names selectedValues is not set and filters has value', () => {
-      component.filters = [new SearchFilter('test_key', 'test_name', true)];
-      expect(component.selectedValues).toEqual(['test_name']);
-    });
   });
 
   describe('openPopup()', () => {

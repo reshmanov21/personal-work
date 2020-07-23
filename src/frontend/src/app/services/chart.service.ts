@@ -165,7 +165,7 @@ export class ChartService {
       config$ = of({ loading: false, data: { user_filters: [], chart_config: [] } });
     }
 
-    return combineLatest([this.filtersService.getFilterChanges(), page$, config$]).pipe(
+    return combineLatest([this.filtersService.filterChanges$, page$, config$]).pipe(
       switchMap(([filterChanges, pageNumbers, override]) => {
         if (filterChanges.loading || pageNumbers.loading || override.loading) {
           return of({ loading: true });

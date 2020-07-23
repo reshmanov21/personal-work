@@ -4,11 +4,12 @@ import { FiltersService } from 'src/app/services/filters.service';
 import { wordSearchTypes, searchPersonTypes } from 'src/app/models/word-search-types';
 
 import { faTimes } from '@fortawesome/free-solid-svg-icons';
+import { map } from 'rxjs/operators';
 
 @Component({
   selector: 'app-transcript-queries-filter',
   template: `
-    <div class="group flex" *ngIf="transcriptQueries.length > 0">
+    <div class="group flex" *ngIf="filtersService.transcriptQueries.length > 0">
       <app-filter heading="Transcript Queries" [selectedValues]="transcriptDisplay">
         <table class="table">
           <thead>
@@ -18,7 +19,7 @@ import { faTimes } from '@fortawesome/free-solid-svg-icons';
             <th></th>
           </thead>
           <tbody>
-            <tr class="group" *ngFor="let query of transcriptQueries">
+            <tr class="group" *ngFor="let query of filtersService.transcriptQueries">
               <td>{{ query.key }}</td>
               <td class="text-gray-600">
                 {{ wordSearchTypes[query.wordSearchType] }}
@@ -55,22 +56,22 @@ export class TranscriptQueriesFilterComponent {
   wordSearchTypes = wordSearchTypes;
   searchPersonTypes = searchPersonTypes;
 
-  public get transcriptQueries(): TranscriptSearchFilter[] {
-    return this.filtersService.transcriptQueries;
-  }
-
-  public get transcriptDisplay(): string[] {
-    return this.filtersService.transcriptQueries.map(
-      (x) =>
-        `${x.key} <sup class="text-xs text-indigo-500 rounded-sm">${x.searchPersonType[0]}</sup>`
+  public readonly transcriptDisplay = this.filtersService
+    .filterChanges$
+    .pipe(
+      map(() =>
+        this.filtersService.transcriptQueries.map(
+          (x) =>
+            `${x.key} <sup class="text-xs text-indigo-500 rounded-sm">${x.searchPersonType[0]}</sup>`
+        )
+      )
     );
-  }
 
   constructor(public filtersService: FiltersService) {}
 
   public removeTranscriptQuery(query: TranscriptSearchFilter): void {
-    const index = this.transcriptQueries.indexOf(query);
-    this.transcriptQueries.splice(index, 1);
+    const index = this.filtersService.transcriptQueries.indexOf(query);
+    this.filtersService.transcriptQueries.splice(index, 1);
     this.filtersService.updateFilters();
   }
 

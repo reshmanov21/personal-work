@@ -172,7 +172,7 @@ export class DateFilterComponent implements OnDestroy {
   private datePicker: ElementRef<HTMLElement>;
 
   public datePickerContainer: HTMLElement[];
-  public dateDisplay = [];
+  public dateDisplay = new Subject<string[]>();
   public dates: FormGroup;
   public localeFormat: string;
 
@@ -211,7 +211,7 @@ export class DateFilterComponent implements OnDestroy {
     });
 
     filtersService
-      .getFilterChanges()
+      .filterChanges$
       .pipe(takeUntil(this.destroy$))
       .subscribe(() => {
         this._picker?.setDate([filtersService.from, filtersService.to]);
@@ -220,8 +220,6 @@ export class DateFilterComponent implements OnDestroy {
           from: this.format(filtersService.from),
           to: this.format(filtersService.to),
         };
-
-        console.log('new dates coming up ', dates);
 
         this.updateDisplay(dates);
         this.dates.setValue(dates, { emitEvent: false });
@@ -328,10 +326,10 @@ export class DateFilterComponent implements OnDestroy {
   }
 
   private updateDisplay(dates: { from: string; to: string }): void {
-    this.dateDisplay = [
+    this.dateDisplay.next([
       `<span class="text-xs text-indigo-500 rounded-sm">from</span> ${dates.from}`,
       `<span class="text-xs text-indigo-500 rounded-sm">to</span> ${dates.to}`,
-    ];
+    ]);
   }
 
   private format(date: Date): string {

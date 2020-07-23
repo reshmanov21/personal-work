@@ -7,7 +7,6 @@ import { FiltersService } from 'src/app/services/filters.service';
     <app-list-filter
       heading="Customer Number"
       [list]="filtersService.customerNumbers"
-      (listChanged)="filtersService.updateFilters()"
     ></app-list-filter>
   `,
   styles: [],

@@ -67,9 +67,6 @@ export class BrushTimelineComponent implements OnInit, OnDestroy {
     left: 28,
   };
 
-  @ViewChild('svg')
-  private svgElement: ElementRef<SVGElement>;
-
   constructor(
     private element: ElementRef<HTMLElement>,
     private chartService: ChartService,
@@ -183,8 +180,6 @@ export class BrushTimelineComponent implements OnInit, OnDestroy {
           this.selectedRange = [this.filterService.from, this.filterService.to];
 
           this.updateCharts();
-
-          // this.chartData.addData(data);
         }),
         takeUntil(this.destroy$)
       )
@@ -195,6 +190,8 @@ export class BrushTimelineComponent implements OnInit, OnDestroy {
 
         if (result.data) {
           svg.attr('hidden', undefined);
+        } else if (result.error || result.warn) {
+          svg.attr('hidden', true);
         }
       });
   }

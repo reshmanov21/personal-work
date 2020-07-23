@@ -2,6 +2,7 @@ import { Component, OnDestroy } from '@angular/core';
 import { FiltersService } from 'src/app/services/filters.service';
 
 import { faCheck, faSlidersH, faCircle } from '@fortawesome/free-solid-svg-icons';
+import { map } from 'rxjs/operators';
 
 @Component({
   selector: 'app-rccs-filter',
@@ -143,17 +144,44 @@ export class RccsFilterComponent implements OnDestroy {
   faCircle = faCircle;
   faSlidersH = faSlidersH;
 
+  public readonly rccsDisplay = this.filtersService.filterChanges$.pipe(
+    map(() => {
+      const extras: string[] = [];
+
+      if (this.filtersService.rccRequired) {
+        extras.push('<span title="RCC Required">R</span>');
+      }
+
+      if (this.filtersService.rccPresent) {
+        extras.push('<span title="RCC Present">P</span>');
+      }
+
+      if (this.filtersService.rccHit !== undefined) {
+        if (this.filtersService.rccHit) {
+          extras.push('<span title="RCC Hit">H</span>');
+        } else {
+          extras.push('<span title="RCC Miss">M</span>');
+        }
+      }
+
+      const extraHtml = `<span class="mr-1 text-indigo-500">${extras.join(', ')}</span>`;
+      const selected = this.filtersService.rccs.filter((x) => x.selected).map((x) => x.name);
+
+      if (selected.length === 0) {
+        selected.push('<span class="font-normal text-gray-500">Nothing selected</span>');
+      }
+
+      if (extras.length > 0) {
+        selected[0] = extraHtml + selected[0];
+      }
+
+      return selected;
+    })
+  );
+
   constructor(public filtersService: FiltersService) {}
 
   ngOnDestroy(): void {
-    console.log('destroying rcc filter');
-    console.log(
-      !!this.filtersService.rccRequired,
-      !!this.filtersService.rccPresent,
-      !!this.filtersService.rccHit,
-      this.filtersService.rccs.filter(x => x.selected)
-    );
-
     if (
       !!this.filtersService.rccRequired ||
       !!this.filtersService.rccPresent ||
@@ -169,38 +197,5 @@ export class RccsFilterComponent implements OnDestroy {
 
       this.filtersService.updateFilters();
     }
-  }
-
-  public get rccsDisplay(): string[] {
-    const extras: string[] = [];
-
-    if (this.filtersService.rccRequired) {
-      extras.push('<span title="RCC Required">R</span>');
-    }
-
-    if (this.filtersService.rccPresent) {
-      extras.push('<span title="RCC Present">P</span>');
-    }
-
-    if (this.filtersService.rccHit !== undefined) {
-      if (this.filtersService.rccHit) {
-        extras.push('<span title="RCC Hit">H</span>');
-      } else {
-        extras.push('<span title="RCC Miss">M</span>');
-      }
-    }
-
-    const extraHtml = `<span class="mr-1 text-indigo-500">${extras.join(', ')}</span>`;
-    const selected = this.filtersService.rccs.filter((x) => x.selected).map((x) => x.name);
-
-    if (selected.length === 0) {
-      selected.push('<span class="font-normal text-gray-500">Nothing selected</span>');
-    }
-
-    if (extras.length > 0) {
-      selected[0] = extraHtml + selected[0];
-    }
-
-    return selected;
   }
 }

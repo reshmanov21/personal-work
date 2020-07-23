@@ -1,6 +1,11 @@
-import { Component, Input, OnDestroy } from '@angular/core';
+import { Component, Input, OnDestroy, OnInit, OnChanges, SimpleChanges } from '@angular/core';
 import { SearchFilter } from 'src/app/models/search-filter';
 import { FiltersService } from 'src/app/services/filters.service';
+import { Subject } from 'rxjs';
+import { takeUntil, tap } from 'rxjs/operators';
+
+import Fuse from 'fuse.js';
+import { FormControl } from '@angular/forms';
 
 @Component({
   selector: 'app-filter-list',
@@ -16,8 +21,17 @@ import { FiltersService } from 'src/app/services/filters.service';
       </div>
       <ng-content></ng-content>
     </div>
+
+    <div class="mt-2" *ngIf="filters.length > maximumShowableResults">
+      <input
+        class="w-full form-input p-1"
+        placeholder="Refine filters"
+        [formControl]="searchForm"
+      />
+    </div>
+
     <ul class="mt-2 p-0 list-none overflow-y-auto">
-      <li *ngFor="let filter of filters">
+      <li *ngFor="let filter of displayedFilters">
         <label class="flex items-center">
           <input
             type="checkbox"
@@ -29,6 +43,17 @@ import { FiltersService } from 'src/app/services/filters.service';
         </label>
       </li>
     </ul>
+
+    <div
+      *ngIf="filters.length > maximumShowableResults"
+      class="mt-2 text-2xs text-gray-500 uppercase"
+    >
+      ...
+      <span class="text-indigo-500">
+        {{ filters.length - displayedFilters.length }}
+      </span>
+      more results. refine query to show more
+    </div>
   `,
   styles: [
     `
@@ -37,32 +62,82 @@ import { FiltersService } from 'src/app/services/filters.service';
         flex-direction: column;
         height: 100%;
       }
+
+      @keyframes filtering-overlay {
+        to {
+          background-color: rgba(0, 0, 0, 0.035);
+        }
+      }
     `,
   ],
 })
-export class FilterListComponent implements OnDestroy {
+export class FilterListComponent implements OnInit, OnDestroy, OnChanges {
+  private destroy$ = new Subject<void>();
+  private _fuse: Fuse<SearchFilter, Fuse.IFuseOptions<SearchFilter>>;
+
+  public maximumShowableResults = 150;
+
   @Input()
   public filters: SearchFilter[];
 
-  public get selectedCount(): number {
-    return this.filters?.filter((x) => x.selected).length;
-  }
+  public displayedFilters: SearchFilter[];
+  public selectedCount: number;
+
+  public searchForm = new FormControl();
+  public filtering = false;
 
   constructor(private filtersService: FiltersService) {}
 
-  ngOnDestroy(): void {
-    if (
-      this.filtersService.motivesA.some((x) => x.selected) ||
-      this.filtersService.motivesB.some((x) => x.selected)
-    ) {
-      this.filtersService.motivesA.forEach((x) => (x.selected = false));
-      this.filtersService.motivesB.forEach((x) => (x.selected = false));
-      this.filtersService.updateFilters();
+  ngOnInit(): void {
+    this.filtersService.filterChanges$
+      .pipe(
+        tap(() => this.updateSelectedCount()),
+        takeUntil(this.destroy$)
+      )
+      .subscribe();
+
+    this.searchForm.valueChanges
+      .pipe(
+        tap(() => (this.filtering = true)),
+        takeUntil(this.destroy$)
+      )
+      .subscribe((value) => {
+        if (value) {
+          this.displayedFilters = this._fuse
+            .search(value)
+            .slice(0, this.maximumShowableResults)
+            .map((x) => x.item);
+        } else {
+          this.displayedFilters = this.filters.slice(0, this.maximumShowableResults);
+        }
+      });
+  }
+
+  ngOnChanges(changes: SimpleChanges): void {
+    if (changes.filters?.currentValue) {
+      this.displayedFilters = this.filters.slice(0, this.maximumShowableResults);
+
+      this._fuse = new Fuse(this.filters, {
+        tokenize: true,
+        threshold: 0.2,
+        keys: ['key', 'name'],
+      });
     }
+
+    this.updateSelectedCount();
+  }
+
+  ngOnDestroy(): void {
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 
   public updateFilters(filter: SearchFilter): void {
     filter.selected = !filter.selected;
     this.filtersService.updateFilters();
+  }
+
+  private updateSelectedCount(): void {
+    this.selectedCount = this.filters.filter((x) => x.selected).length;
   }
 }

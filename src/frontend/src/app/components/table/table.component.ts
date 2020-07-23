@@ -37,10 +37,6 @@ export class TableComponent implements OnInit, AfterViewInit, OnDestroy {
   @Input()
   public sortable = true;
 
-  public get sortOn(): string {
-    return this.dataSource.sort.active;
-  }
-
   @Input()
   public set sortOn(v: string) {
     if (!this.dataSource.sort) {
@@ -54,17 +50,13 @@ export class TableComponent implements OnInit, AfterViewInit, OnDestroy {
     });
   }
 
-  @Output()
-  public sortOnChange = new EventEmitter<string>();
-
-  public get direction(): SortDirection {
-    return this.dataSource.sort.direction;
-  }
-
   @Input()
   public set direction(v: SortDirection) {
     this.dataSource.sort.direction = v;
   }
+
+  @Output()
+  public sortOnChange = new EventEmitter<string>();
 
   @Output()
   public directionChange = new EventEmitter<SortDirection>();
@@ -80,18 +72,13 @@ export class TableComponent implements OnInit, AfterViewInit, OnDestroy {
 
   @Input()
   public set data(v: unknown[]) {
+    this.columns = Object.keys(v[0]);
     this.dataSource.data = v;
   }
 
   @ViewChild(MatSort, { static: true }) sort: MatSort;
 
-  public get columns(): string[] {
-    if (!this.dataSource || this.dataSource.data.length < 1 || !this.dataSource.data[0]) {
-      return [];
-    }
-
-    return Object.keys(this.dataSource.data[0]);
-  }
+  public columns: string[] = [];
 
   public dataSource = new MatTableDataSource<unknown>();
 

@@ -288,10 +288,10 @@ export class BiAdvancedViewComponent implements OnInit, OnDestroy {
       .pipe(
         startWith(''),
         debounceTime(2000),
-        filter((_) => this.autoHistory),
+        filter(() => this.autoHistory),
         takeUntil(this.destroy$)
       )
-      .subscribe((_) => {
+      .subscribe(() => {
         this.run();
       });
 

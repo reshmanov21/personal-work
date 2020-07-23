@@ -91,7 +91,7 @@ export class SpotlightComponent implements OnInit, OnDestroy {
     this.globalFilterSearchForm
       .get('search')
       ?.valueChanges.pipe(
-        tap((_) => (this.filtering = true)),
+        tap(() => (this.filtering = true)),
         filter((x) => x !== ''),
         debounceTime(500),
         map((value) => {

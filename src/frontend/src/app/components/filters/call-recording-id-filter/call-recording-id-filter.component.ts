@@ -7,7 +7,6 @@ import { FiltersService } from 'src/app/services/filters.service';
     <app-list-filter
       heading="Call Recording ID"
       [list]="filtersService.callRecordingIds"
-      (listChanged)="filtersService.updateFilters()"
     ></app-list-filter>
   `,
   styles: [],
