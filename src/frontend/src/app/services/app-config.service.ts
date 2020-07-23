@@ -20,14 +20,21 @@ export class AppConfigService {
 
   public loadAppConfig(): Promise<unknown> {
     return new Promise((res, _) => {
-      fetch(`/appsettings${isDevMode() ? '.development' : ''}.json`, { method: 'GET' }).then(
-        (data) => {
-          data.json().then((json) => {
-            this.appConfig = json as AppConfig;
-            res(json);
-          });
+      const baseElement = document.getElementsByTagName('base')[0];
+
+      fetch(
+        baseElement.href +
+          (baseElement.href.endsWith('/') ? '' : '/') +
+          `appsettings${isDevMode() ? '.development' : ''}.json`,
+        {
+          method: 'GET',
         }
-      );
+      ).then((data) => {
+        data.json().then((json) => {
+          this.appConfig = json as AppConfig;
+          res(json);
+        });
+      });
     });
   }
 }
