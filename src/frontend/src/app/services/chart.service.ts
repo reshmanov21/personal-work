@@ -153,7 +153,6 @@ export class ChartService {
       config$ = new Observable((sub) => {
         configOverride.subscribe(
           (conf) => {
-            console.log(':::config override', conf, chartId);
             sub.next({ loading: true });
             sub.next({ loading: false, data: conf });
           },
