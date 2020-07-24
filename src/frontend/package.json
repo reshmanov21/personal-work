@@ -8,6 +8,7 @@
     "build": "ng build",
     "build:prod": "NODE_ENV=production ng build --prod",
     "build:prod:sourcemap": "NODE_ENV=production ng build --prod --source-map",
+    "prebuild:prod": "ts-node -O '{\"module\": \"commonjs\"}' git.version.ts",
     "test": "ng test",
     "test:ci": "ng test --no-watch --no-progress --browsers=ChromeHeadlessCI",
     "lint": "ng lint",

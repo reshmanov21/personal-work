@@ -1,8 +1,10 @@
-import { Component, AfterViewInit } from '@angular/core';
+import { Component, AfterViewInit, OnInit } from '@angular/core';
 import { faBars, faTimes } from '@fortawesome/free-solid-svg-icons';
 import { AuthService } from 'src/app/services/auth.service';
 import { MatBottomSheet } from '@angular/material/bottom-sheet';
 import { BookmarksComponent } from 'src/app/components/bookmarks/bookmarks.component';
+
+import { versions } from 'src/environments/versions';
 
 @Component({
   selector: 'app-root',
@@ -42,7 +44,7 @@ import { BookmarksComponent } from 'src/app/components/bookmarks/bookmarks.compo
   `,
   styleUrls: ['./app.component.scss'],
 })
-export class AppComponent implements AfterViewInit {
+export class AppComponent implements OnInit, AfterViewInit {
   faBars = faBars;
   faTimes = faTimes;
 
@@ -50,6 +52,10 @@ export class AppComponent implements AfterViewInit {
   public menuOpen = false;
 
   constructor(private auth: AuthService, private _bottomSheet: MatBottomSheet) {}
+
+  ngOnInit(): void {
+    document.getElementsByTagName('app-root')[0]?.setAttribute('app-version', JSON.stringify(versions));
+  }
 
   ngAfterViewInit(): void {
     this.auth.startup().then(() => {
