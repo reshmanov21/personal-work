@@ -51,35 +51,13 @@ describe('InteractionsComponent', () => {
     });
 
     it('should not nativate if page is falsy', () => {
-      component.page = null;
+      component.setPage(null);
 
       expect(navspy).toHaveBeenCalledTimes(0);
-    });
-
-    it('should not nativate if page is the same', () => {
-      // tslint:disable-next-line: no-string-literal
-      component['_page'] = 10;
-
-      component.page = 10;
-
-      expect(navspy).toHaveBeenCalledTimes(0);
-    });
-
-    it('should not nativate if page is falsy', () => {
-      component.page = null;
-
-      expect(navspy).toHaveBeenCalledTimes(0);
-    });
-
-    it('should set page', () => {
-      component.page = 10;
-
-      // tslint:disable-next-line: no-string-literal
-      expect(component['_page']).toEqual(10);
     });
 
     it('should nativate', () => {
-      component.page = 10;
+      component.setPage(10);
 
       expect(navspy).toHaveBeenCalledTimes(1);
       expect(navspy).toHaveBeenCalledWith([], {

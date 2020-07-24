@@ -1,4 +1,4 @@
-import { async, ComponentFixture, TestBed } from '@angular/core/testing';
+import { async, ComponentFixture, TestBed, fakeAsync } from '@angular/core/testing';
 
 import { HttpClientTestingModule } from '@angular/common/http/testing';
 import {
@@ -288,50 +288,6 @@ describe('BiAdvancedViewComponent', () => {
     });
   });
 
-  describe('downloadChart()', () => {
-    it('should call saveAsPng() on chart if exists', () => {
-      const chart = { saveAsPng: jasmine.createSpy('chartSaveAsPng') };
-      // tslint:disable-next-line: no-string-literal
-      component['chart'] = chart as any;
-
-      component.downloadChart();
-
-      // tslint:disable-next-line: no-string-literal
-      expect(chart.saveAsPng).toHaveBeenCalledTimes(1);
-    });
-
-    it('should not call saveAsPng() if no chart exists', () => {
-      // tslint:disable-next-line: no-string-literal
-      component['chart'] = undefined;
-
-      component.downloadChart();
-
-      expect().nothing();
-    });
-  });
-
-  describe('draw()', () => {
-    it('should call draw() on chart if exists', () => {
-      const chart = { draw: jasmine.createSpy('chartDraw') };
-      // tslint:disable-next-line: no-string-literal
-      component['chart'] = chart as any;
-
-      component.draw();
-
-      // tslint:disable-next-line: no-string-literal
-      expect(chart.draw).toHaveBeenCalledTimes(1);
-    });
-
-    it('should not call draw() if no chart exists', () => {
-      // tslint:disable-next-line: no-string-literal
-      component['chart'] = undefined;
-
-      component.draw();
-
-      expect().nothing();
-    });
-  });
-
   describe('startInHistory()', () => {
     it('should push new item to the front of history with star', () => {
       const spy = spyOn(component.history, 'unshift');
@@ -473,7 +429,7 @@ describe('BiAdvancedViewComponent', () => {
       );
     });
 
-    it('should push an update to pageUpdates$', () => {
+    it('should push an update to pageUpdates$', fakeAsync(() => {
       // tslint:disable-next-line: no-string-literal
       component['pageUpdates$'] = new ReplaySubject<any>();
       component.form = { value: { page: 123, pageSize: 999 } } as any;
@@ -484,7 +440,7 @@ describe('BiAdvancedViewComponent', () => {
 
       // tslint:disable-next-line: no-string-literal
       expect(component['pageUpdates$']).toBeObservable(expected);
-    });
+    }));
   });
 
   describe('history', () => {

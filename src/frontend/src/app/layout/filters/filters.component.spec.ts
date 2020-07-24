@@ -10,6 +10,7 @@ import { FilterComponent } from './filter/filter.component';
 import { SpotlightComponent } from 'src/app/components/spotlight/spotlight.component';
 import { RangeFilterComponent } from './range-filter/range-filter.component';
 import { NEVER } from 'rxjs';
+import { OAuthModule, OAuthService, UrlHelperService } from 'angular-oauth2-oidc';
 
 describe('FiltersComponent', () => {
   let component: FiltersComponent;
@@ -18,7 +19,7 @@ describe('FiltersComponent', () => {
 
   beforeEach(async(() => {
     filtersServiceMock = {
-      getFilterChanges: () => NEVER,
+      filterChanges$: NEVER,
       refreshFilters: () => {},
     } as any;
 
@@ -31,7 +32,13 @@ describe('FiltersComponent', () => {
         SpotlightComponent,
       ],
       providers: [FormBuilder, { provide: FiltersService, useValue: filtersServiceMock }],
-      imports: [HttpClientTestingModule, FontAwesomeModule, FormsModule, ReactiveFormsModule],
+      imports: [
+        HttpClientTestingModule,
+        FontAwesomeModule,
+        FormsModule,
+        ReactiveFormsModule,
+        OAuthModule.forRoot(),
+      ],
     }).compileComponents();
   }));
 

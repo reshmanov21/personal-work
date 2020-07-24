@@ -22,7 +22,6 @@ describe('PaginationComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
-    expect(component.length).toEqual(1);
     expect(component.lengthNumber).toEqual(1);
     expect(component.infinite).toBeFalse();
     expect(component.progress).toBeFalse();

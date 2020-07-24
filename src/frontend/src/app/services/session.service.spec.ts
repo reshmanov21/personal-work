@@ -6,8 +6,7 @@ describe('SessionService', () => {
   let service: SessionService;
 
   beforeEach(() => {
-    TestBed.configureTestingModule({});
-    service = TestBed.inject(SessionService);
+    service = new SessionService();
   });
 
   it('should be created', () => {

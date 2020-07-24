@@ -2,20 +2,24 @@ import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { TranscriptQueriesFilterComponent } from './transcript-queries-filter.component';
 import { FiltersService } from 'src/app/services/filters.service';
-import { NEVER } from 'rxjs';
+import { NEVER, Observable, Subject } from 'rxjs';
 import { TranscriptSearchFilter } from 'src/app/models/search-filter';
+import { cold } from 'jasmine-marbles';
 
 describe('TranscriptQueriesFilterComponent', () => {
   let component: TranscriptQueriesFilterComponent;
   let fixture: ComponentFixture<TranscriptQueriesFilterComponent>;
 
   let filtersServiceMock: FiltersService;
+  let filterChanges$: Subject<void>;
 
   beforeEach(async(() => {
+    filterChanges$ = new Subject<void>();
+
     filtersServiceMock = {
       transcriptQueries: [],
-      getFilterChanges: () => NEVER,
-      updateFilters: () => {},
+      filterChanges$,
+      updateFilters: () => filterChanges$.next(),
     } as any;
 
     TestBed.configureTestingModule({
@@ -33,15 +37,6 @@ describe('TranscriptQueriesFilterComponent', () => {
   it('should create', () => {
     expect(component).toBeTruthy();
     expect(component.transcriptDisplay).toBeTruthy();
-    expect(component.transcriptQueries).toEqual([]);
-  });
-
-  it('transcriptDisplay should return formatted transcriptQueries as an array', () => {
-    filtersServiceMock.transcriptQueries = [new TranscriptSearchFilter('test', 'either', 'any')];
-
-    expect(component.transcriptDisplay).toEqual([
-      `test <sup class="text-xs text-indigo-500 rounded-sm">e</sup>`,
-    ]);
   });
 
   describe('clearTranscriptQueries()', () => {

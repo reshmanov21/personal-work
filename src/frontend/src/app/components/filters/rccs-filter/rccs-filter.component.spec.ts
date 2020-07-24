@@ -4,6 +4,8 @@ import { RccsFilterComponent } from './rccs-filter.component';
 import { FiltersService } from 'src/app/services/filters.service';
 import { SearchFilter } from 'src/app/models/search-filter';
 import { HttpClientTestingModule } from '@angular/common/http/testing';
+import { Observable, Subject } from 'rxjs';
+import { cold } from 'jasmine-marbles';
 
 describe('RccsFilterComponent', () => {
   let component: RccsFilterComponent;
@@ -11,15 +13,19 @@ describe('RccsFilterComponent', () => {
 
   let momentMock: any;
   let filtersServiceMock: FiltersService;
+  let filterChanges$: Subject<void>;
 
   beforeEach(async(() => {
     momentMock = { local: () => momentMock, format: () => '1000-10-10' } as any;
+
+    filterChanges$ = new Subject<void>();
 
     filtersServiceMock = {
       from: momentMock,
       to: momentMock,
       transcriptQueries: [],
       rccs: [],
+      filterChanges$,
       refreshFilters: () => {},
       updateFilters: () => {},
     } as any;
@@ -39,34 +45,6 @@ describe('RccsFilterComponent', () => {
 
   it('should create', () => {
     expect(component).toBeTruthy();
-  });
-
-  describe('rccsDisplay', () => {
-    it('should display `Nothing Selected` if there is no selected values', () => {
-      expect(component.rccsDisplay[0]).toEqual(
-        '<span class="font-normal text-gray-500">Nothing selected</span>'
-      );
-    });
-
-    it('should display `R` if rccsRequired is true', () => {
-      filtersServiceMock.rccRequired = true;
-      expect(component.rccsDisplay[0]).toContain('<span title="RCC Required">R</span>');
-    });
-
-    it('should display `P` if rccsRresent is true', () => {
-      filtersServiceMock.rccPresent = true;
-      expect(component.rccsDisplay[0]).toContain('<span title="RCC Present">P</span>');
-    });
-
-    it('should display `H` if rccHit is true', () => {
-      filtersServiceMock.rccHit = true;
-      expect(component.rccsDisplay[0]).toContain('<span title="RCC Hit">H</span>');
-    });
-
-    it('should display `M` if rccHit is false', () => {
-      filtersServiceMock.rccHit = false;
-      expect(component.rccsDisplay[0]).toContain('<span title="RCC Miss">M</span>');
-    });
   });
 
   describe('ngOnDestroy()', () => {

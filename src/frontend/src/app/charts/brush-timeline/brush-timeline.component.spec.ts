@@ -1,6 +1,7 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
 import { BrushTimelineComponent } from './brush-timeline.component';
+import { HttpClientTestingModule } from '@angular/common/http/testing';
 
 describe('BrushTimelineComponent', () => {
   let component: BrushTimelineComponent;
@@ -8,9 +9,9 @@ describe('BrushTimelineComponent', () => {
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ BrushTimelineComponent ]
-    })
-    .compileComponents();
+      declarations: [BrushTimelineComponent],
+      imports: [HttpClientTestingModule],
+    }).compileComponents();
   }));
 
   beforeEach(() => {

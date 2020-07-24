@@ -1,7 +1,8 @@
 import { Component, OnInit, ElementRef, Input } from '@angular/core';
-import * as d3 from 'd3';
-import { DataPoint, DataGraph } from 'src/app/models/data-point';
+import { DataGraph } from 'src/app/models/data-point';
+
 import { AxisDomain } from 'd3';
+import * as d3 from 'd3';
 
 @Component({
   selector: 'app-ridgeline-chart',
@@ -31,7 +32,9 @@ export class RidgelineChartComponent implements OnInit {
     }
 
     if (!this.yDomain) {
-      throw new Error('Cannot render chat without `yDomain` being set. `yDomain` is a required input.');
+      throw new Error(
+        'Cannot render chat without `yDomain` being set. `yDomain` is a required input.'
+      );
     }
 
     // set the dimensions and margins of the graph

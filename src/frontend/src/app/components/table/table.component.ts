@@ -72,8 +72,10 @@ export class TableComponent implements OnInit, AfterViewInit, OnDestroy {
 
   @Input()
   public set data(v: unknown[]) {
-    this.columns = Object.keys(v[0]);
-    this.dataSource.data = v;
+    if (v && v[0]) {
+      this.columns = Object.keys(v[0]);
+      this.dataSource.data = v;
+    }
   }
 
   @ViewChild(MatSort, { static: true }) sort: MatSort;

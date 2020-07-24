@@ -20,7 +20,8 @@ describe('DateFilterComponent', () => {
     filtersServiceMock = {
       from: new Date(),
       to: new Date(),
-      getFilterChanges: () => NEVER,
+      filterChanges$: NEVER,
+      summary$: NEVER,
       updateFilters: () => {},
     } as any;
 

@@ -6,6 +6,8 @@ import { HttpClientTestingModule } from '@angular/common/http/testing';
 import { EventEmitter } from '@angular/core';
 import { SearchFilter } from 'src/app/models/search-filter';
 import { FiltersService } from 'src/app/services/filters.service';
+import { OAuthModule } from 'angular-oauth2-oidc';
+import { NEVER } from 'rxjs';
 
 describe('FilterComponent', () => {
   let component: FilterComponent;
@@ -14,13 +16,14 @@ describe('FilterComponent', () => {
 
   beforeEach(async(() => {
     filtersServiceMock = {
+      filterChanges$: NEVER,
       refreshFilters: () => {},
     } as any;
 
     TestBed.configureTestingModule({
       declarations: [FilterComponent],
       providers: [{ provide: FiltersService, useValue: filtersServiceMock }],
-      imports: [FormsModule, HttpClientTestingModule],
+      imports: [FormsModule, HttpClientTestingModule, OAuthModule],
     }).compileComponents();
   }));
 
@@ -34,26 +37,5 @@ describe('FilterComponent', () => {
     expect(component).toBeTruthy();
     expect(component.heading).toBeUndefined();
     expect(component.filters).toBeUndefined();
-  });
-
-  describe('openPopup()', () => {
-    it('should call open() on the dropdown', () => {
-      const spy = jasmine.createSpy('open');
-      // tslint:disable-next-line: no-string-literal
-      component['dropdown'] = { open: spy } as any;
-
-      component.openPopup();
-
-      expect(spy).toHaveBeenCalledTimes(1);
-    });
-
-    it('should not throw an error if dropdown is not set', () => {
-      // tslint:disable-next-line: no-string-literal
-      component['dropdown'] = undefined;
-
-      component.openPopup();
-
-      expect().nothing();
-    });
   });
 });
