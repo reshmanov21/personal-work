@@ -7,34 +7,43 @@
   border-top-right-radius: theme('borderRadius.default') !important;
 }
 
-.flatpickr-calendar {
-  .flatpickr-current-month {
-    @apply flex items-center justify-center p-0;
+.toggle-group-element {
+  @apply rounded-none border-r-0 border-l border-t border-b border-gray-300;
 
-    .flatpickr-monthDropdown-months,
-    input.cur-year {
-      font-weight: theme('fontWeight.normal');
+  &:first-child {
+    @apply rounded-l;
+  }
+
+  &:last-child {
+    @apply border-r rounded-r;
+  }
+
+  &.mat-button-toggle-checked {
+    @apply border-blue-300 bg-blue-200 text-blue-800;
+
+    & + .toggle-group-element {
+      border-left-color: theme('borderColor.blue.300');
+    }
+
+    &:hover {
+      @apply border-blue-400 bg-blue-300;
+
+      & + .toggle-group-element {
+        border-left-color: theme('borderColor.blue.400');
+      }
     }
   }
 
-  .flatpickr-day {
-    &.inRange,
-    &.prevMonthDay.inRange,
-    &.nextMonthDay.inRange,
-    &.today.inRange,
-    &.prevMonthDay.today.inRange,
-    &.nextMonthDay.today.inRange,
-    &.prevMonthDay:hover,
-    &.nextMonthDay:hover,
-    &.prevMonthDay:focus,
-    &.nextMonthDay:focus {
-      @apply bg-blue-100 border-blue-100 shadow-none;
-    }
-
-    &:hover,
+  &.toggle-group-select {
     &:focus {
-      @apply bg-blue-200 border-blue-200;
+      box-shadow: none;
     }
+  }
+
+  .mat-button-toggle-button {
+    @apply h-full;
+
+    outline: none;
   }
 }
 
@@ -274,6 +283,40 @@ table.table {
 
     @screen sm {
       @apply p-4;
+    }
+  }
+}
+
+.reactive-dot {
+  @apply grid items-center grid-cols-1 grid-rows-1 h-3 w-3;
+
+  justify-items: center;
+
+  &::before {
+    @apply w-full h-full rounded-full transform scale-0
+           transition-all duration-300 ease-linear border-4 border-blue-500;
+
+    content: '';
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  &::after {
+    @apply w-full h-full rounded-full bg-gray-500 transform scale-50 transition-all duration-300 delay-100 ease-linear;
+
+    content: '';
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  &.active,
+  &:hover {
+    &::before {
+      @apply scale-100;
+    }
+
+    &::after {
+      @apply scale-0 bg-blue-500;
     }
   }
 }

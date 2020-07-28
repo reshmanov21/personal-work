@@ -18,6 +18,7 @@ import { startOfYear, endOfYear, formatISO, parseISO } from 'date-fns';
 export type FilterNames =
   | 'date_from'
   | 'date_to'
+  | 'date_range'
   | 'call_recording_id'
   | 'call_ani'
   | 'call_dnis'
@@ -126,6 +127,8 @@ export class FiltersService {
 
   public from: Date = startOfYear(new Date());
   public to: Date = endOfYear(new Date());
+  public dateRange: string;
+
   public transcriptQueries: TranscriptSearchFilter[] = [];
   public durationFrom: number | undefined;
   public durationTo: number | undefined;
@@ -261,6 +264,10 @@ export class FiltersService {
                 {
                   filter_name: 'date_to',
                   filter_value: formatISO(this.to, { representation: 'date' }),
+                },
+                {
+                  filter_name: 'date_range',
+                  filter_value: this.dateRange,
                 },
                 { filter_name: 'rcc_required', filter_value: this.rccRequired ? '1' : null },
                 { filter_name: 'rcc_present', filter_value: this.rccPresent ? '1' : null },
@@ -454,6 +461,11 @@ export class FiltersService {
         return;
       }
 
+      if (userFilter.filter_name === 'date_range') {
+        this.dateRange = userFilter.filter_value as string;
+        return;
+      }
+
       // Ensure that any words already appearing in a vector set is set to `either` instead of adding it twice.
       if (
         (userFilter.filter_name === 'agent_tsvector' ||
@@ -558,7 +570,12 @@ export class FiltersService {
       if (this.filters[userFilter.filter_name][userFilter.filter_value]) {
         this.filters[userFilter.filter_name][userFilter.filter_value].selected = true;
       } else {
-        console.warn('filter was not found', userFilter, this.filters[userFilter.filter_name], filters);
+        console.warn(
+          'filter was not found',
+          userFilter,
+          this.filters[userFilter.filter_name],
+          filters
+        );
       }
     });
   }

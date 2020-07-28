@@ -1,0 +1,198 @@
+<app-filter
+  class="mr-4"
+  heading="Date"
+  [selectedValues]="dateDisplay"
+  [clickIgnoreContainers]="datePickerContainer"
+>
+  <div class="flex flex-col md:flex-row">
+    <div class="flex flex-row-reverse md:flex-col">
+      <div
+        class="flex items-center rotate-text md:w-full ml-4 md:ml-0 md:mb-2 text-gray-500"
+      >
+        <div
+          class="hidden md:block border border-gray-400 mr-4 w-px h-full md:h-px md:w-full"
+        ></div>
+        <span>absolute</span>
+        <div
+          class="border border-gray-400 mt-4 md:mt-0 md:ml-4 w-px h-full md:h-px md:w-full"
+        ></div>
+      </div>
+      <div class="flex-grow">
+        <fieldset
+          [class.opacity-50]="activeUserRange !== activeRange.dateRange"
+          class="transition-opacity duration-200 hover:opacity-100"
+        >
+          <legend class="text-sm text-gray-500 mb-2">
+            Common
+          </legend>
+          <form [formGroup]="dates">
+            <div class="w-full mb-4 input-with-label">
+              <label for="fromDateInput">
+                From
+              </label>
+              <input
+                id="fromDateInput"
+                type="date"
+                placeholder="From"
+                formControlName="from"
+                [ngClass]="{
+                  'border border-red-500':
+                    dates.controls.from.errors && dates.controls.from.dirty
+                }"
+              />
+              <small
+                *ngIf="
+                  dates.controls.from.errors &&
+                  dates.controls.from.dirty &&
+                  dates.controls.from.errors.required
+                "
+                class="block text-red-500"
+              >
+                This field is required
+              </small>
+            </div>
+            <div class="w-full input-with-label">
+              <label for="toDateInput">
+                To
+              </label>
+              <input
+                id="toDateInput"
+                type="date"
+                placeholder="To"
+                formControlName="to"
+                [ngClass]="{
+                  'border border-red-500':
+                    dates.controls.to.errors &&
+                    (dates.controls.to.dirty || dates.controls.to.touched)
+                }"
+              />
+              <small
+                *ngIf="
+                  dates.controls.to.errors &&
+                  (dates.controls.to.dirty || dates.controls.to.touched) &&
+                  dates.controls.to.errors.required
+                "
+                class="block text-red-500"
+              >
+                This field is required
+              </small>
+            </div>
+          </form>
+        </fieldset>
+        <fieldset
+          [class.opacity-50]="activeUserRange !== activeRange.fiscalRange"
+          class="mt-4 transition-opacity duration-200 hover:opacity-100"
+        >
+          <legend class="text-sm text-gray-500 mb-2">
+            Fiscal
+          </legend>
+          <form class="flex items-stretch" [formGroup]="fiscalRange">
+            <mat-button-toggle-group
+              class="toggle-group mr-4"
+              name="fontStyle"
+              aria-label="Font Style"
+              formControlName="scale"
+            >
+              <mat-button-toggle
+                *ngFor="let scale of absoluteScales"
+                class="toggle-group-element"
+                [value]="scale"
+                [disableRipple]="true"
+                >{{ scale }}</mat-button-toggle
+              >
+            </mat-button-toggle-group>
+            <select class="form-select" formControlName="year">
+              <option *ngFor="let year of years" [value]="year">
+                {{ year }}
+              </option>
+            </select>
+          </form>
+        </fieldset>
+      </div>
+    </div>
+    <div class="m-4 self-center text-indigo-500">&lt;&lt; or &gt;&gt;</div>
+    <div class="flex flex-row-reverse md:flex-col">
+      <div
+        class="flex items-center rotate-text md:w-full ml-4 md:ml-0 md:mb-2 text-gray-500"
+      >
+        <div
+          class="hidden md:block border border-gray-400 mr-4 w-px h-full md:h-px md:w-full"
+        ></div>
+        <span>relative</span>
+        <div
+          class="border border-gray-400 mt-4 md:mt-0 md:ml-4 w-px h-full md:h-px md:w-full"
+        ></div>
+      </div>
+      <div class="flex-grow">
+        <fieldset
+          [class.opacity-50]="activeUserRange !== activeRange.timeAgo"
+          class="transition-opacity duration-200 hover:opacity-100"
+        >
+          <legend class="text-sm text-gray-500 mb-2">
+            Time ago... to now
+          </legend>
+          <form class="flex items-start" [formGroup]="relativeNumericRange">
+            <div class="mr-4">
+              <div class="flex items-stretch">
+                <div
+                  class="toggle-group-element flex items-center px-2 bg-gray-200 align-middle"
+                >
+                  Last
+                </div>
+                <input
+                  type="number"
+                  class="w-full toggle-group-element form-input"
+                  formControlName="amount"
+                  [placeholder]="
+                    'Number of ' + relativeNumericRange.value.scale
+                  "
+                  [ngClass]="{
+                    'border border-red-500':
+                      relativeNumericRange.controls.amount.errors &&
+                      relativeNumericRange.controls.amount.dirty
+                  }"
+                />
+              </div>
+              <small
+                *ngIf="
+                  relativeNumericRange.controls.amount.errors &&
+                  relativeNumericRange.controls.amount.dirty &&
+                  relativeNumericRange.controls.amount.errors.required
+                "
+                class="block text-red-500"
+              >
+                This field is required
+              </small>
+            </div>
+            <select class="form-select" formControlName="scale">
+              <option
+                *ngFor="let scale of relativeNumericScales"
+                [value]="scale"
+              >
+                {{ scale }}
+              </option>
+            </select>
+          </form>
+        </fieldset>
+        <fieldset
+          [class.opacity-50]="activeUserRange !== activeRange.commonTerms"
+          class="mt-4 transition-opacity duration-200 hover:opacity-100"
+        >
+          <legend class="flex items-center text-sm text-gray-500 mb-2">
+            Commonly used
+          </legend>
+          <div class="grid grid-cols-2 col-gap-4 row-gap-1">
+            <a
+              *ngFor="let term of commonTermsRanges"
+              [class.font-bold]="filtersService.dateRange === term"
+              (click)="setRange(term)"
+              tabindex="0"
+            >
+              {{ term }}
+            </a>
+          </div>
+        </fieldset>
+      </div>
+    </div>
+  </div>
+</app-filter>

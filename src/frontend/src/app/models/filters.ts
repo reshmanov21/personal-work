@@ -18,4 +18,5 @@ export interface Filters {
   customer_state?: FilterCategory;
   rcc_name?: FilterCategory;
   interaction_type?: FilterCategory;
+  date_range?: FilterCategory;
 }

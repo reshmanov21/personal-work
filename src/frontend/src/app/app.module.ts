@@ -79,7 +79,6 @@ import { AppConfigService } from './services/app-config.service';
 import { PromisableButtonComponent } from './components/promisable-button/promisable-button.component';
 import { BookmarksComponent } from './components/bookmarks/bookmarks.component';
 
-import { MatBottomSheetModule } from '@angular/material/bottom-sheet';
 import { DateFnsModule } from 'ngx-date-fns';
 import { OAuthModule } from 'angular-oauth2-oidc';
 import { ParseUtcPipe } from './pipes/parse-utc';
@@ -87,6 +86,8 @@ import { ParseUtcPipe } from './pipes/parse-utc';
 import { DateFnsConfigurationService } from 'ngx-date-fns';
 import { enUS, enAU } from 'date-fns/locale';
 import { FaSortHeaderComponent } from './components/fa-sort-header/fa-sort-header.component';
+import { MatBottomSheetModule } from '@angular/material/bottom-sheet';
+import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatTableModule } from '@angular/material/table';
 import { CdkTableModule } from '@angular/cdk/table';
 import { MatSortModule } from '@angular/material/sort';
@@ -191,6 +192,7 @@ const dateFnsConfigurationInitialiserFn = () => {
     PortalModule,
     FontAwesomeModule,
     IconsModule,
+    MatButtonToggleModule,
     MatBottomSheetModule,
     MatSortModule,
     CdkTableModule,

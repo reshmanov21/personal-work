@@ -14,7 +14,8 @@ export type ConfigItemNames =
   | 'function_list'
   | 'sort_order'
   | 'clear_filter'
-  | 'substitute_filters';
+  | 'substitute_filters'
+  | 'bookmark';
 
 export interface Overrides extends ChartConfig, UserFilters {}
 
@@ -59,6 +60,7 @@ export const emptyDatefilters: FilterNameValue[] = [
     filter_name: 'date_to',
     filter_value: formatISO(endOfYear(new Date()), { representation: 'date' }),
   },
+  { filter_name: 'date_range', filter_value: null },
 ];
 
 export function getEmptyUserFilters(): FilterNameValue[] {

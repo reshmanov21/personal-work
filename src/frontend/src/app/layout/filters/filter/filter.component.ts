@@ -70,7 +70,7 @@ import { Observable } from 'rxjs';
       (openedStream)="openedStream.emit()"
       (closedStream)="closedStream.emit()"
     >
-      <div class="m-2 p-4 bg-white shadow-lg rounded">
+      <div class="w-screen md:w-auto mt-2 md:mx-2 p-4 bg-white shadow-lg md:rounded">
         <app-filter-list *ngIf="filters" [filters]="filters">
           <ng-content select="[filter-menu]"></ng-content>
         </app-filter-list>
@@ -88,9 +88,9 @@ export class FilterComponent implements AfterViewInit, OnDestroy {
   @Input()
   public heading: string;
 
-  public selectedFilterNames = this.filtersService
-    .filterChanges$
-    .pipe(map(() => this.filters?.filter((x) => x.selected).map((x) => x.name)));
+  public selectedFilterNames = this.filtersService.filterChanges$.pipe(
+    map(() => this.filters?.filter((x) => x.selected).map((x) => x.name))
+  );
 
   @Input()
   public set selectedValues(v: Observable<string[]>) {
