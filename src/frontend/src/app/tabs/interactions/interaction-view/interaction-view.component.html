@@ -143,7 +143,7 @@
   </div>
 
   <section
-    *ngIf="!isChat"
+    [class.hidden]="isChat"
     class="waveform sticky mt-2 flex flex-col mb-6 p-2 bg-white shadow-lg"
     style="z-index: 1;"
   >
@@ -259,7 +259,7 @@
                 currentTimeSeconds < paragraph.end
             }"
           ></label>
-          <div class="timeline-body relative pl-4 mb-4">
+          <div *ngIf="!isChat" class="timeline-body relative pl-4 mb-4">
             <button
               class="timeline-header inline-flex items-center text-sm text-white bg-gray-800 mb-5"
               [ngClass]="{
@@ -275,7 +275,7 @@
               </span>
               <span class="px-2">{{ paragraph.turn }}</span>
             </button>
-            <p class="">
+            <p>
               <span
                 *ngFor="let word of paragraph.words; let i = index"
                 class="cursor-pointer hover:text-blue-500"
@@ -289,6 +289,22 @@
               >
                 {{ word.word }}
               </span>
+            </p>
+          </div>
+          <div *ngIf="isChat" class="timeline-body relative pl-4 mb-4">
+            <div
+              class="timeline-header inline-flex items-center text-sm text-white bg-gray-800 mb-5"
+            >
+              <span class="px-2 bg-gray-600">{{ i + 1 }}</span>
+              <span class="px-2 bg-gray-800"
+                >{{ paragraph.start | durationToTime }}
+              </span>
+              <span class="px-2">{{ paragraph.turn }}</span>
+            </div>
+            <p>
+              <ng-container *ngFor="let word of paragraph.words; let i = index">
+                {{ word.word }}
+              </ng-container>
             </p>
           </div>
         </li>

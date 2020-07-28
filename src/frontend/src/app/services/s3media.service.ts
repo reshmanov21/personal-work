@@ -9,19 +9,22 @@ import {
 } from '../models/transcript';
 
 import { map } from 'rxjs/operators';
-import { Observable, of } from 'rxjs';
-import { AppConfigService } from './app-config.service';
+import { Observable } from 'rxjs';
+
+export interface MediaUrls {
+  audioUrl: string;
+  transcriptUrl: string;
+  datUrl: string;
+}
 
 @Injectable({
   providedIn: 'root',
 })
 export class S3mediaService {
-  constructor(private config: AppConfigService, private http: HttpClient) {}
+  constructor(private http: HttpClient) {}
 
-  public getMediaUrls(
-    callRecordingId: string
-  ): Observable<{ audioUrl: string; transcriptUrl: string }> {
-    return this.http.get<{ audioUrl: string; transcriptUrl: string }>('media/urls', {
+  public getMediaUrls(callRecordingId: string): Observable<MediaUrls> {
+    return this.http.get<MediaUrls>('media/urls', {
       params: { callRecordingId },
     });
   }
@@ -72,6 +75,5 @@ export class S3mediaService {
         return { paragraphs, transcript: x };
       })
     );
-
   }
 }

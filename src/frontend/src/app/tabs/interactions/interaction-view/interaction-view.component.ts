@@ -115,8 +115,6 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
 
   accordionPane = AccordionPane;
 
-  private _audioUrl: string;
-
   private scrollTimeout: number;
   private isScrollingFromTranscript = false;
 
@@ -142,13 +140,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
 
   public sentimentChart = anychart.line().padding(0, 0, 0, 0).xAxis(false).yAxis(false);
 
-  public get audioUrl(): string {
-    // if (!this._audioUrl) {
-    //   this.media.getMediaUrl('01071caa-698d-4aea-bc1c-dc5e1a1ef3ad.mp3');
-    //   // this._audioUrl = 'http://localhost:8080/01071caa-698d-4aea-bc1c-dc5e1a1ef3ad.mp3';
-    // }
-    return this._audioUrl;
-  }
+  public audioUrl: string;
 
   public get currentTimeSeconds(): number {
     return this.audioElement?.nativeElement?.currentTime;
@@ -268,7 +260,29 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
                 switchMap((interaction) => {
                   if (!!interaction.data) {
                     return this.media.getMediaUrls(interaction.data.call_recording_id).pipe(
-                      tap((urls) => (this._audioUrl = urls.audioUrl)),
+                      tap((urls) => {
+                        if (!this.isChat) {
+                          this.audioUrl = urls.audioUrl;
+
+                          const options: PeaksOptions = {
+                            containers: {
+                              overview: this.waveformElement.nativeElement,
+                            },
+                            mediaElement: this.audioElement.nativeElement,
+                            dataUri: {
+                              arraybuffer: urls.datUrl,
+                            },
+                          };
+
+                          this.wave = init(options, () => {
+                            // This callback loses scope
+                            // need deletage to the angular zone to set that it's loaded
+                            this.zone.run(() => {
+                              this.waveformLoaded = true;
+                            });
+                          });
+                        }
+                      }),
                       switchMap((urls) =>
                         this.media.getTranscript(urls.transcriptUrl).pipe(
                           tap((result) => {
@@ -344,19 +358,6 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
   }
 
   ngAfterViewInit(): void {
-    const audioContext = new AudioContext();
-
-    const options: PeaksOptions = {
-      containers: {
-        overview: this.waveformElement.nativeElement,
-      },
-      mediaElement: this.audioElement.nativeElement,
-      webAudio: {
-        audioContext,
-        multiChannel: true,
-      },
-    } as any;
-
     let lastParagraphIndex: number | undefined;
 
     fromEvent(this.audioElement.nativeElement, 'loadeddata')
@@ -367,14 +368,6 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
       .subscribe(() => {
         this.audioReady = true;
       });
-
-    this.wave = init(options, () => {
-      // This callback looses scope
-      // need deletage to the angular zone to set that it's loaded
-      this.zone.run(() => {
-        this.waveformLoaded = true;
-      });
-    });
 
     fromEvent(this.audioElement.nativeElement, 'timeupdate')
       .pipe(
@@ -402,7 +395,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
     this.sentimentChart.dispose();
     this.sentimentChart = undefined;
 
-    this.wave.destroy();
+    this.wave?.destroy();
 
     this.destroy$.next();
     this.destroy$.complete();
@@ -448,11 +441,11 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
   }
 
   public play(): void {
-    this.wave.player.play();
+    this.audioElement.nativeElement.play();
   }
 
   public pause(): void {
-    this.wave.player.pause();
+    this.audioElement.nativeElement.pause();
   }
 
   public restart(): void {
