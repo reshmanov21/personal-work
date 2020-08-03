@@ -1,13 +1,14 @@
-import { Component, OnDestroy } from '@angular/core';
+import { Component, OnDestroy, Input } from '@angular/core';
 import { FiltersService } from 'src/app/services/filters.service';
 
 import { faCheck, faSlidersH, faCircle } from '@fortawesome/free-solid-svg-icons';
 import { map } from 'rxjs/operators';
+import { BaseFilterComponentSpec } from 'src/app/models/filter-component';
 
 @Component({
   selector: 'app-rccs-filter',
   template: `
-    <app-filter heading="RCCs" [filters]="filtersService.rccs" [selectedValues]="rccsDisplay">
+    <app-filter [name]="name" [filters]="filtersService.rccs" [selectedValues]="rccsDisplay">
       <button
         filter-menu
         #rccDropdownButton
@@ -139,10 +140,13 @@ import { map } from 'rxjs/operators';
   `,
   styles: [],
 })
-export class RccsFilterComponent implements OnDestroy {
+export class RccsFilterComponent implements BaseFilterComponentSpec {
   faCheck = faCheck;
   faCircle = faCircle;
   faSlidersH = faSlidersH;
+
+  @Input()
+  public name: string;
 
   public readonly rccsDisplay = this.filtersService.filterChanges$.pipe(
     map(() => {
@@ -181,7 +185,7 @@ export class RccsFilterComponent implements OnDestroy {
 
   constructor(public filtersService: FiltersService) {}
 
-  ngOnDestroy(): void {
+  clearFilters(): void {
     if (
       !!this.filtersService.rccRequired ||
       !!this.filtersService.rccPresent ||
@@ -192,10 +196,6 @@ export class RccsFilterComponent implements OnDestroy {
       this.filtersService.rccPresent = false;
       this.filtersService.rccHit = undefined;
       this.filtersService.rccs.forEach((x) => (x.selected = false));
-      console.log(this.filtersService.rccs);
-      console.log(this.filtersService.motivesA, this.filtersService.motivesB);
-
-      this.filtersService.updateFilters();
     }
   }
 }

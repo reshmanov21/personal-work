@@ -1,12 +1,13 @@
-import { Component, AfterViewInit, ViewChild, OnDestroy } from '@angular/core';
+import { Component, AfterViewInit, ViewChild, OnDestroy, Input } from '@angular/core';
 import { FiltersService } from 'src/app/services/filters.service';
-import { FilterComponent } from 'src/app/layout/filters/filter/filter.component';
 import { map } from 'rxjs/operators';
+import { BaseFilterComponentSpec } from 'src/app/models/filter-component';
+import { FilterComponent } from '../filter/filter.component';
 
 @Component({
   selector: 'app-motives-filter',
   template: `
-    <app-filter #filter heading="Motives" [selectedValues]="selectedValues">
+    <app-filter [name]="name" [selectedValues]="selectedValues">
       <div class="flex h-full space-x-4">
         <div>
           <p style="height: 2rem">Motives A</p>
@@ -27,9 +28,12 @@ import { map } from 'rxjs/operators';
   `,
   styles: [],
 })
-export class MotivesFilterComponent implements AfterViewInit, OnDestroy {
+export class MotivesFilterComponent implements BaseFilterComponentSpec, AfterViewInit {
   @ViewChild(FilterComponent)
   private filter: FilterComponent;
+
+  @Input()
+  public name: string;
 
   public readonly selectedValues = this.filtersService.filterChanges$.pipe(
     map(() => {
@@ -58,7 +62,7 @@ export class MotivesFilterComponent implements AfterViewInit, OnDestroy {
     }
   }
 
-  ngOnDestroy(): void {
+  public clearFilters(): void {
     if (
       this.filtersService.motivesA.some((x) => x.selected) ||
       this.filtersService.motivesB.some((x) => x.selected)

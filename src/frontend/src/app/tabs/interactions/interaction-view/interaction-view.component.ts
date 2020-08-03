@@ -434,8 +434,6 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
   }
 
   public setTime(seconds: number): void {
-    console.log(this.audioElement.nativeElement.currentTime, seconds);
-
     this.audioElement.nativeElement.currentTime = seconds;
     this.audioElement.nativeElement.play();
   }

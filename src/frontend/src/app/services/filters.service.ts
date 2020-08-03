@@ -14,6 +14,7 @@ import { UserData } from '../models/user-data';
 import { UserDataService } from './user-data.service';
 
 import { startOfYear, endOfYear, formatISO, parseISO } from 'date-fns';
+import { FilterRange } from '../models/filter-range';
 
 export type FilterNames =
   | 'date_from'
@@ -120,7 +121,7 @@ export function isFilterWarning(object: any): object is FilterWarning {
   providedIn: 'root',
 })
 export class FiltersService {
-  private _refreshFilters$ = new Subject<boolean>();
+  private _updateFilters$ = new Subject<boolean>();
   private _filterChangesLoading$ = new ReplaySubject<Loading>(1);
   private _summaryCache$ = new ReplaySubject<Loadable<InteractionSummary>>(1);
   private _filtersLoading$ = new ReplaySubject<boolean>(1);
@@ -130,12 +131,9 @@ export class FiltersService {
   public dateRange: string;
 
   public transcriptQueries: TranscriptSearchFilter[] = [];
-  public durationFrom: number | undefined;
-  public durationTo: number | undefined;
-  public sentimentFrom: number | undefined;
-  public sentimentTo: number | undefined;
-  public transferCountFrom: number | undefined;
-  public transferCountTo: number | undefined;
+  public duration = new FilterRange();
+  public sentiment = new FilterRange();
+  public transferCount = new FilterRange();
 
   public rccRequired = false;
   public rccPresent = false;
@@ -246,7 +244,7 @@ export class FiltersService {
       }
     );
 
-    this._refreshFilters$
+    this._updateFilters$
       .pipe(
         debounceTime(100),
         tap(() => {
@@ -275,21 +273,24 @@ export class FiltersService {
                 { filter_name: 'rcc_miss', filter_value: this.rccHit === false ? '1' : null },
                 {
                   filter_name: 'duration_from',
-                  filter_value: this.durationFrom?.toString() ?? null,
+                  filter_value: this.duration.from?.toString() ?? null,
                 },
-                { filter_name: 'duration_to', filter_value: this.durationTo?.toString() ?? null },
+                { filter_name: 'duration_to', filter_value: this.duration.to?.toString() ?? null },
                 {
                   filter_name: 'sentiment_from',
-                  filter_value: this.sentimentFrom?.toString() ?? null,
+                  filter_value: this.sentiment.from?.toString() ?? null,
                 },
-                { filter_name: 'sentiment_to', filter_value: this.sentimentTo?.toString() ?? null },
+                {
+                  filter_name: 'sentiment_to',
+                  filter_value: this.sentiment.to?.toString() ?? null,
+                },
                 {
                   filter_name: 'transfer_count_from',
-                  filter_value: this.transferCountFrom?.toString() ?? null,
+                  filter_value: this.transferCount.from?.toString() ?? null,
                 },
                 {
                   filter_name: 'transfer_count_to',
-                  filter_value: this.transferCountTo?.toString() ?? null,
+                  filter_value: this.transferCount.to?.toString() ?? null,
                 },
                 ...this.customerNumbers.map(
                   (x) => ({ filter_name: 'customer_number', filter_value: x } as FilterNameValue)
@@ -402,33 +403,25 @@ export class FiltersService {
   }
 
   public updateFilters(): void {
-    this._refreshFilters$.next(true);
+    this._updateFilters$.next(true);
   }
 
-  public refreshFilters(): void {
+  public reloadUserSessionFromBackend(): void {
     this._filtersLoading$.next(true);
-    this._refreshFilters$.next();
+    this.deselectAllFilters();
+    this._updateFilters$.next();
   }
 
   public clearFilters(): void {
     this.resetFields();
-
-    Object.values(this.filters).forEach((filterGroup) => {
-      Object.values(filterGroup).forEach((filter) => {
-        filter.selected = false;
-      });
-    });
-
+    this.deselectAllFilters();
     this.updateFilters();
   }
 
   private resetFields(): void {
-    this.durationFrom = undefined;
-    this.durationTo = undefined;
-    this.sentimentFrom = undefined;
-    this.sentimentTo = undefined;
-    this.transferCountFrom = undefined;
-    this.transferCountTo = undefined;
+    this.duration.reset();
+    this.sentiment.reset();
+    this.transferCount.reset();
 
     this.rccRequired = false;
     this.rccPresent = false;
@@ -441,6 +434,14 @@ export class FiltersService {
     this.callCtiIds = [];
     this.callXucIds = [];
     this.callRecordingIds = [];
+  }
+
+  private deselectAllFilters(): void {
+    Object.values(this.filters).forEach((filterGroup) => {
+      Object.values(filterGroup).forEach((filter) => {
+        filter.selected = false;
+      });
+    });
   }
 
   private setFilters(filters: UserFilters): void {
@@ -508,32 +509,32 @@ export class FiltersService {
       }
 
       if (userFilter.filter_name === 'duration_from') {
-        this.durationFrom = +userFilter.filter_value;
+        this.duration.from = +userFilter.filter_value;
         return;
       }
 
       if (userFilter.filter_name === 'duration_to') {
-        this.durationTo = +userFilter.filter_value;
+        this.duration.to = +userFilter.filter_value;
         return;
       }
 
       if (userFilter.filter_name === 'sentiment_from') {
-        this.sentimentFrom = +userFilter.filter_value;
+        this.sentiment.from = +userFilter.filter_value;
         return;
       }
 
       if (userFilter.filter_name === 'sentiment_to') {
-        this.sentimentTo = +userFilter.filter_value;
+        this.sentiment.to = +userFilter.filter_value;
         return;
       }
 
       if (userFilter.filter_name === 'transfer_count_from') {
-        this.transferCountFrom = +userFilter.filter_value;
+        this.transferCount.from = +userFilter.filter_value;
         return;
       }
 
       if (userFilter.filter_name === 'transfer_count_to') {
-        this.transferCountTo = +userFilter.filter_value;
+        this.transferCount.to = +userFilter.filter_value;
         return;
       }
 

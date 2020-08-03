@@ -113,8 +113,6 @@ export class BrushTimelineComponent implements OnInit, OnDestroy {
       if (selection && !isNaN(selection[0]) && !isNaN(selection[1])) {
         const dateSelection: [Date, Date] = selection.map(this._x.invert);
 
-        console.log(dateSelection);
-
         this.filterService.from = dateSelection[0];
         this.filterService.to = dateSelection[1];
 

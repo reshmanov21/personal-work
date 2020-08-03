@@ -228,30 +228,4 @@ export class ChartService {
       .put<void>('fn_set_chart_config', config, { params: { chartName } })
       .toPromise();
   }
-
-  public getBookmarks(): Observable<string[]> {
-    return this.http.get<{ bookmark_name: string[] }>('fn_get_bookmark_list').pipe(
-      tap((result) => console.log('get bookmark list', result)),
-      map((result) => result.bookmark_name)
-    );
-  }
-
-  public getBookmark(bookmark: string, copyDates: boolean): Observable<unknown> {
-    return this.http
-      .get<unknown>('fn_get_bookmark', {
-        params: { bookmark, copyDates: copyDates.toString() },
-      })
-      .pipe(
-        tap((result) => {
-          console.log('get bookmark', result);
-          this.filtersService.refreshFilters();
-        })
-      );
-  }
-
-  public setBookmark(bookmark: string): Observable<unknown> {
-    return this.http
-      .put<unknown>('fn_set_bookmark', undefined, { params: { bookmark } })
-      .pipe(tap((result) => console.log('set bookmark', result)));
-  }
 }

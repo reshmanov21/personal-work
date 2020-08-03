@@ -1,117 +1,109 @@
 <div
-  class="flex items-center md:h-10 pl-2 bg-gray-200"
-  *ngIf="filtersService.filtersLoading$ | async"
+  #filterOutlet
+  class="relative flex-grow flex flex-col items-stretch md:flex-row"
 >
-  Loading your filters
+  <app-date-filter></app-date-filter>
+  <app-transcript-queries-filter></app-transcript-queries-filter>
+
+  <div
+    class="absolute w-full flex items-center md:h-10 pl-2 bg-gray-200"
+    *ngIf="filtersService.filtersLoading$ | async"
+  >
+    Loading your filters
+  </div>
 </div>
 
-<div
-  class="relative flex flex-col-reverse justify-end h-full md:flex-row md:h-10"
-  *ngIf="(filtersService.filtersLoading$ | async) === false"
->
-  <div class="flex flex-col md:flex-row">
-    <app-date-filter></app-date-filter>
-    <app-transcript-queries-filter></app-transcript-queries-filter>
-
-    <div class="flex flex-col md:flex-row overflow-x-auto overflow-y-hidden">
-      <div class="group flex" *ngFor="let filter of filters">
-        <ng-template [cdkPortalOutlet]="filter"></ng-template>
-        <button
-          class="px-2 outline-none flex items-center justify-center md:invisible md:group-hover:visible text-gray-600 md:text-gray-400 hover:text-gray-500 active:text-gray-600 text-xs"
-          (click)="removeFilter(filter)"
-        >
-          <fa-icon [icon]="faTimes" [fixedWidth]="true"></fa-icon>
-        </button>
-      </div>
-    </div>
-  </div>
-
-  <div class="flex md:ml-auto text-xs md:text-base">
-    <button
-      (click)="dropper.open()"
-      class="flex items-center justify-center relative h-8 md:h-10 w-full md:w-10 outline-none text-white bg-blue-500 hover:bg-blue-600 focus:bg-blue-600 rounded-none cursor-pointer"
-      type="button"
-      #button
-      aria-controls="filtersDropdown"
-      aria-label="Add a new filter"
-      title="Add a new filter"
-    >
-      <span class="md:hidden mr-4">Add New Filter</span>
-      <fa-icon [icon]="faPlus"></fa-icon>
-    </button>
-    <app-dropdown #dropper [connectedTo]="button">
-      <ul id="filtersDropdown" class="menu mt-2" role="menu">
-        <ng-container *ngFor="let item of filterMenu">
+<div class="flex md:ml-auto text-xs md:text-base">
+  <button
+    (click)="dropper.open()"
+    class="flex items-center justify-center relative h-8 md:h-10 w-full md:w-10 outline-none text-white bg-blue-500 hover:bg-blue-600 focus:bg-blue-600 rounded-none cursor-pointer"
+    type="button"
+    #button
+    aria-controls="filtersDropdown"
+    aria-label="Add a new filter"
+    title="Add a new filter"
+  >
+    <span class="md:hidden mr-4">Add New Filter</span>
+    <fa-icon [icon]="faPlus"></fa-icon>
+  </button>
+  <app-dropdown #dropper [connectedTo]="button">
+    <ul id="filtersDropdown" class="menu mt-2" role="menu">
+      <ng-container *ngFor="let item of filterMenu">
+        <ng-container>
           <li
-            [ngClass]="{
-              'border-b mx-2 mb-2 pb-2 border-gray-300': item.seperator
-            }"
-          >
+            *ngIf="item.seperator; else listitem"
+            class="border-b mx-2 mb-2 pb-2 border-gray-300"
+          ></li>
+        </ng-container>
+        <ng-template #listitem>
+          <li>
             <button
-              *ngIf="item.label"
               class="menu-item"
-              (click)="item.new()"
-              [disabled]="item.visible()"
+              (click)="createFilter(item)"
+              [disabled]="filters[item.name]"
             >
-              {{ item.label }}
+              {{ item.name }}
             </button>
           </li>
-        </ng-container>
-      </ul>
-    </app-dropdown>
+        </ng-template>
+      </ng-container>
+    </ul>
+  </app-dropdown>
 
-    <button
-      (click)="clearFilters()"
-      class="flex items-center justify-center relative h-8 md:h-10 w-full md:w-10 outline-none text-white bg-blue-500 hover:bg-blue-600 focus:bg-blue-600 rounded-none cursor-pointer"
-      type="button"
-      #button
-      aria-label="Clear all filters"
-      title="Clear all filters"
-    >
-      <span class="md:hidden mr-4">Clear all Filters</span>
-      <fa-icon [icon]="faEraser"></fa-icon>
-    </button>
+  <button
+    (click)="clearFilters()"
+    class="flex items-center justify-center relative h-8 md:h-10 w-full md:w-10 outline-none text-white bg-blue-500 hover:bg-blue-600 focus:bg-blue-600 rounded-none cursor-pointer"
+    type="button"
+    #button
+    aria-label="Clear all filters"
+    title="Clear all filters"
+  >
+    <span class="md:hidden mr-4">Clear all Filters</span>
+    <fa-icon [icon]="faEraser"></fa-icon>
+  </button>
 
-    <app-spotlight></app-spotlight>
+  <app-spotlight></app-spotlight>
 
-    <button
-      (click)="userDropper.open()"
-      class="flex items-center justify-center relative h-8 md:h-10 w-full md:w-10 outline-none text-white bg-blue-500 hover:bg-blue-600 focus:bg-blue-600 rounded-none cursor-pointer"
-      type="button"
-      #userButton
-      aria-controls="userDropdown"
-      aria-label="Open user menu"
-      title="User Menu"
-    >
-      <span class="md:hidden mr-4">User</span>
-      <fa-icon [icon]="faUser"></fa-icon>
-    </button>
-    <app-dropdown #userDropper [connectedTo]="userButton">
-      <ul id="userDropdown" class="menu mt-2 mr-2 min-w-48" role="menu">
-        <li>
-          <a
-            class="block py-2 px-4 hover:no-underline"
-            [href]="userAccountLink"
-            style="color: inherit;"
-          >
-            Signed in as
-            <br />
-            <strong>{{ auth.userName$ | async }}</strong>
-          </a>
-        </li>
-        <li class="border-b mx-2 pb-2 border-gray-300"></li>
-        <a class="menu-item mt-2" [href]="userAccountLink">
-          Your profile
+  <button
+    (click)="userDropper.open()"
+    class="flex items-center justify-center relative h-8 md:h-10 w-full md:w-10 outline-none text-white bg-blue-500 hover:bg-blue-600 focus:bg-blue-600 rounded-none cursor-pointer"
+    type="button"
+    #userButton
+    aria-controls="userDropdown"
+    aria-label="Open user menu"
+    title="User Menu"
+  >
+    <span class="md:hidden mr-4">User</span>
+    <fa-icon [icon]="faUser"></fa-icon>
+  </button>
+  <app-dropdown #userDropper [connectedTo]="userButton">
+    <ul id="userDropdown" class="menu mt-2 mr-2 min-w-48" role="menu">
+      <li>
+        <a
+          class="block py-2 px-4 hover:no-underline"
+          [href]="userAccountLink"
+          style="color: inherit;"
+        >
+          Signed in as
+          <br />
+          <strong>{{ auth.userName$ | async }}</strong>
         </a>
-        <li class="border-b mx-2 pb-2 border-gray-300"></li>
-        <a class="menu-item mt-2" target="_blank" [href]="userManageLink">
-          Manage Users
-        </a>
-        <li class="border-b mx-2 pb-2 border-gray-300"></li>
-        <li class="menu mt-2">
-          <button class="menu-item" (click)="auth.signout()">Logout</button>
-        </li>
-      </ul>
-    </app-dropdown>
-  </div>
+      </li>
+      <li class="border-b mx-2 pb-2 border-gray-300"></li>
+      <a class="menu-item mt-2" [href]="userAccountLink">
+        Your profile
+      </a>
+      <button class="menu-item mt-2" (click)="openBookmarks()">
+        Your bookmarks
+      </button>
+      <li class="border-b mx-2 pb-2 border-gray-300"></li>
+      <a class="menu-item mt-2" target="_blank" [href]="userManageLink">
+        Manage Users
+      </a>
+      <li class="border-b mx-2 pb-2 border-gray-300"></li>
+      <li class="menu mt-2">
+        <button class="menu-item" (click)="auth.signout()">Logout</button>
+      </li>
+    </ul>
+  </app-dropdown>
 </div>

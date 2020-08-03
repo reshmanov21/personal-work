@@ -1,211 +1,204 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
-import { ComponentPortal, ComponentType } from '@angular/cdk/portal';
+import {
+  Component,
+  OnDestroy,
+  OnInit,
+  ViewChild,
+  ElementRef,
+  ComponentFactoryResolver,
+  Injector,
+  ApplicationRef,
+  AfterViewInit,
+} from '@angular/core';
+
+import { ComponentPortal, ComponentType, DomPortalOutlet, PortalOutlet } from '@angular/cdk/portal';
+import { MatBottomSheet } from '@angular/material/bottom-sheet';
 import { FiltersService } from 'src/app/services/filters.service';
 import { loadingTap } from 'src/app/map-with-loading';
 
-import { QueuesFilterComponent } from 'src/app/components/filters/queues-filter/queues-filter.component';
-import { BusinessLinesFilterComponent } from 'src/app/components/filters/business-lines-filter/business-lines-filter.component';
-import { DaysOfTheWeekFilterComponent } from 'src/app/components/filters/days-of-the-week-filter/days-of-the-week-filter.component';
-import { DurationFilterComponent } from 'src/app/components/filters/duration-filter/duration-filter.component';
-import { GroupsFilterComponent } from 'src/app/components/filters/groups-filter/groups-filter.component';
-import { SupervisorsFilterComponent } from 'src/app/components/filters/supervisors-filter/supervisors-filter.component';
-import { AgentsFilterComponent } from 'src/app/components/filters/agents-filter/agents-filter.component';
-import { MarketsFilterComponent } from 'src/app/components/filters/markets-filter/markets-filter.component';
-import { RegionsFilterComponent } from 'src/app/components/filters/regions-filter/regions-filter.component';
-import { SitesFilterComponent } from 'src/app/components/filters/sites-filter/sites-filter.component';
-import { StatesFilterComponent } from 'src/app/components/filters/states-filter/states-filter.component';
 import { RccsFilterComponent } from 'src/app/components/filters/rccs-filter/rccs-filter.component';
 import { MotivesFilterComponent } from 'src/app/components/filters/motives-filter/motives-filter.component';
-import { SentimentFilterComponent } from 'src/app/components/filters/sentiment-filter/sentiment-filter.component';
-import { TransfersFilterComponent } from 'src/app/components/filters/transfers-filter/transfers-filter.component';
-import { DirectionsFilterComponent } from 'src/app/components/filters/directions-filter/directions-filter.component';
-import { TypesFilterComponent } from 'src/app/components/filters/types-filter/types-filter.component';
-import { CustomerNumbersFilterComponent } from 'src/app/components/filters/customer-numbers-filter/customer-numbers-filter.component';
-import { CallAniFilterComponent } from 'src/app/components/filters/call-ani-filter/call-ani-filter.component';
-import { CallDnisFilterComponent } from 'src/app/components/filters/call-dnis-filter/call-dnis-filter.component';
-import { CallCtiIdFilterComponent } from 'src/app/components/filters/call-cti-id-filter/call-cti-id-filter.component';
-import { CallXucIdFilterComponent } from 'src/app/components/filters/call-xuc-id-filter/call-xuc-id-filter.component';
 
 import { faPlus, faTimes, faEraser, faUser } from '@fortawesome/free-solid-svg-icons';
-import { Subject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
-import { CallRecordingIdFilterComponent } from 'src/app/components/filters/call-recording-id-filter/call-recording-id-filter.component';
+import { Subject, Unsubscribable } from 'rxjs';
+import { takeUntil, filter } from 'rxjs/operators';
 import { AuthService } from 'src/app/services/auth.service';
 import { AppConfigService } from 'src/app/services/app-config.service';
 
+import { BookmarksComponent } from 'src/app/components/bookmarks/bookmarks.component';
+import { BaseFilterComponentSpec } from 'src/app/models/filter-component';
+import { FilterPortalComponent } from 'src/app/components/filters/filter-portal/filter-portal.component';
+import { SearchFilter } from 'src/app/models/search-filter';
+import { FilterRange } from 'src/app/models/filter-range';
+import { DurationToTimePipe } from 'src/app/pipes/duration-to-time.pipe';
+import { FilterComponent } from 'src/app/components/filters/filter/filter.component';
+import { RangeFilterComponent } from 'src/app/components/filters/range-filter/range-filter.component';
+import { ListFilterComponent } from 'src/app/components/filters/list-filter/list-filter.component';
+
 interface FilterMenuItem {
   seperator?: true;
-  label?: string;
-  new?: () => void;
-  visible?: () => boolean;
-  check?: () => boolean;
+  name?: string;
+  create?(outlet: PortalOutlet): BaseFilterComponentSpec;
+  filterShouldBeVisible?(): boolean;
+}
+
+function searchFilter(name: string, filters: () => SearchFilter[]): FilterMenuItem {
+  return {
+    name,
+    create(outlet): BaseFilterComponentSpec {
+      const portal = new ComponentPortal(FilterComponent);
+      const ref = portal.attach(outlet);
+
+      ref.instance.name = name;
+      ref.instance.filters = filters();
+
+      return ref.instance;
+    },
+    filterShouldBeVisible(): boolean {
+      return filters().some((x) => x.selected);
+    },
+  };
+}
+
+function rangeFilter(
+  name: string,
+  range: () => FilterRange,
+  measurement?: string,
+  symbol?: string,
+  measurementTransform?: (num: number) => string
+): FilterMenuItem {
+  return {
+    name,
+    create(outlet): BaseFilterComponentSpec {
+      const portal = new ComponentPortal(RangeFilterComponent);
+      const ref = portal.attach(outlet);
+
+      ref.instance.name = name;
+      ref.instance.range = range();
+      ref.instance.measurement = measurement;
+      ref.instance.symbol = symbol;
+      ref.instance.measurementTransform = measurementTransform;
+
+      return ref.instance;
+    },
+    filterShouldBeVisible(): boolean {
+      const r = range();
+
+      return !!r.from || !!r.to;
+    },
+  };
+}
+
+function listFilter(name: string, filters: () => string[]): FilterMenuItem {
+  return {
+    name,
+    create(outlet): BaseFilterComponentSpec {
+      const portal = new ComponentPortal(ListFilterComponent);
+      const ref = portal.attach(outlet);
+
+      ref.instance.name = name;
+      ref.instance.filters = filters();
+
+      return ref.instance;
+    },
+    filterShouldBeVisible(): boolean {
+      return filters().length > 0;
+    },
+  };
+}
+
+function clearableFilter<T extends BaseFilterComponentSpec>(
+  name: string,
+  type: ComponentType<T>,
+  filterShouldBeVisible: () => boolean
+): FilterMenuItem {
+  return {
+    name,
+    create(outlet): BaseFilterComponentSpec {
+      const portal = new ComponentPortal(type);
+      const ref = portal.attach(outlet);
+
+      return ref.instance;
+    },
+    filterShouldBeVisible,
+  };
+}
+
+function seperator(): FilterMenuItem {
+  return { seperator: true };
 }
 
 @Component({
   selector: 'app-filters',
   templateUrl: './filters.component.html',
-  styles: [],
+  styles: [
+    `
+      :host {
+        display: flex;
+        align-items: stretch;
+        width: 100%;
+      }
+    `,
+  ],
 })
-export class FiltersComponent implements OnInit, OnDestroy {
+export class FiltersComponent implements OnInit, AfterViewInit, OnDestroy {
   faPlus = faPlus;
   faTimes = faTimes;
   faEraser = faEraser;
   faUser = faUser;
 
+  private timePipe = new DurationToTimePipe();
   private destroy$ = new Subject<void>();
 
   public filterMenu: FilterMenuItem[] = [
-    {
-      label: 'Queues',
-      new: () => this.createFilter(QueuesFilterComponent),
-      visible: () => this.filterVisible(QueuesFilterComponent),
-      check: () => this.filtersService.queues.some((x) => x.selected),
-    },
-    {
-      label: 'Business Lines',
-      new: () => this.createFilter(BusinessLinesFilterComponent),
-      visible: () => this.filterVisible(BusinessLinesFilterComponent),
-      check: () => this.filtersService.businessLines.some((x) => x.selected),
-    },
-    { seperator: true },
-    {
-      label: 'Days of the week',
-      new: () => this.createFilter(DaysOfTheWeekFilterComponent),
-      visible: () => this.filterVisible(DaysOfTheWeekFilterComponent),
-      check: () => this.filtersService.daysOfTheWeek.some((x) => x.selected),
-    },
-    {
-      label: 'Duration',
-      new: () => this.createFilter(DurationFilterComponent),
-      visible: () => this.filterVisible(DurationFilterComponent),
-      check: () => !!this.filtersService.durationFrom || !!this.filtersService.durationTo,
-    },
-    { seperator: true },
-    {
-      label: 'Groups',
-      new: () => this.createFilter(GroupsFilterComponent),
-      visible: () => this.filterVisible(GroupsFilterComponent),
-      check: () => this.filtersService.groups.some((x) => x.selected),
-    },
-    {
-      label: 'Supervisors',
-      new: () => this.createFilter(SupervisorsFilterComponent),
-      visible: () => this.filterVisible(SupervisorsFilterComponent),
-      check: () => this.filtersService.supervisors.some((x) => x.selected),
-    },
-    {
-      label: 'Agents',
-      new: () => this.createFilter(AgentsFilterComponent),
-      visible: () => this.filterVisible(AgentsFilterComponent),
-      check: () => this.filtersService.agents.some((x) => x.selected),
-    },
-    { seperator: true },
-    {
-      label: 'Markets',
-      new: () => this.createFilter(MarketsFilterComponent),
-      visible: () => this.filterVisible(MarketsFilterComponent),
-      check: () => this.filtersService.markets.some((x) => x.selected),
-    },
-    {
-      label: 'Regions',
-      new: () => this.createFilter(RegionsFilterComponent),
-      visible: () => this.filterVisible(RegionsFilterComponent),
-      check: () => this.filtersService.regions.some((x) => x.selected),
-    },
-    {
-      label: 'Sites',
-      new: () => this.createFilter(SitesFilterComponent),
-      visible: () => this.filterVisible(SitesFilterComponent),
-      check: () => this.filtersService.sites.some((x) => x.selected),
-    },
-    {
-      label: 'States',
-      new: () => this.createFilter(StatesFilterComponent),
-      visible: () => this.filterVisible(StatesFilterComponent),
-      check: () => this.filtersService.states.some((x) => x.selected),
-    },
-    { seperator: true },
-    {
-      label: 'RCCs',
-      new: () => this.createFilter(RccsFilterComponent),
-      visible: () => this.filterVisible(RccsFilterComponent),
-      check: () =>
+    searchFilter('Queues', () => this.filtersService.queues),
+    searchFilter('Business Lines', () => this.filtersService.businessLines),
+    seperator(),
+    searchFilter('Days of the week', () => this.filtersService.daysOfTheWeek),
+    rangeFilter(
+      'Duration',
+      () => this.filtersService.duration,
+      'seconds',
+      's',
+      (duration) => this.timePipe.transform(duration)
+    ),
+    seperator(),
+    searchFilter('Groups', () => this.filtersService.groups),
+    searchFilter('Supervisors', () => this.filtersService.supervisors),
+    searchFilter('Agents', () => this.filtersService.agents),
+    searchFilter('Markets', () => this.filtersService.markets),
+    searchFilter('Regions', () => this.filtersService.regions),
+    searchFilter('Sites', () => this.filtersService.sites),
+    searchFilter('States', () => this.filtersService.states),
+    seperator(),
+    clearableFilter(
+      'RCCs',
+      RccsFilterComponent,
+      () =>
         this.filtersService.rccs.some((x) => x.selected) ||
         !!this.filtersService.rccHit ||
         !!this.filtersService.rccPresent ||
-        !!this.filtersService.rccRequired,
-    },
-    {
-      label: 'Motives',
-      new: () => this.createFilter(MotivesFilterComponent),
-      visible: () => this.filterVisible(MotivesFilterComponent),
-      check: () =>
+        !!this.filtersService.rccRequired
+    ),
+    clearableFilter(
+      'Motives',
+      MotivesFilterComponent,
+      () =>
         this.filtersService.motivesA.some((x) => x.selected) ||
-        this.filtersService.motivesB.some((x) => x.selected),
-    },
-    { seperator: true },
-    {
-      label: 'Sentiment',
-      new: () => this.createFilter(SentimentFilterComponent),
-      visible: () => this.filterVisible(SentimentFilterComponent),
-      check: () => !!this.filtersService.sentimentFrom || !!this.filtersService.sentimentTo,
-    },
-    {
-      label: 'Transfers',
-      new: () => this.createFilter(TransfersFilterComponent),
-      visible: () => this.filterVisible(TransfersFilterComponent),
-      check: () => !!this.filtersService.transferCountFrom || !!this.filtersService.transferCountTo,
-    },
-    { seperator: true },
-    {
-      label: 'Direction',
-      new: () => this.createFilter(DirectionsFilterComponent),
-      visible: () => this.filterVisible(DirectionsFilterComponent),
-      check: () => this.filtersService.directions.some((x) => x.selected),
-    },
-    {
-      label: 'Types',
-      new: () => this.createFilter(TypesFilterComponent),
-      visible: () => this.filterVisible(TypesFilterComponent),
-      check: () => this.filtersService.types.some((x) => x.selected),
-    },
-    { seperator: true },
-    {
-      label: 'Customer Number',
-      new: () => this.createFilter(CustomerNumbersFilterComponent),
-      visible: () => this.filterVisible(CustomerNumbersFilterComponent),
-      check: () => this.filtersService.customerNumbers.length > 0,
-    },
-    {
-      label: 'Call ANI',
-      new: () => this.createFilter(CallAniFilterComponent),
-      visible: () => this.filterVisible(CallAniFilterComponent),
-      check: () => this.filtersService.callAnis.length > 0,
-    },
-    {
-      label: 'Call DNIS',
-      new: () => this.createFilter(CallDnisFilterComponent),
-      visible: () => this.filterVisible(CallDnisFilterComponent),
-      check: () => this.filtersService.callDnis.length > 0,
-    },
-    {
-      label: 'Call CTI ID',
-      new: () => this.createFilter(CallCtiIdFilterComponent),
-      visible: () => this.filterVisible(CallCtiIdFilterComponent),
-      check: () => this.filtersService.callCtiIds.length > 0,
-    },
-    {
-      label: 'Call XUCID',
-      new: () => this.createFilter(CallXucIdFilterComponent),
-      visible: () => this.filterVisible(CallXucIdFilterComponent),
-      check: () => this.filtersService.callXucIds.length > 0,
-    },
-    {
-      label: 'Call Recording ID',
-      new: () => this.createFilter(CallRecordingIdFilterComponent),
-      visible: () => this.filterVisible(CallRecordingIdFilterComponent),
-      check: () => this.filtersService.callRecordingIds.length > 0,
-    },
+        this.filtersService.motivesB.some((x) => x.selected)
+    ),
+    seperator(),
+    rangeFilter('Sentiment', () => this.filtersService.sentiment),
+    rangeFilter('Transfers', () => this.filtersService.transferCount),
+    seperator(),
+    searchFilter('Direction', () => this.filtersService.directions),
+    searchFilter('Types', () => this.filtersService.types),
+    seperator(),
+    listFilter('Customer Number', () => this.filtersService.customerNumbers),
+    listFilter('Call ANI', () => this.filtersService.callAnis),
+    listFilter('Call DNIS', () => this.filtersService.callDnis),
+    listFilter('Call CTI ID', () => this.filtersService.callCtiIds),
+    listFilter('Call XUCID', () => this.filtersService.callXucIds),
+    listFilter('Call Recording ID', () => this.filtersService.callRecordingIds),
   ];
 
   public get userAccountLink(): string {
@@ -221,25 +214,43 @@ export class FiltersComponent implements OnInit, OnDestroy {
     return this.config.config.iam_endpoint.replace('realms', 'admin') + '/console';
   }
 
-  public filters: ComponentPortal<any>[] = [];
+  @ViewChild('filterOutlet')
+  public filterOutlet: ElementRef<HTMLElement>;
+
+  public filters: {
+    [filterLabel: string]: { outlet: PortalOutlet; subscription: Unsubscribable };
+  } = {};
 
   constructor(
     private config: AppConfigService,
     public filtersService: FiltersService,
-    public auth: AuthService
+    public auth: AuthService,
+    private bottomSheet: MatBottomSheet,
+    private componentFactoryResolver: ComponentFactoryResolver,
+    private injector: Injector,
+    private appRef: ApplicationRef
   ) {}
 
   ngOnInit(): void {
-    this.filtersService
-      .filterChanges$
+    this.filtersService.filtersLoading$
+      .pipe(
+        filter((x) => x),
+        takeUntil(this.destroy$)
+      )
+      .subscribe(() => {
+        this.destroyAllFilters();
+      });
+  }
+
+  ngAfterViewInit(): void {
+    this.filtersService.filterChanges$
       .pipe(
         loadingTap(() => {
           this.filterMenu
-            .filter((x) => !x.seperator)
-            .forEach((filter: FilterMenuItem) => {
-              if (!filter.visible() && filter.check()) {
-                filter.new();
-              }
+            // if not exists and should be visible
+            .filter((x) => !x.seperator && !this.filters[x.name] && x.filterShouldBeVisible())
+            .forEach((f: FilterMenuItem) => {
+              this.createFilter(f);
             });
         }),
         takeUntil(this.destroy$)
@@ -252,22 +263,49 @@ export class FiltersComponent implements OnInit, OnDestroy {
     this.destroy$.complete();
   }
 
-  public createFilter(component: ComponentType<any>): void {
-    const portal = new ComponentPortal(component);
-    this.filters.push(portal);
+  public openBookmarks(): void {
+    this.bottomSheet.open(BookmarksComponent);
   }
 
-  public filterVisible(component: ComponentType<any>): boolean {
-    return this.filters.some((x) => x.component === component);
-  }
+  public createFilter(f: FilterMenuItem): void {
+    const outletElement = document.createElement('section');
+    this.filterOutlet.nativeElement.appendChild(outletElement);
 
-  public removeFilter(portal: ComponentPortal<any>): void {
-    const index = this.filters.indexOf(portal);
-    this.filters.splice(index, 1);
+    const outlet = new DomPortalOutlet(
+      outletElement,
+      this.componentFactoryResolver,
+      this.appRef,
+      this.injector
+    );
+
+    const portal = new ComponentPortal(FilterPortalComponent);
+    const ref = outlet.attachComponentPortal(portal);
+    ref.instance.createComponentFunction = f.create;
+
+    this.filters[f.name] = {
+      outlet,
+      subscription: ref.instance.filterRemoved.pipe(takeUntil(this.destroy$)).subscribe(() => {
+        const filterPortalOutlet = this.filters[f.name];
+        filterPortalOutlet.subscription.unsubscribe();
+        filterPortalOutlet.outlet.dispose();
+        delete this.filters[f.name];
+
+        this.filtersService.updateFilters();
+      }),
+    };
   }
 
   public clearFilters(): void {
     this.filtersService.clearFilters();
-    this.filters = [];
+    this.destroyAllFilters();
+  }
+
+  private destroyAllFilters(): void {
+    Object.values(this.filters).forEach((f) => {
+      f.subscription.unsubscribe();
+      f.outlet.dispose();
+    });
+
+    this.filters = {};
   }
 }

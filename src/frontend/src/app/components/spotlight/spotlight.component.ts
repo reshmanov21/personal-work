@@ -15,7 +15,7 @@ import { FiltersService, filterNameMapping } from 'src/app/services/filters.serv
 import { SearchPersonType, WordSearchType } from 'src/app/services/filter-update.type';
 import { wordSearchTypes, searchPersonTypes } from 'src/app/models/word-search-types';
 
-import { Subject } from 'rxjs';
+import { Subject, combineLatest } from 'rxjs';
 import { map, debounceTime, tap, filter, takeUntil } from 'rxjs/operators';
 
 import Fuse from 'fuse.js';
@@ -88,10 +88,13 @@ export class SpotlightComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
-    this.globalFilterSearchForm
-      .get('search')
-      ?.valueChanges.pipe(
+    combineLatest([
+      this.globalFilterSearchForm.get('search')?.valueChanges,
+      this.filtersService.filtersLoading$,
+    ])
+      .pipe(
         tap(() => (this.filtering = true)),
+        map(([x, _]) => x),
         filter((x) => x !== ''),
         debounceTime(500),
         map((value) => {
