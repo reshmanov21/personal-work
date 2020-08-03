@@ -11,7 +11,7 @@ import {
 
 import { SearchFilterCategory } from 'src/app/models/search-filter-category';
 import { TranscriptSearchFilter, SearchFilter } from 'src/app/models/search-filter';
-import { FiltersService, filterNameMapping } from 'src/app/services/filters.service';
+import { FiltersService, dataDictionary } from 'src/app/services/filters.service';
 import { SearchPersonType, WordSearchType } from 'src/app/services/filter-update.type';
 import { wordSearchTypes, searchPersonTypes } from 'src/app/models/word-search-types';
 
@@ -33,14 +33,14 @@ export class SpotlightComponent implements OnInit, OnDestroy {
   faSearch = faSearch;
   wordSearchTypes = wordSearchTypes;
   searchPersonTypes = searchPersonTypes;
-  filterNameMapping = filterNameMapping;
+  dataDictionary = dataDictionary;
 
   private destroy$ = new Subject<void>();
 
   @ViewChild('searchInput')
   private searchInputElement: ElementRef<HTMLInputElement>;
 
-  public selectedSearchPersonType: SearchPersonType = 'either';
+  public selectedSearchPersonType: SearchPersonType = 'customer';
   public selectedWordSearchType: WordSearchType = 'any';
 
   public globalFilterSearchForm: FormGroup;
@@ -154,7 +154,7 @@ export class SpotlightComponent implements OnInit, OnDestroy {
     this.spotlightVisible = false;
     this.searchValue = '';
     this.selectedWordSearchType = 'any';
-    this.selectedSearchPersonType = 'either';
+    this.selectedSearchPersonType = 'customer';
   }
 
   // tslint:disable-next-line: no-shadowed-variable

@@ -32,11 +32,15 @@ import {
 import { faCircle } from '@fortawesome/free-regular-svg-icons';
 
 import { AccordionItemComponent } from 'src/app/components/accordion-item/accordion-item.component';
-import { ChartService, getEmptyUserFilters } from 'src/app/services/chart.service';
+import { ChartService } from 'src/app/services/chart.service';
 import { loadingMap, loadingTap } from 'src/app/map-with-loading';
 import { S3mediaService } from 'src/app/services/s3media.service';
 
-import { FiltersService, FilterNameValue } from 'src/app/services/filters.service';
+import {
+  FiltersService,
+  FilterNameValue,
+  getEmptyUserFilters,
+} from 'src/app/services/filters.service';
 import {
   InteractionFormatted,
   InteractionUnformatted,

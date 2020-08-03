@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component } from '@angular/core';
 import { TranscriptSearchFilter } from 'src/app/models/search-filter';
 import { FiltersService } from 'src/app/services/filters.service';
 import { wordSearchTypes, searchPersonTypes } from 'src/app/models/word-search-types';
@@ -9,8 +9,8 @@ import { map } from 'rxjs/operators';
 @Component({
   selector: 'app-transcript-queries-filter',
   template: `
-    <div class="group flex" *ngIf="filtersService.transcriptQueries.length > 0">
-      <app-filter heading="Transcript Queries" [selectedValues]="transcriptDisplay">
+    <div class="group flex h-full" *ngIf="filtersService.transcriptQueries.length > 0">
+      <app-filter name="Transcript Queries" [selectedValues]="transcriptDisplay">
         <table class="table">
           <thead>
             <th class="mr-2">Query</th>
@@ -56,16 +56,14 @@ export class TranscriptQueriesFilterComponent {
   wordSearchTypes = wordSearchTypes;
   searchPersonTypes = searchPersonTypes;
 
-  public readonly transcriptDisplay = this.filtersService
-    .filterChanges$
-    .pipe(
-      map(() =>
-        this.filtersService.transcriptQueries.map(
-          (x) =>
-            `${x.key} <sup class="text-xs text-indigo-500 rounded-sm">${x.searchPersonType[0]}</sup>`
-        )
+  public readonly transcriptDisplay = this.filtersService.filterChanges$.pipe(
+    map(() =>
+      this.filtersService.transcriptQueries.map(
+        (x) =>
+          `${x.key} <sup class="text-xs text-indigo-500 rounded-sm">${x.searchPersonType[0]}</sup>`
       )
-    );
+    )
+  );
 
   constructor(public filtersService: FiltersService) {}
 

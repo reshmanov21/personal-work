@@ -12,7 +12,7 @@ import {
 
 import { ComponentPortal, ComponentType, DomPortalOutlet, PortalOutlet } from '@angular/cdk/portal';
 import { MatBottomSheet } from '@angular/material/bottom-sheet';
-import { FiltersService } from 'src/app/services/filters.service';
+import { FiltersService, dataDictionary, FilterNames } from 'src/app/services/filters.service';
 import { loadingTap } from 'src/app/map-with-loading';
 
 import { RccsFilterComponent } from 'src/app/components/filters/rccs-filter/rccs-filter.component';
@@ -117,6 +117,8 @@ function clearableFilter<T extends BaseFilterComponentSpec>(
       const portal = new ComponentPortal(type);
       const ref = portal.attach(outlet);
 
+      ref.instance.name = name;
+
       return ref.instance;
     },
     filterShouldBeVisible,
@@ -150,28 +152,37 @@ export class FiltersComponent implements OnInit, AfterViewInit, OnDestroy {
   private destroy$ = new Subject<void>();
 
   public filterMenu: FilterMenuItem[] = [
-    searchFilter('Queues', () => this.filtersService.queues),
-    searchFilter('Business Lines', () => this.filtersService.businessLines),
+    searchFilter(dataDictionary[FilterNames.call_queue], () => this.filtersService.queues),
+    searchFilter(
+      dataDictionary[FilterNames.business_line],
+      () => this.filtersService.businessLines
+    ),
     seperator(),
-    searchFilter('Days of the week', () => this.filtersService.daysOfTheWeek),
+    searchFilter(
+      dataDictionary[FilterNames.call_day_of_week],
+      () => this.filtersService.daysOfTheWeek
+    ),
     rangeFilter(
-      'Duration',
+      dataDictionary.duration,
       () => this.filtersService.duration,
       'seconds',
       's',
       (duration) => this.timePipe.transform(duration)
     ),
     seperator(),
-    searchFilter('Groups', () => this.filtersService.groups),
-    searchFilter('Supervisors', () => this.filtersService.supervisors),
-    searchFilter('Agents', () => this.filtersService.agents),
-    searchFilter('Markets', () => this.filtersService.markets),
-    searchFilter('Regions', () => this.filtersService.regions),
-    searchFilter('Sites', () => this.filtersService.sites),
-    searchFilter('States', () => this.filtersService.states),
+    searchFilter(dataDictionary[FilterNames.call_group], () => this.filtersService.groups),
+    searchFilter(
+      dataDictionary[FilterNames.call_supervisor],
+      () => this.filtersService.supervisors
+    ),
+    searchFilter(dataDictionary[FilterNames.agent_name], () => this.filtersService.agents),
+    searchFilter(dataDictionary[FilterNames.call_market], () => this.filtersService.markets),
+    searchFilter(dataDictionary[FilterNames.customer_region], () => this.filtersService.regions),
+    searchFilter(dataDictionary[FilterNames.call_site], () => this.filtersService.sites),
+    searchFilter(dataDictionary[FilterNames.customer_state], () => this.filtersService.states),
     seperator(),
     clearableFilter(
-      'RCCs',
+      dataDictionary[FilterNames.rcc_name],
       RccsFilterComponent,
       () =>
         this.filtersService.rccs.some((x) => x.selected) ||
@@ -180,25 +191,33 @@ export class FiltersComponent implements OnInit, AfterViewInit, OnDestroy {
         !!this.filtersService.rccRequired
     ),
     clearableFilter(
-      'Motives',
+      dataDictionary.motives,
       MotivesFilterComponent,
       () =>
         this.filtersService.motivesA.some((x) => x.selected) ||
         this.filtersService.motivesB.some((x) => x.selected)
     ),
     seperator(),
-    rangeFilter('Sentiment', () => this.filtersService.sentiment),
-    rangeFilter('Transfers', () => this.filtersService.transferCount),
+    rangeFilter(dataDictionary.sentiment, () => this.filtersService.sentiment),
+    rangeFilter(dataDictionary.transferCount, () => this.filtersService.transferCount),
     seperator(),
-    searchFilter('Direction', () => this.filtersService.directions),
-    searchFilter('Types', () => this.filtersService.types),
+    searchFilter(dataDictionary.directions, () => this.filtersService.directions),
+    searchFilter(dataDictionary[FilterNames.from_queue], () => this.filtersService.fromQueues),
+    searchFilter(dataDictionary[FilterNames.to_queue], () => this.filtersService.toQueues),
+    searchFilter(dataDictionary[FilterNames.interaction_type], () => this.filtersService.types),
     seperator(),
-    listFilter('Customer Number', () => this.filtersService.customerNumbers),
-    listFilter('Call ANI', () => this.filtersService.callAnis),
-    listFilter('Call DNIS', () => this.filtersService.callDnis),
-    listFilter('Call CTI ID', () => this.filtersService.callCtiIds),
-    listFilter('Call XUCID', () => this.filtersService.callXucIds),
-    listFilter('Call Recording ID', () => this.filtersService.callRecordingIds),
+    listFilter(
+      dataDictionary[FilterNames.customer_number],
+      () => this.filtersService.customerNumbers
+    ),
+    listFilter(dataDictionary[FilterNames.call_ani], () => this.filtersService.callAnis),
+    listFilter(dataDictionary[FilterNames.call_dnis], () => this.filtersService.callDnis),
+    listFilter(dataDictionary[FilterNames.call_cti_id], () => this.filtersService.callCtiIds),
+    listFilter(dataDictionary[FilterNames.call_xucid], () => this.filtersService.callXucIds),
+    listFilter(
+      dataDictionary[FilterNames.call_recording_id],
+      () => this.filtersService.callRecordingIds
+    ),
   ];
 
   public get userAccountLink(): string {

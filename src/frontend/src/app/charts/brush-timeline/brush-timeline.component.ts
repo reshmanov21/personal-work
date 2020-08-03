@@ -3,23 +3,18 @@ import {
   OnInit,
   ElementRef,
   Input,
-  SimpleChanges,
-  OnChanges,
-  HostListener,
   OnDestroy,
-  ViewChild,
-  AfterViewInit,
   ViewEncapsulation,
 } from '@angular/core';
 
-import * as d3 from 'd3';
-import { ScaleTime, ScaleLinear, thresholdFreedmanDiaconis, Axis } from 'd3';
-import { ChartService, emptyDatefilters } from 'src/app/services/chart.service';
-import { FiltersService } from 'src/app/services/filters.service';
+import { ChartService } from 'src/app/services/chart.service';
+import { FiltersService, emptyDatefilters } from 'src/app/services/filters.service';
 import { of, Subject } from 'rxjs';
 import { loadingTap } from 'src/app/map-with-loading';
 import { parseISO } from 'date-fns';
 import { takeUntil } from 'rxjs/operators';
+import { ScaleTime, ScaleLinear, Axis } from 'd3';
+import * as d3 from 'd3';
 
 export type BrushTimelineData = { date: Date; value: number };
 

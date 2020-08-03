@@ -6,7 +6,6 @@ export interface Filters {
   agent_name?: FilterCategory;
   business_line?: FilterCategory;
   call_day_of_week?: FilterCategory;
-  call_direction?: FilterCategory;
   call_group?: FilterCategory;
   call_market?: FilterCategory;
   call_motive_a?: FilterCategory;
@@ -17,6 +16,9 @@ export interface Filters {
   customer_region?: FilterCategory;
   customer_state?: FilterCategory;
   rcc_name?: FilterCategory;
+  call_direction?: FilterCategory;
+  from_queue?: FilterCategory;
+  to_queue?: FilterCategory;
   interaction_type?: FilterCategory;
   date_range?: FilterCategory;
 }

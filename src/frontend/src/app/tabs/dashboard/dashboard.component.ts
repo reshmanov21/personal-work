@@ -1,7 +1,5 @@
-import { Component, ViewChild, ElementRef, OnDestroy, OnInit, AfterViewInit } from '@angular/core';
-import { of, Subject, Observable } from 'rxjs';
-
-import { MatTableDataSource } from '@angular/material/table';
+import { Component, ViewChild, ElementRef, OnDestroy, OnInit } from '@angular/core';
+import { Subject, Observable } from 'rxjs';
 
 import {
   faCircle,
@@ -14,11 +12,9 @@ import {
 
 import { loadingMap, loadingTap } from 'src/app/map-with-loading';
 import { FiltersService } from 'src/app/services/filters.service';
-import { ChartService, getEmptyUserFilters } from 'src/app/services/chart.service';
+import { ChartService } from 'src/app/services/chart.service';
 import { Loadable } from 'src/app/models/loading';
-import { tap } from 'rxjs/operators';
 import { ApiResult } from 'src/app/models/api-results';
-import { MatSort } from '@angular/material/sort';
 
 export interface Rcc {
   row_id: number;
