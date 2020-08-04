@@ -50,7 +50,10 @@ import {
   MotiveFormatted,
 } from 'src/app/models/interaction';
 import { ScrollDispatcher } from '@angular/cdk/overlay';
-import { Paragraph } from 'src/app/models/transcript';
+import { Paragraph, ChatParagraph } from 'src/app/models/transcript';
+
+import { init, PeaksInstance, PeaksOptions } from 'peaks.js';
+import { DateFnsConfigurationService } from 'ngx-date-fns';
 
 export enum AccordionPane {
   calls = 'calls',
@@ -93,8 +96,6 @@ const columns: string[] = [
   'amount',
 ];
 
-import { init, PeaksInstance, PeaksOptions } from 'peaks.js';
-
 @Component({
   selector: 'app-interaction-view',
   templateUrl: './interaction-view.component.html',
@@ -134,6 +135,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
 
   public interaction: InteractionFormatted;
   public transcript: Paragraph[];
+  public chatTranscript: ChatParagraph[];
   public waveformLoaded = false;
   public audioReady = false;
 
@@ -145,6 +147,8 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
   public sentimentChart = anychart.line().padding(0, 0, 0, 0).xAxis(false).yAxis(false);
 
   public audioUrl: string;
+
+  public dateFnsOptions = { locale: this.dateFnsConfig.locale() };
 
   public get currentTimeSeconds(): number {
     return this.audioElement?.nativeElement?.currentTime;
@@ -194,7 +198,8 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
     private media: S3mediaService,
     private zone: NgZone,
     private filtersService: FiltersService,
-    private scroll: ScrollDispatcher
+    private scroll: ScrollDispatcher,
+    private dateFnsConfig: DateFnsConfigurationService
   ) {}
 
   ngOnInit(): void {
@@ -262,10 +267,15 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
                   this.isChat = interaction.interaction_type === 'Chat';
                 }),
                 switchMap((interaction) => {
+                  // loading + no errors wrapper check
                   if (!!interaction.data) {
-                    return this.media.getMediaUrls(interaction.data.call_recording_id).pipe(
-                      tap((urls) => {
-                        if (!this.isChat) {
+                    if (this.isChat) {
+                      return this.media
+                        .getChatTranscript(interaction.data.call_recording_id)
+                        .pipe(tap((transcript) => (this.chatTranscript = transcript)));
+                    } else {
+                      return this.media.getMediaUrls(interaction.data.call_recording_id).pipe(
+                        tap((urls) => {
                           this.audioUrl = urls.audioUrl;
 
                           const options: PeaksOptions = {
@@ -285,34 +295,34 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
                               this.waveformLoaded = true;
                             });
                           });
-                        }
-                      }),
-                      switchMap((urls) =>
-                        this.media.getTranscript(urls.transcriptUrl).pipe(
-                          tap((result) => {
-                            this.transcript = result.paragraphs;
+                        }),
+                        switchMap((urls) =>
+                          this.media.getTranscript(urls.transcriptUrl).pipe(
+                            tap((result) => {
+                              this.transcript = result.paragraphs;
 
-                            const mappedSentiment = this.interaction.sentiment.map((s) => {
-                              return [
-                                result.paragraphs[s[0]]?.start || result.transcript.length / 1000,
-                                s[1],
-                              ];
-                            });
+                              const mappedSentiment = this.interaction.sentiment.map((s) => {
+                                return [
+                                  result.paragraphs[s[0]]?.start || result.transcript.length / 1000,
+                                  s[1],
+                                ];
+                              });
 
-                            this.sentimentChart
-                              .line(mappedSentiment)
-                              .normal()
-                              .stroke('2 #9ae6b4')
-                              .negativeStroke('2 #feb2b2');
+                              this.sentimentChart
+                                .line(mappedSentiment)
+                                .normal()
+                                .stroke('2 #9ae6b4')
+                                .negativeStroke('2 #feb2b2');
 
-                            this.sentimentChart.xScale(anychart.scales.linear());
-                            (this.sentimentChart.xScale() as anychart.scales.Linear)
-                              .minimum(0)
-                              .maximum(result.transcript.length / 1000);
-                          })
+                              this.sentimentChart.xScale(anychart.scales.linear());
+                              (this.sentimentChart.xScale() as anychart.scales.Linear)
+                                .minimum(0)
+                                .maximum(result.transcript.length / 1000);
+                            })
+                          )
                         )
-                      )
-                    );
+                      );
+                    }
                   } else {
                     return of({ loading: true });
                   }

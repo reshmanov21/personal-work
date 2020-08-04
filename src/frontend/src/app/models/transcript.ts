@@ -68,3 +68,10 @@ export interface TranscriptWord {
   end: number;
   word: string;
 }
+
+export interface ChatParagraph {
+  sentence_timestamp: string;
+  speaker: TranscriptTurn;
+  speaker_turn: string;
+  speaker_text: string;
+}

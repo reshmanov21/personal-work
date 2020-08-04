@@ -72,6 +72,7 @@ import { CdkTableModule } from '@angular/cdk/table';
 import { MatSortModule } from '@angular/material/sort';
 import { BrushTimelineComponent } from './charts/brush-timeline/brush-timeline.component';
 import { FilterPortalComponent } from './components/filters/filter-portal/filter-portal.component';
+import { DfnsParseISOPipe } from './pipes/dfns-parse-iso.pipe';
 
 const appInitializerFn = (appConfig: AppConfigService) => {
   return () => {
@@ -138,6 +139,7 @@ const dateFnsConfigurationInitialiserFn = () => {
     FaSortHeaderComponent,
     BrushTimelineComponent,
     FilterPortalComponent,
+    DfnsParseISOPipe,
   ],
   imports: [
     BrowserModule,

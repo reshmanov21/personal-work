@@ -6,6 +6,7 @@ import {
   Paragraph,
   TranscriptTurn,
   TranscriptWord,
+  ChatParagraph,
 } from '../models/transcript';
 
 import { map } from 'rxjs/operators';
@@ -75,5 +76,9 @@ export class S3mediaService {
         return { paragraphs, transcript: x };
       })
     );
+  }
+
+  public getChatTranscript(callRecordingId: string): Observable<ChatParagraph[]> {
+    return this.http.get<ChatParagraph[]>('fn_get_transcript', { params: { callRecordingId } });
   }
 }

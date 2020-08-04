@@ -244,70 +244,89 @@
 
   <div class="grid grid-cols-1 lg:grid-cols-2 gap-2 mt-2">
     <div class="px-2 shadow-lg bg-white overflow-y-auto">
-      <div *ngIf="!transcript" class="my-4 mx-2">Loading Transcript...</div>
-      <ul *ngIf="transcript" class="timeline relative m-0 mt-4">
-        <li
-          class="relative"
-          *ngFor="let paragraph of transcript; let i = index"
-        >
-          <label
-            [id]="'paragraphTurn_' + i"
-            class="timeline-icon absolute transition-all duration-200 bg-gray-800"
-            [ngClass]="{
-              'bg-indigo-500 speaking':
-                currentTimeSeconds >= paragraph.start &&
-                currentTimeSeconds < paragraph.end
-            }"
-          ></label>
-          <div *ngIf="!isChat" class="timeline-body relative pl-4 mb-4">
-            <button
-              class="timeline-header inline-flex items-center text-sm text-white bg-gray-800 mb-5"
+      <div *ngIf="!transcript && !chatTranscript" class="my-4 mx-2">
+        Loading Transcript...
+      </div>
+      <ul
+        *ngIf="transcript || chatTranscript"
+        class="timeline relative m-0 mt-4"
+      >
+        <ng-container *ngIf="transcript">
+          <li
+            class="relative"
+            *ngFor="let paragraph of transcript; let i = index"
+          >
+            <label
+              [id]="'paragraphTurn_' + i"
+              class="timeline-icon absolute transition-all duration-200 bg-gray-800"
               [ngClass]="{
-                'bg-indigo-500':
+                'bg-indigo-500 speaking':
                   currentTimeSeconds >= paragraph.start &&
                   currentTimeSeconds < paragraph.end
               }"
-              (click)="setTime(paragraph.start)"
-            >
-              <span class="px-2 bg-gray-600">{{ i + 1 }}</span>
-              <span class="px-2 bg-gray-800"
-                >{{ paragraph.start | durationToTime }}
-              </span>
-              <span class="px-2">{{ paragraph.turn }}</span>
-            </button>
-            <p>
-              <span
-                *ngFor="let word of paragraph.words; let i = index"
-                class="cursor-pointer hover:text-blue-500"
-                (click)="setTime(word.start)"
+            ></label>
+            <div class="timeline-body relative pl-4 mb-4">
+              <button
+                class="timeline-header inline-flex items-center text-sm text-white bg-gray-800 mb-5"
                 [ngClass]="{
-                  'bg-indigo-500 text-white':
-                    currentTimeSeconds >= word.start &&
-                    currentTimeSeconds < word.end,
-                  'text-gray-500': currentTimeSeconds > word.end
+                  'bg-indigo-500':
+                    currentTimeSeconds >= paragraph.start &&
+                    currentTimeSeconds < paragraph.end
                 }"
+                (click)="setTime(paragraph.start)"
               >
-                {{ word.word }}
-              </span>
-            </p>
-          </div>
-          <div *ngIf="isChat" class="timeline-body relative pl-4 mb-4">
-            <div
-              class="timeline-header inline-flex items-center text-sm text-white bg-gray-800 mb-5"
-            >
-              <span class="px-2 bg-gray-600">{{ i + 1 }}</span>
-              <span class="px-2 bg-gray-800"
-                >{{ paragraph.start | durationToTime }}
-              </span>
-              <span class="px-2">{{ paragraph.turn }}</span>
+                <span class="px-2 bg-gray-600">{{ i + 1 }}</span>
+                <span class="px-2 bg-gray-800"
+                  >{{ paragraph.start | durationToTime }}
+                </span>
+                <span class="px-2">{{ paragraph.turn }}</span>
+              </button>
+              <p>
+                <span
+                  *ngFor="let word of paragraph.words; let i = index"
+                  class="cursor-pointer hover:text-blue-500"
+                  (click)="setTime(word.start)"
+                  [ngClass]="{
+                    'bg-indigo-500 text-white':
+                      currentTimeSeconds >= word.start &&
+                      currentTimeSeconds < word.end,
+                    'text-gray-500': currentTimeSeconds > word.end
+                  }"
+                >
+                  {{ word.word }}
+                </span>
+              </p>
             </div>
-            <p>
-              <ng-container *ngFor="let word of paragraph.words; let i = index">
-                {{ word.word }}
-              </ng-container>
-            </p>
-          </div>
-        </li>
+          </li>
+        </ng-container>
+        <ng-container *ngIf="chatTranscript">
+          <li
+            class="relative"
+            *ngFor="let paragraph of chatTranscript; let i = index"
+          >
+            <label
+              class="timeline-icon absolute transition-all duration-200 bg-gray-800"
+            ></label>
+            <div class="timeline-body relative pl-4 mb-4">
+              <div
+                class="timeline-header inline-flex items-center text-sm text-white bg-gray-800 mb-5"
+              >
+                <span class="px-2 bg-gray-600">{{ i + 1 }}</span>
+                <span class="px-2 bg-gray-800">
+                  {{
+                    paragraph.sentence_timestamp
+                      | dfnsParseISO
+                      | dfnsFormat: 'Pp':dateFnsOptions
+                  }}
+                </span>
+                <span class="px-2">{{ paragraph.speaker }}</span>
+              </div>
+              <p>
+                {{ paragraph.speaker_text }}
+              </p>
+            </div>
+          </li>
+        </ng-container>
       </ul>
     </div>
     <app-accordion
