@@ -45,7 +45,7 @@ export class BookmarksService {
 
   public saveNewBookmark(bookmark: string): Observable<SetBookmarkResult> {
     return this.http
-      .put<SetBookmarkResult>('fn_set_bookmark', undefined, { params: { bookmark } })
+      .post<SetBookmarkResult>('fn_set_bookmark', undefined, { params: { bookmark } })
       .pipe(tap(() => this.loadBookmarks()));
   }
 
