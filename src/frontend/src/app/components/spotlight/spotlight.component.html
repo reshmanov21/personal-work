@@ -1,4 +1,5 @@
 <button
+  id="sportlightBtnSearch"
   class="flex items-center justify-center relative h-8 md:h-10 w-full md:w-10 outline-none text-white bg-blue-500 hover:bg-blue-600 focus:bg-blue-600 rounded-none cursor-pointer"
   (click)="toggleSpotlight()"
   title="Open Spektrum"
@@ -22,12 +23,14 @@
     [formGroup]="globalFilterSearchForm"
   >
     <input
+      id="spotlightEditSearch"
       class="w-full h-8 md:h-12 px-2 md:px-4 text-sm md:text-xl border-none outline-none"
       #searchInput
       placeholder="Type here"
       formControlName="search"
     />
     <button
+      id="sportlightExitSearch"
       type="button"
       class="absolute flex items-center justify-center top-0 right-0 h-8 md:h-12 w-8 md:w-12 text-gray-300 hover:text-gray-500 focus:text-gray-500 outline-none"
       (click)="toggleSpotlight()"
