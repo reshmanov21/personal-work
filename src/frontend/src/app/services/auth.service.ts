@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { AppConfigService } from './app-config.service';
 import { OAuthService, AuthConfig } from 'angular-oauth2-oidc';
-import { Observable, Subject, ReplaySubject } from 'rxjs';
+import { ReplaySubject } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
@@ -64,27 +64,26 @@ export class AuthService {
 
       this.oauthService.configure(authCodeFlowConfig);
 
-      return this.oauthService.loadDiscoveryDocumentAndLogin().then((success) => {
-        if (!success) {
-          rej();
-        }
+      return this.oauthService
+        .loadDiscoveryDocumentAndLogin()
+        .then((success) => {
+          if (!success) {
+            rej('failed to load discovery document and login');
+          }
 
-        this._userName.next(
-          (this.oauthService.getIdentityClaims() as any)?.preferred_username ?? 'Logged out'
-        );
+          this._userName.next(
+            (this.oauthService.getIdentityClaims() as any)?.preferred_username ?? 'Logged out'
+          );
 
-        this.oauthService.setupAutomaticSilentRefresh();
-        res(success);
-      });
+          this.oauthService.setupAutomaticSilentRefresh();
+          res(success);
+        })
+        .catch((reason) => rej(reason));
     });
   }
 
   public getAccessToken(): string {
     return this.oauthService.getAccessToken();
-  }
-
-  public login(): void {
-    this.oauthService.initLoginFlow();
   }
 
   public signout(): void {

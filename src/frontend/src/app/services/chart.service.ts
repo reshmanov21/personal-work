@@ -1,8 +1,8 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { FiltersService, UserFilters } from './filters.service';
-import { switchMap, map, startWith } from 'rxjs/operators';
-import { Observable, combineLatest, of } from 'rxjs';
+import { switchMap, map, startWith, tap } from 'rxjs/operators';
+import { Observable, combineLatest, of, ReplaySubject } from 'rxjs';
 import { ApiResult } from '../models/api-results';
 import { Loadable } from '../models/loading';
 
@@ -24,7 +24,7 @@ export interface ChartConfig {
 
 export interface ConfigNameValue {
   config_item: ConfigItemNames;
-  config_value: (string | number)[] | null;
+  config_value: string[] | string | null;
 }
 
 interface ChartData<T> {
@@ -69,13 +69,12 @@ export function isChartPageData<T>(object: any): object is ChartPageData<T> {
   providedIn: 'root',
 })
 export class ChartService {
-  constructor(private http: HttpClient, private filtersService: FiltersService) {}
+  private _savedCharts$ = new ReplaySubject<Loadable<string[]>>(1);
 
-  public getSavedCharts(): Observable<Loadable<string[]>> {
-    return this.http.get<{ chart_name: string[] }>('fn_get_chart_list').pipe(
-      map((x) => ({ loading: false, data: x.chart_name })),
-      startWith({ loading: true })
-    );
+  public readonly savedCharts$ = this._savedCharts$.asObservable();
+
+  constructor(private http: HttpClient, private filtersService: FiltersService) {
+    this.loadSavedCharts().subscribe();
   }
 
   public getChart<T>(
@@ -126,8 +125,66 @@ export class ChartService {
           .post<FnGetChart<T>>('fn_get_chart2', override.data, {
             params: {
               chartId,
-              pageNumber: pageNumbers.data.page.toString(),
-              pageSize: pageNumbers.data.pageSize.toString(),
+              pageNumber: pageNumbers.data.page?.toString() || '0',
+              pageSize: pageNumbers.data.pageSize?.toString() || '0',
+            },
+          })
+          .pipe(
+            switchMap((x) => {
+              if (isChartError(x)) {
+                return of({
+                  loading: false,
+                  error: x.Chart_Api_Error,
+                });
+              }
+
+              if (isChartWarning(x)) {
+                return of({
+                  loading: false,
+                  warn: x.Chart_Api_Warning,
+                });
+              }
+
+              if (isChartPageData<T>(x)) {
+                return of({
+                  loading: false,
+                  pagination: {
+                    rows: x.rows,
+                    totalRows: x.totalRows,
+                    page: x.page,
+                    totalPages: x.totalPages,
+                  },
+                  data: x.chartData,
+                });
+              }
+
+              return of({
+                loading: false,
+                data: x.chartData,
+              });
+            })
+          );
+      })
+    );
+  }
+
+  public getChartBasic<T>(
+    chartId: string,
+    pageNumbers?: PageNumbers,
+    configOverride?: Overrides
+  ): Observable<ApiResult<T[]>> {
+    return this.filtersService.filterChanges$.pipe(
+      switchMap((filterChanges) => {
+        if (filterChanges.loading) {
+          return of({ loading: true });
+        }
+
+        return this.http
+          .post<FnGetChart<T>>('fn_get_chart2', configOverride, {
+            params: {
+              chartId,
+              pageNumber: pageNumbers?.page?.toString() || '0',
+              pageSize: pageNumbers?.pageSize?.toString() || '0',
             },
           })
           .pipe(
@@ -173,9 +230,17 @@ export class ChartService {
     return this.http.get<ChartConfig>('fn_get_chart_config', { params: { chartName } });
   }
 
-  public saveChartConfig(chartName: string, config: ChartConfig): Promise<void> {
+  public saveChartConfig(chartName: string, config: ChartConfig): Observable<Loadable<string[]>> {
     return this.http
       .put<void>('fn_set_chart_config', config, { params: { chartName } })
-      .toPromise();
+      .pipe(switchMap(() => this.loadSavedCharts()));
+  }
+
+  private loadSavedCharts(): Observable<Loadable<string[]>> {
+    return this.http.get<{ chart_name: string[] }>('fn_get_chart_list').pipe(
+      map((result) => ({ loading: false, data: result.chart_name || [] })),
+      startWith({ loading: true }),
+      tap((x) => this._savedCharts$.next(x))
+    );
   }
 }

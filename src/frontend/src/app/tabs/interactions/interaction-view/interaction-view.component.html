@@ -228,7 +228,7 @@
         </span>
         <div class="flex items-center ml-2 sm:ml-6 mr-2">
           <app-toggle
-            [(checked)]="followTranscript"
+            [(ngModel)]="followTranscript"
             checkedBgColour="bg-green-300"
           ></app-toggle>
           <label class="ml-3" (click)="followTranscript = !followTranscript">

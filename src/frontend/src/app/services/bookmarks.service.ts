@@ -2,7 +2,8 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { FiltersService } from './filters.service';
 import { ReplaySubject, Observable } from 'rxjs';
-import { tap, map } from 'rxjs/operators';
+import { tap, map, switchMap, startWith } from 'rxjs/operators';
+import { Loadable } from '../models/loading';
 
 interface BookmarkSuccessResult {
   fn_get_bookmark: string;
@@ -24,12 +25,12 @@ export function isBookmarkError(object: any): object is BookmarkError {
   providedIn: 'root',
 })
 export class BookmarksService {
-  public _bookmarks$ = new ReplaySubject<string[]>(1);
+  private _bookmarks$ = new ReplaySubject<Loadable<string[]>>(1);
 
   public readonly bookmarks$ = this._bookmarks$.asObservable();
 
   constructor(private http: HttpClient, private filtersService: FiltersService) {
-    this.loadBookmarks();
+    this.loadBookmarks().subscribe();
   }
 
   public getBookmark(
@@ -46,19 +47,20 @@ export class BookmarksService {
   public saveNewBookmark(bookmark: string): Observable<SetBookmarkResult> {
     return this.http
       .post<SetBookmarkResult>('fn_set_bookmark', undefined, { params: { bookmark } })
-      .pipe(tap(() => this.loadBookmarks()));
+      .pipe(switchMap((x) => this.loadBookmarks().pipe(map(() => x))));
   }
 
-  public deleteBookmark(bookmark: string): Observable<void> {
+  public deleteBookmark(bookmark: string): Observable<Loadable<string[]>> {
     return this.http
       .delete<void>('fn_delete_bookmark', { params: { bookmark } })
-      .pipe(tap(() => this.loadBookmarks()));
+      .pipe(switchMap(() => this.loadBookmarks()));
   }
 
-  private loadBookmarks(): void {
-    this.http
-      .get<{ bookmark_name: string[] }>('fn_get_bookmark_list')
-      .pipe(map((result) => result.bookmark_name))
-      .subscribe((x) => this._bookmarks$.next(x || []));
+  private loadBookmarks(): Observable<Loadable<string[]>> {
+    return this.http.get<{ bookmark_name: string[] }>('fn_get_bookmark_list').pipe(
+      map((result) => ({ loading: false, data: result.bookmark_name || [] })),
+      startWith({ loading: true }),
+      tap((x) => this._bookmarks$.next(x))
+    );
   }
 }

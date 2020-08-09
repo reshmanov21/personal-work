@@ -1,13 +1,47 @@
 import { Component, AfterViewInit, OnInit } from '@angular/core';
-import { faBars, faTimes } from '@fortawesome/free-solid-svg-icons';
+import { faBars, faTimes, faSpinner } from '@fortawesome/free-solid-svg-icons';
 import { AuthService } from 'src/app/services/auth.service';
+import { ErrorService } from './services/error.service';
 
 import { versions } from 'src/environments/versions';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-root',
   template: `
-    <div *ngIf="loggedIn" class="wrapper" [class.open]="menuOpen">
+    <div
+      *ngIf="!loggedIn && !errorService.hasError"
+      style="
+          width: 100vw;
+          height: 100vh;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          background-color: white;
+        "
+    >
+      <div
+        style="
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 1rem;
+            color: #667eea;
+          "
+      >
+        <img style="height: 14rem;" src="assets/CustomerView_Vertical.png" />
+        <p style="margin-top: 2rem;">
+          <span *ngIf="!showSlowMessage" class="animate-fadein">Logging in</span>
+          <span *ngIf="showSlowMessage" class="animate-fadein">
+            Sorry it appears to be taking a while to login. <br />Sit tight. We will let you know if
+            anything is wrong.
+            <fa-icon class="ml-4 text-blue-500" [icon]="faSpinner" [spin]="true"></fa-icon>
+          </span>
+        </p>
+      </div>
+    </div>
+    <div *ngIf="loggedIn && !errorService.hasError" class="wrapper" [class.open]="menuOpen">
       <app-filters class="filters z-10 fixed md:sticky h-screen md:h-10 bg-white"></app-filters>
       <div
         class="menu-btn sticky top-0 flex items-center justify-center md:hidden h-10 w-10 md:mr-2 bg-gray-800"
@@ -36,17 +70,24 @@ import { versions } from 'src/environments/versions';
         <router-outlet></router-outlet>
       </main>
     </div>
+    <router-outlet *ngIf="errorService.hasError"></router-outlet>
   `,
   styleUrls: ['./app.component.scss'],
 })
 export class AppComponent implements OnInit, AfterViewInit {
   faBars = faBars;
   faTimes = faTimes;
+  faSpinner = faSpinner;
 
   public loggedIn = false;
+  public showSlowMessage = false;
   public menuOpen = false;
 
-  constructor(private auth: AuthService) {}
+  constructor(
+    public errorService: ErrorService,
+    private auth: AuthService,
+    private router: Router
+  ) {}
 
   ngOnInit(): void {
     document
@@ -55,8 +96,23 @@ export class AppComponent implements OnInit, AfterViewInit {
   }
 
   ngAfterViewInit(): void {
-    this.auth.startup().then(() => {
-      this.loggedIn = true;
-    });
+    setTimeout(() => (this.showSlowMessage = true), 3000);
+
+    this.auth
+      .startup()
+      .then(() => {
+        this.loggedIn = true;
+      })
+      .catch((reason) => {
+        this.errorService.setError(
+          401,
+          'There was an issue in finding the authentication server, please let us know of this error if this persisits.',
+          reason
+        );
+
+        this.router.navigate(['error'], {
+          skipLocationChange: true,
+        });
+      });
   }
 }

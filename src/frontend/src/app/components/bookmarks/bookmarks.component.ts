@@ -19,34 +19,33 @@ import { faTrash } from '@fortawesome/free-solid-svg-icons';
         </div>
 
         <app-alert
-          *ngIf="(bookmarksService.bookmarks$ | async) === null"
+          *ngIf="(bookmarksService.bookmarks$ | async).data?.length === 0"
           class="my-2"
-          type="warn"
-          message="Loading your bookmarks..."
+          type="info"
+          message="You have no bookmarks"
         ></app-alert>
 
         <app-alert
-          *ngIf="(bookmarksService.bookmarks$ | async)?.length === 0"
+          *ngIf="(bookmarksService.bookmarks$ | async).loading"
           class="my-2"
-          type="info"
-          message="You have no bookmarks!"
+          type="warn"
+          message="Loading"
         ></app-alert>
 
         <ul class="overflow-y-auto divide-y divide-gray-300" style="max-height: 400px;">
           <li
             class="flex items-center justify-between py-1 px-2"
-            *ngFor="let bookmark of bookmarksService.bookmarks$ | async"
+            *ngFor="let bookmark of (bookmarksService.bookmarks$ | async).data"
           >
             <a tabindex="0" class="mr-2" (click)="loadBookmark(bookmark)">{{ bookmark }}</a>
 
-            <button
-              #button
-              class="py-1 px-2 text-red-500 hover:text-red-700"
-              (click)="deleteBookmark(bookmark, button)"
-              title="Delete Bookmark"
+            <app-promisable-button
+              buttonClass="py-1 px-2 text-red-500 hover:text-red-700"
+              [observable]="bookmarksService.bookmarks$"
+              (clicked)="deleteBookmark(bookmark)"
             >
               <fa-icon [icon]="faTrash"></fa-icon>
-            </button>
+            </app-promisable-button>
           </li>
         </ul>
       </div>
@@ -62,14 +61,13 @@ import { faTrash } from '@fortawesome/free-solid-svg-icons';
           placeholder="Bookmark name"
           required
         />
-        <button
-          class="btn"
-          [class.loading]="saveLoading"
-          [disabled]="!saveBookmarkForm.valid || saveLoading"
-          (click)="save()"
+        <app-promisable-button
+          [disabled]="!saveBookmarkForm.valid"
+          [observable]="bookmarksService.bookmarks$"
+          (clicked)="save()"
         >
           Save bookmark
-        </button>
+        </app-promisable-button>
       </form>
     </div>
   `,
@@ -82,8 +80,6 @@ export class BookmarksComponent implements OnDestroy {
 
   public copyDates = true;
   public saveBookmarkForm: FormGroup;
-
-  public saveLoading = false;
 
   constructor(public bookmarksService: BookmarksService, fb: FormBuilder) {
     this.saveBookmarkForm = fb.group({
@@ -103,21 +99,14 @@ export class BookmarksComponent implements OnDestroy {
     }
   }
 
-  public deleteBookmark(bookmark: string, button: HTMLButtonElement): void {
-    button.classList.remove('text-red-500', 'hover:text-red-700');
-    button.classList.add('loading', 'text-gray-500', 'cursor-not-allowed');
-    button.disabled = true;
-
+  public deleteBookmark(bookmark: string): void {
     // tslint:disable-next-line: angular-rxjs-takeuntil-before-subscribe
     this.bookmarksService.deleteBookmark(bookmark).subscribe();
   }
 
   public save(): void {
-    this.saveLoading = true;
-
     // tslint:disable-next-line: angular-rxjs-takeuntil-before-subscribe
-    this.bookmarksService.saveNewBookmark(this.saveBookmarkForm.get('name').value).subscribe(() => {
-      this.saveLoading = false;
-    });
+    this.bookmarksService.saveNewBookmark(this.saveBookmarkForm.get('name').value).subscribe();
+    this.saveBookmarkForm.reset({ name: '' });
   }
 }

@@ -73,6 +73,8 @@ import { MatSortModule } from '@angular/material/sort';
 import { BrushTimelineComponent } from './charts/brush-timeline/brush-timeline.component';
 import { FilterPortalComponent } from './components/filters/filter-portal/filter-portal.component';
 import { DfnsParseISOPipe } from './pipes/dfns-parse-iso.pipe';
+import { TagEditorComponent } from './components/tag-editor/tag-editor.component';
+import { ErrorComponent } from './layout/error/error.component';
 
 const appInitializerFn = (appConfig: AppConfigService) => {
   return () => {
@@ -140,6 +142,8 @@ const dateFnsConfigurationInitialiserFn = () => {
     BrushTimelineComponent,
     FilterPortalComponent,
     DfnsParseISOPipe,
+    TagEditorComponent,
+    ErrorComponent,
   ],
   imports: [
     BrowserModule,

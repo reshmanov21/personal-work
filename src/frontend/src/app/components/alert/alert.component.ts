@@ -4,9 +4,11 @@ import { Component, OnInit, Input } from '@angular/core';
   selector: 'app-alert',
   template: `
     <div
-      class="p-4 border-l-4 shadow-md"
+      class="border-l-4 shadow-md"
       role="alert"
       [ngClass]="{
+        'p-4': !small,
+        'p-2': small,
         'bg-red-100 border-red-500 text-red-900': type === 'error',
         'bg-yellow-100 border-yellow-500 text-yellow-900': type === 'warn',
         'bg-teal-100 border-teal-300 text-teal-900': type === 'info'
@@ -31,4 +33,7 @@ export class AlertComponent {
 
   @Input()
   public pre = false;
+
+  @Input()
+  public small = false;
 }

@@ -1,58 +1,89 @@
-import { Component, OnInit, Input, Output, EventEmitter } from '@angular/core';
+import { Component, Input, OnDestroy, Output, EventEmitter } from '@angular/core';
+import { Observable, Subscription, of } from 'rxjs';
+import { catchError, tap } from 'rxjs/operators';
+import { faSpinner } from '@fortawesome/free-solid-svg-icons';
+import { Loading } from 'src/app/models/loading';
 
 @Component({
   selector: 'app-promisable-button',
   template: `
-    <button [class]="'btn ' + buttonClass" (click)="run()" [disabled]="disabled || loading">
-      {{ buttonText }}
-      <fa-icon
-        *ngIf="loading"
-        class="ml-4"
-        [class.error]="error"
-        [icon]="['fas', 'spinner']"
-        [spin]="true"
-      ></fa-icon>
+    <button
+      [class]="'btn w-full h-full ' + buttonClass"
+      [class.error]="error"
+      [class.warn]="warn"
+      (click)="run()"
+      [disabled]="disabled || loading"
+    >
+      <ng-content></ng-content>
+      <fa-icon *ngIf="loading" class="ml-4" [icon]="faSpinner" [spin]="true"></fa-icon>
     </button>
   `,
   styleUrls: ['./promisable-button.component.scss'],
 })
-export class PromisableButtonComponent implements OnInit {
+export class PromisableButtonComponent implements OnDestroy {
+  faSpinner = faSpinner;
+
+  private _subscription: Subscription;
+
+  public loading = false;
+  public error = false;
+  public warn = false;
+
   @Input()
-  public promise: () => Promise<unknown>;
+  public set observable(v: Observable<Loading | unknown>) {
+    this._subscription?.unsubscribe();
+    this._subscription = v
+      .pipe(
+        tap(() => (this.error = false)),
+        catchError(() => {
+          this.error = true;
+          return of(undefined);
+        })
+      )
+      // tslint:disable-next-line: angular-rxjs-takeuntil-before-subscribe
+      .subscribe(
+        (x) => {
+          if (!x) {
+            this.loading = false;
+            return;
+          }
+
+          if ('loading' in x) {
+            this.loading = x.loading;
+          }
+
+          if ('error' in x) {
+            this.error = true;
+          }
+
+          if ('warn' in x) {
+            this.warn = true;
+          }
+
+          if (!('loading' in x)) {
+            this.loading = false;
+          }
+        },
+        () => (this.error = true),
+        () => (this.loading = false)
+      );
+  }
 
   @Input()
   public disabled = false;
 
   @Input()
-  public buttonText: string;
-
-  @Input()
-  public buttonClass: string;
+  public buttonClass = '';
 
   @Output()
-  public promiseResult = new EventEmitter<unknown>();
+  public clicked = new EventEmitter();
 
-  @Output()
-  public promiseError = new EventEmitter<unknown>();
-
-  public loading = false;
-  public error = false;
-
-  constructor() {}
-
-  ngOnInit(): void {}
+  ngOnDestroy(): void {
+    this._subscription.unsubscribe();
+  }
 
   public run(): void {
     this.loading = true;
-
-    this.promise()
-      .then((res) => {
-        this.promiseResult.emit(res);
-      })
-      .catch((err) => {
-        this.error = true;
-        this.promiseError.emit(err);
-      })
-      .finally(() => (this.loading = false));
+    this.clicked.emit();
   }
 }

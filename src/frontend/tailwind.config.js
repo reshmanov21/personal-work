@@ -2,9 +2,9 @@ module.exports = {
   purge: ['./src/**/*.html', './src/**/*.scss', './src/**/*.ts'],
   theme: {
     fontFamily: {
-      sans: [
-        `Poppins, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"`,
-      ],
+      sans: `Poppins, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"`,
+      serif: `Georgia, Cambria, "Times New Roman", Times, serif`,
+      mono: `Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace`,
     },
     extend: {
       fontSize: {
@@ -20,6 +20,15 @@ module.exports = {
       },
       transitionTimingFunction: {
         'out-custom': 'cubic-bezier(0.215, 0.61, 0.355, 1)',
+      },
+      keyframes: {
+        fadein: {
+          '0%': { opacity: 0 },
+          '100%': { opacity: 1 },
+        },
+      },
+      animation: {
+        fadein: 'fadein .75s forwards',
       },
     },
   },

@@ -7,7 +7,6 @@ import {
   ViewChild,
   OnDestroy,
   ViewEncapsulation,
-  AfterViewInit,
 } from '@angular/core';
 import { faSort, faSortDown, faSortUp } from '@fortawesome/free-solid-svg-icons';
 import { MatTableDataSource } from '@angular/material/table';
@@ -21,11 +20,28 @@ export interface Click {
 
 @Component({
   selector: 'app-table',
-  templateUrl: './table.component.html',
+  template: `
+    <table cdk-table matSort [dataSource]="dataSource">
+      <ng-container *ngFor="let column of columns" [cdkColumnDef]="column">
+        <ng-container *ngIf="sortable">
+          <th cdk-header-cell *cdkHeaderCellDef fa-sort-header>
+            {{ column }}
+          </th>
+        </ng-container>
+        <ng-container *ngIf="!sortable">
+          <th cdk-header-cell *cdkHeaderCellDef>{{ column }}</th>
+        </ng-container>
+        <td cdk-cell *cdkCellDef="let element">{{ element[column] }}</td>
+      </ng-container>
+
+      <tr cdk-header-row *cdkHeaderRowDef="columns"></tr>
+      <tr cdk-row *cdkRowDef="let row; columns: columns"></tr>
+    </table>
+  `,
   styleUrls: ['./table.component.scss'],
   encapsulation: ViewEncapsulation.None,
 })
-export class TableComponent implements OnInit, AfterViewInit, OnDestroy {
+export class TableComponent implements OnInit, OnDestroy {
   faSort = faSort;
   faSortDown = faSortDown;
   faSortUp = faSortUp;
@@ -52,14 +68,11 @@ export class TableComponent implements OnInit, AfterViewInit, OnDestroy {
 
   @Input()
   public set direction(v: SortDirection) {
-    this.dataSource.sort.direction = v;
+    this.sort.direction = v;
   }
 
   @Output()
-  public sortOnChange = new EventEmitter<string>();
-
-  @Output()
-  public directionChange = new EventEmitter<SortDirection>();
+  public dataSorted = new EventEmitter<unknown[]>();
 
   @Input()
   public prefix: unknown = {};
@@ -85,9 +98,8 @@ export class TableComponent implements OnInit, AfterViewInit, OnDestroy {
   public dataSource = new MatTableDataSource<unknown>();
 
   ngOnInit(): void {
-    this.sort.sortChange.pipe(takeUntil(this.destroy$)).subscribe((sort) => {
-      this.sortOnChange.emit(sort.active);
-      this.directionChange.emit(sort.direction);
+    this.sort.sortChange.pipe(takeUntil(this.destroy$)).subscribe(() => {
+      this.dataSorted.emit(this.dataSource.sortData(this.dataSource.data, this.sort));
     });
 
     this.dataSource.sort = this.sort;
@@ -100,8 +112,6 @@ export class TableComponent implements OnInit, AfterViewInit, OnDestroy {
       });
     }
   }
-
-  ngAfterViewInit(): void {}
 
   ngOnDestroy(): void {
     this.destroy$.next();

@@ -6,6 +6,7 @@ import { BusinessIntelligenceComponent } from './tabs/business-intelligence/busi
 import { FrequentContactsComponent } from './tabs/frequent-contacts/frequent-contacts.component';
 import { TimelinesComponent } from './tabs/timelines/timelines.component';
 import { InteractionViewComponent } from './tabs/interactions/interaction-view/interaction-view.component';
+import { ErrorComponent } from './layout/error/error.component';
 
 const routes: Routes = [
   { path: 'interactions', component: InteractionsComponent },
@@ -16,6 +17,7 @@ const routes: Routes = [
     component: BusinessIntelligenceComponent,
   },
   { path: 'frequent-contacts', component: FrequentContactsComponent },
+  { path: 'error', component: ErrorComponent },
   { path: '**', component: DashboardComponent },
 ];
 
