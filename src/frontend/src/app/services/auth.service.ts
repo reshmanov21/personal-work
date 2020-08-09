@@ -2,6 +2,7 @@ import { Injectable } from '@angular/core';
 import { AppConfigService } from './app-config.service';
 import { OAuthService, AuthConfig } from 'angular-oauth2-oidc';
 import { ReplaySubject } from 'rxjs';
+import { Router } from '@angular/router';
 
 @Injectable({
   providedIn: 'root',
@@ -11,12 +12,16 @@ export class AuthService {
 
   public readonly userName$ = this._userName.asObservable();
 
-  constructor(private config: AppConfigService, private oauthService: OAuthService) {}
+  constructor(
+    private config: AppConfigService,
+    private oauthService: OAuthService,
+    private router: Router
+  ) {}
 
-  public startup(): Promise<boolean> {
+  public startup(): Promise<void> {
     return new Promise((res, rej) => {
       if (this.config.config.ignore_auth) {
-        res(true);
+        res();
         return;
       }
 
@@ -64,19 +69,26 @@ export class AuthService {
 
       this.oauthService.configure(authCodeFlowConfig);
 
+      this.oauthService.events.subscribe((event) => {
+        if (event.type === 'token_received') {
+          this.router.navigateByUrl(decodeURIComponent(this.oauthService.state));
+        }
+      });
+
       return this.oauthService
-        .loadDiscoveryDocumentAndLogin()
-        .then((success) => {
-          if (!success) {
-            rej('failed to load discovery document and login');
+        .loadDiscoveryDocument()
+        .then(() => this.oauthService.tryLogin())
+        .then(() => {
+          if (!this.oauthService.hasValidIdToken() || !this.oauthService.hasValidAccessToken()) {
+            this.oauthService.initLoginFlow(this.router.url);
+          } else {
+            this._userName.next(
+              (this.oauthService.getIdentityClaims() as any)?.preferred_username ?? 'Logged out'
+            );
+
+            this.oauthService.setupAutomaticSilentRefresh();
+            res();
           }
-
-          this._userName.next(
-            (this.oauthService.getIdentityClaims() as any)?.preferred_username ?? 'Logged out'
-          );
-
-          this.oauthService.setupAutomaticSilentRefresh();
-          res(success);
         })
         .catch((reason) => rej(reason));
     });
