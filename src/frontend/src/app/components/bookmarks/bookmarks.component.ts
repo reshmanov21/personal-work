@@ -76,7 +76,7 @@ import { faTrash } from '@fortawesome/free-solid-svg-icons';
 export class BookmarksComponent implements OnDestroy {
   faTrash = faTrash;
 
-  private destroy$ = new Subject<void>();
+  private readonly destroy$ = new Subject<void>();
 
   public copyDates = true;
   public saveBookmarkForm: FormGroup;

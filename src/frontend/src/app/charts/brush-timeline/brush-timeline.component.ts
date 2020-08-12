@@ -34,7 +34,7 @@ export type BrushTimelineData = { date: Date; value: number };
   encapsulation: ViewEncapsulation.None,
 })
 export class BrushTimelineComponent implements OnInit, OnDestroy {
-  private destroy$ = new Subject<void>();
+  private readonly destroy$ = new Subject<void>();
   private _observer: ResizeObserver;
 
   private _x: ScaleTime<number, number>;

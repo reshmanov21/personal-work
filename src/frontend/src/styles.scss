@@ -30,6 +30,10 @@ $loading-bg-color: theme('backgroundColor.blue.300');
   }
 }
 
+.cdk-virtual-scroll-content-wrapper {
+  @apply max-w-full;
+}
+
 .mat-bottom-sheet-container {
   padding: 0;
   border-top-left-radius: theme('borderRadius.default') !important;
@@ -318,9 +322,10 @@ table.table {
 
   .card-heading {
     @apply flex items-center justify-between -mt-6 mx-4 px-4 py-2 bg-white rounded shadow-lg;
+    min-height: 1.5rem;
 
     @screen sm {
-      @apply px-6 py-3 text-lg;
+      @apply text-lg;
     }
   }
 

@@ -76,7 +76,7 @@ export class BiSimpleViewComponent implements OnInit, OnDestroy {
     'to_queue',
   ];
 
-  private destroy$ = new Subject<void>();
+  private readonly destroy$ = new Subject<void>();
   private overrideUpdates$ = new Subject<Overrides>();
 
   private _selectedDimension = 'call_recording_date';

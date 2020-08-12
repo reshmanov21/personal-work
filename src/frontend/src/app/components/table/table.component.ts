@@ -46,7 +46,7 @@ export class TableComponent implements OnInit, OnDestroy {
   faSortDown = faSortDown;
   faSortUp = faSortUp;
 
-  private destroy$ = new Subject<void>();
+  private readonly destroy$ = new Subject<void>();
 
   private initialiseSortTo: string;
 

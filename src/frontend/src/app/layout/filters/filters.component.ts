@@ -149,7 +149,7 @@ export class FiltersComponent implements OnInit, AfterViewInit, OnDestroy {
   faUser = faUser;
 
   private timePipe = new DurationToTimePipe();
-  private destroy$ = new Subject<void>();
+  private readonly destroy$ = new Subject<void>();
 
   public filterMenu: FilterMenuItem[] = [
     searchFilter(dataDictionary[FilterNames.call_queue], () => this.filtersService.queues),

@@ -1,9 +1,16 @@
-import { Component, OnInit, ViewChild, ElementRef, OnDestroy } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  ViewChild,
+  ElementRef,
+  OnDestroy,
+  ViewChildren,
+  QueryList,
+} from '@angular/core';
 import { FormGroup, FormControl, Validators } from '@angular/forms';
 import { Subject, of, combineLatest, EMPTY } from 'rxjs';
 import {
   debounceTime,
-  filter,
   takeUntil,
   tap,
   map,
@@ -18,7 +25,11 @@ import { groupByArray } from 'src/app/models/group-by-array';
 
 import { ApiResult } from 'src/app/models/api-results';
 import { BookmarksService } from 'src/app/services/bookmarks.service';
+import { DataDictionaryService, DictionaryItem } from 'src/app/services/data-dictionary.service';
 import { faChartBar } from '@fortawesome/free-regular-svg-icons';
+import { TagEditorComponent } from 'src/app/components/tag-editor/tag-editor.component';
+
+import Fuse from 'fuse.js';
 
 @Component({
   selector: 'app-bi-advanced-view',
@@ -30,7 +41,7 @@ export class BiAdvancedViewComponent implements OnInit, OnDestroy {
   faBookmark = faBookmark;
   faChartBar = faChartBar;
 
-  private destroy$ = new Subject<void>();
+  private readonly destroy$ = new Subject<void>();
   private chart: anychart.core.Chart;
 
   private _data$ = new Subject<ApiResult<unknown[]>>();
@@ -93,7 +104,62 @@ export class BiAdvancedViewComponent implements OnInit, OnDestroy {
   @ViewChild('chart')
   public chartElement: ElementRef<HTMLElement>;
 
-  constructor(private chartService: ChartService, private bookmarkService: BookmarksService) {}
+  @ViewChildren(TagEditorComponent)
+  public set tagEditors(v: QueryList<TagEditorComponent>) {
+    v.forEach((tagEditor) => {
+      // convencience function to format for the tag editor
+      const autoCompleteResult = (x: DictionaryItem) => ({
+        name: x.data_field,
+        shortDescription: null,
+        longDescription: `<div class="pb-1 text-indigo-500">${x.data_format}</div>
+        <div>${x.data_field_description}</div>`,
+      });
+
+      tagEditor.registerOnInput((value, cursorPosition) => {
+        const matchWord = this.matchWord(value, cursorPosition);
+
+        // return all results
+        if (!matchWord) {
+          return this.dataDictionaryService.dictionary.map(autoCompleteResult);
+        }
+
+        // search on results and return relevant ones
+        return new Fuse(this.dataDictionaryService.dictionary, {
+          tokenize: true,
+          threshold: 0.3,
+          ignoreLocation: true,
+          keys: ['data_field', 'data_field_description'],
+        })
+          .search(
+            (cursorPosition > matchWord?.index + matchWord[0]?.length
+              ? ''
+              : matchWord[0]?.slice(0, cursorPosition - matchWord?.index)) ?? ''
+          )
+          .map((x) => autoCompleteResult(x.item));
+      });
+
+      tagEditor.registerOnAutoCompleteFill((value, selectedResult, cursorPosition) => {
+        const word = this.matchWord(value, cursorPosition);
+
+        // grab from the start of the input until the start of the word, add the result on the end
+        // i.e. call_c| ==> call_cti_id
+        // where | is the cursor position
+        const result = value.slice(0, word?.index) + selectedResult.name;
+
+        // position the cursor at the end of the result
+        return {
+          resultValue: result + value.slice(cursorPosition),
+          cursorPosition: result.length,
+        };
+      });
+    });
+  }
+
+  constructor(
+    private chartService: ChartService,
+    private bookmarkService: BookmarksService,
+    private dataDictionaryService: DataDictionaryService
+  ) {}
 
   ngOnInit(): void {
     this.form.valueChanges
@@ -421,5 +487,27 @@ export class BiAdvancedViewComponent implements OnInit, OnDestroy {
       { config_item: 'clear_filter', config_value: values.clearFilters },
       { config_item: 'substitute_filters', config_value: values.substituteFilters },
     ];
+  }
+
+  private matchWord(value: string, cursorPosition: number): RegExpExecArray {
+    const regex = /\w+/gm;
+
+    let m: RegExpExecArray;
+    let matchWord: RegExpExecArray;
+
+    // tslint:disable-next-line: no-conditional-assignment
+    while ((m = regex.exec(value)) !== null) {
+      // This is necessary to avoid infinite loops with zero-width matches
+      if (m.index === regex.lastIndex) {
+        regex.lastIndex++;
+      }
+
+      if (m.index >= cursorPosition) {
+        break;
+      }
+      matchWord = m;
+    }
+
+    return matchWord;
   }
 }

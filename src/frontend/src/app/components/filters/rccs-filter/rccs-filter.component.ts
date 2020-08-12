@@ -29,7 +29,7 @@ import { BaseFilterComponentSpec } from 'src/app/models/filter-component';
           </li>
           <li role="menuitemcheckbox">
             <button
-              blur
+              blurOnClick
               class="menu-item"
               [class.text-blue-500]="filtersService.rccRequired"
               (click)="
@@ -55,7 +55,7 @@ import { BaseFilterComponentSpec } from 'src/app/models/filter-component';
           </li>
           <li role="menuitemcheckbox">
             <button
-              blur
+              blurOnClick
               class="menu-item"
               [class.text-blue-500]="filtersService.rccPresent"
               (click)="
@@ -84,7 +84,7 @@ import { BaseFilterComponentSpec } from 'src/app/models/filter-component';
           </li>
           <li role="menuitemcheckbox">
             <button
-              blur
+              blurOnClick
               class="menu-item"
               [class.text-blue-500]="filtersService.rccHit"
               (click)="
@@ -110,7 +110,7 @@ import { BaseFilterComponentSpec } from 'src/app/models/filter-component';
           </li>
           <li role="menuitemcheckbox">
             <button
-              blur
+              blurOnClick
               class="menu-item"
               [class.text-blue-500]="filtersService.rccHit === false"
               (click)="

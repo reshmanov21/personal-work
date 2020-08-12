@@ -12,8 +12,9 @@ import { SearchFilterComponentSpec } from 'src/app/models/filter-component';
 @Component({
   selector: 'app-filter',
   template: `
-    <button id="filterDateBar"
-      blur
+    <button
+      id="filterDateBar"
+      blurOnClick
       #filterBar
       class="block h-full md:min-w-32 p-1 text-left md:border-l-2 border-blue-500 rounded-none cursor-pointer"
       (click)="filterPopup.open()"

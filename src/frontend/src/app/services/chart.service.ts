@@ -83,7 +83,7 @@ export class ChartService {
     configOverride?: Observable<Overrides>
   ): Observable<ApiResult<T[]>> {
     let page$: Observable<Loadable<PageNumbers>>;
-    let config$: Observable<Loadable<Overrides>>;
+    let config$: Observable<Loadable<Overrides | {}>>;
 
     if (pageUpdates) {
       page$ = new Observable((sub) => {
@@ -112,7 +112,7 @@ export class ChartService {
         );
       });
     } else {
-      config$ = of({ loading: false, data: { user_filters: [], chart_config: [] } });
+      config$ = of({ loading: false, data: {} });
     }
 
     return combineLatest([this.filtersService.filterChanges$, page$, config$]).pipe(
@@ -180,7 +180,7 @@ export class ChartService {
         }
 
         return this.http
-          .post<FnGetChart<T>>('fn_get_chart2', configOverride, {
+          .post<FnGetChart<T>>('fn_get_chart2', configOverride || {}, {
             params: {
               chartId,
               pageNumber: pageNumbers?.page?.toString() || '0',

@@ -1,5 +1,6 @@
 import { Component, Input, forwardRef } from '@angular/core';
 import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
+import { guid } from 'src/app/models/guid';
 
 @Component({
   selector: 'app-toggle',
@@ -38,6 +39,7 @@ import { ControlValueAccessor, NG_VALUE_ACCESSOR } from '@angular/forms';
   ],
 })
 export class ToggleComponent implements ControlValueAccessor {
+  public readonly id = guid();
   public checked = false;
   public disabled = false;
 
@@ -49,12 +51,6 @@ export class ToggleComponent implements ControlValueAccessor {
 
   @Input()
   public checkedBgColour = 'bg-gray-300';
-
-  public id: string;
-
-  constructor() {
-    this.id = this.guidGenerator();
-  }
 
   onChange = (_: any) => {};
 
@@ -76,14 +72,5 @@ export class ToggleComponent implements ControlValueAccessor {
   public toggle(checked: boolean): void {
     this.checked = checked;
     this.onChange(checked);
-  }
-
-  private guidGenerator(): string {
-    const S4 = () => {
-      // tslint:disable-next-line: no-bitwise
-      return (((1 + Math.random()) * 0x10000) | 0).toString(16).substring(1);
-    };
-
-    return S4() + S4() + '-' + S4() + '-' + S4() + '-' + S4() + '-' + S4() + S4() + S4();
   }
 }

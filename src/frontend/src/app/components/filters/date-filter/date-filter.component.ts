@@ -28,7 +28,7 @@ export class DateFilterComponent implements OnDestroy {
   faCalendar = faCalendar;
   activeRange = ActiveRange;
 
-  private destroy$ = new Subject<void>();
+  private readonly destroy$ = new Subject<void>();
 
   public readonly absoluteScales = ['FY', 'Q1', 'Q2', 'Q3', 'Q4'];
   public readonly years = ['2020', '2019', '2018'];
@@ -198,18 +198,18 @@ export class DateFilterComponent implements OnDestroy {
     const from = this.formatAsLocale(this.parseISODateString(this.dates.value.from));
     const to = this.formatAsLocale(this.parseISODateString(this.dates.value.to));
 
-    const display = [
-      `<span class="text-xs text-indigo-500 rounded-sm">from</span> ${from}`,
-      `<span class="text-xs text-indigo-500 rounded-sm">to</span> ${to}`,
-    ];
-
-    if (this.filtersService.dateRange && this.filtersService.dateRange !== '') {
-      display.push(
-        `<span class="text-xs text-indigo-500 rounded-sm">${this.filtersService.dateRange}</span>`
-      );
+    if (!!this.filtersService.dateRange) {
+      this.dateDisplay.next([
+        `<span class="text-xs text-gray-600">from ${from}</span>
+        <span class="text-xs text-gray-600">to ${to}</span>`,
+        `<span class="text-xs text-indigo-500">${this.filtersService.dateRange}</span>`,
+      ]);
+    } else {
+      this.dateDisplay.next([
+        `<span class="text-xs text-indigo-500">from</span> ${from}`,
+        `<span class="text-xs text-indigo-500">to</span> ${to}`,
+      ]);
     }
-
-    this.dateDisplay.next(display);
   }
 
   private formatAsHtmlISODate(date: Date): string {

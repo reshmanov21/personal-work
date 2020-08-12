@@ -40,7 +40,7 @@ export interface MotiveB {
   templateUrl: './motives.component.html',
 })
 export class MotivesComponent implements OnInit, OnDestroy {
-  private destroy$ = new Subject<void>();
+  private readonly destroy$ = new Subject<void>();
 
   public showBreakdown = false;
 

@@ -79,7 +79,7 @@ export class InteractionsComponent implements OnInit, OnDestroy {
     'Duration',
   ];
 
-  private destroy$ = new Subject<void>();
+  private readonly destroy$ = new Subject<void>();
   private pageUpdates$ = new ReplaySubject<PageNumbers>(1);
 
   public columnOrder: string[] = [];

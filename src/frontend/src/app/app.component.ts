@@ -47,7 +47,7 @@ import { Router } from '@angular/router';
         class="menu-btn sticky top-0 flex items-center justify-center md:hidden h-10 w-10 md:mr-2 bg-gray-800"
       >
         <button
-          blur
+          blurOnClick
           class="h-6 w-6 text-sm
                   hover:text-gray-400 focus:text-gray-400 hover:bg-gray-700 focus:bg-gray-700
                   outline-none rounded transition-colors duration-300"

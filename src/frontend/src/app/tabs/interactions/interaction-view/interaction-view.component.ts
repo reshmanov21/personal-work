@@ -125,7 +125,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
 
   private wave: PeaksInstance;
   private selectedAccordion: AccordionPane[];
-  private destroy$ = new Subject<void>();
+  private readonly destroy$ = new Subject<void>();
 
   public isChat = false;
 

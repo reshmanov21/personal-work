@@ -25,7 +25,7 @@ import { Subject } from 'rxjs';
   styles: [],
 })
 export class BusinessIntelligenceComponent implements OnDestroy {
-  private destroy$ = new Subject<void>();
+  private readonly destroy$ = new Subject<void>();
 
   public advanced = false;
 

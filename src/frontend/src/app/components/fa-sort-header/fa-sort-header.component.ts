@@ -62,7 +62,7 @@ export class FaSortHeaderComponent implements MatSortable, OnDestroy, OnInit {
   faSortUp = faSortUp;
 
   private _disableClear: boolean;
-  private destroy$ = new Subject<void>();
+  private readonly destroy$ = new Subject<void>();
 
   /** The direction the arrow should be facing according to the current state. */
   _arrowDirection: SortDirection = '';

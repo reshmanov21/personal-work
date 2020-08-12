@@ -35,12 +35,12 @@ export class SpotlightComponent implements OnInit, OnDestroy {
   searchPersonTypes = searchPersonTypes;
   dataDictionary = dataDictionary;
 
-  private destroy$ = new Subject<void>();
+  private readonly destroy$ = new Subject<void>();
 
   @ViewChild('searchInput')
   private searchInputElement: ElementRef<HTMLInputElement>;
 
-  public selectedSearchPersonType: SearchPersonType = 'customer';
+  public selectedSearchPersonType: SearchPersonType = 'agent';
   public selectedWordSearchType: WordSearchType = 'any';
 
   public globalFilterSearchForm: FormGroup;

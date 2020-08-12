@@ -72,7 +72,7 @@ import { FormControl } from '@angular/forms';
   ],
 })
 export class SearchFilterComponent implements OnInit, OnDestroy, OnChanges {
-  private destroy$ = new Subject<void>();
+  private readonly destroy$ = new Subject<void>();
   private _fuse: Fuse<SearchFilter, Fuse.IFuseOptions<SearchFilter>>;
 
   public maximumShowableResults = 150;

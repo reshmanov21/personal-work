@@ -40,7 +40,7 @@ import { Subject, merge } from 'rxjs';
 export class RangeFilterComponent implements RangeFilterComponentSpec, AfterViewInit, OnDestroy {
   private _range: FilterRange;
   private _rangeUpdate = new Subject<void>();
-  private destroy$ = new Subject<void>();
+  private readonly destroy$ = new Subject<void>();
 
   @ViewChild(FilterComponent)
   private filter: FilterComponent;

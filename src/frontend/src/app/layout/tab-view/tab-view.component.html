@@ -1,4 +1,10 @@
-<nav class="group flex w-screen md:w-full overflow-x-auto md:block font-highlight">
+<nav
+  class="group flex w-screen md:w-full overflow-x-auto md:block font-highlight"
+>
+  <button class="tab" [routerLink]="'/workspace'" routerLinkActive="active">
+    <fa-icon class="mr-3" [fixedWidth]="true" [icon]="faTh"></fa-icon>
+    <span>Your Workspace</span>
+  </button>
   <button
     class="tab"
     [routerLink]="'/'"

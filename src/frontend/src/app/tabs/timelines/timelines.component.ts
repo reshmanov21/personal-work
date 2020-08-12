@@ -41,7 +41,7 @@ export interface MotiveB {
   styleUrls: ['./timelines.component.scss'],
 })
 export class TimelinesComponent implements OnInit, OnDestroy {
-  private destroy$ = new Subject<void>();
+  private readonly destroy$ = new Subject<void>();
 
   private rccsChart: anychart.charts.Cartesian;
   private motivesAChart: anychart.charts.Cartesian;

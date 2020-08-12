@@ -53,7 +53,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   faCheck = faCheck;
   faExclamation = faExclamation;
 
-  private destroy$ = new Subject<void>();
+  private readonly destroy$ = new Subject<void>();
 
   private mapChart: anychart.charts.Map;
 
