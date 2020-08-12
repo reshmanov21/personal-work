@@ -173,12 +173,9 @@
         </div>
       </div>
     </div>
-    <audio
-      class="hidden"
-      #audioElement
-      [src]="audioUrl"
-      crossorigin="anonymous"
-    ></audio>
+    <audio class="hidden" #audioElement crossorigin="anonymous">
+      <source *ngFor="let audioUrl of audioUrls" [src]="audioUrl" />
+    </audio>
     <div
       class="-mb-6 self-center px-2 py-1 bg-blue-500 text-blue-100 text-sm rounded shadow-lg"
     >

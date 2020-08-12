@@ -13,7 +13,7 @@ import { map } from 'rxjs/operators';
 import { Observable } from 'rxjs';
 
 export interface MediaUrls {
-  audioUrl: string;
+  audioUrl: string[];
   transcriptUrl: string;
   datUrl: string;
 }

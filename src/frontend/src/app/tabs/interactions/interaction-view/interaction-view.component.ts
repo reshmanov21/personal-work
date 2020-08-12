@@ -146,7 +146,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
 
   public sentimentChart = anychart.line().padding(0, 0, 0, 0).xAxis(false).yAxis(false);
 
-  public audioUrl: string;
+  public audioUrls: string[];
 
   public dateFnsOptions = { locale: this.dateFnsConfig.locale() };
 
@@ -276,7 +276,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
                     } else {
                       return this.media.getMediaUrls(interaction.data.call_recording_id).pipe(
                         tap((urls) => {
-                          this.audioUrl = urls.audioUrl;
+                          this.audioUrls = urls.audioUrl;
 
                           const options: PeaksOptions = {
                             containers: {
