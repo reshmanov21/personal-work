@@ -1,6 +1,6 @@
 {
   "testSettings": {
-    "url": "http://localhost:4200/",
+    "url": "https://renaissance-vol.cr-x.com/",
     "testCase": "logingInOut",
     "testVersion": "0.01",
     "timeoutInterval": 1000000,
@@ -8,10 +8,10 @@
       "userName": "georgeshafik",
       "userPassword": "aKgdMZLwp2@PZcZ"
     },
-    "sleepTime1": 10000,
+    "sleepTime1": 20000,
     "sleepTime2": 5000,
     "sleepTime3": 2000,
-    "sleepTime4": 20000
+    "sleepTime4": 30000
   },
   "userTestEvents": [
     {
