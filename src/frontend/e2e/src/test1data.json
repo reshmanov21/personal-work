@@ -1,0 +1,33 @@
+{
+  "testSettings": {
+    "url": "https://renaissance-vol.cr-x.com/",
+    "testCase": "logingInOut",
+    "testVersion": "0.01",
+    "timeoutInterval": 1000000,
+    "userDetails": {
+      "userName": "georgeshafik",
+      "userPassword": "aKgdMZLwp2@PZcZ"
+    },
+    "sleepTime1": 20000,
+    "sleepTime2": 5000,
+    "sleepTime3": 2000,
+    "sleepTime4": 30000
+  },
+  "userTestEvents": [
+    {
+      "description": "login to centurylink",
+      "control": "kc-login",
+      "controlData": "kc-login"
+    },
+    {
+      "description": "main panel to logout",
+      "control": "dropDownButton",
+      "controlData": "[aria-label=\"Open user menu\"]"
+    },
+    {
+      "description": "logout to centurylink",
+      "control": "logoutButton",
+      "controlData": "filtersLogout"
+    }
+  ]
+}

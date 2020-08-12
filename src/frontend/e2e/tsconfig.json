@@ -4,6 +4,9 @@
     "outDir": "../out-tsc/e2e",
     "module": "commonjs",
     "target": "es2018",
+    "strict": true,
+    "moduleResolution": "node",
+    "resolveJsonModule": true,
     "types": [
       "jasmine",
       "jasminewd2",
