@@ -15,7 +15,8 @@ import { FiltersService } from 'src/app/services/filters.service';
 import { ChartService } from 'src/app/services/chart.service';
 import { Loadable } from 'src/app/models/loading';
 import { ApiResult } from 'src/app/models/api-results';
-import { DataDictionaryService, FilterNames } from 'src/app/services/data-dictionary.service';
+import { MapChartComponent } from 'src/app/charts/map-chart/map-chart.component';
+import { ChartPortalComponent } from 'src/app/charts/chart-portal/chart-portal.component';
 
 export interface Rcc {
   row_id: number;
@@ -64,9 +65,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   public rccDisclosures$: Observable<ApiResult<RccNamed[]>>;
   public mapData$: Observable<Loadable<any[]>>;
-
-  @ViewChild('mapContainer')
-  public mapChartContainer: ElementRef<HTMLElement>;
 
   private clicked = (_: any) => {};
 

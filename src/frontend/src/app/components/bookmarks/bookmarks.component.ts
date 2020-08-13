@@ -1,8 +1,10 @@
 import { Component, OnDestroy } from '@angular/core';
 import { BookmarksService } from 'src/app/services/bookmarks.service';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { Subject } from 'rxjs';
+import { Subject, Observable, ReplaySubject } from 'rxjs';
 import { faTrash } from '@fortawesome/free-solid-svg-icons';
+import { Loading } from 'src/app/models/loading';
+import { takeUntil } from 'rxjs/operators';
 
 @Component({
   selector: 'app-bookmarks',
@@ -54,6 +56,13 @@ import { faTrash } from '@fortawesome/free-solid-svg-icons';
 
       <h3 class="mb-2 text-lg text-gray-700">Save a new bookmark</h3>
 
+      <app-alert
+        *ngIf="(saveBookmark$ | async)?.error"
+        class="block my-4"
+        type="error"
+        [message]="(saveBookmark$ | async)?.error"
+      ></app-alert>
+
       <form #f class="flex items-stretch" [formGroup]="saveBookmarkForm">
         <input
           class="form-input flex-grow mr-4"
@@ -63,7 +72,7 @@ import { faTrash } from '@fortawesome/free-solid-svg-icons';
         />
         <app-promisable-button
           [disabled]="!saveBookmarkForm.valid"
-          [observable]="bookmarksService.bookmarks$"
+          [observable]="saveBookmark$"
           (clicked)="save()"
         >
           Save bookmark
@@ -80,6 +89,7 @@ export class BookmarksComponent implements OnDestroy {
 
   public copyDates = true;
   public saveBookmarkForm: FormGroup;
+  public saveBookmark$ = new ReplaySubject<Loading>(1);
 
   constructor(public bookmarksService: BookmarksService, fb: FormBuilder) {
     this.saveBookmarkForm = fb.group({
@@ -88,6 +98,7 @@ export class BookmarksComponent implements OnDestroy {
   }
 
   ngOnDestroy(): void {
+    this.saveBookmark$.complete();
     this.destroy$.next();
     this.destroy$.complete();
   }
@@ -106,7 +117,11 @@ export class BookmarksComponent implements OnDestroy {
 
   public save(): void {
     // tslint:disable-next-line: angular-rxjs-takeuntil-before-subscribe
-    this.bookmarksService.saveNewBookmark(this.saveBookmarkForm.get('name').value).subscribe();
+    this.bookmarksService
+      .saveNewBookmark(this.saveBookmarkForm.get('name').value)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe((result) => this.saveBookmark$.next(result));
+
     this.saveBookmarkForm.reset({ name: '' });
   }
 }

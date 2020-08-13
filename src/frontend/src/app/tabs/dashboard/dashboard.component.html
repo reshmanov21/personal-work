@@ -63,8 +63,9 @@
       class="card-body flex items-center justify-center"
       style="height: 360px;"
     >
-      <div class="h-full w-full" #mapContainer></div>
-      <div *ngIf="(mapData$ | async)?.loading">Loading...</div>
+      <app-chart-portal
+        chartName="customer_state_map_sample"
+      ></app-chart-portal>
     </div>
   </div>
 

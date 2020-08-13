@@ -108,6 +108,8 @@ export class TagEditorComponent implements ControlValueAccessor, OnDestroy {
   }
 
   writeValue(obj: any): void {
+    console.log('ther was a change', obj);
+
     if (!obj) {
       return;
     }

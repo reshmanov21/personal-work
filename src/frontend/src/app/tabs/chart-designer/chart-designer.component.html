@@ -1,0 +1,49 @@
+<div class="p-4">
+  <ng-container *ngIf="step === 0">
+    <h1 class="mb-4 text-center text-xl">Choose a chart to design</h1>
+
+    <div
+      class="grid gap-4"
+      style="
+        grid-template-columns: repeat(auto-fit, 150px);
+        grid-auto-columns: 150px;
+        grid-auto-rows: 150px;
+      "
+    >
+      <div
+        class="p-6 bg-white shadow rounded-sm row-span-2 col-span-2 hover:shadow-lg cursor-pointer"
+        tabindex="0"
+        (click)="useChart(KpiDesignerComponent)"
+      >
+        <div class="h-40 flex items-center justify-center">
+          <app-kpi-chart></app-kpi-chart>
+        </div>
+        <hr class="my-2" />
+        <h2 class="mb-1 text-blue-600">Number with indicator</h2>
+        <p class="text-xs text-gray-700">
+          Displays a single number on the screen with optional relative or
+          absolute indicators to quickly see any KPI you may want to keep an eye
+          on.
+        </p>
+      </div>
+      <div
+        class="p-6 flex flex-col bg-white shadow rounded-sm row-span-2 col-span-2 hover:shadow-lg cursor-pointer"
+        tabindex="0"
+        (click)="useChart(MapDesignerComponent)"
+      >
+        <div class="h-40 flex items-center justify-center">
+          <app-map-chart></app-map-chart>
+        </div>
+        <hr class="my-2" />
+        <h2 class="mb-1 text-blue-600">Map</h2>
+        <p class="text-xs text-gray-700">
+          Visualise data on a geographical level.
+        </p>
+      </div>
+    </div>
+  </ng-container>
+  <ng-container *ngIf="step === 1">
+    <div class="" (click)="step = 0">-- Go back</div>
+    <ng-template [cdkPortalOutlet]="selectedDesigner"></ng-template>
+  </ng-container>
+</div>

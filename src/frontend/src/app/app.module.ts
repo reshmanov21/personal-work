@@ -75,6 +75,15 @@ import { FilterPortalComponent } from './components/filters/filter-portal/filter
 import { DfnsParseISOPipe } from './pipes/dfns-parse-iso.pipe';
 import { TagEditorComponent } from './components/tag-editor/tag-editor.component';
 import { ErrorComponent } from './layout/error/error.component';
+import { WorkspaceComponent } from './tabs/workspace/workspace.component';
+import { MatGridListModule } from '@angular/material/grid-list';
+import { LayoutModule } from '@angular/cdk/layout';
+import { ChartPortalComponent } from './charts/chart-portal/chart-portal.component';
+import { MapChartComponent } from './charts/map-chart/map-chart.component';
+import { KpiChartComponent } from './charts/kpi-chart/kpi-chart.component';
+import { ChartDesignerComponent } from './tabs/chart-designer/chart-designer.component';
+import { KpiDesignerComponent } from './designers/kpi-designer/kpi-designer.component';
+import { MapDesignerComponent } from './designers/map-designer/map-designer.component';
 
 const appInitializerFn = (appConfig: AppConfigService) => {
   return () => {
@@ -144,6 +153,13 @@ const dateFnsConfigurationInitialiserFn = () => {
     DfnsParseISOPipe,
     TagEditorComponent,
     ErrorComponent,
+    WorkspaceComponent,
+    ChartPortalComponent,
+    MapChartComponent,
+    KpiChartComponent,
+    ChartDesignerComponent,
+    KpiDesignerComponent,
+    MapDesignerComponent,
   ],
   imports: [
     BrowserModule,
@@ -163,6 +179,8 @@ const dateFnsConfigurationInitialiserFn = () => {
     MatSortModule,
     CdkTableModule,
     MatTableModule,
+    MatGridListModule,
+    LayoutModule,
     DateFnsModule.forRoot(),
     OAuthModule.forRoot(),
   ],

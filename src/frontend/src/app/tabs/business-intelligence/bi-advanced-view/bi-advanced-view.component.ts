@@ -54,22 +54,15 @@ export class BiAdvancedViewComponent implements OnInit, OnDestroy {
   public readonly bookmarks$ = this.bookmarkService.bookmarks$;
   public readonly data$ = this._data$.asObservable();
 
-  public form = new FormGroup({
-    chartName: new FormControl('', Validators.required),
-    dimensions: new FormControl([]),
-    attributes: new FormControl([]),
-    functions: new FormControl([]),
-    sortOrders: new FormControl([]),
-    clearFilters: new FormControl([]),
-    substituteFilters: new FormControl([]),
-    bookmark: new FormControl(''),
-    page: new FormControl(0),
-    pageSize: new FormControl(0),
-  });
+  public readonly chartTypes = [
+    'none',
+    'bar',
+    'column',
+    'line',
+    'treemap',
+    'maps.united_states_of_america',
+  ];
 
-  public userChartsForm = new FormControl('', { validators: Validators.required });
-
-  public readonly chartTypes = ['none', 'bar', 'column', 'line', 'treemap'];
   public readonly stackModes = ['none', 'value', 'percent'];
 
   public readonly legendLayouts = [
@@ -81,6 +74,22 @@ export class BiAdvancedViewComponent implements OnInit, OnDestroy {
 
   public readonly legendPositions = ['top', 'bottom', 'right', 'left'];
   public readonly legendAlignments = ['center', 'top', 'bottom', 'right', 'left'];
+
+  public form = new FormGroup({
+    chartName: new FormControl('', Validators.required),
+    dimensions: new FormControl([]),
+    attributes: new FormControl([]),
+    functions: new FormControl([]),
+    sortOrders: new FormControl([]),
+    clearFilters: new FormControl([]),
+    substituteFilters: new FormControl([]),
+    chartType: new FormControl([]),
+    bookmark: new FormControl(''),
+    page: new FormControl(0),
+    pageSize: new FormControl(0),
+  });
+
+  public userChartsForm = new FormControl('', { validators: Validators.required });
 
   public xLabel = 'x';
   public yLabel = 'y';
@@ -408,6 +417,13 @@ export class BiAdvancedViewComponent implements OnInit, OnDestroy {
               },
               { emitEvent: false }
             );
+          } else if (config.config_item === 'chart_type') {
+            this.form.patchValue(
+              {
+                chartType: [...this.form.value.chartType, ...configValue],
+              },
+              { emitEvent: false }
+            );
           }
         });
       });
@@ -465,6 +481,7 @@ export class BiAdvancedViewComponent implements OnInit, OnDestroy {
     this.form.reset({
       chartName: '',
       bookmark: '',
+      chartType: [],
       dimensions: [],
       attributes: [],
       functions: [],
@@ -479,6 +496,10 @@ export class BiAdvancedViewComponent implements OnInit, OnDestroy {
   private buildChartConfigFromForm(values: any): ConfigNameValue[] {
     return [
       { config_item: 'chart_name', config_value: values.chartName },
+      {
+        config_item: 'chart_type',
+        config_value: values.chartType,
+      },
       { config_item: 'bookmark', config_value: values.bookmark },
       { config_item: 'attribute_list', config_value: values.attributes },
       { config_item: 'dimension_list', config_value: values.dimensions },

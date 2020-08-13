@@ -7,6 +7,8 @@ import { FrequentContactsComponent } from './tabs/frequent-contacts/frequent-con
 import { TimelinesComponent } from './tabs/timelines/timelines.component';
 import { InteractionViewComponent } from './tabs/interactions/interaction-view/interaction-view.component';
 import { ErrorComponent } from './layout/error/error.component';
+import { WorkspaceComponent } from './tabs/workspace/workspace.component';
+import { ChartDesignerComponent } from './tabs/chart-designer/chart-designer.component';
 
 const routes: Routes = [
   { path: 'interactions', component: InteractionsComponent },
@@ -17,6 +19,8 @@ const routes: Routes = [
     component: BusinessIntelligenceComponent,
   },
   { path: 'frequent-contacts', component: FrequentContactsComponent },
+  { path: 'workspace', component: WorkspaceComponent },
+  { path: 'designer', component: ChartDesignerComponent },
   { path: 'error', component: ErrorComponent },
   { path: '**', component: DashboardComponent },
 ];

@@ -8,6 +8,7 @@ import { Loadable } from '../models/loading';
 
 export type ConfigItemNames =
   | 'chart_name'
+  | 'chart_type'
   | 'dimension_list'
   | 'attribute_list'
   | 'function_list'

@@ -1,9 +1,9 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { FiltersService } from './filters.service';
-import { ReplaySubject, Observable } from 'rxjs';
+import { ReplaySubject, Observable, of } from 'rxjs';
 import { tap, map, switchMap, startWith } from 'rxjs/operators';
-import { Loadable } from '../models/loading';
+import { Loadable, Loading } from '../models/loading';
 
 interface BookmarkSuccessResult {
   fn_get_bookmark: string;
@@ -44,10 +44,28 @@ export class BookmarksService {
       .pipe(tap(() => this.filtersService.reloadUserSessionFromBackend()));
   }
 
-  public saveNewBookmark(bookmark: string): Observable<SetBookmarkResult> {
+  public saveNewBookmark(bookmark: string): Observable<Loadable<string[]>> {
     return this.http
-      .post<SetBookmarkResult>('fn_set_bookmark', undefined, { params: { bookmark } })
-      .pipe(switchMap((x) => this.loadBookmarks().pipe(map(() => x))));
+      .post<SetBookmarkResult | BookmarkError>('fn_set_bookmark', undefined, {
+        params: { bookmark },
+      })
+      .pipe(
+        map((result) => {
+          if (isBookmarkError(result)) {
+            return { loading: false, error: result.Bookmark_Api_Error } as Loading;
+          } else {
+            return { loading: false } as Loading;
+          }
+        }),
+        startWith({ loading: true } as Loading),
+        switchMap((x) => {
+          if (x.loading || x.error || x.warn) {
+            return of(x);
+          }
+
+          return this.loadBookmarks();
+        })
+      );
   }
 
   public deleteBookmark(bookmark: string): Observable<Loadable<string[]>> {

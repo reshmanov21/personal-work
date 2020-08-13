@@ -31,6 +31,10 @@ export class PromisableButtonComponent implements OnDestroy {
 
   @Input()
   public set observable(v: Observable<Loading | unknown>) {
+    if (!v) {
+      return;
+    }
+
     this._subscription?.unsubscribe();
     this._subscription = v
       .pipe(
