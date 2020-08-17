@@ -14,7 +14,7 @@ export type ConfigItemNames =
   | 'function_list'
   | 'sort_order'
   | 'clear_filter'
-  | 'substitute_filters'
+  | 'substitute_filter'
   | 'bookmark';
 
 export interface Overrides extends ChartConfig, UserFilters {}

@@ -335,7 +335,6 @@ export class BiAdvancedViewComponent implements OnInit, OnDestroy {
               this.chart.draw();
             }),
             catchError((err) => {
-              console.log(err);
               return EMPTY;
             })
           );
@@ -410,7 +409,7 @@ export class BiAdvancedViewComponent implements OnInit, OnDestroy {
               },
               { emitEvent: false }
             );
-          } else if (config.config_item === 'substitute_filters') {
+          } else if (config.config_item === 'substitute_filter') {
             this.form.patchValue(
               {
                 substituteFilters: [...this.form.value.substituteFilters, ...configValue],
@@ -506,7 +505,7 @@ export class BiAdvancedViewComponent implements OnInit, OnDestroy {
       { config_item: 'function_list', config_value: values.functions },
       { config_item: 'sort_order', config_value: values.sortOrders },
       { config_item: 'clear_filter', config_value: values.clearFilters },
-      { config_item: 'substitute_filters', config_value: values.substituteFilters },
+      { config_item: 'substitute_filter', config_value: values.substituteFilters },
     ];
   }
 

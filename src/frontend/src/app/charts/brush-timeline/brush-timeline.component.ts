@@ -1,11 +1,4 @@
-import {
-  Component,
-  OnInit,
-  ElementRef,
-  Input,
-  OnDestroy,
-  ViewEncapsulation,
-} from '@angular/core';
+import { Component, OnInit, ElementRef, Input, OnDestroy, ViewEncapsulation } from '@angular/core';
 
 import { ChartService } from 'src/app/services/chart.service';
 import { FiltersService, emptyDatefilters } from 'src/app/services/filters.service';
@@ -108,6 +101,7 @@ export class BrushTimelineComponent implements OnInit, OnDestroy {
       if (selection && !isNaN(selection[0]) && !isNaN(selection[1])) {
         const dateSelection: [Date, Date] = selection.map(this._x.invert);
 
+        this.filterService.dateRange = undefined;
         this.filterService.from = dateSelection[0];
         this.filterService.to = dateSelection[1];
 

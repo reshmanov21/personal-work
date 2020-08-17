@@ -83,7 +83,7 @@ export class PromisableButtonComponent implements OnDestroy {
   public clicked = new EventEmitter();
 
   ngOnDestroy(): void {
-    this._subscription.unsubscribe();
+    this._subscription?.unsubscribe();
   }
 
   public run(): void {

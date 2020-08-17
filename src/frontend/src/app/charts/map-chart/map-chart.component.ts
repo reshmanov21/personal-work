@@ -20,6 +20,8 @@ import { FiltersService } from 'src/app/services/filters.service';
   ],
 })
 export class MapChartComponent implements Chart, OnDestroy {
+  public static readonly Type: 'map';
+
   private _map: anychart.charts.Map;
   private _metadata: ChartMetadata;
   private _data: BaseChartDataPoint[];

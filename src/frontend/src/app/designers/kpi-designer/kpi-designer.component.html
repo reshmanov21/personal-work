@@ -1,1 +1,58 @@
-<p>DFesigner!</p>
+<div class="flex divide-x">
+  <div>
+    <h2>I want to...</h2>
+
+    <form [formGroup]="form">
+      <mat-button-toggle-group
+        class="toggle-group"
+        name="howToGroupNumber"
+        aria-label="How to Group Number"
+        formControlName="aggregation"
+      >
+        <mat-button-toggle
+          *ngFor="let aggregation of aggregations"
+          class="toggle-group-element"
+          [value]="aggregation"
+          [disableRipple]="true"
+          >{{ aggregation.name }}</mat-button-toggle
+        >
+      </mat-button-toggle-group>
+      <div>
+        <input class="form-input" list="columns" formControlName="column" />
+        <datalist id="columns">
+          <option *ngFor="let column of columns" [value]="column">
+            {{ column.data_field_alias }}
+          </option>
+        </datalist>
+      </div>
+      <div>
+        <mat-button-toggle-group
+          class="toggle-group"
+          name="chartIconStyle"
+          aria-label="Chart Icon Style"
+          formControlName="iconStyle"
+        >
+          <mat-button-toggle
+            *ngFor="let iconStyle of IconStyles"
+            class="toggle-group-element"
+            [value]="iconStyle"
+            [disableRipple]="true"
+          >
+            <fa-icon
+              class="text-green-500"
+              [icon]="iconStyle.exampleIcon"
+            ></fa-icon>
+            {{ iconStyle.name }}</mat-button-toggle
+          >
+        </mat-button-toggle-group>
+      </div>
+    </form>
+    <div></div>
+    <div></div>
+  </div>
+  <div class="ml-4 pl-4">
+    <app-kpi-chart></app-kpi-chart>
+  </div>
+</div>
+
+{{ config$ | async | json }}

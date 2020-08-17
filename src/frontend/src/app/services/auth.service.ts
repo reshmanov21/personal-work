@@ -8,9 +8,8 @@ import { Router } from '@angular/router';
   providedIn: 'root',
 })
 export class AuthService {
-  private _userName = new ReplaySubject<string>(1);
-
-  public readonly userName$ = this._userName.asObservable();
+  public username: string;
+  public isManager = false;
 
   constructor(
     private config: AppConfigService,
@@ -82,9 +81,13 @@ export class AuthService {
           if (!this.oauthService.hasValidIdToken() || !this.oauthService.hasValidAccessToken()) {
             this.oauthService.initLoginFlow(this.router.url);
           } else {
-            this._userName.next(
-              (this.oauthService.getIdentityClaims() as any)?.preferred_username ?? 'Logged out'
-            );
+            const accessToken =
+              JSON.parse(atob(this.oauthService.getAccessToken().split('.')[1])).roles ?? [];
+
+            this.isManager = accessToken.some((x) => x === 'manager');
+
+            this.username =
+              (this.oauthService.getIdentityClaims() as any)?.preferred_username ?? 'Logged out';
 
             this.oauthService.setupAutomaticSilentRefresh();
             res();

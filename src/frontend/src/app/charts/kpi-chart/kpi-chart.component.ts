@@ -3,7 +3,6 @@ import { Chart, BaseChartDataPoint, ChartSize, ChartMetadata } from 'src/app/mod
 import {
   faCaretUp,
   faCaretDown,
-  faEquals,
   faCheck,
   faTimes,
   faCircle,
@@ -11,36 +10,53 @@ import {
   IconDefinition,
 } from '@fortawesome/free-solid-svg-icons';
 
+export interface IconStyle {
+  id: string;
+  name: string;
+  exampleIcon: IconDefinition;
+}
+
 @Component({
   selector: 'app-kpi-chart',
   template: `
-    <h2 *ngIf="name" [class]="'mb-2 whitespace-no-wrap'">
-      {{ name }}
-    </h2>
     <p *ngIf="id" [class]="'mb-1 whitespace-no-wrap text-lg'">
       {{ id }}
     </p>
-    <div class="flex items-center">
-      <fa-icon *ngIf="icon" [icon]="icon" [class]="'text-2xl ' + iconColour"></fa-icon>
+    <div *ngIf="value" class="flex items-center">
+      <fa-icon [icon]="icon" [class]="'text-2xl ' + iconColour"></fa-icon>
       <p class="ml-4 text-4xl">
         {{ value }}
+        <small *ngIf="valueDisplay" class="text-base">{{ valueDisplay }}</small>
       </p>
     </div>
   `,
   styles: [],
 })
 export class KpiChartComponent implements Chart {
+  public static readonly Type = 'kpi';
+  public static readonly IconStyleMetadataKey = 'format.style';
+  public static readonly CompareMetadataKey = 'format.compare';
+  public static readonly IconStyles: IconStyle[] = [
+    {
+      id: 'arrow',
+      name: 'Arrow',
+      exampleIcon: faCaretUp,
+    },
+    { id: 'check', name: 'Check', exampleIcon: faCheck },
+    { id: 'trafficlight', name: 'Traffic Light', exampleIcon: faCircle },
+  ];
+
   private metadata: ChartMetadata;
 
   public goodColour = 'text-green-500';
   public badColour = 'text-red-500';
   public normalColour = 'text-gray-600';
 
-  public name: string;
   public id: string;
   public value: number;
+  public valueDisplay: string;
 
-  public icon = faCaretUp;
+  public icon: IconDefinition;
   public iconColour = '';
 
   availableSizes: ChartSize[];
@@ -49,20 +65,25 @@ export class KpiChartComponent implements Chart {
 
   updateMetadata(metadata: ChartMetadata): void {
     this.metadata = metadata;
-    this.name = metadata.name;
+    this.valueDisplay = metadata['display.value'];
+
+    this.refreshIcons();
   }
 
   updateData(data: BaseChartDataPoint[]): void {
     this.id = data[0].id;
     this.value = data[0].value;
 
-    const invertLogic = this.metadata['format.comparison-invert'] === 'true';
+    this.refreshIcons();
+  }
 
-    const formatComparison = this.metadata['format.comparison'];
-    const formatStyle = this.metadata['format.style'];
+  private refreshIcons(): void {
+    if (this.metadata[KpiChartComponent.CompareMetadataKey] === 'absolute') {
+      const formatComparison = this.metadata['format.comparison'];
 
-    if (this.metadata['format.compare'] === 'absolute') {
       if (formatComparison === 'traffic') {
+        const invertLogic = this.metadata['format.comparison-invert'] === 'true';
+
         if (this.value > +this.metadata['absolute.upperbound']) {
           this.icon = this.getIcon(true);
           this.iconColour = invertLogic ? this.badColour : this.goodColour;
@@ -94,7 +115,7 @@ export class KpiChartComponent implements Chart {
   }
 
   private getIcon(good?: boolean): IconDefinition {
-    const formatStyle = this.metadata['format.style'];
+    const formatStyle = this.metadata[KpiChartComponent.IconStyleMetadataKey];
 
     if (formatStyle === 'trafficlight') {
       return faCircle;

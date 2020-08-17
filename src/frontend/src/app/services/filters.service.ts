@@ -40,7 +40,7 @@ export interface UserFilters {
 
 export interface FilterNameValue {
   filter_name: FilterNames;
-  filter_value: string | number | null;
+  filter_value: string | null;
 }
 
 export type FnGetFilterLists = ListNameValue[];
@@ -188,129 +188,7 @@ export class FiltersService {
         }),
         switchMap((shouldSetFilters) => {
           if (shouldSetFilters) {
-            const postBody: UserFilters = {
-              user_filters: [
-                {
-                  filter_name: FilterNames.date_from,
-                  filter_value: formatISO(this.from, { representation: 'date' }),
-                },
-                {
-                  filter_name: FilterNames.date_to,
-                  filter_value: formatISO(this.to, { representation: 'date' }),
-                },
-                {
-                  filter_name: FilterNames.date_range,
-                  filter_value: this.dateRange,
-                },
-                {
-                  filter_name: FilterNames.rcc_required,
-                  filter_value: this.rccRequired ? '1' : null,
-                },
-                {
-                  filter_name: FilterNames.rcc_present,
-                  filter_value: this.rccPresent ? '1' : null,
-                },
-                {
-                  filter_name: FilterNames.rcc_hit,
-                  filter_value: this.rccHit === true ? '1' : null,
-                },
-                {
-                  filter_name: FilterNames.rcc_miss,
-                  filter_value: this.rccHit === false ? '1' : null,
-                },
-                {
-                  filter_name: FilterNames.duration_from,
-                  filter_value: this.duration.from?.toString() ?? null,
-                },
-                {
-                  filter_name: FilterNames.duration_to,
-                  filter_value: this.duration.to?.toString() ?? null,
-                },
-                {
-                  filter_name: FilterNames.sentiment_from,
-                  filter_value: this.sentiment.from?.toString() ?? null,
-                },
-                {
-                  filter_name: FilterNames.sentiment_to,
-                  filter_value: this.sentiment.to?.toString() ?? null,
-                },
-                {
-                  filter_name: FilterNames.transfer_count_from,
-                  filter_value: this.transferCount.from?.toString() ?? null,
-                },
-                {
-                  filter_name: FilterNames.transfer_count_to,
-                  filter_value: this.transferCount.to?.toString() ?? null,
-                },
-                ...this.customerNumbers.map(
-                  (x) =>
-                    ({
-                      filter_name: FilterNames.customer_number,
-                      filter_value: x,
-                    } as FilterNameValue)
-                ),
-                ...this.callAnis.map(
-                  (x) => ({ filter_name: FilterNames.call_ani, filter_value: x } as FilterNameValue)
-                ),
-                ...this.callDnis.map(
-                  (x) =>
-                    ({ filter_name: FilterNames.call_dnis, filter_value: x } as FilterNameValue)
-                ),
-                ...this.callCtiIds.map(
-                  (x) =>
-                    ({ filter_name: FilterNames.call_cti_id, filter_value: x } as FilterNameValue)
-                ),
-                ...this.callXucIds.map(
-                  (x) =>
-                    ({ filter_name: FilterNames.call_xucid, filter_value: x } as FilterNameValue)
-                ),
-                ...this.callRecordingIds.map(
-                  (x) =>
-                    ({
-                      filter_name: FilterNames.call_recording_id,
-                      filter_value: x,
-                    } as FilterNameValue)
-                ),
-              ],
-            };
-
-            // Grab all the agent and either transcripts and add them as agent_tsvectors
-            postBody.user_filters.push(
-              ...this.transcriptQueries
-                .filter((x) => x.searchPersonType === 'agent' || x.searchPersonType === 'either')
-                .map((query) => ({
-                  filter_name: FilterNames.agent_tsvector,
-                  filter_value: query.key,
-                }))
-            );
-
-            // Grab all the customer and either transcripts and add them as caller_tsvectors
-            postBody.user_filters.push(
-              ...this.transcriptQueries
-                .filter((x) => x.searchPersonType === 'customer' || x.searchPersonType === 'either')
-                .map((query) => ({
-                  filter_name: FilterNames.caller_tsvector,
-                  filter_value: query.key,
-                }))
-            );
-
-            Object.keys(this.filters).forEach((c) => {
-              const values = Object.values(this.filters[c as FilterNames])
-                .filter((x) => x.selected)
-                .map((x) => x.key);
-
-              postBody.user_filters.push(
-                ...values.map(
-                  (value) =>
-                    ({
-                      filter_name: c,
-                      filter_value: value,
-                    } as FilterNameValue)
-                )
-              );
-            });
-
-            return this.http.post('fn_set_user_filter', postBody);
+            return this.http.post('fn_set_user_filter', this.getCurrentFilters());
           } else {
             return of({});
           }
@@ -379,6 +257,129 @@ export class FiltersService {
     this.updateFilters();
   }
 
+  public getCurrentFilters(): UserFilters {
+    const currentFilters: UserFilters = {
+      user_filters: [
+        {
+          filter_name: FilterNames.date_from,
+          filter_value: formatISO(this.from, { representation: 'date' }),
+        },
+        {
+          filter_name: FilterNames.date_to,
+          filter_value: formatISO(this.to, { representation: 'date' }),
+        },
+        {
+          filter_name: FilterNames.date_range,
+          filter_value: this.dateRange,
+        },
+        {
+          filter_name: FilterNames.rcc_required,
+          filter_value: this.rccRequired ? '1' : null,
+        },
+        {
+          filter_name: FilterNames.rcc_present,
+          filter_value: this.rccPresent ? '1' : null,
+        },
+        {
+          filter_name: FilterNames.rcc_hit,
+          filter_value: this.rccHit === true ? '1' : null,
+        },
+        {
+          filter_name: FilterNames.rcc_miss,
+          filter_value: this.rccHit === false ? '1' : null,
+        },
+        {
+          filter_name: FilterNames.duration_from,
+          filter_value: this.duration.from?.toString() ?? null,
+        },
+        {
+          filter_name: FilterNames.duration_to,
+          filter_value: this.duration.to?.toString() ?? null,
+        },
+        {
+          filter_name: FilterNames.sentiment_from,
+          filter_value: this.sentiment.from?.toString() ?? null,
+        },
+        {
+          filter_name: FilterNames.sentiment_to,
+          filter_value: this.sentiment.to?.toString() ?? null,
+        },
+        {
+          filter_name: FilterNames.transfer_count_from,
+          filter_value: this.transferCount.from?.toString() ?? null,
+        },
+        {
+          filter_name: FilterNames.transfer_count_to,
+          filter_value: this.transferCount.to?.toString() ?? null,
+        },
+        ...this.customerNumbers.map(
+          (x) =>
+            ({
+              filter_name: FilterNames.customer_number,
+              filter_value: x,
+            } as FilterNameValue)
+        ),
+        ...this.callAnis.map(
+          (x) => ({ filter_name: FilterNames.call_ani, filter_value: x } as FilterNameValue)
+        ),
+        ...this.callDnis.map(
+          (x) => ({ filter_name: FilterNames.call_dnis, filter_value: x } as FilterNameValue)
+        ),
+        ...this.callCtiIds.map(
+          (x) => ({ filter_name: FilterNames.call_cti_id, filter_value: x } as FilterNameValue)
+        ),
+        ...this.callXucIds.map(
+          (x) => ({ filter_name: FilterNames.call_xucid, filter_value: x } as FilterNameValue)
+        ),
+        ...this.callRecordingIds.map(
+          (x) =>
+            ({
+              filter_name: FilterNames.call_recording_id,
+              filter_value: x,
+            } as FilterNameValue)
+        ),
+      ],
+    };
+
+    // Grab all the agent and either transcripts and add them as agent_tsvectors
+    currentFilters.user_filters.push(
+      ...this.transcriptQueries
+        .filter((x) => x.searchPersonType === 'agent' || x.searchPersonType === 'either')
+        .map((query) => ({
+          filter_name: FilterNames.agent_tsvector,
+          filter_value: query.key,
+        }))
+    );
+
+    // Grab all the customer and either transcripts and add them as caller_tsvectors
+    currentFilters.user_filters.push(
+      ...this.transcriptQueries
+        .filter((x) => x.searchPersonType === 'customer' || x.searchPersonType === 'either')
+        .map((query) => ({
+          filter_name: FilterNames.caller_tsvector,
+          filter_value: query.key,
+        }))
+    );
+
+    Object.keys(this.filters).forEach((c) => {
+      const values = Object.values(this.filters[c])
+        .filter((x) => x.selected)
+        .map((x) => x.key);
+
+      currentFilters.user_filters.push(
+        ...values.map(
+          (value) =>
+            ({
+              filter_name: c,
+              filter_value: value,
+            } as FilterNameValue)
+        )
+      );
+    });
+
+    return currentFilters;
+  }
+
   private resetFields(): void {
     this.duration.reset();
     this.sentiment.reset();
@@ -414,17 +415,17 @@ export class FiltersService {
       }
 
       if (userFilter.filter_name === FilterNames.date_from) {
-        this.from = parseISO(userFilter.filter_value as string);
+        this.from = parseISO(userFilter.filter_value);
         return;
       }
 
       if (userFilter.filter_name === FilterNames.date_to) {
-        this.to = parseISO(userFilter.filter_value as string);
+        this.to = parseISO(userFilter.filter_value);
         return;
       }
 
       if (userFilter.filter_name === FilterNames.date_range) {
-        this.dateRange = userFilter.filter_value as string;
+        this.dateRange = userFilter.filter_value;
         return;
       }
 
@@ -439,12 +440,12 @@ export class FiltersService {
         return;
       } else if (userFilter.filter_name === FilterNames.agent_tsvector) {
         this.transcriptQueries.push(
-          new TranscriptSearchFilter(userFilter.filter_value as string, 'agent', 'any')
+          new TranscriptSearchFilter(userFilter.filter_value, 'agent', 'any')
         );
         return;
       } else if (userFilter.filter_name === FilterNames.caller_tsvector) {
         this.transcriptQueries.push(
-          new TranscriptSearchFilter(userFilter.filter_value as string, 'customer', 'any')
+          new TranscriptSearchFilter(userFilter.filter_value, 'customer', 'any')
         );
         return;
       }
@@ -500,32 +501,32 @@ export class FiltersService {
       }
 
       if (userFilter.filter_name === FilterNames.customer_number) {
-        this.customerNumbers.push(userFilter.filter_value as string);
+        this.customerNumbers.push(userFilter.filter_value);
         return;
       }
 
       if (userFilter.filter_name === FilterNames.call_ani) {
-        this.callAnis.push(userFilter.filter_value as string);
+        this.callAnis.push(userFilter.filter_value);
         return;
       }
 
       if (userFilter.filter_name === FilterNames.call_dnis) {
-        this.callDnis.push(userFilter.filter_value as string);
+        this.callDnis.push(userFilter.filter_value);
         return;
       }
 
       if (userFilter.filter_name === FilterNames.call_cti_id) {
-        this.callCtiIds.push(userFilter.filter_value as string);
+        this.callCtiIds.push(userFilter.filter_value);
         return;
       }
 
       if (userFilter.filter_name === FilterNames.call_xucid) {
-        this.callXucIds.push(userFilter.filter_value as string);
+        this.callXucIds.push(userFilter.filter_value);
         return;
       }
 
       if (userFilter.filter_name === FilterNames.call_recording_id) {
-        this.callRecordingIds.push(userFilter.filter_value as string);
+        this.callRecordingIds.push(userFilter.filter_value);
         return;
       }
 

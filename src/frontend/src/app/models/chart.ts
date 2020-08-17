@@ -1,6 +1,5 @@
-import { OnDestroy } from '@angular/core';
-import { Subject, combineLatest, ReplaySubject } from 'rxjs';
-import { takeUntil } from 'rxjs/operators';
+import { ConfigNameValue, Overrides, ChartConfig } from '../services/chart.service';
+import { Filters } from './filters';
 
 export interface ChartMetadata {
   [key: string]: string;
@@ -20,6 +19,12 @@ export interface BaseChartDataPoint {
   value: number;
 }
 
+export interface ChartExample {
+  metadata: ChartMetadata;
+  data?: BaseChartDataPoint[];
+  overrides?: Overrides;
+}
+
 export interface ChartWithCustomDataPoint<DataPoint extends BaseChartDataPoint> {
   readonly availableSizes: ChartSize[];
 
@@ -29,6 +34,28 @@ export interface ChartWithCustomDataPoint<DataPoint extends BaseChartDataPoint> 
 }
 
 export interface Chart extends ChartWithCustomDataPoint<BaseChartDataPoint> {}
+
+export interface Designer {
+  updateChartExample(config: ChartConfig): void;
+}
+
+export function parseMetadata(config: ConfigNameValue[]): ChartMetadata {
+  const chartmeta: ChartMetadata = {
+    name: config.find((x) => x.config_item === 'chart_name').config_value as string,
+    type: 'chart type not set in metadata',
+  };
+
+  config
+    .filter((x) => x.config_item === 'chart_type')
+    .forEach((meta) => {
+      if (typeof meta.config_value === 'string') {
+        const split = meta.config_value.split('=');
+        chartmeta[split[0]] = split[1];
+      }
+    });
+
+  return chartmeta;
+}
 
 // export abstract class BaseChart<T>
 //   implements Chart<T>, OnDestroy {
