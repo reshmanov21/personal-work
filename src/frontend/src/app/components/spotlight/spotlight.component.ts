@@ -154,7 +154,7 @@ export class SpotlightComponent implements OnInit, OnDestroy {
     this.spotlightVisible = false;
     this.searchValue = '';
     this.selectedWordSearchType = 'any';
-    this.selectedSearchPersonType = 'customer';
+    this.selectedSearchPersonType = 'agent';
   }
 
   // tslint:disable-next-line: no-shadowed-variable
