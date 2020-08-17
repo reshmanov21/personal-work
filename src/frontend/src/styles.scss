@@ -1,6 +1,37 @@
 @import 'tailwindcss/base';
 @import 'tailwindcss/components';
 
+.flatpickr-calendar {
+  .flatpickr-current-month {
+    @apply flex items-center justify-center p-0;
+
+    .flatpickr-monthDropdown-months,
+    input.cur-year {
+      font-weight: theme('fontWeight.normal');
+    }
+  }
+
+  .flatpickr-day {
+    &.inRange,
+    &.prevMonthDay.inRange,
+    &.nextMonthDay.inRange,
+    &.today.inRange,
+    &.prevMonthDay.today.inRange,
+    &.nextMonthDay.today.inRange,
+    &.prevMonthDay:hover,
+    &.nextMonthDay:hover,
+    &.prevMonthDay:focus,
+    &.nextMonthDay:focus {
+      @apply bg-blue-100 border-blue-100 shadow-none;
+    }
+
+    &:hover,
+    &:focus {
+      @apply bg-blue-200 border-blue-200;
+    }
+  }
+}
+
 $loading-bg-color: theme('backgroundColor.blue.300');
 
 .loading {

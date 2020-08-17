@@ -186,6 +186,9 @@ export class FiltersService {
   private _summaryCache$ = new ReplaySubject<Loadable<InteractionSummary>>(1);
   private _filtersLoading$ = new ReplaySubject<boolean>(1);
 
+  public firstDate: string;
+  public lastDate: string;
+
   public from: Date = startOfYear(new Date());
   public to: Date = endOfYear(new Date());
   public dateRange: string;
@@ -293,6 +296,9 @@ export class FiltersService {
             warn: summary.Filter_Api_Warning,
           };
         } else {
+          this.firstDate = summary.first_date;
+          this.lastDate = summary.last_date;
+
           summaryResult = {
             loading: false,
             data: summary,

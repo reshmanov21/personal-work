@@ -1,8 +1,8 @@
-import { Component, OnDestroy } from '@angular/core';
+import { Component, OnDestroy, ViewChild, ElementRef } from '@angular/core';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 
 import { faCalendar } from '@fortawesome/free-solid-svg-icons';
-import { isValid, parseISO, formatISO, format } from 'date-fns';
+import { isValid, parseISO, formatISO, format, parse } from 'date-fns';
 
 import { FiltersService } from 'src/app/services/filters.service';
 
@@ -11,6 +11,9 @@ import { loadingTap } from 'src/app/map-with-loading';
 import { Subject, ReplaySubject } from 'rxjs';
 import { map, filter, tap, debounceTime, takeUntil } from 'rxjs/operators';
 import { DateFnsConfigurationService } from 'ngx-date-fns';
+
+import { english } from 'flatpickr/dist/l10n/default';
+import flatpickr from 'flatpickr';
 
 enum ActiveRange {
   dateRange = 'dateRange',
@@ -28,6 +31,7 @@ export class DateFilterComponent implements OnDestroy {
   faCalendar = faCalendar;
   activeRange = ActiveRange;
 
+  private _picker: flatpickr.Instance;
   private readonly destroy$ = new Subject<void>();
 
   public readonly absoluteScales = ['FY', 'Q1', 'Q2', 'Q3', 'Q4'];
@@ -56,6 +60,9 @@ export class DateFilterComponent implements OnDestroy {
   public relativeNumericRange: FormGroup;
 
   public activeUserRange: ActiveRange = ActiveRange.dateRange;
+
+  @ViewChild('datePicker')
+  private datePicker: ElementRef<HTMLElement>;
 
   constructor(
     public filtersService: FiltersService,
@@ -192,6 +199,46 @@ export class DateFilterComponent implements OnDestroy {
 
     this.filtersService.dateRange = span;
     this.filtersService.updateFilters();
+  }
+
+  public renderPicker(isActive: boolean): void {
+    if (!this._picker && isActive) {
+      console.log(this.datePicker.nativeElement);
+
+      this._picker = flatpickr(this.datePicker.nativeElement, {
+        mode: 'range',
+        weekNumbers: true,
+        minDate: this.filtersService.firstDate,
+        maxDate: this.filtersService.lastDate,
+        defaultDate: [this.dates.value.from, this.dates.value.to],
+        locale: Object.assign(english, {
+          firstDayOfWeek: this.dateFnsConfig.locale().options.weekStartsOn,
+        } as flatpickr.Locale),
+        onOpen: (_, __, instance) => {
+          this.datePickerContainer = [instance.calendarContainer];
+        },
+        onClose: () => {
+          this.datePickerContainer = undefined;
+        },
+        onChange: (selectedDates) => {
+          if (selectedDates[1]) {
+            this.dates.setValue({
+              from: formatISO(selectedDates[0], { representation: 'date' }),
+              to: formatISO(selectedDates[1], { representation: 'date' }),
+            });
+          }
+        },
+      });
+    } else if (this._picker) {
+      this.datePickerContainer = undefined;
+      this._picker.destroy();
+      this._picker = undefined;
+    }
+  }
+
+  public openPicker(event: FocusEvent | MouseEvent, el: HTMLElement): void {
+    this._picker.open(event, el);
+    event.preventDefault();
   }
 
   private updateDisplay(): void {

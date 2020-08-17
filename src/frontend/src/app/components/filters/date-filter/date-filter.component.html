@@ -3,6 +3,8 @@
   name="Date"
   [selectedValues]="dateDisplay"
   [clickIgnoreContainers]="datePickerContainer"
+  (openedStream)="renderPicker(true)"
+  (closedStream)="renderPicker(false)"
 >
   <div class="flex flex-col md:flex-row">
     <div class="flex flex-row-reverse md:flex-col">
@@ -25,7 +27,22 @@
           <legend class="text-sm text-gray-500 mb-2">
             Common
           </legend>
-          <form [formGroup]="dates">
+          <div>
+            <button
+              #datePicker
+              class="text-blue-500"
+              (click)="openPicker($event, datePicker)"
+            >
+              <fa-icon [icon]="faCalendar"></fa-icon>
+              <span class="ml-1 uppercase tracking-wide text-xs font-bold">
+                Range Picker
+              </span>
+            </button>
+          </div>
+          <div class="mt-1">
+            <small class="text-gray-500">Only valid dates are selectable</small>
+          </div>
+          <form class="mt-4" [formGroup]="dates">
             <div class="w-full mb-4 input-with-label">
               <label for="fromDateInput">
                 From
@@ -181,7 +198,9 @@
           <legend class="flex items-center text-sm text-gray-500 mb-2">
             Commonly used
           </legend>
-          <div class="grid grid-cols-2 col-gap-4 row-gap-1 datefilterCommonlyUsedDateRanges">
+          <div
+            class="grid grid-cols-2 col-gap-4 row-gap-1 datefilterCommonlyUsedDateRanges"
+          >
             <a
               *ngFor="let term of commonTermsRanges"
               [class.font-bold]="filtersService.dateRange === term"

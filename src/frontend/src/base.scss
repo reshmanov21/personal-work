@@ -4,6 +4,8 @@
 
 @import '../node_modules/@angular/material/_theming.scss';
 
+@import 'flatpickr/dist/themes/airbnb.css';
+
 $custom-typography: mat-typography-config(
   $font-family:
     'Poppins, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"',
