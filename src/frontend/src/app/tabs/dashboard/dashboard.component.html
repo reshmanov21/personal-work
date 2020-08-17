@@ -60,12 +60,11 @@
   <div class="card">
     <div class="card-heading">Calls Per State</div>
     <div
-      *ngIf="mapData$ | async as mapData"
       class="card-body flex items-center justify-center"
       style="height: 360px;"
     >
       <div class="h-full w-full" #mapContainer></div>
-      <div *ngIf="mapData.loading">Loading...</div>
+      <div *ngIf="(mapData$ | async).loading">Loading...</div>
     </div>
   </div>
 

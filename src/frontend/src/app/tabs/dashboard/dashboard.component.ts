@@ -65,13 +65,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
   public mapData$: Observable<Loadable<any[]>>;
 
   @ViewChild('mapContainer')
-  set mapChartContainer(v: ElementRef<HTMLElement>) {
-    if (!v) {
-      return;
-    }
-
-    this.mapChart.container(v.nativeElement).draw();
-  }
+  public mapChartContainer: ElementRef<HTMLElement>;
 
   private clicked = (_: any) => {};
 
@@ -107,6 +101,20 @@ export class DashboardComponent implements OnInit, OnDestroy {
           id: x.state,
           value: x.avg_time,
         }));
+
+        this.mapChart?.dispose();
+
+        this.mapChart = anychart
+          .map()
+          .geoData('anychart.maps.united_states_of_america')
+          .interactivity({ selectionMode: 'none' })
+          .geoIdField('name');
+
+        this.mapChart.container(this.mapChartContainer.nativeElement).draw();
+
+        this.mapChart.credits().enabled(false);
+
+        this.mapChart.listen('pointClick', (e: any) => this.clicked(e));
 
         const series = this.mapChart
           .choropleth(data)
