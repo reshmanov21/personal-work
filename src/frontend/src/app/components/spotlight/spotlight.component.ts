@@ -11,7 +11,7 @@ import {
 
 import { SearchFilterCategory } from 'src/app/models/search-filter-category';
 import { TranscriptSearchFilter, SearchFilter } from 'src/app/models/search-filter';
-import { FiltersService, dataDictionary } from 'src/app/services/filters.service';
+import { FiltersService } from 'src/app/services/filters.service';
 import { SearchPersonType, WordSearchType } from 'src/app/services/filter-update.type';
 import { wordSearchTypes, searchPersonTypes } from 'src/app/models/word-search-types';
 
@@ -19,6 +19,7 @@ import { Subject, combineLatest } from 'rxjs';
 import { map, debounceTime, tap, filter, takeUntil } from 'rxjs/operators';
 
 import Fuse from 'fuse.js';
+import { DataDictionaryService } from 'src/app/services/data-dictionary.service';
 
 @Component({
   selector: 'app-spotlight',
@@ -33,7 +34,6 @@ export class SpotlightComponent implements OnInit, OnDestroy {
   faSearch = faSearch;
   wordSearchTypes = wordSearchTypes;
   searchPersonTypes = searchPersonTypes;
-  dataDictionary = dataDictionary;
 
   private readonly destroy$ = new Subject<void>();
 
@@ -81,7 +81,7 @@ export class SpotlightComponent implements OnInit, OnDestroy {
     }
   }
 
-  constructor(_formBuilder: FormBuilder, public filtersService: FiltersService) {
+  constructor(_formBuilder: FormBuilder, public filtersService: FiltersService, public dictionary: DataDictionaryService) {
     this.globalFilterSearchForm = _formBuilder.group({
       search: '',
     });

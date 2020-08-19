@@ -39,6 +39,7 @@ module.exports = {
     visibility: ['responsive', 'group-hover'],
     height: ['responsive', 'hover', 'group-hover'],
     borderWidth: ['responsive', 'last', 'hover', 'focus'],
+    padding: ['responsive', 'first'],
   },
   plugins: [require('@tailwindcss/custom-forms')],
 };

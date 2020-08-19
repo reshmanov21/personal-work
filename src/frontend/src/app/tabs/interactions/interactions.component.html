@@ -67,7 +67,7 @@
               checked="true"
               (checkedChange)="setColumnState(column, $event)"
             >
-              <span>{{ column }}</span>
+              <span>{{ dictionary.singularAliasOf[column] }}</span>
             </app-checkbox>
             <fa-icon
               class="py-1 px-3 text-xs hover:text-blue-300 text-gray-600 cursor-move"
@@ -86,7 +86,7 @@
               [loading]="columnStates[column].loading"
               (checkedChange)="setColumnState(column, $event)"
             >
-              <span>{{ column }}</span>
+              <span>{{ dictionary.singularAliasOf[column] }}</span>
             </app-checkbox>
           </li>
         </ul>
@@ -118,7 +118,7 @@
 
   <table
     *ngIf="!error && !warn"
-    class="w-full text-left text-gray-700"
+    class="interaction-list w-full text-left text-gray-700"
     [class.opacity-25]="loading"
   >
     <thead
@@ -127,7 +127,7 @@
       <th></th>
 
       <th *ngFor="let column of columnOrder">
-        {{ column }}
+        {{ dictionary.singularAliasOf[column] }}
       </th>
     </thead>
     <tbody>
@@ -203,16 +203,16 @@
 
         <ng-container *ngFor="let column of columnOrder" [ngSwitch]="column">
           <td
-            *ngSwitchCase="'Queue'"
+            *ngSwitchCase="FilterNames.call_queue"
             class="break-word"
             [class.text-gray-400]="!interaction.call_queue"
           >
             {{ (interaction.call_queue | replace: '_':' ') || 'Not specified' }}
           </td>
-          <td *ngSwitchCase="'Customer'">
+          <td *ngSwitchCase="FilterNames.customer_number">
             {{ interaction.customer_number }}
           </td>
-          <td *ngSwitchCase="'Agent'">
+          <td *ngSwitchCase="FilterNames.agent_name">
             <div class="leading-none">
               {{ interaction.agent_name }}
             </div>
@@ -220,7 +220,7 @@
               {{ interaction.call_agent_id || 'Not specified' }}
             </div>
           </td>
-          <td *ngSwitchCase="'Timestamp'">
+          <td *ngSwitchCase="FilterNames.call_recording_timestamp">
             {{
               interaction.call_recording_timestamp
                 | parseUTC
@@ -228,7 +228,7 @@
             }}
           </td>
           <td
-            *ngSwitchCase="'Duration'"
+            *ngSwitchCase="FilterNames.call_recording_duration_secs"
             [title]="interaction.call_recording_duration_secs | durationToTime"
           >
             {{
@@ -236,10 +236,10 @@
                 | durationToTime: { humanize: true, approximate: true }
             }}
           </td>
-          <td class="break-words" *ngSwitchCase="'ANI'">
+          <td class="break-words" *ngSwitchCase="FilterNames.call_ani">
             {{ interaction.call_ani | replace: ',':', ' }}
           </td>
-          <td class="p-1 text-xs" *ngSwitchCase="'Motives'">
+          <td class="p-1 text-xs" *ngSwitchCase="FilterNames.motive">
             <span *ngIf="interaction.motive.length === 0" class="text-gray-400">
               None
             </span>
@@ -262,31 +262,33 @@
                 >{{ interaction.motive[0].motive_b || 'None' }}</span
               >
             </div>
-            <ng-container *ngIf="interaction.motive.length > 1">
-              <button
-                #motivesButton
-                class="text-2xs"
-                (click)="
-                  extraMotivesDropdown.toggle(true);
-                  $event.stopImmediatePropagation()
-                "
-              >
+
+            <div
+              *ngIf="interaction.motive.length > 1"
+              (mouseover)="extraMotivesDropdown.open()"
+              (mouseout)="extraMotivesDropdown.close()"
+            >
+              <div class="text-2xs" #motivesButton>
                 <span class="text-indigo-500"
                   >+{{ interaction.motive.length - 1 }}</span
                 >
                 others
-              </button>
+              </div>
               <app-dropdown
                 #extraMotivesDropdown
                 [connectedTo]="motivesButton"
-                [placement]="'left'"
+                [placement]="'above-right'"
               >
-                <div class="p-2 bg-white text-xs shadow-lg">
+                <div class="border-gray-300 border bg-white text-xs shadow-lg">
                   <table class="table table-sm">
                     <thead>
                       <tr>
-                        <th>Motive A</th>
-                        <th>Motive B</th>
+                        <th>
+                          {{ dictionary.aliasOf.call_motive_a }}
+                        </th>
+                        <th>
+                          {{ dictionary.aliasOf.call_motive_b }}
+                        </th>
                         <th>Turn</th>
                       </tr>
                     </thead>
@@ -300,9 +302,9 @@
                   </table>
                 </div>
               </app-dropdown>
-            </ng-container>
+            </div>
           </td>
-          <td *ngSwitchCase="'RCCs'">
+          <td *ngSwitchCase="FilterNames.rcc">
             <div class="grid grid-cols-2 col-gap-2 w-16">
               <div
                 [class.text-gray-300]="!interaction.rcc_present_count"
@@ -342,7 +344,10 @@
               </div>
             </div>
           </td>
-          <td class="break-words" *ngSwitchCase="'Releasing Party'">
+          <td
+            class="break-words"
+            *ngSwitchCase="FilterNames.call_releasing_party"
+          >
             {{ interaction.call_releasing_party | replace: ',':', ' }}
           </td>
           <td *ngSwitchCase="'Type'">
@@ -352,7 +357,7 @@
             {{ interaction.call_direction }}
           </td>
 
-          <td class="p-1" *ngSwitchCase="'Sentiment'">
+          <td class="p-1" *ngSwitchCase="FilterNames.sentiment">
             <ng-container *ngIf="interaction.sentiment_per_min">
               <div class="flex mb-1 text-sm" title="Sentiment per minute">
                 Score
@@ -379,7 +384,7 @@
             </div>
           </td>
 
-          <td class="p-1" *ngSwitchCase="'Offers'">
+          <td class="p-1" *ngSwitchCase="FilterNames.offers">
             <span *ngIf="interaction.offers.length === 0" class="text-gray-400">
               None
             </span>
@@ -391,34 +396,36 @@
             </ng-container>
           </td>
 
-          <td class="p-1" *ngSwitchCase="'Orders'">
+          <td class="p-1" *ngSwitchCase="FilterNames.call_order">
             <div [class.text-gray-400]="interaction.call_order.length === 0">
               {{ interaction.call_order[0]?.order_number || 'None' }}
             </div>
-            <ng-container *ngIf="interaction.call_order.length > 1">
-              <button
-                class="text-2xs"
-                #ordersButton
-                (click)="
-                  ordersDropdown.toggle(true); $event.stopImmediatePropagation()
-                "
-              >
+            <div
+              *ngIf="interaction.call_order.length > 1"
+              (mouseover)="ordersDropdown.open()"
+              (mouseout)="ordersDropdown.close()"
+            >
+              <div class="text-2xs" #ordersButton>
                 <span class="text-indigo-500"
                   >+{{ interaction.call_order.length - 1 }}</span
                 >
                 others
-              </button>
-              <app-dropdown #ordersDropdown [connectedTo]="ordersButton">
+              </div>
+              <app-dropdown
+                #ordersDropdown
+                [connectedTo]="ordersButton"
+                [placement]="'above-right'"
+              >
                 <div class="p-3 bg-white text-xs shadow space-y-2" menu>
                   <div *ngFor="let order of interaction.call_order">
                     {{ order.order_number }}
                   </div>
                 </div>
               </app-dropdown>
-            </ng-container>
+            </div>
           </td>
 
-          <td class="p-1" *ngSwitchCase="'Amounts'">
+          <td class="p-1" *ngSwitchCase="FilterNames.amount">
             <span *ngIf="interaction.amount.length === 0" class="text-gray-400">
               None
             </span>

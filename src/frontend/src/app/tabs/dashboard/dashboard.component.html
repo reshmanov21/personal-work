@@ -64,13 +64,13 @@
       style="height: 360px;"
     >
       <div class="h-full w-full" #mapContainer></div>
-      <div *ngIf="(mapData$ | async).loading">Loading...</div>
+      <div *ngIf="(mapData$ | async)?.loading">Loading...</div>
     </div>
   </div>
 
   <div class="flex flex-col xl:flex-row xl:items-start mt-4">
     <div class="card xl:w-1/2 xl:mr-4 mb-4 xl:mb-0">
-      <div class="card-heading">RCC Disclosures</div>
+      <div class="card-heading">{{ dictionary.aliasOf.rcc }}</div>
 
       <div *ngIf="rccDisclosures$ | async as disclosures" class="card-body">
         <div

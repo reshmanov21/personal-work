@@ -1,14 +1,17 @@
-import { Component, OnDestroy, Input } from '@angular/core';
+import { Component, OnDestroy, Input, ViewChild } from '@angular/core';
 import { FiltersService } from 'src/app/services/filters.service';
 
 import { faCheck, faSlidersH, faCircle } from '@fortawesome/free-solid-svg-icons';
 import { map } from 'rxjs/operators';
-import { BaseFilterComponentSpec } from 'src/app/models/filter-component';
+import { BaseFilterComponentSpec } from 'src/app/models/filter-component-spec';
+import { FilterComponent } from '../filter/filter.component';
+import { SearchFilter } from 'src/app/models/search-filter';
+import { FilterNames } from 'src/app/services/data-dictionary.service';
 
 @Component({
   selector: 'app-rccs-filter',
   template: `
-    <app-filter [name]="name" [filters]="filtersService.rccs" [selectedValues]="rccsDisplay">
+    <app-filter [name]="name" [filters]="rccs" [selectedValues]="rccsDisplay">
       <button
         filter-menu
         #rccDropdownButton
@@ -145,6 +148,11 @@ export class RccsFilterComponent implements BaseFilterComponentSpec {
   faCircle = faCircle;
   faSlidersH = faSlidersH;
 
+  @ViewChild(FilterComponent)
+  filterComponent: FilterComponent;
+
+  public rccs: SearchFilter[] = [];
+
   @Input()
   public name: string;
 
@@ -169,7 +177,7 @@ export class RccsFilterComponent implements BaseFilterComponentSpec {
       }
 
       const extraHtml = `<span class="mr-1 text-indigo-500">${extras.join(', ')}</span>`;
-      const selected = this.filtersService.rccs.filter((x) => x.selected).map((x) => x.name);
+      const selected = this.rccs.filter((x) => x.selected).map((x) => x.name);
 
       if (selected.length === 0) {
         selected.push('<span class="font-normal text-gray-500">Nothing selected</span>');
@@ -183,19 +191,25 @@ export class RccsFilterComponent implements BaseFilterComponentSpec {
     })
   );
 
-  constructor(public filtersService: FiltersService) {}
+  constructor(public filtersService: FiltersService) {
+    this.rccs = Object.values(filtersService.filters[FilterNames.rcc_name]);
+  }
 
   clearFilters(): void {
     if (
       !!this.filtersService.rccRequired ||
       !!this.filtersService.rccPresent ||
       !!this.filtersService.rccHit ||
-      this.filtersService.rccs.some((x) => x.selected)
+      this.rccs.some((x) => x.selected)
     ) {
       this.filtersService.rccRequired = false;
       this.filtersService.rccPresent = false;
       this.filtersService.rccHit = undefined;
-      this.filtersService.rccs.forEach((x) => (x.selected = false));
+      this.rccs.forEach((x) => (x.selected = false));
     }
+  }
+
+  openPopup(): void {
+    this.filterComponent?.openPopup();
   }
 }

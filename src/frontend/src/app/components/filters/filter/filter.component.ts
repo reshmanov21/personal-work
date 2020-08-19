@@ -1,4 +1,12 @@
-import { Component, ViewChild, Input, AfterViewInit, Output, EventEmitter } from '@angular/core';
+import {
+  Component,
+  ViewChild,
+  Input,
+  AfterViewInit,
+  Output,
+  EventEmitter,
+  HostListener,
+} from '@angular/core';
 
 import { SearchFilter } from 'src/app/models/search-filter';
 import { FiltersService } from 'src/app/services/filters.service';
@@ -7,7 +15,7 @@ import { faTimes } from '@fortawesome/free-solid-svg-icons';
 import { map } from 'rxjs/operators';
 import { Observable } from 'rxjs';
 
-import { SearchFilterComponentSpec } from 'src/app/models/filter-component';
+import { SearchFilterComponentSpec } from 'src/app/models/filter-component-spec';
 
 @Component({
   selector: 'app-filter',
@@ -65,7 +73,13 @@ import { SearchFilterComponentSpec } from 'src/app/models/filter-component';
       (openedStream)="openedStream.emit()"
       (closedStream)="closedStream.emit()"
     >
-      <div class="w-screen md:w-auto mt-2 md:mx-2 p-4 bg-white shadow-lg md:rounded">
+      <div class="w-screen md:w-auto mt-2 md:mx-2 p-4 relative bg-white shadow-lg md:rounded">
+        <button
+          class="z-10 absolute top-0 right-0 py-2 px-3 text-gray-600 md:text-gray-400 hover:text-gray-500 active:text-gray-600 text-xs"
+          (click)="closePopup()"
+        >
+          <fa-icon [icon]="faTimes"></fa-icon>
+        </button>
         <app-filter-list *ngIf="filters" [filters]="filters">
           <ng-content select="[filter-menu]"></ng-content>
         </app-filter-list>
@@ -107,6 +121,13 @@ export class FilterComponent implements SearchFilterComponentSpec, AfterViewInit
   @Output()
   public closedStream = new EventEmitter();
 
+  @HostListener('window:keydown', ['$event'])
+  keyEvent(event: KeyboardEvent): void {
+    if (this.dropdown.isOpen && (event.key === 'Esc' || event.key === 'Escape')) {
+      this.closePopup();
+    }
+  }
+
   constructor(private filtersService: FiltersService) {}
 
   clearFilters(): void {
@@ -121,5 +142,9 @@ export class FilterComponent implements SearchFilterComponentSpec, AfterViewInit
 
   public openPopup(): void {
     this.dropdown?.open();
+  }
+
+  public closePopup(): void {
+    this.dropdown?.close();
   }
 }

@@ -7,6 +7,7 @@ import { groupByArray } from 'src/app/models/group-by-array';
 import { Loading } from 'src/app/models/loading';
 
 import { compareDesc } from 'date-fns';
+import { DataDictionaryService, FilterNames } from 'src/app/services/data-dictionary.service';
 
 export interface InteractionTimeline {
   row_id: number;
@@ -41,6 +42,8 @@ export interface MotiveB {
   styleUrls: ['./timelines.component.scss'],
 })
 export class TimelinesComponent implements OnInit, OnDestroy {
+  FilterNames = FilterNames;
+
   private readonly destroy$ = new Subject<void>();
 
   private rccsChart: anychart.charts.Cartesian;
@@ -93,7 +96,7 @@ export class TimelinesComponent implements OnInit, OnDestroy {
     this.interactionVolumesChart.draw();
   }
 
-  constructor(private filtersService: FiltersService, private chartService: ChartService) {}
+  constructor(private filtersService: FiltersService, private chartService: ChartService, public dictionary: DataDictionaryService) {}
 
   ngOnInit(): void {
     this.rccsChart = anychart.line();

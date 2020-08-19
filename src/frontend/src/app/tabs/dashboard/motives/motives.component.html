@@ -1,6 +1,8 @@
 <div class="card">
   <div class="card-heading">
-    <p class="text-base sm:text-xl">Motives</p>
+    <p class="text-base sm:text-xl">
+      {{ dictionary.aliasOf.motive }}
+    </p>
 
     <div class="inline-flex text-xs md:text-base">
       <button
@@ -26,7 +28,7 @@
     </div>
   </div>
   <div class="card-body" [hidden]="showBreakdown">
-    <h5 class="mb-4">Motives A</h5>
+    <h5 class="mb-4">{{ dictionary.aliasOf.call_motive_a }}</h5>
     <ng-container *ngIf="motivesALoading$ | async as chart">
       <div
         #motivesA
@@ -44,7 +46,9 @@
       <app-alert type="warn" *ngIf="chart.warn" [message]="chart.warn">
       </app-alert>
     </ng-container>
-    <h5 class="mt-6 mb-4">Motives B</h5>
+    <h5 class="mt-6 mb-4">
+      {{ dictionary.aliasOf.call_motive_b }}
+    </h5>
     <ng-container *ngIf="motivesBLoading$ | async as chart">
       <div
         #motivesB

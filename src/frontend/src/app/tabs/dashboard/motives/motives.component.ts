@@ -7,21 +7,7 @@ import { ChartService } from 'src/app/services/chart.service';
 import { Loadable, Loading } from 'src/app/models/loading';
 import { loadingMap, loadingTap } from 'src/app/map-with-loading';
 import { ApiResult } from 'src/app/models/api-results';
-
-export interface Motive {
-  row_id: number;
-  call_motive_a: string;
-  call_motive_b: string;
-  interaction_count: number;
-  aht: number;
-}
-
-export interface MotiveNamed {
-  'Motive A': string;
-  'Motive B': string;
-  Count: number;
-  AHT: number;
-}
+import { DataDictionaryService, FilterNames } from 'src/app/services/data-dictionary.service';
 
 export interface MotiveA {
   row_id: number;
@@ -40,6 +26,8 @@ export interface MotiveB {
   templateUrl: './motives.component.html',
 })
 export class MotivesComponent implements OnInit, OnDestroy {
+  FilterNames = FilterNames;
+
   private readonly destroy$ = new Subject<void>();
 
   public showBreakdown = false;
@@ -68,14 +56,12 @@ export class MotivesComponent implements OnInit, OnDestroy {
   public motivesALoading$: Observable<Loading>;
   public motivesBLoading$: Observable<Loading>;
 
-  public motivesBreakdown$: Observable<ApiResult<MotiveNamed[]>>;
+  public motivesBreakdown$: Observable<ApiResult<unknown[]>>;
 
-  public motiveClick = {
-    'Motive A': (cell: string) => this.selectA(cell),
-    'Motive B': (cell: string) => this.selectB(cell),
-  };
+  public motiveClick = [(cell: string) => this.selectA(cell), (cell: string) => this.selectB(cell)];
 
   constructor(
+    public dictionary: DataDictionaryService,
     private route: ActivatedRoute,
     private router: Router,
     private chartService: ChartService,
@@ -106,21 +92,7 @@ export class MotivesComponent implements OnInit, OnDestroy {
       this.filtersService.updateFilters();
     });
 
-    this.motivesBreakdown$ = this.chartService.getChart<Motive>('interaction_motives').pipe(
-      loadingMap((motive) =>
-        motive
-          .map(
-            (m) =>
-              ({
-                'Motive A': m.call_motive_a,
-                'Motive B': m.call_motive_b,
-                Count: m.interaction_count,
-                AHT: m.aht,
-              } as MotiveNamed)
-          )
-          .filter((y) => y['Motive A'] || y['Motive B'])
-      )
-    );
+    this.motivesBreakdown$ = this.chartService.getChart('interaction_motives');
 
     this.motivesALoading$ = this.chartService
       .getChart<MotiveA>('motive_a_interactions', of({ page: 1, pageSize: 10 }))

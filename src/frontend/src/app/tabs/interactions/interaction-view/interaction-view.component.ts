@@ -6,6 +6,8 @@ import {
   ElementRef,
   OnInit,
   OnDestroy,
+  ViewChildren,
+  QueryList,
 } from '@angular/core';
 
 import { Router, ActivatedRoute } from '@angular/router';
@@ -54,6 +56,7 @@ import { Paragraph, ChatParagraph } from 'src/app/models/transcript';
 
 import { init, PeaksInstance, PeaksOptions } from 'peaks.js';
 import { DateFnsConfigurationService } from 'ngx-date-fns';
+import { FilterNames, DataDictionaryService } from 'src/app/services/data-dictionary.service';
 
 export enum AccordionPane {
   calls = 'calls',
@@ -61,6 +64,8 @@ export enum AccordionPane {
   rccs = 'rccs',
   motives = 'motives',
   offers = 'offers',
+  amounts = 'amounts',
+  orders = 'orders',
 }
 
 export interface Sequence {
@@ -73,27 +78,28 @@ export interface Sequence {
 }
 
 const columns: string[] = [
-  'interaction_type',
-  'customer_number',
-  'external_id',
-  'call_agent_id',
-  'agent_name',
-  'call_ani',
-  'call_recording_timestamp',
-  'call_recording_duration_secs',
-  'call_dnis',
-  'call_recording_id',
-  'call_xucid',
-  'call_direction',
-  'call_metadata_prefix',
-  'call_queue',
-  'call_releasing_party',
-  'call_cti_id',
-  'motive',
-  'rcc',
-  'offers',
-  'sentiment',
-  'amount',
+  FilterNames.interaction_type,
+  FilterNames.customer_number,
+  FilterNames.external_id,
+  FilterNames.call_agent_id,
+  FilterNames.agent_name,
+  FilterNames.call_ani,
+  FilterNames.call_recording_timestamp,
+  FilterNames.call_recording_duration_secs,
+  FilterNames.call_dnis,
+  FilterNames.call_recording_id,
+  FilterNames.call_xucid,
+  FilterNames.call_direction,
+  FilterNames.call_metadata_prefix,
+  FilterNames.call_queue,
+  FilterNames.call_releasing_party,
+  FilterNames.call_cti_id,
+  FilterNames.motive,
+  FilterNames.rcc,
+  FilterNames.offers,
+  FilterNames.sentiment,
+  FilterNames.amount,
+  FilterNames.call_order,
 ];
 
 @Component({
@@ -118,13 +124,13 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
   faArrowLeft = faArrowLeft;
   faAngleLeft = faAngleLeft;
 
-  accordionPane = AccordionPane;
+  FilterNames = FilterNames;
+  AccordionPane = AccordionPane;
 
   private scrollTimeout: number;
   private isScrollingFromTranscript = false;
 
   private wave: PeaksInstance;
-  private selectedAccordion: AccordionPane[];
   private readonly destroy$ = new Subject<void>();
 
   public isChat = false;
@@ -143,6 +149,8 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
   public callSequence: Sequence[];
 
   public showExtraInformation = false;
+
+  public selectedAccordions: { [key: string]: boolean } = {};
 
   public sentimentChart = anychart.line().padding(0, 0, 0, 0).xAxis(false).yAxis(false);
 
@@ -187,11 +195,11 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
     }
   }
 
-  public isAccordionSelected(pane: AccordionPane): boolean {
-    return this.selectedAccordion.some((x) => x === pane);
-  }
+  @ViewChildren(AccordionItemComponent)
+  accordianItems: QueryList<AccordionItemComponent>;
 
   constructor(
+    public dictionary: DataDictionaryService,
     private route: ActivatedRoute,
     private router: Router,
     private chartService: ChartService,
@@ -368,7 +376,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
         map((q) => q.getAll('pane')),
         takeUntil(this.destroy$)
       )
-      .subscribe((pane) => (this.selectedAccordion = (pane as unknown) as AccordionPane[]));
+      .subscribe((pane) => pane.forEach((p) => (this.selectedAccordions[p] = true)));
   }
 
   ngAfterViewInit(): void {
@@ -415,29 +423,8 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
     this.destroy$.complete();
   }
 
-  public accordionSelected(
-    selectedPanes: AccordionItemComponent[],
-    calls: AccordionItemComponent,
-    transfers: AccordionItemComponent,
-    motives: AccordionItemComponent,
-    rccs: AccordionItemComponent,
-    offers: AccordionItemComponent
-  ): void {
-    const result: AccordionPane[] = [];
-
-    selectedPanes.forEach((pane) => {
-      if (pane === calls) {
-        result.push(AccordionPane.calls);
-      } else if (pane === transfers) {
-        result.push(AccordionPane.transfers);
-      } else if (pane === motives) {
-        result.push(AccordionPane.motives);
-      } else if (pane === rccs) {
-        result.push(AccordionPane.rccs);
-      } else if (pane === offers) {
-        result.push(AccordionPane.offers);
-      }
-    });
+  public accordionSelected(selectedPanes: AccordionItemComponent[]): void {
+    const result: string[] = selectedPanes.map((x) => x.name);
 
     this.router.navigate([], {
       relativeTo: this.route,
@@ -481,7 +468,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
   }
 
   public selectRcc(rcc: RccFormatted): void {
-    this.filtersService.rccs.find((x) => x.key === rcc.rcc_name).selected = true;
+    this.filtersService.filters[FilterNames.rcc_name][rcc.rcc_name].selected = true;
     this.filtersService.updateFilters();
   }
 

@@ -12,20 +12,20 @@ import {
 
 import { ComponentPortal, ComponentType, DomPortalOutlet, PortalOutlet } from '@angular/cdk/portal';
 import { MatBottomSheet } from '@angular/material/bottom-sheet';
-import { FiltersService, dataDictionary, FilterNames } from 'src/app/services/filters.service';
+import { FiltersService } from 'src/app/services/filters.service';
 import { loadingTap } from 'src/app/map-with-loading';
 
 import { RccsFilterComponent } from 'src/app/components/filters/rccs-filter/rccs-filter.component';
 import { MotivesFilterComponent } from 'src/app/components/filters/motives-filter/motives-filter.component';
 
 import { faPlus, faTimes, faEraser, faUser } from '@fortawesome/free-solid-svg-icons';
-import { Subject, Unsubscribable } from 'rxjs';
-import { takeUntil, filter } from 'rxjs/operators';
+import { Subject, Unsubscribable, combineLatest } from 'rxjs';
+import { takeUntil, filter, take, map } from 'rxjs/operators';
 import { AuthService } from 'src/app/services/auth.service';
 import { AppConfigService } from 'src/app/services/app-config.service';
 
 import { BookmarksComponent } from 'src/app/components/bookmarks/bookmarks.component';
-import { BaseFilterComponentSpec } from 'src/app/models/filter-component';
+import { BaseFilterComponentSpec } from 'src/app/models/filter-component-spec';
 import { FilterPortalComponent } from 'src/app/components/filters/filter-portal/filter-portal.component';
 import { SearchFilter } from 'src/app/models/search-filter';
 import { FilterRange } from 'src/app/models/filter-range';
@@ -33,6 +33,7 @@ import { DurationToTimePipe } from 'src/app/pipes/duration-to-time.pipe';
 import { FilterComponent } from 'src/app/components/filters/filter/filter.component';
 import { RangeFilterComponent } from 'src/app/components/filters/range-filter/range-filter.component';
 import { ListFilterComponent } from 'src/app/components/filters/list-filter/list-filter.component';
+import { DataDictionaryService, FilterNames } from 'src/app/services/data-dictionary.service';
 
 interface FilterMenuItem {
   seperator?: true;
@@ -142,7 +143,7 @@ function seperator(): FilterMenuItem {
     `,
   ],
 })
-export class FiltersComponent implements OnInit, AfterViewInit, OnDestroy {
+export class FiltersComponent implements OnInit, OnDestroy {
   faPlus = faPlus;
   faTimes = faTimes;
   faEraser = faEraser;
@@ -151,74 +152,12 @@ export class FiltersComponent implements OnInit, AfterViewInit, OnDestroy {
   private timePipe = new DurationToTimePipe();
   private readonly destroy$ = new Subject<void>();
 
-  public filterMenu: FilterMenuItem[] = [
-    searchFilter(dataDictionary[FilterNames.call_queue], () => this.filtersService.queues),
-    searchFilter(
-      dataDictionary[FilterNames.business_line],
-      () => this.filtersService.businessLines
-    ),
-    seperator(),
-    searchFilter(
-      dataDictionary[FilterNames.call_day_of_week],
-      () => this.filtersService.daysOfTheWeek
-    ),
-    rangeFilter(
-      dataDictionary.duration,
-      () => this.filtersService.duration,
-      'seconds',
-      's',
-      (duration) => this.timePipe.transform(duration)
-    ),
-    seperator(),
-    searchFilter(dataDictionary[FilterNames.call_group], () => this.filtersService.groups),
-    searchFilter(
-      dataDictionary[FilterNames.call_supervisor],
-      () => this.filtersService.supervisors
-    ),
-    searchFilter(dataDictionary[FilterNames.agent_name], () => this.filtersService.agents),
-    searchFilter(dataDictionary[FilterNames.call_market], () => this.filtersService.markets),
-    searchFilter(dataDictionary[FilterNames.customer_region], () => this.filtersService.regions),
-    searchFilter(dataDictionary[FilterNames.call_site], () => this.filtersService.sites),
-    searchFilter(dataDictionary[FilterNames.customer_state], () => this.filtersService.states),
-    seperator(),
-    clearableFilter(
-      dataDictionary[FilterNames.rcc_name],
-      RccsFilterComponent,
-      () =>
-        this.filtersService.rccs.some((x) => x.selected) ||
-        !!this.filtersService.rccHit ||
-        !!this.filtersService.rccPresent ||
-        !!this.filtersService.rccRequired
-    ),
-    clearableFilter(
-      dataDictionary.motives,
-      MotivesFilterComponent,
-      () =>
-        this.filtersService.motivesA.some((x) => x.selected) ||
-        this.filtersService.motivesB.some((x) => x.selected)
-    ),
-    seperator(),
-    rangeFilter(dataDictionary.sentiment, () => this.filtersService.sentiment),
-    rangeFilter(dataDictionary.transferCount, () => this.filtersService.transferCount),
-    seperator(),
-    searchFilter(dataDictionary.directions, () => this.filtersService.directions),
-    searchFilter(dataDictionary[FilterNames.from_queue], () => this.filtersService.fromQueues),
-    searchFilter(dataDictionary[FilterNames.to_queue], () => this.filtersService.toQueues),
-    searchFilter(dataDictionary[FilterNames.interaction_type], () => this.filtersService.types),
-    seperator(),
-    listFilter(
-      dataDictionary[FilterNames.customer_number],
-      () => this.filtersService.customerNumbers
-    ),
-    listFilter(dataDictionary[FilterNames.call_ani], () => this.filtersService.callAnis),
-    listFilter(dataDictionary[FilterNames.call_dnis], () => this.filtersService.callDnis),
-    listFilter(dataDictionary[FilterNames.call_cti_id], () => this.filtersService.callCtiIds),
-    listFilter(dataDictionary[FilterNames.call_xucid], () => this.filtersService.callXucIds),
-    listFilter(
-      dataDictionary[FilterNames.call_recording_id],
-      () => this.filtersService.callRecordingIds
-    ),
-  ];
+  public readonly filtersLoading$ = combineLatest([
+    this.filtersService.filtersLoading$,
+    this.dictionary.loaded$,
+  ]).pipe(map(([loading, _]) => loading));
+
+  public filterMenu: FilterMenuItem[];
 
   public get userAccountLink(): string {
     return (
@@ -237,7 +176,11 @@ export class FiltersComponent implements OnInit, AfterViewInit, OnDestroy {
   public filterOutlet: ElementRef<HTMLElement>;
 
   public filters: {
-    [filterLabel: string]: { outlet: PortalOutlet; subscription: Unsubscribable };
+    [filterLabel: string]: {
+      outlet: PortalOutlet;
+      instance: FilterPortalComponent;
+      subscription: Unsubscribable;
+    };
   } = {};
 
   constructor(
@@ -247,8 +190,113 @@ export class FiltersComponent implements OnInit, AfterViewInit, OnDestroy {
     private bottomSheet: MatBottomSheet,
     private componentFactoryResolver: ComponentFactoryResolver,
     private injector: Injector,
-    private appRef: ApplicationRef
-  ) {}
+    private appRef: ApplicationRef,
+    private dictionary: DataDictionaryService
+  ) {
+    // tslint:disable-next-line: angular-rxjs-takeuntil-before-subscribe
+    dictionary.loaded$.pipe(take(1)).subscribe(() => {
+      this.filterMenu = [
+        searchFilter(this.dictionary.aliasOf.call_queue, () =>
+          Object.values(this.filtersService.filters.call_queue)
+        ),
+        searchFilter(this.dictionary.aliasOf.business_line, () =>
+          Object.values(this.filtersService.filters.business_line)
+        ),
+        seperator(),
+        searchFilter(this.dictionary.aliasOf.call_day_of_week, () =>
+          Object.values(this.filtersService.filters.call_day_of_week)
+        ),
+        rangeFilter(
+          this.dictionary.aliasOf.call_recording_duration_secs,
+          () => this.filtersService.duration,
+          'seconds',
+          's',
+          (duration) => this.timePipe.transform(duration)
+        ),
+        seperator(),
+        searchFilter(this.dictionary.aliasOf.call_group, () =>
+          Object.values(this.filtersService.filters.call_group)
+        ),
+        searchFilter(this.dictionary.aliasOf.call_supervisor, () =>
+          Object.values(this.filtersService.filters.call_supervisor)
+        ),
+        searchFilter(this.dictionary.aliasOf.agent_name, () =>
+          Object.values(this.filtersService.filters.agent_name)
+        ),
+        searchFilter(this.dictionary.aliasOf.call_market, () =>
+          Object.values(this.filtersService.filters.call_market)
+        ),
+        searchFilter(this.dictionary.aliasOf.customer_region, () =>
+          Object.values(this.filtersService.filters.customer_region)
+        ),
+        searchFilter(this.dictionary.aliasOf.call_site, () =>
+          Object.values(this.filtersService.filters.call_site)
+        ),
+        searchFilter(this.dictionary.aliasOf.customer_state, () =>
+          Object.values(this.filtersService.filters.customer_state)
+        ),
+        seperator(),
+        clearableFilter(
+          this.dictionary.aliasOf.rcc_name,
+          RccsFilterComponent,
+          () =>
+            Object.values(this.filtersService.filters.rcc_name).some((x) => x.selected) ||
+            !!this.filtersService.rccHit ||
+            !!this.filtersService.rccPresent ||
+            !!this.filtersService.rccRequired
+        ),
+        clearableFilter(
+          this.dictionary.aliasOf.motive,
+          MotivesFilterComponent,
+          () =>
+            Object.values(this.filtersService.filters.call_motive_a).some((x) => x.selected) ||
+            Object.values(this.filtersService.filters.call_motive_b).some((x) => x.selected)
+        ),
+        seperator(),
+        rangeFilter(this.dictionary.aliasOf.sentiment, () => this.filtersService.sentiment),
+        rangeFilter(
+          this.dictionary.aliasOf.transfer_count,
+          () => this.filtersService.transferCount
+        ),
+        seperator(),
+        searchFilter(this.dictionary.aliasOf.call_direction, () =>
+          Object.values(this.filtersService.filters.call_direction)
+        ),
+        searchFilter(this.dictionary.aliasOf.from_queue, () =>
+          Object.values(this.filtersService.filters.from_queue)
+        ),
+        searchFilter(this.dictionary.aliasOf.to_queue, () =>
+          Object.values(this.filtersService.filters.to_queue)
+        ),
+        searchFilter(this.dictionary.aliasOf.interaction_type, () =>
+          Object.values(this.filtersService.filters.interaction_type)
+        ),
+        seperator(),
+        searchFilter(this.dictionary.aliasOf.slact, () =>
+          Object.values(this.filtersService.filters.slact)
+        ),
+        searchFilter(this.dictionary.aliasOf.order_record_type, () =>
+          Object.values(this.filtersService.filters.order_record_type)
+        ),
+        searchFilter(this.dictionary.aliasOf.speed, () =>
+          Object.values(this.filtersService.filters.speed)
+        ),
+        seperator(),
+        listFilter(
+          this.dictionary.aliasOf.customer_number,
+          () => this.filtersService.customerNumbers
+        ),
+        listFilter(this.dictionary.aliasOf.call_ani, () => this.filtersService.callAnis),
+        listFilter(this.dictionary.aliasOf.call_dnis, () => this.filtersService.callDnis),
+        listFilter(this.dictionary.aliasOf.call_cti_id, () => this.filtersService.callCtiIds),
+        listFilter(this.dictionary.aliasOf.call_xucid, () => this.filtersService.callXucIds),
+        listFilter(
+          this.dictionary.aliasOf.call_recording_id,
+          () => this.filtersService.callRecordingIds
+        ),
+      ];
+    });
+  }
 
   ngOnInit(): void {
     this.filtersService.filtersLoading$
@@ -259,11 +307,10 @@ export class FiltersComponent implements OnInit, AfterViewInit, OnDestroy {
       .subscribe(() => {
         this.destroyAllFilters();
       });
-  }
 
-  ngAfterViewInit(): void {
-    this.filtersService.filterChanges$
+    combineLatest([this.filtersService.filterChanges$, this.dictionary.loaded$])
       .pipe(
+        map(([filterChanges, _]) => filterChanges),
         loadingTap(() => {
           this.filterMenu
             // if not exists and should be visible
@@ -303,6 +350,7 @@ export class FiltersComponent implements OnInit, AfterViewInit, OnDestroy {
 
     this.filters[f.name] = {
       outlet,
+      instance: ref.instance,
       subscription: ref.instance.filterRemoved.pipe(takeUntil(this.destroy$)).subscribe(() => {
         const filterPortalOutlet = this.filters[f.name];
         filterPortalOutlet.subscription.unsubscribe();

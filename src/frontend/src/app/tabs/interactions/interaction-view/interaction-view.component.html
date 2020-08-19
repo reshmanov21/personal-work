@@ -29,47 +29,37 @@
           </div>
         </div>
 
-        <div class="hidden sm:block">
-          <div class="text-xs text-gray-600 uppercase">Customer ANI</div>
-          <div>{{ interaction.call_ani }}</div>
-        </div>
-
         <div>
-          <div class="text-xs text-gray-600 uppercase">Date / Time</div>
+          <div class="text-xs text-gray-600 uppercase">Timestamp</div>
           <div>
-            <span class="lg:hidden">
-              {{
-                interaction.call_recording_timestamp
-                  | parseUTC
-                  | dfnsFormat: 'PPpp'
-              }}
-            </span>
-            <span class="hidden lg:inline xl:hidden">
-              {{
-                interaction.call_recording_timestamp
-                  | parseUTC
-                  | dfnsFormat: 'PPPPpppp'
-              }}
-            </span>
-            <span class="hidden xl:inline">
-              {{
-                interaction.call_recording_timestamp
-                  | parseUTC
-                  | dfnsFormat: 'PPPPpppp'
-              }}
-            </span>
+            <pre>{{
+              interaction.call_recording_timestamp | parseUTC | dfnsFormat: 'Pp'
+            }}</pre>
           </div>
         </div>
         <div>
           <div class="text-xs text-gray-600 uppercase">Duration</div>
           <div>
-            {{ interaction.call_recording_duration_secs | durationToTime }}
+            <pre>{{
+              interaction.call_recording_duration_secs | durationToTime
+            }}</pre>
           </div>
         </div>
 
-        <div class="hidden sm:block">
-          <div class="text-xs text-gray-600 uppercase">Customer DNIS</div>
-          <div>{{ interaction.call_dnis }}</div>
+        <div>
+          <div class="text-xs text-gray-600 uppercase">
+            {{ dictionary.singularAliasOf.call_queue }}
+          </div>
+          <div>{{ interaction.call_queue }}</div>
+        </div>
+
+        <div>
+          <div class="text-xs text-gray-600 uppercase">
+            {{ dictionary.singularAliasOf.business_line }}
+          </div>
+          <div [class.text-gray-400]="!interaction.business_line">
+            {{ interaction.business_line || 'Unknown' }}
+          </div>
         </div>
       </div>
 
@@ -108,12 +98,12 @@
         <div>{{ interaction.call_xucid }}</div>
       </div>
 
-      <div class="sm:hidden">
+      <div>
         <div class="text-xs text-gray-600 uppercase">Customer ANI</div>
         <div>{{ interaction.call_ani }}</div>
       </div>
 
-      <div class="sm:hidden">
+      <div>
         <div class="text-xs text-gray-600 uppercase">Customer DNIS</div>
         <div>{{ interaction.call_dnis }}</div>
       </div>
@@ -126,11 +116,6 @@
       <div>
         <div class="text-xs text-gray-600 uppercase">Metadata Prefix</div>
         <div>{{ interaction.call_metadata_prefix }}</div>
-      </div>
-
-      <div>
-        <div class="text-xs text-gray-600 uppercase">Queue</div>
-        <div>{{ interaction.call_queue }}</div>
       </div>
 
       <div>
@@ -329,25 +314,16 @@
     <app-accordion
       class="order-first lg:order-2"
       [multiple]="true"
-      (itemsSelected)="
-        accordionSelected(
-          $event,
-          callAccordion,
-          transferAccordion,
-          motives,
-          rccsDisclosed,
-          offers
-        )
-      "
+      (itemsSelected)="accordionSelected($event)"
     >
       <app-accordion-item
-        #callAccordion
-        [selected]="isAccordionSelected(accordionPane.calls)"
+        [name]="AccordionPane.calls"
+        [(selected)]="selectedAccordions[AccordionPane.calls]"
       >
         <span
           heading
           class="w-full flex justify-between"
-          [class.text-blue-500]="callAccordion.selected"
+          [class.text-blue-500]="selectedAccordions[AccordionPane.calls]"
         >
           Call Sequence
           <span
@@ -366,46 +342,43 @@
           <thead>
             <tr *ngFor="let _ of callSequence">
               <th>Transaction</th>
-              <th>Agent</th>
               <th>Duration</th>
               <th>Timestamp</th>
             </tr>
           </thead>
           <tbody>
             <tr *ngFor="let call of callSequence">
-              <td>{{ call.call_cti_id }}</td>
-              <td>{{ call.agent_name }}</td>
-              <td [title]="call.call_recording_duration_secs | durationToTime">
-                {{
-                  call.call_recording_duration_secs
-                    | durationToTime: { humanize: true }
-                }}
+              <td>
+                {{ call.call_cti_id }}
+                <!-- TODO: routing for this <a
+                  [routerLink]="['/interactions', call.call_recording_id]"
+                  queryParamsHandling="merge"
+                >
+                  {{ call.call_cti_id }}
+                </a> -->
               </td>
-              <td
-                [title]="
-                  call.call_recording_timestamp
-                    | parseUTC
-                    | dfnsFormat: 'PPPPpppp'
-                "
-              >
-                {{
-                  call.call_recording_timestamp
-                    | parseUTC
-                    | dfnsFormatDistanceToNow: { addSuffix: true }
-                }}
+              <td>
+                <pre>{{
+                  call.call_recording_duration_secs | durationToTime
+                }}</pre>
+              </td>
+              <td>
+                <pre>{{
+                  call.call_recording_timestamp | parseUTC | dfnsFormat: 'Pp'
+                }}</pre>
               </td>
             </tr>
           </tbody>
         </table>
       </app-accordion-item>
       <app-accordion-item
-        #transferAccordion
-        [selected]="isAccordionSelected(accordionPane.transfers)"
+        [name]="AccordionPane.transfers"
+        [(selected)]="selectedAccordions[AccordionPane.transfers]"
       >
         <span
           heading
           class="w-full flex justify-between"
-          [class.text-blue-500]="transferAccordion.selected"
+          [class.text-blue-500]="selectedAccordions[AccordionPane.transfers]"
         >
           Transfer Sequence
           <span
@@ -424,50 +397,47 @@
           <thead>
             <tr *ngFor="let _ of transferSequence">
               <th>Transaction</th>
-              <th>Agent</th>
               <th>Duration</th>
               <th>Timestamp</th>
             </tr>
           </thead>
           <tbody>
             <tr *ngFor="let transfer of transferSequence">
-              <td>{{ transfer.call_cti_id }}</td>
-              <td>{{ transfer.agent_name }}</td>
-              <td
-                [title]="transfer.call_recording_duration_secs | durationToTime"
-              >
-                {{
-                  transfer.call_recording_duration_secs
-                    | durationToTime: { humanize: true }
-                }}
+              <td>
+                {{ transfer.call_cti_id }}
+                <!-- TODO: routing for this <a
+                  [routerLink]="['/interactions', transfer.call_recording_id]"
+                  queryParamsHandling="merge"
+                >
+                  {{ transfer.call_cti_id }}
+                </a> -->
               </td>
-              <td
-                [title]="
+              <td>
+                <pre>{{
+                  transfer.call_recording_duration_secs | durationToTime
+                }}</pre>
+              </td>
+              <td>
+                <pre>{{
                   transfer.call_recording_timestamp
                     | parseUTC
-                    | dfnsFormat: 'PPPPpppp'
-                "
-              >
-                {{
-                  transfer.call_recording_timestamp
-                    | parseUTC
-                    | dfnsFormatDistanceToNow: { addSuffix: true }
-                }}
+                    | dfnsFormat: 'Pp'
+                }}</pre>
               </td>
             </tr>
           </tbody>
         </table>
       </app-accordion-item>
       <app-accordion-item
-        #motives
-        [selected]="isAccordionSelected(accordionPane.motives)"
+        [name]="AccordionPane.motives"
+        [(selected)]="selectedAccordions[AccordionPane.motives]"
       >
         <span
           heading
           class="w-full flex justify-between"
-          [class.text-blue-500]="motives.selected"
+          [class.text-blue-500]="selectedAccordions[AccordionPane.motives]"
         >
-          Motives
+          {{ dictionary.aliasOf[FilterNames.motive] }}
           <span
             class="px-3 py-1 bg-gray-200 rounded-full text-xs font-semibold text-gray-700 mr-2"
           >
@@ -483,8 +453,8 @@
         <table *ngIf="interaction?.motive.length > 0" class="table responsive">
           <thead>
             <tr *ngFor="let _ of interaction.motive">
-              <th>Motive A</th>
-              <th>Motive B</th>
+              <th>{{ dictionary.aliasOf[FilterNames.call_motive_a] }}</th>
+              <th>{{ dictionary.aliasOf[FilterNames.call_motive_b] }}</th>
               <th>Turn</th>
             </tr>
           </thead>
@@ -515,15 +485,15 @@
         </table>
       </app-accordion-item>
       <app-accordion-item
-        #rccsDisclosed
-        [selected]="isAccordionSelected(accordionPane.rccs)"
+        [name]="AccordionPane.rccs"
+        [(selected)]="selectedAccordions[AccordionPane.rccs]"
       >
         <span
           heading
           class="w-full flex justify-between"
-          [class.text-blue-500]="rccsDisclosed.selected"
+          [class.text-blue-500]="selectedAccordions[AccordionPane.rccs]"
         >
-          RCCs Disclosed
+          {{ dictionary.aliasOf.rcc_name }}
           <span
             class="px-3 py-1 bg-gray-200 rounded-full text-xs font-semibold text-gray-700 mr-2"
           >
@@ -539,10 +509,10 @@
         <table *ngIf="interaction?.rcc.length > 0" class="table responsive">
           <thead>
             <tr *ngFor="let _ of interaction.rcc">
-              <th>RCC</th>
+              <th>{{ dictionary.singularAliasOf.rcc_name }}</th>
               <th>Requred</th>
               <th>Present</th>
-              <th>Speaker Turn</th>
+              <th>Turn</th>
             </tr>
           </thead>
           <tbody>
@@ -590,13 +560,13 @@
         </table>
       </app-accordion-item>
       <app-accordion-item
-        #offers
-        [selected]="isAccordionSelected(accordionPane.offers)"
+        [name]="AccordionPane.offers"
+        [(selected)]="selectedAccordions[AccordionPane.offers]"
       >
         <span
           heading
           class="w-full flex justify-between"
-          [class.text-blue-500]="offers.selected"
+          [class.text-blue-500]="selectedAccordions[AccordionPane.offers]"
         >
           Offers
           <span
@@ -639,13 +609,16 @@
           </tbody>
         </table>
       </app-accordion-item>
-      <app-accordion-item>
+      <app-accordion-item
+        [name]="AccordionPane.amounts"
+        [(selected)]="selectedAccordions[AccordionPane.amounts]"
+      >
         <span
           heading
           class="w-full flex justify-between"
-          [class.text-blue-500]="offers.selected"
+          [class.text-blue-500]="selectedAccordions[AccordionPane.amounts]"
         >
-          Amounts
+          {{ dictionary.aliasOf.amount }}
           <span
             class="px-3 py-1 bg-gray-200 rounded-full text-xs font-semibold text-gray-700 mr-2"
           >
@@ -661,7 +634,7 @@
         <table *ngIf="interaction?.amount.length > 0" class="table responsive">
           <thead>
             <tr *ngFor="let _ of interaction.amount">
-              <th>Amount</th>
+              <th>{{ dictionary.singularAliasOf.amount }}</th>
               <th>Value</th>
               <th>Turn</th>
             </tr>
@@ -687,6 +660,70 @@
             </tr>
           </tbody>
         </table>
+      </app-accordion-item>
+      <app-accordion-item
+        [name]="AccordionPane.orders"
+        [(selected)]="selectedAccordions[AccordionPane.orders]"
+      >
+        <span
+          heading
+          class="w-full flex justify-between"
+          [class.text-blue-500]="selectedAccordions[AccordionPane.orders]"
+        >
+          {{ dictionary.aliasOf.call_order }}
+          <span
+            class="px-3 py-1 bg-gray-200 rounded-full text-xs font-semibold text-gray-700 mr-2"
+          >
+            {{ interaction?.call_order.length || 0 }}
+          </span>
+        </span>
+        <div *ngIf="!interaction">
+          Loading...
+        </div>
+        <div *ngIf="interaction?.call_order.length === 0">
+          <app-alert type="info" message="No Results"></app-alert>
+        </div>
+
+        <div class="divide-y divide-indigo-500">
+          <div
+            *ngFor="let order of interaction?.call_order"
+            class="py-2 first:pt-0"
+          >
+            <div class="mb-2 flex justify-between text-sm font-semibold">
+              <div>
+                <span class="mr-2">
+                  {{ dictionary.singularAliasOf.order_number }}
+                </span>
+                <span class="text-indigo-500">{{ order.order_number }}</span>
+              </div>
+
+              <div *ngIf="order.order_ban">
+                <span class="ml-3 mr-2">
+                  {{ dictionary.aliasOf.order_ban }}
+                </span>
+                <span>{{ order.order_ban }}</span>
+              </div>
+            </div>
+            <table class="table responsive">
+              <thead>
+                <tr *ngFor="let _ of order.line_item">
+                  <th class="sm:w-16">
+                    {{ dictionary.singularAliasOf.slact }}
+                  </th>
+                  <th>{{ dictionary.singularAliasOf.description }}</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngFor="let lineItem of order.line_item">
+                  <td class="sm:w-16">
+                    {{ lineItem.slact }}
+                  </td>
+                  <td>{{ lineItem.description || lineItem.dis_fid }}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
       </app-accordion-item>
     </app-accordion>
   </div>

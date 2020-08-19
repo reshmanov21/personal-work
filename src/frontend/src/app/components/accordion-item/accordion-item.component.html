@@ -5,7 +5,7 @@
   >
     <header
       class="flex justify-between items-center py-2 px-4 cursor-pointer select-none"
-      (click)="clicked.emit()"
+      (click)="toggleSelected()"
     >
       <ng-content select="[heading]"></ng-content>
       <span [class.text-blue-500]="selected">{{ heading }}</span>

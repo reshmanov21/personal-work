@@ -8,6 +8,7 @@ export interface InteractionBase {
   call_agent_id?: string;
   agent_name?: string;
   call_queue?: string;
+  business_line?: string;
   call_ani?: string;
   call_recording_duration_secs?: number;
   call_releasing_party?: string;
@@ -39,8 +40,10 @@ export interface InteractionUnformatted extends InteractionBase {
       slusoc: string;
       product: string;
       description: string;
-      slact_summary: string;
+      slact: string;
       class_of_service: string;
+      order_creation_date_time_cst: string;
+      dis_fid: string;
     }[];
     order_ban: string;
     order_type: string;
@@ -90,8 +93,10 @@ export interface InteractionFormatted extends InteractionBase {
       slusoc: string;
       product: string;
       description: string;
-      slact_summary: string;
+      slact: string;
       class_of_service: string;
+      order_creation_date_time_cst: string;
+      dis_fid: string;
     }[];
     order_ban: string;
     order_type: string;

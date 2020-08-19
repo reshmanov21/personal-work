@@ -4,7 +4,7 @@ import { NgForm } from '@angular/forms';
 import { FilterComponent } from '../filter/filter.component';
 import { FiltersService } from 'src/app/services/filters.service';
 import { map } from 'rxjs/operators';
-import { ListFilterComponentSpec } from 'src/app/models/filter-component';
+import { ListFilterComponentSpec } from 'src/app/models/filter-component-spec';
 
 @Component({
   selector: 'app-list-filter',
@@ -64,12 +64,16 @@ export class ListFilterComponent implements ListFilterComponentSpec, AfterViewIn
     }
   }
 
-  public clearFilters(): void {
+  clearFilters(): void {
     if (this.filters.length > 0) {
       this.filters.splice(0);
     }
 
     this.filtersService.updateFilters();
+  }
+
+  openPopup(): void {
+    this.filter?.openPopup();
   }
 
   public add(f: NgForm): void {

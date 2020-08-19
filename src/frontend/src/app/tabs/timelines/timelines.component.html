@@ -27,7 +27,7 @@
   </div>
   <div class="card mb-4">
     <div class="card-heading">
-      RCCs
+      {{ dictionary.aliasOf.rcc }}
     </div>
     <div *ngIf="rccLoading$ | async as chart; else loading" class="card-body">
       <div
@@ -49,7 +49,7 @@
   </div>
   <div class="card mb-4">
     <div class="card-heading">
-      Motives A
+      {{ dictionary.aliasOf.call_motive_a }}
     </div>
     <div
       *ngIf="motivesALoading$ | async as chart; else loading"
@@ -74,7 +74,7 @@
   </div>
   <div class="card mb-4">
     <div class="card-heading">
-      Motives B
+      {{ dictionary.aliasOf.call_motive_b }}
     </div>
     <div
       *ngIf="motivesBLoading$ | async as chart; else loading"

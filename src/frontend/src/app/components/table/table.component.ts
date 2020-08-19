@@ -13,25 +13,33 @@ import { MatTableDataSource } from '@angular/material/table';
 import { MatSort, SortDirection } from '@angular/material/sort';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
+import { DataDictionaryService } from 'src/app/services/data-dictionary.service';
 
-export interface Click {
-  [columnName: string]: (cell: unknown, row: unknown) => void;
-}
+export type Click = (cell: unknown, row: unknown) => void;
 
 @Component({
   selector: 'app-table',
   template: `
     <table cdk-table matSort [dataSource]="dataSource">
-      <ng-container *ngFor="let column of columns" [cdkColumnDef]="column">
+      <ng-container *ngFor="let column of columns; let columnIndex = index" [cdkColumnDef]="column">
         <ng-container *ngIf="sortable">
           <th cdk-header-cell *cdkHeaderCellDef fa-sort-header>
-            {{ column }}
+            {{ dictionary.aliasOf[column] || column }}
           </th>
         </ng-container>
         <ng-container *ngIf="!sortable">
-          <th cdk-header-cell *cdkHeaderCellDef>{{ column }}</th>
+          <th cdk-header-cell *cdkHeaderCellDef>{{ dictionary.aliasOf[column] || column }}</th>
         </ng-container>
-        <td cdk-cell *cdkCellDef="let element">{{ element[column] }}</td>
+        <td cdk-cell *cdkCellDef="let element; let rowIndex = index">
+          <ng-container *ngIf="click[columnIndex]">
+            <a tabindex="0" (click)="clickElement(element[column], columnIndex, rowIndex)">{{
+              element[column]
+            }}</a>
+          </ng-container>
+          <ng-container *ngIf="!click[columnIndex]">
+            {{ element[column] }}
+          </ng-container>
+        </td>
       </ng-container>
 
       <tr cdk-header-row *cdkHeaderRowDef="columns"></tr>
@@ -81,7 +89,7 @@ export class TableComponent implements OnInit, OnDestroy {
   public postfix: unknown = {};
 
   @Input()
-  public click: Click = {};
+  public click: Click[] = [];
 
   @Input()
   public set data(v: unknown[]) {
@@ -96,6 +104,8 @@ export class TableComponent implements OnInit, OnDestroy {
   public columns: string[] = [];
 
   public dataSource = new MatTableDataSource<unknown>();
+
+  constructor(public dictionary: DataDictionaryService) {}
 
   ngOnInit(): void {
     this.sort.sortChange.pipe(takeUntil(this.destroy$)).subscribe(() => {
@@ -116,5 +126,9 @@ export class TableComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
+  }
+
+  public clickElement(element: unknown, column: number, row: number): void {
+    this.click[column](element, row);
   }
 }

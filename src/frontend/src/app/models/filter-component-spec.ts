@@ -19,5 +19,6 @@ export interface FilterComponentSpec<T> extends BaseFilterComponentSpec {
 
 export interface BaseFilterComponentSpec {
   name: string;
+  openPopup(): void;
   clearFilters(): void;
 }

@@ -29,6 +29,7 @@ import {
   InteractionUnformatted,
   formatInteraction,
 } from 'src/app/models/interaction';
+import { DataDictionaryService, FilterNames } from 'src/app/services/data-dictionary.service';
 
 export interface ColumnState {
   loading: boolean;
@@ -53,34 +54,38 @@ export class InteractionsComponent implements OnInit, OnDestroy {
   faSignInAlt = faSignInAlt;
   faGripLinesVertical = faGripLinesVertical;
 
-  public readonly columnMappings: { [key: string]: string[] } = {
-    Queue: ['call_queue'],
-    Customer: ['customer_number'],
-    Agent: ['call_agent_id', 'agent_name'],
-    Timestamp: ['call_recording_timestamp'],
-    Duration: ['call_recording_duration_secs'],
-    Sentiment: ['sentiment', 'sentiment_per_min'],
-    Motives: ['motive'],
-    RCCs: ['rcc_required_count', 'rcc_present_count', 'rcc_hit_count', 'rcc_miss_count', 'rcc'],
-    ANI: ['call_ani'],
-    'Releasing Party': ['call_releasing_party'],
-    Type: ['interaction_type'],
-    Direction: ['call_direction'],
-    Offers: ['offers'],
-    Orders: ['call_order'],
-    Amounts: ['amount'],
-  };
+  FilterNames = FilterNames;
+
+  public readonly columnMappings: { [key: string]: string[] } = {};
 
   public readonly defaultColumns: string[] = [
+    FilterNames.call_queue,
+    FilterNames.customer_number,
+    FilterNames.agent_name,
+    FilterNames.call_recording_timestamp,
+    FilterNames.call_recording_duration_secs,
+  ];
+
+  private readonly destroy$ = new Subject<void>();
+  private pageUpdates$ = new ReplaySubject<PageNumbers>(1);
+
+  public oldColumnNames = [
     'Queue',
     'Customer',
     'Agent',
     'Timestamp',
     'Duration',
+    'Sentiment',
+    'Motives',
+    'RCCs',
+    'ANI',
+    'Releasing Party',
+    'Type',
+    'Direction',
+    'Offers',
+    'Orders',
+    'Amounts',
   ];
-
-  private readonly destroy$ = new Subject<void>();
-  private pageUpdates$ = new ReplaySubject<PageNumbers>(1);
 
   public columnOrder: string[] = [];
   public columnStates: { [key: string]: ColumnState } = {};
@@ -96,60 +101,88 @@ export class InteractionsComponent implements OnInit, OnDestroy {
   public page = 1;
 
   constructor(
+    public dictionary: DataDictionaryService,
     private chartService: ChartService,
     private route: ActivatedRoute,
     private router: Router,
     private userDataService: UserDataService
-  ) {}
+  ) {
+    this.columnMappings[FilterNames.call_queue] = [FilterNames.call_queue];
+    this.columnMappings[FilterNames.customer_number] = [FilterNames.customer_number];
+    this.columnMappings[FilterNames.agent_name] = [
+      FilterNames.call_agent_id,
+      FilterNames.agent_name,
+    ];
+    this.columnMappings[FilterNames.call_recording_timestamp] = [
+      FilterNames.call_recording_timestamp,
+    ];
+    this.columnMappings[FilterNames.call_recording_duration_secs] = [
+      FilterNames.call_recording_duration_secs,
+    ];
+    this.columnMappings[FilterNames.sentiment] = [
+      FilterNames.sentiment,
+      FilterNames.sentiment_per_min,
+    ];
+    this.columnMappings[FilterNames.motive] = [FilterNames.motive];
+    this.columnMappings[FilterNames.rcc] = [
+      FilterNames.rcc_required_count,
+      FilterNames.rcc_present_count,
+      FilterNames.rcc_hit_count,
+      FilterNames.rcc_miss_count,
+      FilterNames.rcc,
+    ];
+    this.columnMappings[FilterNames.call_ani] = [FilterNames.call_ani];
+    this.columnMappings[FilterNames.call_releasing_party] = [FilterNames.call_releasing_party];
+    this.columnMappings[FilterNames.interaction_type] = [FilterNames.interaction_type];
+    this.columnMappings[FilterNames.call_direction] = [FilterNames.call_direction];
+    this.columnMappings[FilterNames.offers] = [FilterNames.offers];
+    this.columnMappings[FilterNames.call_order] = [FilterNames.call_order];
+    this.columnMappings[FilterNames.amount] = [FilterNames.amount];
+  }
 
   ngOnInit(): void {
     Object.keys(this.columnMappings).forEach((x) => (this.columnStates[x] = { loading: false }));
-
-    this.userDataService.currentSession.pipe(takeUntil(this.destroy$)).subscribe((data) => {
-      if (
-        !Array.isArray(data?.interactionColumns) ||
-        typeof data.interactionColumns[0] !== 'string'
-      ) {
-        this.columnOrder = this.defaultColumns;
-      } else {
-        this.columnOrder = data.interactionColumns;
-      }
-
-      this.notSelectedColumns = Object.keys(this.columnMappings).filter(
-        (x) => this.columnOrder.indexOf(x) === -1
-      );
-    });
 
     this.chartService
       .getChart<InteractionUnformatted>(
         'interaction_list',
         this.pageUpdates$,
-        this.userDataService.currentSession.pipe(
-          map((data) => {
+        this.userDataService.currentSession$.pipe(
+          tap((data) => {
+            if (
+              !Array.isArray(data?.interactionColumns) ||
+              typeof data.interactionColumns[0] !== 'string' ||
+              // old state names. Remove them.
+              data.interactionColumns.some((x) =>
+                this.oldColumnNames.some((oldStateName) => oldStateName === x)
+              )
+            ) {
+              this.columnOrder = this.defaultColumns;
+            } else {
+              this.columnOrder = data.interactionColumns;
+            }
+
+            this.notSelectedColumns = Object.keys(this.columnMappings).filter(
+              (x) => this.columnOrder.indexOf(x) === -1
+            );
+          }),
+          map(() => {
             // Use default columns if user doesn't have anything in their config
-            const configValue = (data.interactionColumns ?? this.defaultColumns)
+            const configValues = this.columnOrder
               .map((x) => this.columnMappings[x])
               .reduce((a, b) => a.concat(b))
-              .concat(['call_recording_id']);
-
-            // require the timestamp all the time,
-            // even if the user deselects it
-            if (this.columnOrder.indexOf('Timestamp') === -1) {
-              configValue.push('call_recording_timestamp');
-            }
-
-            if (this.columnOrder.indexOf('Type') === -1) {
-              configValue.push('interaction_type');
-            }
-
-            if (this.columnOrder.indexOf('Direction') === -1) {
-              configValue.push('call_direction');
-            }
+              // Require these fields all the time for UX
+              .concat([
+                FilterNames.call_recording_id,
+                FilterNames.interaction_type,
+                FilterNames.call_direction,
+              ])
+              .filter((x, i, array) => array.indexOf(x) === i);
 
             const overrides: Overrides = {
               chart_config: [
-                { config_item: 'attribute_list', config_value: configValue },
-                { config_item: 'function_list', config_value: configValue },
+                { config_item: 'attribute_list', config_value: configValues },
+                { config_item: 'function_list', config_value: configValues },
               ],
               user_filters: [],
             };

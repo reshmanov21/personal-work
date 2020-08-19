@@ -2,7 +2,7 @@ import { Component, Input, ViewChild, AfterViewInit, OnDestroy } from '@angular/
 import { FilterComponent } from '../filter/filter.component';
 import { FiltersService } from 'src/app/services/filters.service';
 import { map, takeUntil, debounceTime } from 'rxjs/operators';
-import { RangeFilterComponentSpec } from 'src/app/models/filter-component';
+import { RangeFilterComponentSpec } from 'src/app/models/filter-component-spec';
 import { FilterRange } from 'src/app/models/filter-range';
 import { FormGroup, FormControl } from '@angular/forms';
 import { Subject, merge } from 'rxjs';
@@ -142,6 +142,15 @@ export class RangeFilterComponent implements RangeFilterComponentSpec, AfterView
     this.destroy$.complete();
   }
 
+  clearFilters(): void {
+    this._range.from = undefined;
+    this._range.to = undefined;
+  }
+
+  openPopup(): void {
+    this.filter?.openPopup();
+  }
+
   public reset(): void {
     this.clearFilters();
     this.rangeForm.reset(
@@ -153,10 +162,5 @@ export class RangeFilterComponent implements RangeFilterComponentSpec, AfterView
     );
 
     this.filtersService.updateFilters();
-  }
-
-  public clearFilters(): void {
-    this._range.from = undefined;
-    this._range.to = undefined;
   }
 }

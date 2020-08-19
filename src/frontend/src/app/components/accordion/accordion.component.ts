@@ -63,11 +63,11 @@ export class AccordionComponent implements AfterViewInit, OnDestroy {
 
     this.destroy$ = this.items.map((item) =>
       // tslint:disable-next-line: angular-rxjs-takeuntil-before-subscribe
-      item.clicked.subscribe(() => {
-        item.selected = !item.selected;
-
+      item.selectedChange.subscribe(() => {
         if (!this.multiple) {
-          this.items.filter((x) => x !== item).forEach((otherItem) => (otherItem.selected = false));
+          this.items
+            .filter((x) => x !== item)
+            .forEach((otherItem) => otherItem.setSelected(false, { emitEvent: false }));
         }
 
         this.itemsSelected.emit(this.items.filter((x) => x.selected));

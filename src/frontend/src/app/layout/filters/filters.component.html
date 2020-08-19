@@ -7,7 +7,7 @@
 
   <div
     class="absolute w-full flex items-center md:h-10 pl-2 bg-gray-200"
-    *ngIf="filtersService.filtersLoading$ | async"
+    *ngIf="(filtersLoading$ | async) !== false"
   >
     Loading your filters
   </div>
@@ -39,8 +39,13 @@
           <li>
             <button
               class="menu-item"
-              (click)="createFilter(item)"
-              [disabled]="filters[item.name]"
+              [class.font-semibold]="filters[item.name]"
+              [class.text-indigo-500]="filters[item.name]"
+              (click)="
+                filters[item.name]
+                  ? filters[item.name].instance.openPopup()
+                  : createFilter(item)
+              "
             >
               {{ item.name }}
             </button>
@@ -102,7 +107,9 @@
       </a>
       <li class="border-b mx-2 pb-2 border-gray-300"></li>
       <li class="menu mt-2">
-        <button id="filtersLogout" class="menu-item" (click)="auth.signout()">Logout</button>
+        <button id="filtersLogout" class="menu-item" (click)="auth.signout()">
+          Logout
+        </button>
       </li>
     </ul>
   </app-dropdown>

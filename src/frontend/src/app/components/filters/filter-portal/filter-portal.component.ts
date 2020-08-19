@@ -12,7 +12,7 @@ import {
 } from '@angular/core';
 
 import { DomPortalOutlet, PortalOutlet } from '@angular/cdk/portal';
-import { BaseFilterComponentSpec } from 'src/app/models/filter-component';
+import { BaseFilterComponentSpec } from 'src/app/models/filter-component-spec';
 import { faTimes } from '@fortawesome/free-solid-svg-icons';
 
 @Component({
@@ -67,6 +67,10 @@ export class FilterPortalComponent implements OnInit {
     );
 
     this._filterInstance = this.createComponentFunction(this._outlet);
+  }
+
+  public openPopup(): void {
+    this._filterInstance?.openPopup();
   }
 
   public removeFilter(): void {

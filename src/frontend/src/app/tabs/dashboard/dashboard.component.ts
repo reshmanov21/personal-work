@@ -15,6 +15,7 @@ import { FiltersService } from 'src/app/services/filters.service';
 import { ChartService } from 'src/app/services/chart.service';
 import { Loadable } from 'src/app/models/loading';
 import { ApiResult } from 'src/app/models/api-results';
+import { DataDictionaryService, FilterNames } from 'src/app/services/data-dictionary.service';
 
 export interface Rcc {
   row_id: number;
@@ -53,13 +54,13 @@ export class DashboardComponent implements OnInit, OnDestroy {
   faCheck = faCheck;
   faExclamation = faExclamation;
 
+  FilterNames = FilterNames;
+
   private readonly destroy$ = new Subject<void>();
 
   private mapChart: anychart.charts.Map;
 
-  public rccClick = {
-    Name: (data: string, _: RccNamed) => this.selectRcc(data),
-  };
+  public rccClick = [(data: string) => this.selectRcc(data)];
 
   public rccDisclosures$: Observable<ApiResult<RccNamed[]>>;
   public mapData$: Observable<Loadable<any[]>>;
@@ -69,7 +70,11 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
   private clicked = (_: any) => {};
 
-  constructor(private chartService: ChartService, public filtersService: FiltersService) {}
+  constructor(
+    private chartService: ChartService,
+    public filtersService: FiltersService,
+    public dictionary: DataDictionaryService
+  ) {}
 
   ngOnInit(): void {
     this.mapChart = anychart
@@ -114,7 +119,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
         this.mapChart.credits().enabled(false);
 
-        this.mapChart.listen('pointClick', (e: any) => this.clicked(e));
+        this.mapChart.listen('pointDblClick', (e: any) => this.clicked(e));
 
         const series = this.mapChart
           .choropleth(data)
@@ -125,7 +130,7 @@ export class DashboardComponent implements OnInit, OnDestroy {
 
         this.clicked = (e) => {
           const state = data[e.pointIndex];
-          this.filtersService.states.find((x) => x.key === state.id).selected = true;
+          this.filtersService.filters.customer_state[state.id].selected = true;
           this.filtersService.updateFilters();
         };
       })

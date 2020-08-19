@@ -14,80 +14,7 @@ import { UserDataService } from './user-data.service';
 
 import { startOfYear, endOfYear, formatISO, parseISO } from 'date-fns';
 import { FilterRange } from '../models/filter-range';
-
-export enum FilterNames {
-  date_from = 'date_from',
-  date_to = 'date_to',
-  date_range = 'date_range',
-  call_recording_id = 'call_recording_id',
-  call_ani = 'call_ani',
-  call_dnis = 'call_dnis',
-  call_cti_id = 'call_cti_id',
-  call_day_of_week = 'call_day_of_week',
-  agent_name = 'agent_name',
-  call_supervisor = 'call_supervisor',
-  call_direction = 'call_direction',
-  call_queue = 'call_queue',
-  call_site = 'call_site',
-  call_group = 'call_group',
-  call_market = 'call_market',
-  call_xucid = 'call_xucid',
-  customer_number = 'customer_number',
-  customer_state = 'customer_state',
-  customer_region = 'customer_region',
-  business_line = 'business_line',
-  call_motive_a = 'call_motive_a',
-  call_motive_b = 'call_motive_b',
-  agent_tsvector = 'agent_tsvector',
-  caller_tsvector = 'caller_tsvector',
-  rcc_name = 'rcc_name',
-  rcc_required = 'rcc_required',
-  rcc_present = 'rcc_present',
-  rcc_hit = 'rcc_hit',
-  rcc_miss = 'rcc_miss',
-  duration_from = 'duration_from',
-  duration_to = 'duration_to',
-  sentiment_from = 'sentiment_from',
-  sentiment_to = 'sentiment_to',
-  transfer_count_from = 'transfer_count_from',
-  transfer_count_to = 'transfer_count_to',
-  from_queue = 'from_queue',
-  to_queue = 'to_queue',
-  interaction_type = 'interaction_type',
-}
-
-export const dataDictionary: {
-  [key: string]: string;
-} = {
-  agent_name: 'Agents',
-  business_line: 'Business Line',
-  call_day_of_week: 'Days of the Week',
-  call_direction: 'Call Direction',
-  call_group: 'Groups',
-  call_market: 'Markets',
-  call_motive_a: 'Motive A',
-  call_motive_b: 'Motive B',
-  call_queue: 'Queues',
-  call_site: 'Sites',
-  call_supervisor: 'Supervisors',
-  customer_region: 'Regions',
-  customer_state: 'States',
-  rcc_name: 'RCCs',
-  from_queue: 'From Queue',
-  to_queue: 'To Queue',
-  interaction_type: 'Types',
-  duration: 'Duration',
-  motives: 'Motives',
-  sentiment: 'Sentiment',
-  transferCount: 'Transfers',
-  directions: 'Direction',
-  customer_number: 'Customer Numbers',
-  call_ani: 'Call ANI',
-  call_dnis: 'Call DNIS',
-  call_cti_id: 'Call CTI ID',
-  call_xucid: 'Call XUCID',
-  call_recording_id: 'Call Recording ID',
-};
+import { FilterNames } from './data-dictionary.service';
 
 export const emptyDatefilters: FilterNameValue[] = [
   { filter_name: FilterNames.date_from, filter_value: '1970-01-01' },
@@ -99,43 +26,12 @@ export const emptyDatefilters: FilterNameValue[] = [
 ];
 
 export function getEmptyUserFilters(): FilterNameValue[] {
-  return [
-    { filter_name: FilterNames.call_recording_id, filter_value: null },
-    { filter_name: FilterNames.call_ani, filter_value: null },
-    { filter_name: FilterNames.call_dnis, filter_value: null },
-    { filter_name: FilterNames.call_cti_id, filter_value: null },
-    { filter_name: FilterNames.call_day_of_week, filter_value: null },
-    { filter_name: FilterNames.agent_name, filter_value: null },
-    { filter_name: FilterNames.call_supervisor, filter_value: null },
-    { filter_name: FilterNames.call_direction, filter_value: null },
-    { filter_name: FilterNames.call_queue, filter_value: null },
-    { filter_name: FilterNames.call_site, filter_value: null },
-    { filter_name: FilterNames.call_group, filter_value: null },
-    { filter_name: FilterNames.call_market, filter_value: null },
-    { filter_name: FilterNames.call_xucid, filter_value: null },
-    { filter_name: FilterNames.customer_number, filter_value: null },
-    { filter_name: FilterNames.customer_state, filter_value: null },
-    { filter_name: FilterNames.customer_region, filter_value: null },
-    { filter_name: FilterNames.business_line, filter_value: null },
-    { filter_name: FilterNames.call_motive_a, filter_value: null },
-    { filter_name: FilterNames.call_motive_b, filter_value: null },
-    { filter_name: FilterNames.agent_tsvector, filter_value: null },
-    { filter_name: FilterNames.caller_tsvector, filter_value: null },
-    { filter_name: FilterNames.rcc_name, filter_value: null },
-    { filter_name: FilterNames.rcc_required, filter_value: null },
-    { filter_name: FilterNames.rcc_present, filter_value: null },
-    { filter_name: FilterNames.rcc_hit, filter_value: null },
-    { filter_name: FilterNames.rcc_miss, filter_value: null },
-    { filter_name: FilterNames.duration_from, filter_value: null },
-    { filter_name: FilterNames.duration_to, filter_value: null },
-    { filter_name: FilterNames.sentiment_from, filter_value: null },
-    { filter_name: FilterNames.sentiment_to, filter_value: null },
-    { filter_name: FilterNames.transfer_count_from, filter_value: null },
-    { filter_name: FilterNames.transfer_count_to, filter_value: null },
-    { filter_name: FilterNames.from_queue, filter_value: null },
-    { filter_name: FilterNames.to_queue, filter_value: null },
-    { filter_name: FilterNames.interaction_type, filter_value: null },
-  ];
+  return Object.values(FilterNames)
+    .filter(
+      (x) =>
+        x !== FilterNames.date_from && x !== FilterNames.date_to && x !== FilterNames.date_range
+    )
+    .map((x) => ({ filter_name: x, filter_value: null }));
 }
 
 export interface UserFilters {
@@ -158,7 +54,8 @@ export type FnCreateSession = [
 
 export interface ListNameValue {
   list_name: FilterNames;
-  list_values: string[] | null;
+  list_values: string[];
+  sort_orders?: string[];
 }
 
 export interface FilterError {
@@ -215,24 +112,6 @@ export class FiltersService {
 
   public filters: Filters = {};
 
-  public queues: SearchFilter[];
-  public businessLines: SearchFilter[];
-  public daysOfTheWeek: SearchFilter[];
-  public groups: SearchFilter[];
-  public supervisors: SearchFilter[];
-  public agents: SearchFilter[];
-  public markets: SearchFilter[];
-  public regions: SearchFilter[];
-  public sites: SearchFilter[];
-  public states: SearchFilter[];
-  public rccs: SearchFilter[];
-  public motivesA: SearchFilter[];
-  public motivesB: SearchFilter[];
-  public directions: SearchFilter[];
-  public fromQueues: SearchFilter[];
-  public toQueues: SearchFilter[];
-  public types: SearchFilter[];
-
   constructor(
     private http: HttpClient,
     sessionService: SessionService,
@@ -257,30 +136,12 @@ export class FiltersService {
 
           const category: FilterCategory = {};
 
-          list.list_values?.forEach((filter) => {
+          list.list_values.forEach((filter) => {
             category[filter] = new SearchFilter(filter, filter);
           });
 
           this.filters[list.list_name] = category;
         });
-
-        this.queues = Object.values(this.filters.call_queue);
-        this.businessLines = Object.values(this.filters.business_line);
-        this.daysOfTheWeek = Object.values(this.filters.call_day_of_week);
-        this.groups = Object.values(this.filters.call_group);
-        this.supervisors = Object.values(this.filters.call_supervisor);
-        this.agents = Object.values(this.filters.agent_name);
-        this.markets = Object.values(this.filters.call_market);
-        this.regions = Object.values(this.filters.customer_region);
-        this.sites = Object.values(this.filters.call_site);
-        this.states = Object.values(this.filters.customer_state);
-        this.rccs = Object.values(this.filters.rcc_name);
-        this.motivesA = Object.values(this.filters.call_motive_a);
-        this.motivesB = Object.values(this.filters.call_motive_b);
-        this.directions = Object.values(this.filters.call_direction);
-        this.fromQueues = Object.values(this.filters.from_queue);
-        this.toQueues = Object.values(this.filters.to_queue);
-        this.types = Object.values(this.filters.interaction_type);
 
         let summaryResult: Loadable<InteractionSummary>;
         const summary = userFilters[1];
@@ -434,7 +295,7 @@ export class FiltersService {
             );
 
             Object.keys(this.filters).forEach((c) => {
-              const values = Object.values(this.filters[c])
+              const values = Object.values(this.filters[c as FilterNames])
                 .filter((x) => x.selected)
                 .map((x) => x.key);
 
