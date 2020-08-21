@@ -199,6 +199,7 @@ export class InteractionsComponent implements OnInit, OnDestroy {
               .reduce((a, b) => a.concat(b))
               // Require these fields all the time for UX
               .concat([
+                FilterNames.call_recording_id,
                 FilterNames.call_recording_timestamp,
                 FilterNames.interaction_type,
                 FilterNames.call_direction,
