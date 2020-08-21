@@ -39,6 +39,7 @@
               // the issue with angular not loading when chunked
               "src/vendor/anychart-8.8.0/js/anychart-base.min.js",
               "src/vendor/anychart-8.8.0/js/anychart-treemap.min.js",
+              "src/vendor/anychart-8.8.0/js/anychart-sankey.min.js",
               "src/vendor/anychart-8.8.0/js/anychart-exports.min.js",
               "src/vendor/anychart-8.8.0/js/anychart-ui.min.js",
               "src/vendor/anychart-8.8.0/js/anychart-map.min.js",
@@ -117,6 +118,7 @@
               // the issue with angular not loading when chunked
               "src/vendor/anychart-8.8.0/js/anychart-base.min.js",
               "src/vendor/anychart-8.8.0/js/anychart-treemap.min.js",
+              "src/vendor/anychart-8.8.0/js/anychart-sankey.min.js",
               "src/vendor/anychart-8.8.0/js/anychart-exports.min.js",
               "src/vendor/anychart-8.8.0/js/anychart-ui.min.js",
               "src/vendor/anychart-8.8.0/js/anychart-map.min.js",

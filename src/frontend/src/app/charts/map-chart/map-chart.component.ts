@@ -1,18 +1,17 @@
-import { Component, ElementRef, OnDestroy, OnInit, AfterViewInit } from '@angular/core';
+import { Component, ElementRef, OnDestroy } from '@angular/core';
 
-import { Chart, ChartSize, ChartMetadata, BaseChartDataPoint } from 'src/app/models/chart';
+import { Chart, ChartSize, ChartMetadata, CommonChartDataPoint } from 'src/app/models/chart';
 import { FiltersService } from 'src/app/services/filters.service';
+
+export const MapTypeKey = 'map';
 
 @Component({
   selector: 'app-map-chart',
-  template: `<h2 *ngIf="name" [class]="'mb-2 whitespace-no-wrap'">
-    {{ name }}
-  </h2>`,
+  template: ``,
   styles: [
     `
       :host {
-        display: flex;
-        flex-direction: column;
+        display: block;
         height: 100%;
         width: 100%;
       }
@@ -20,15 +19,11 @@ import { FiltersService } from 'src/app/services/filters.service';
   ],
 })
 export class MapChartComponent implements Chart, OnDestroy {
-  public static readonly Type: 'map';
-
   private _map: anychart.charts.Map;
   private _metadata: ChartMetadata;
-  private _data: BaseChartDataPoint[];
+  private _data: CommonChartDataPoint[];
 
   public readonly availableSizes: ChartSize[];
-
-  public name: string;
 
   clicked = (_e: any) => {};
 
@@ -38,7 +33,6 @@ export class MapChartComponent implements Chart, OnDestroy {
 
   updateMetadata(metadata: ChartMetadata): void {
     this._metadata = metadata;
-    this.name = metadata.name;
 
     if (metadata.click_filter) {
       this.clicked = (e) => {
@@ -50,7 +44,7 @@ export class MapChartComponent implements Chart, OnDestroy {
     }
   }
 
-  updateData(data: BaseChartDataPoint[]): void {
+  updateData(data: CommonChartDataPoint[]): void {
     this._map?.dispose();
     this._map = anychart.map().interactivity({ selectionMode: 'none' });
 

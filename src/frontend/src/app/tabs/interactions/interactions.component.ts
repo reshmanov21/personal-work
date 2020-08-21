@@ -17,8 +17,8 @@ import {
 
 import { ChartService, PageNumbers, Overrides } from 'src/app/services/chart.service';
 
-import { pagniationTap, loadingTap } from 'src/app/map-with-loading';
-import { Subject, ReplaySubject } from 'rxjs';
+import { pagniationTap, loadingTap, loadingMap } from 'src/app/map-with-loading';
+import { Subject, ReplaySubject, of, Observable } from 'rxjs';
 import { takeUntil, map, startWith, filter, tap } from 'rxjs/operators';
 import { ActivatedRoute, Router } from '@angular/router';
 import { PaginationResult } from 'src/app/models/api-results';
@@ -30,6 +30,7 @@ import {
   formatInteraction,
 } from 'src/app/models/interaction';
 import { DataDictionaryService, FilterNames } from 'src/app/services/data-dictionary.service';
+import { FiltersService } from 'src/app/services/filters.service';
 
 export interface ColumnState {
   loading: boolean;
@@ -56,6 +57,9 @@ export class InteractionsComponent implements OnInit, OnDestroy {
 
   FilterNames = FilterNames;
 
+  private readonly destroy$ = new Subject<void>();
+  private pageUpdates$ = new ReplaySubject<PageNumbers>(1);
+
   public readonly columnMappings: { [key: string]: string[] } = {};
 
   public readonly defaultColumns: string[] = [
@@ -66,8 +70,28 @@ export class InteractionsComponent implements OnInit, OnDestroy {
     FilterNames.call_recording_duration_secs,
   ];
 
-  private readonly destroy$ = new Subject<void>();
-  private pageUpdates$ = new ReplaySubject<PageNumbers>(1);
+  public readonly frequentContactsPagination: Observable<PageNumbers> = of({
+    page: 1,
+    pageSize: 10,
+  });
+
+  public readonly frequentContactsOverrides: Observable<
+    Overrides
+  > = this.filtersService.filterChanges$.pipe(
+    filter((x) => !x.loading),
+    map(() => {
+      if (this.filtersService.customerNumbers.length > 0) {
+        return {} as Overrides;
+      } else {
+        return {
+          chart_config: [],
+          user_filters: [
+            { filter_name: FilterNames.customer_number, filter_value: '!Is Specified' },
+          ],
+        };
+      }
+    })
+  );
 
   public oldColumnNames = [
     'Queue',
@@ -99,9 +123,11 @@ export class InteractionsComponent implements OnInit, OnDestroy {
   public notSelectedColumns: string[] = [];
 
   public page = 1;
+  public selectedTab = 0;
 
   constructor(
     public dictionary: DataDictionaryService,
+    private filtersService: FiltersService,
     private chartService: ChartService,
     private route: ActivatedRoute,
     private router: Router,
@@ -173,7 +199,7 @@ export class InteractionsComponent implements OnInit, OnDestroy {
               .reduce((a, b) => a.concat(b))
               // Require these fields all the time for UX
               .concat([
-                FilterNames.call_recording_id,
+                FilterNames.call_recording_timestamp,
                 FilterNames.interaction_type,
                 FilterNames.call_direction,
               ])

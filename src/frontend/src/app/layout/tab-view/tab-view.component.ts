@@ -1,5 +1,11 @@
 import { Component } from '@angular/core';
-import { faHome, faUserClock, faTh, faPallet, faSwatchbook } from '@fortawesome/free-solid-svg-icons';
+import {
+  faHome,
+  faUserClock,
+  faTh,
+  faSwatchbook,
+  faRandom,
+} from '@fortawesome/free-solid-svg-icons';
 import { faChartBar, faComments, faLightbulb } from '@fortawesome/free-regular-svg-icons';
 import { AuthService } from 'src/app/services/auth.service';
 
@@ -11,9 +17,11 @@ import { AuthService } from 'src/app/services/auth.service';
 export class TabViewComponent {
   faComments = faComments;
   faHome = faHome;
-  faUserClock = faUserClock;
   faLightbulb = faLightbulb;
   faChartBar = faChartBar;
   faTh = faTh;
   faSwatchbook = faSwatchbook;
+  faRandom = faRandom;
+
+  constructor(public auth: AuthService){}
 }

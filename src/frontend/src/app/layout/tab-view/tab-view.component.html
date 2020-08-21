@@ -1,7 +1,7 @@
 <nav
   class="group flex w-screen md:w-full overflow-x-auto md:block font-highlight"
 >
-  <button
+  <a
     class="tab"
     [routerLink]="'/'"
     [routerLinkActiveOptions]="{ exact: true }"
@@ -9,25 +9,34 @@
   >
     <fa-icon class="mr-3" [fixedWidth]="true" [icon]="faHome"></fa-icon>
     <span>Dashboard</span>
-  </button>
-  <button class="tab" [routerLink]="'/interactions'" routerLinkActive="active">
+  </a>
+  <a class="tab" [routerLink]="'/interactions'" routerLinkActive="active">
     <fa-icon class="mr-3" [fixedWidth]="true" [icon]="faComments"></fa-icon>
     <span>Interactions</span>
-  </button>
-  <button class="tab" [routerLink]="'/timelines'" routerLinkActive="active">
+  </a>
+  <a class="tab" [routerLink]="'/timelines'" routerLinkActive="active">
     <fa-icon class="mr-3" [fixedWidth]="true" [icon]="faChartBar"></fa-icon>
     <span>Timelines</span>
-  </button>
-  <button
+  </a>
+  <a
     class="tab"
     [routerLink]="'/business-intelligence'"
     routerLinkActive="active"
   >
     <fa-icon class="mr-3" [fixedWidth]="true" [icon]="faLightbulb"></fa-icon>
     <span>Business Intelligence</span>
-  </button>
-  <button class="tab" [routerLink]="'/designer'" routerLinkActive="active">
+  </a>
+  <a class="tab" [routerLink]="'/transfers'" routerLinkActive="active">
+    <fa-icon class="mr-3" [fixedWidth]="true" [icon]="faRandom"></fa-icon>
+    <span>Transfers</span>
+  </a>
+  <a
+    *ngIf="auth.flags['insiders.chart_designer']"
+    class="tab"
+    [routerLink]="'/designer'"
+    routerLinkActive="active"
+  >
     <fa-icon class="mr-3" [fixedWidth]="true" [icon]="faSwatchbook"></fa-icon>
     <span>Chart Designer</span>
-  </button>
+  </a>
 </nav>

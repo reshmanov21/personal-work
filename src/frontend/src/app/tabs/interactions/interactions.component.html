@@ -1,10 +1,47 @@
-<div class="m-4 p-2 card">
-  <app-brush-timeline class="h-24"></app-brush-timeline>
+<div class="m-4 p-2 card block">
+  <ul class="mb-2 flex border-b text-xs">
+    <li class="-mb-px mr-1">
+      <button
+        class="inline-block py-2 px-4 font-semibold"
+        [ngClass]="{
+          'border-b-2 border-indigo-500 text-blue-700': selectedTab === 0,
+          'text-blue-500 hover:text-blue-800': selectedTab !== 0
+        }"
+        (click)="selectedTab = 0"
+      >
+        Timeline
+      </button>
+    </li>
+    <li class="mr-1">
+      <button
+        class="inline-block py-2 px-4 font-semibold"
+        [ngClass]="{
+          'border-b-2 border-indigo-500 text-blue-700': selectedTab === 1,
+          'text-blue-500 hover:text-blue-800': selectedTab !== 1
+        }"
+        (click)="selectedTab = 1"
+      >
+        Frequent Contacts
+      </button>
+    </li>
+  </ul>
+  <div>
+    <div *ngIf="selectedTab === 0" class="h-20">
+      <app-brush-timeline></app-brush-timeline>
+    </div>
+    <div *ngIf="selectedTab === 1">
+      <app-chart-portal
+        chartName="system.interactions.frequent_contacts"
+        [pagination]="frequentContactsPagination"
+        [overrides]="frequentContactsOverrides"
+      ></app-chart-portal>
+    </div>
+  </div>
 </div>
 
 <div class="flex items-center justify-between m-4">
-  <h1 class="flex items-center text-lg lg:text-3xl font-normal lg:font-light">
-    <span class="mr-4">Interaction Selection</span>
+  <h1 class="mb-0 flex items-center text-lg lg:text-3xl font-normal">
+    <span class="mr-4">interactions</span>
     <span
       *ngIf="!error && !warn"
       class="hidden sm:inline-block mr-2 px-3 py-1 text-xs lg:text-lg bg-gray-200 rounded-full font-normal text-gray-700"
@@ -77,7 +114,7 @@
           </li>
         </ul>
         <div class="mb-2"></div>
-        <ul class="clear-both list-none mb-0 columns-drag-boundary">
+        <ul class="clear-both list-none mb-0">
           <li
             class="flex items-center justify-between pl-1 text-sm bg-white"
             *ngFor="let column of notSelectedColumns"
@@ -115,18 +152,26 @@
   </div>
   <app-alert type="error" *ngIf="error" [message]="error"> </app-alert>
   <app-alert type="warn" *ngIf="warn" [message]="warn"> </app-alert>
-
   <table
     *ngIf="!error && !warn"
-    class="interaction-list w-full text-left text-gray-700"
+    class="table interaction-list w-full text-left"
     [class.opacity-25]="loading"
   >
     <thead
-      class="font-bold text-xs griod text-gray-500 uppercase tracking-wider"
+      class="columns-drag-boundary"
+      cdkDropList
+      cdkDropListOrientation="horizontal"
+      (cdkDropListDropped)="columnOrderChanges($event)"
     >
       <th></th>
 
-      <th *ngFor="let column of columnOrder">
+      <th
+        *ngFor="let column of columnOrder"
+        cdkDrag
+        cdkDragBoundary=".columns-drag-boundary"
+        cdkDragLockAxis="x"
+        class="hover:bg-gray-200 cursor-move"
+      >
         {{ dictionary.singularAliasOf[column] }}
       </th>
     </thead>
@@ -204,7 +249,7 @@
         <ng-container *ngFor="let column of columnOrder" [ngSwitch]="column">
           <td
             *ngSwitchCase="FilterNames.call_queue"
-            class="break-word"
+            class="break-words"
             [class.text-gray-400]="!interaction.call_queue"
           >
             {{ (interaction.call_queue | replace: '_':' ') || 'Not specified' }}
@@ -350,10 +395,10 @@
           >
             {{ interaction.call_releasing_party | replace: ',':', ' }}
           </td>
-          <td *ngSwitchCase="'Type'">
+          <td *ngSwitchCase="FilterNames.interaction_type">
             {{ interaction.interaction_type }}
           </td>
-          <td *ngSwitchCase="'Direction'">
+          <td *ngSwitchCase="FilterNames.call_direction">
             {{ interaction.call_direction }}
           </td>
 

@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { Chart, BaseChartDataPoint, ChartSize, ChartMetadata } from 'src/app/models/chart';
+import { Chart, CommonChartDataPoint, ChartSize, ChartMetadata } from 'src/app/models/chart';
 import {
   faCaretUp,
   faCaretDown,
@@ -15,6 +15,8 @@ export interface IconStyle {
   name: string;
   exampleIcon: IconDefinition;
 }
+
+export const KpiTypeKey = 'kpi';
 
 @Component({
   selector: 'app-kpi-chart',
@@ -33,7 +35,6 @@ export interface IconStyle {
   styles: [],
 })
 export class KpiChartComponent implements Chart {
-  public static readonly Type = 'kpi';
   public static readonly IconStyleMetadataKey = 'format.style';
   public static readonly CompareMetadataKey = 'format.compare';
   public static readonly IconStyles: IconStyle[] = [
@@ -70,7 +71,7 @@ export class KpiChartComponent implements Chart {
     this.refreshIcons();
   }
 
-  updateData(data: BaseChartDataPoint[]): void {
+  updateData(data: CommonChartDataPoint[]): void {
     this.id = data[0].id;
     this.value = data[0].value;
 

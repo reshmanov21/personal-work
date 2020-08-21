@@ -16,7 +16,6 @@ import { DashboardComponent } from './tabs/dashboard/dashboard.component';
 import { InteractionsComponent } from './tabs/interactions/interactions.component';
 import { TimelinesComponent } from './tabs/timelines/timelines.component';
 import { BusinessIntelligenceComponent } from './tabs/business-intelligence/business-intelligence.component';
-import { FrequentContactsComponent } from './tabs/frequent-contacts/frequent-contacts.component';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { MotivesComponent } from './tabs/dashboard/motives/motives.component';
 import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
@@ -84,6 +83,9 @@ import { KpiChartComponent } from './charts/kpi-chart/kpi-chart.component';
 import { ChartDesignerComponent } from './tabs/chart-designer/chart-designer.component';
 import { KpiDesignerComponent } from './designers/kpi-designer/kpi-designer.component';
 import { MapDesignerComponent } from './designers/map-designer/map-designer.component';
+import { TransfersComponent } from './tabs/transfers/transfers.component';
+import { SankeyChartComponent } from './charts/sankey-chart/sankey-chart.component';
+import { TableChartComponent } from './charts/table-chart/table-chart.component';
 
 const appInitializerFn = (appConfig: AppConfigService) => {
   return () => {
@@ -112,7 +114,6 @@ const dateFnsConfigurationInitialiserFn = () => {
     InteractionsComponent,
     TimelinesComponent,
     BusinessIntelligenceComponent,
-    FrequentContactsComponent,
     MotivesComponent,
     FilterComponent,
     AlertComponent,
@@ -160,6 +161,9 @@ const dateFnsConfigurationInitialiserFn = () => {
     ChartDesignerComponent,
     KpiDesignerComponent,
     MapDesignerComponent,
+    TransfersComponent,
+    SankeyChartComponent,
+    TableChartComponent,
   ],
   imports: [
     BrowserModule,

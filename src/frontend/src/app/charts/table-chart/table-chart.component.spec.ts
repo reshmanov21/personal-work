@@ -1,20 +1,20 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { FrequentContactsComponent } from './frequent-contacts.component';
+import { TableChartComponent } from './table-chart.component';
 
-describe('FrequentContactsComponent', () => {
-  let component: FrequentContactsComponent;
-  let fixture: ComponentFixture<FrequentContactsComponent>;
+describe('TableChartComponent', () => {
+  let component: TableChartComponent;
+  let fixture: ComponentFixture<TableChartComponent>;
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ FrequentContactsComponent ]
+      declarations: [ TableChartComponent ]
     })
     .compileComponents();
   }));
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(FrequentContactsComponent);
+    fixture = TestBed.createComponent(TableChartComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

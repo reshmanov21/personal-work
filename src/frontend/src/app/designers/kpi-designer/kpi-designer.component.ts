@@ -1,6 +1,6 @@
 import { Component, OnInit, ViewChild, OnDestroy } from '@angular/core';
 import { KpiChartComponent } from 'src/app/charts/kpi-chart/kpi-chart.component';
-import { BaseChartDataPoint, Designer, parseMetadata } from 'src/app/models/chart';
+import { CommonChartDataPoint, Designer, parseMetadata } from 'src/app/models/chart';
 import { ChartConfig, ChartService, Overrides } from 'src/app/services/chart.service';
 import { Subject, ReplaySubject, of, Observable } from 'rxjs';
 import { takeUntil, switchMap, tap, map, filter, take } from 'rxjs/operators';
@@ -62,15 +62,22 @@ export class KpiDesignerComponent implements OnInit, OnDestroy, Designer {
             map((config) => {
               const filtered = config.chart_config.filter((x) => x.config_item !== 'chart_type');
 
-              filtered.push({
-                config_item: 'chart_type',
-                config_value: `${KpiChartComponent.IconStyleMetadataKey}=${value.iconStyle.id}`,
-              }, {config_item: 'chart_type', config_value: `${KpiChartComponent.IconStyleMetadataKey}`});
+              filtered.push(
+                {
+                  config_item: 'chart_type',
+                  config_value: `${KpiChartComponent.IconStyleMetadataKey}=${value.iconStyle.id}`,
+                },
+                {
+                  config_item: 'chart_type',
+                  config_value: `${KpiChartComponent.IconStyleMetadataKey}`,
+                }
+              );
 
               this.config$.next({ chart_config: filtered });
             })
           )
-        )
+        ),
+        takeUntil(this.destroy$)
       )
       .subscribe();
   }
@@ -89,7 +96,7 @@ export class KpiDesignerComponent implements OnInit, OnDestroy, Designer {
       .subscribe();
 
     this.chartService
-      .getChart<BaseChartDataPoint>(
+      .getChart<CommonChartDataPoint>(
         'dynamic_bi',
         undefined,
         this.config$.asObservable() as Observable<Overrides>

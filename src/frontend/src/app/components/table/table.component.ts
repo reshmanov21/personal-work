@@ -15,7 +15,7 @@ import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { DataDictionaryService } from 'src/app/services/data-dictionary.service';
 
-export type Click = (cell: unknown, row: unknown) => void;
+export type Click = (cellValue: unknown, row: unknown) => void;
 
 @Component({
   selector: 'app-table',
@@ -24,11 +24,13 @@ export type Click = (cell: unknown, row: unknown) => void;
       <ng-container *ngFor="let column of columns; let columnIndex = index" [cdkColumnDef]="column">
         <ng-container *ngIf="sortable">
           <th cdk-header-cell *cdkHeaderCellDef fa-sort-header>
-            {{ dictionary.aliasOf[column] || column }}
+            {{ dictionary.singularAliasOf[column] || column }}
           </th>
         </ng-container>
         <ng-container *ngIf="!sortable">
-          <th cdk-header-cell *cdkHeaderCellDef>{{ dictionary.aliasOf[column] || column }}</th>
+          <th cdk-header-cell *cdkHeaderCellDef>
+            {{ dictionary.singularAliasOf[column] || column }}
+          </th>
         </ng-container>
         <td cdk-cell *cdkCellDef="let element; let rowIndex = index">
           <ng-container *ngIf="click[columnIndex]">

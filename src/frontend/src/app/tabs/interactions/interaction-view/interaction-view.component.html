@@ -710,7 +710,7 @@
                   <th class="sm:w-16">
                     {{ dictionary.singularAliasOf.slact }}
                   </th>
-                  <th>{{ dictionary.singularAliasOf.description }}</th>
+                  <th>{{ dictionary.singularAliasOf.product }}</th>
                 </tr>
               </thead>
               <tbody>
@@ -718,7 +718,26 @@
                   <td class="sm:w-16">
                     {{ lineItem.slact }}
                   </td>
-                  <td>{{ lineItem.description || lineItem.dis_fid }}</td>
+                  <td class="text-sm">
+                    <div
+                      [ngClass]="{
+                        'text-gray-500': lineItem.product === 'UNKNOWN',
+                        'text-indigo-500 font-bold':
+                          lineItem.product !== 'UNKNOWN'
+                      }"
+                    >
+                      {{ lineItem.product }}
+                    </div>
+                    <div class="text-xs text-gray-700">
+                      <span>{{ lineItem.description }}</span>
+                      <span
+                        *ngIf="lineItem.description && lineItem.dis_fid"
+                        class="mx-2 text-gray-400"
+                        >|</span
+                      >
+                      <span>{{ lineItem.dis_fid }}</span>
+                    </div>
+                  </td>
                 </tr>
               </tbody>
             </table>

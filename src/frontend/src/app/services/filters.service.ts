@@ -362,7 +362,7 @@ export class FiltersService {
     );
 
     Object.keys(this.filters).forEach((c) => {
-      const values = Object.values(this.filters[c])
+      const values = Object.values(this.filters[c as FilterNames])
         .filter((x) => x.selected)
         .map((x) => x.key);
 
@@ -380,6 +380,24 @@ export class FiltersService {
     return currentFilters;
   }
 
+  public setFilter(filterName: FilterNames, value: string): void {
+    if (this.filters[filterName] && this.filters[filterName][value]) {
+      this.filters[filterName][value].selected = !this.filters[filterName][value].selected;
+      return;
+    }
+
+    switch (filterName) {
+      case FilterNames.customer_number:
+        this.customerNumbers.push(value);
+        break;
+
+      default:
+        throw new Error(
+          `Tried to set a filter '${filterName}' to value '${value}' that isn't known`
+        );
+    }
+  }
+
   private resetFields(): void {
     this.duration.reset();
     this.sentiment.reset();
@@ -389,13 +407,13 @@ export class FiltersService {
     this.rccPresent = false;
     this.rccHit = undefined;
 
-    this.transcriptQueries = [];
-    this.customerNumbers = [];
-    this.callAnis = [];
-    this.callDnis = [];
-    this.callCtiIds = [];
-    this.callXucIds = [];
-    this.callRecordingIds = [];
+    this.transcriptQueries.splice(0);
+    this.customerNumbers.splice(0);
+    this.callAnis.splice(0);
+    this.callDnis.splice(0);
+    this.callCtiIds.splice(0);
+    this.callXucIds.splice(0);
+    this.callRecordingIds.splice(0);
   }
 
   private deselectAllFilters(): void {

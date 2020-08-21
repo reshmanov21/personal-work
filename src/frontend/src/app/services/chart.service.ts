@@ -221,7 +221,8 @@ export class ChartService {
                 loading: false,
                 data: x.chartData,
               });
-            })
+            }),
+            startWith({ loading: true })
           );
       })
     );

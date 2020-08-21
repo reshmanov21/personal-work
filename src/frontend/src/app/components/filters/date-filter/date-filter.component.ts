@@ -203,8 +203,6 @@ export class DateFilterComponent implements OnDestroy {
 
   public renderPicker(isActive: boolean): void {
     if (!this._picker && isActive) {
-      console.log(this.datePicker.nativeElement);
-
       this._picker = flatpickr(this.datePicker.nativeElement, {
         mode: 'range',
         weekNumbers: true,

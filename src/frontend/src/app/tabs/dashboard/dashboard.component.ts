@@ -1,5 +1,5 @@
-import { Component, ViewChild, ElementRef, OnDestroy, OnInit } from '@angular/core';
-import { Subject, Observable } from 'rxjs';
+import { Component, OnInit } from '@angular/core';
+import { Observable } from 'rxjs';
 
 import {
   faCircle,
@@ -10,13 +10,11 @@ import {
   faClock,
 } from '@fortawesome/free-solid-svg-icons';
 
-import { loadingMap, loadingTap } from 'src/app/map-with-loading';
+import { loadingMap } from 'src/app/map-with-loading';
 import { FiltersService } from 'src/app/services/filters.service';
 import { ChartService } from 'src/app/services/chart.service';
-import { Loadable } from 'src/app/models/loading';
 import { ApiResult } from 'src/app/models/api-results';
-import { MapChartComponent } from 'src/app/charts/map-chart/map-chart.component';
-import { ChartPortalComponent } from 'src/app/charts/chart-portal/chart-portal.component';
+import { DataDictionaryService } from 'src/app/services/data-dictionary.service';
 
 export interface Rcc {
   row_id: number;
@@ -47,7 +45,7 @@ export interface StateTimes {
   selector: 'app-dashboard',
   templateUrl: './dashboard.component.html',
 })
-export class DashboardComponent implements OnInit, OnDestroy {
+export class DashboardComponent implements OnInit {
   faCircle = faCircle;
   faClock = faClock;
   faFilter = faFilter;
@@ -55,18 +53,9 @@ export class DashboardComponent implements OnInit, OnDestroy {
   faCheck = faCheck;
   faExclamation = faExclamation;
 
-  FilterNames = FilterNames;
-
-  private readonly destroy$ = new Subject<void>();
-
-  private mapChart: anychart.charts.Map;
-
-  public rccClick = [(data: string) => this.selectRcc(data)];
+  public rccClick = [(rcc: string) => this.selectRcc(rcc)];
 
   public rccDisclosures$: Observable<ApiResult<RccNamed[]>>;
-  public mapData$: Observable<Loadable<any[]>>;
-
-  private clicked = (_: any) => {};
 
   constructor(
     private chartService: ChartService,
@@ -75,16 +64,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
-    this.mapChart = anychart
-      .map()
-      .geoData('anychart.maps.united_states_of_america')
-      .interactivity({ selectionMode: 'none' })
-      .geoIdField('name');
-
-    this.mapChart.credits().enabled(false);
-
-    this.mapChart.listen('pointClick', (e: any) => this.clicked(e));
-
     this.rccDisclosures$ = this.chartService.getChart<Rcc>('rcc_summary').pipe(
       loadingMap((x) =>
         x.map((d) => ({
@@ -97,50 +76,6 @@ export class DashboardComponent implements OnInit, OnDestroy {
         }))
       )
     );
-
-    this.mapData$ = this.chartService.getChart<StateTimes>('daniel_test_ave_time_per_org').pipe(
-      loadingTap((raw) => {
-        const data = raw.map((x) => ({
-          id: x.state,
-          value: x.avg_time,
-        }));
-
-        this.mapChart?.dispose();
-
-        this.mapChart = anychart
-          .map()
-          .geoData('anychart.maps.united_states_of_america')
-          .interactivity({ selectionMode: 'none' })
-          .geoIdField('name');
-
-        this.mapChart.container(this.mapChartContainer.nativeElement).draw();
-
-        this.mapChart.credits().enabled(false);
-
-        this.mapChart.listen('pointDblClick', (e: any) => this.clicked(e));
-
-        const series = this.mapChart
-          .choropleth(data)
-          .geoIdField('name')
-          .colorScale(anychart.scales.linearColor('#f2f2f2', '#42a5f5', '#1976d2'));
-
-        series.hovered().fill(series.fill()).stroke(series.stroke());
-
-        this.clicked = (e) => {
-          const state = data[e.pointIndex];
-          this.filtersService.filters.customer_state[state.id].selected = true;
-          this.filtersService.updateFilters();
-        };
-      })
-    );
-  }
-
-  ngOnDestroy(): void {
-    this.mapChart.dispose();
-    this.mapChart = undefined;
-
-    this.destroy$.next();
-    this.destroy$.complete();
   }
 
   public selectRcc(rcc: string): void {

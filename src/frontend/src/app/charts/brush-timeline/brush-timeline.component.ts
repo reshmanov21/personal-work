@@ -1,4 +1,4 @@
-import { Component, OnInit, ElementRef, Input, OnDestroy, ViewEncapsulation } from '@angular/core';
+import { Component, OnInit, ElementRef, Input, OnDestroy, ViewEncapsulation, HostBinding } from '@angular/core';
 
 import { ChartService } from 'src/app/services/chart.service';
 import { FiltersService, emptyDatefilters } from 'src/app/services/filters.service';
@@ -47,12 +47,17 @@ export class BrushTimelineComponent implements OnInit, OnDestroy {
   public chartError?: string | unknown;
   public chartWarn?: string | unknown;
 
+  @HostBinding('class.block')
+  @HostBinding('class.w-full')
+  @HostBinding('class.h-full')
+  hostClass = true;
+
   @Input()
   public margin: { top: number; right: number; bottom: number; left: number } = {
     top: 0,
     right: 0,
     bottom: 16,
-    left: 28,
+    left: 40,
   };
 
   constructor(

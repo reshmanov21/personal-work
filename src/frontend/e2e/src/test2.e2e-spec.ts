@@ -20,12 +20,12 @@ describe('Renaissance - Select Predefined Date Period', () => {
     browser.driver.sleep(data.testSettings.sleepTime1);
 
     const selectDateRangeButton = browser.driver.findElement(by.id('filterDateBar'));
-    //selectDateRangeButton.get(0).click();
+    // selectDateRangeButton.get(0).click();
 
     browser.driver.sleep(data.testSettings.sleepTime1);
 
     const selectionDates = element.all(by.css('.datefilterCommonlyUsedDateRanges>a'));
-    //selectionDates.get(0).click();
+    // selectionDates.get(0).click();
 
     browser.driver.sleep(data.testSettings.sleepTime1);
   });

@@ -1,13 +1,17 @@
 import { Injectable } from '@angular/core';
 import { AppConfigService } from './app-config.service';
 import { OAuthService, AuthConfig } from 'angular-oauth2-oidc';
-import { ReplaySubject } from 'rxjs';
 import { Router } from '@angular/router';
+import { Subject, ReplaySubject } from 'rxjs';
 
 @Injectable({
   providedIn: 'root',
 })
 export class AuthService {
+  private readonly _flagsSet = new ReplaySubject<void>(1);
+  public readonly flagsSet = this._flagsSet.asObservable();
+  public readonly flags: { [flag: string]: true } = {};
+
   public username: string;
   public isManager = false;
 
@@ -81,10 +85,19 @@ export class AuthService {
           if (!this.oauthService.hasValidIdToken() || !this.oauthService.hasValidAccessToken()) {
             this.oauthService.initLoginFlow(this.router.url);
           } else {
-            const accessToken =
+            // grab the roles: [] array on the root of the access token.
+            const roles: string[] =
               JSON.parse(atob(this.oauthService.getAccessToken().split('.')[1])).roles ?? [];
 
-            this.isManager = accessToken.some((x) => x === 'manager');
+            roles
+              .filter((x) => x.startsWith('flags.'))
+              .forEach((flag) => {
+                this.flags[flag.substring('flags.'.length)] = true;
+              });
+
+            this._flagsSet.next();
+
+            this.isManager = roles.some((x) => x === 'manager');
 
             this.username =
               (this.oauthService.getIdentityClaims() as any)?.preferred_username ?? 'Logged out';

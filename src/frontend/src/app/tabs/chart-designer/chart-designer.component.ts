@@ -1,7 +1,7 @@
 import { Component, OnInit, ViewChild, ComponentRef, OnDestroy } from '@angular/core';
-import { KpiChartComponent } from 'src/app/charts/kpi-chart/kpi-chart.component';
+import { KpiChartComponent, KpiTypeKey } from 'src/app/charts/kpi-chart/kpi-chart.component';
 import { KpiDesignerComponent } from 'src/app/designers/kpi-designer/kpi-designer.component';
-import { MapChartComponent } from 'src/app/charts/map-chart/map-chart.component';
+import { MapChartComponent, MapTypeKey } from 'src/app/charts/map-chart/map-chart.component';
 import { MapDesignerComponent } from 'src/app/designers/map-designer/map-designer.component';
 import { ComponentType, ComponentPortal } from '@angular/cdk/portal';
 import { Chart, ChartExample, Designer } from 'src/app/models/chart';
@@ -54,7 +54,7 @@ export class ChartDesignerComponent implements OnInit, OnDestroy {
 
   public readonly chartDesigners: ChartDesigner[] = [
     {
-      type: KpiChartComponent.Type,
+      type: KpiTypeKey,
       name: 'Number with indicator',
       description:
         'Displays a single number on the screen with optional relative or absolute indicators to quickly see any KPI you may want to keep an eye on.',
@@ -62,7 +62,7 @@ export class ChartDesignerComponent implements OnInit, OnDestroy {
       examplePortal: new ComponentPortal(KpiChartComponent),
       exampleData: {
         metadata: {
-          type: KpiChartComponent.Type,
+          type: KpiTypeKey,
           'format.compare': 'absolute',
           'format.style': 'arrow',
           'format.comparison': 'gt',
@@ -72,14 +72,14 @@ export class ChartDesignerComponent implements OnInit, OnDestroy {
       },
     },
     {
-      type: MapChartComponent.Type,
+      type: MapTypeKey,
       name: 'Map',
       description: `Visualise data on a geographical level.`,
       designerPortal: new ComponentPortal(MapDesignerComponent),
       examplePortal: new ComponentPortal(MapChartComponent),
       exampleData: {
         metadata: {
-          type: MapChartComponent.Type,
+          type: MapTypeKey,
           map: 'united_states_of_america',
         },
         data: [
@@ -169,7 +169,7 @@ export class ChartDesignerComponent implements OnInit, OnDestroy {
               .getCurrentFilters()
               .user_filters.filter((x) => !!x.filter_value)
               .map((x) => ({
-                name: this.dictionary.byKey[x.filter_name]?.data_field_alias,
+                name: this.dictionary.aliasOf[x.filter_name],
                 value: x.filter_value,
               })),
             'name'

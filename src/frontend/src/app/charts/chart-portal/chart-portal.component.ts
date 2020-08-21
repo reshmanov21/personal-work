@@ -1,33 +1,39 @@
 import { Component, Input, OnDestroy, ComponentRef, OnInit } from '@angular/core';
-import { ChartService } from 'src/app/services/chart.service';
-import { ReplaySubject, Subject, of } from 'rxjs';
+import { ChartService, PageNumbers, Overrides } from 'src/app/services/chart.service';
+import { ReplaySubject, Subject, of, Observable } from 'rxjs';
 import { switchMap, tap, map, takeUntil, filter, startWith } from 'rxjs/operators';
 import { Loading } from 'src/app/models/loading';
 import { faEdit, faRedo } from '@fortawesome/free-solid-svg-icons';
 import { ComponentPortal, ComponentType } from '@angular/cdk/portal';
-import { MapChartComponent } from 'src/app/charts/map-chart/map-chart.component';
-import { ChartMetadata, Chart, ChartSize, BaseChartDataPoint, parseMetadata } from 'src/app/models/chart';
+import { MapChartComponent, MapTypeKey } from 'src/app/charts/map-chart/map-chart.component';
+import {
+  ChartMetadata,
+  Chart,
+  ChartSize,
+  CommonChartDataPoint,
+  parseMetadata,
+  BaseChart,
+} from 'src/app/models/chart';
 import { loadingTap } from 'src/app/map-with-loading';
-import { KpiChartComponent } from '../kpi-chart/kpi-chart.component';
+import { KpiChartComponent, KpiTypeKey } from '../kpi-chart/kpi-chart.component';
+import { SankeyChartComponent, SankeyTypeKey } from '../sankey-chart/sankey-chart.component';
+import { TableChartComponent, TableTypeKey } from '../table-chart/table-chart.component';
 
 @Component({
   selector: 'app-chart-portal',
   template: `
-    <div class="h-full grid" style="grid-template-rows: auto 1fr;">
-      <div
-        *ngIf="chartmeta && chartmeta['display.name']"
-        class="mb-2 text-sm uppercase font-bold text-gray-500"
-      >
-        {{ chartmeta['display.name'] }}
-      </div>
-      <div
-        *ngIf="chartData$ | async as chartData"
-        class="z-10 col-start-1 row-start-2 pointer-events-none"
-      >
-        <app-alert *ngIf="chartData.loading" type="warn" message="Loading"></app-alert>
-        <app-alert *ngIf="chartData.error" type="error" [message]="chartData.error"></app-alert>
-        <app-alert *ngIf="chartData.warn" type="warn" [message]="chartData.warn"></app-alert>
-      </div>
+    <div class="text-sm uppercase font-bold text-gray-500" [class.mb-2]="hasChartName">
+      {{ chartmeta && chartmeta['display.name'] }}
+    </div>
+    <div
+      *ngIf="chartData$ | async as chartData"
+      class="z-10 col-start-1 row-start-2 pointer-events-none"
+    >
+      <app-alert *ngIf="chartData.loading" type="warn" message="Loading"></app-alert>
+      <app-alert *ngIf="chartData.error" type="error" [message]="chartData.error"></app-alert>
+      <app-alert *ngIf="chartData.warn" type="warn" [message]="chartData.warn"></app-alert>
+    </div>
+    <div class="col-start-1 row-start-2">
       <ng-template
         [cdkPortalOutlet]="chartPortal"
         (attached)="portalAttached($event)"
@@ -37,9 +43,10 @@ import { KpiChartComponent } from '../kpi-chart/kpi-chart.component';
   styles: [
     `
       :host {
-        display: block;
+        display: grid;
         width: 100%;
         height: 100%;
+        grid-template-rows: auto 1fr;
       }
     `,
   ],
@@ -57,6 +64,7 @@ export class ChartPortalComponent implements OnInit, OnDestroy {
   public readonly chartData$ = new ReplaySubject<Loading>(1);
 
   public chartmeta: ChartMetadata;
+  public hasChartName = false;
   public availableSizes: ChartSize[];
 
   @Input()
@@ -65,6 +73,12 @@ export class ChartPortalComponent implements OnInit, OnDestroy {
       this.chartName$.next(v);
     }
   }
+
+  @Input()
+  public pagination: Observable<PageNumbers>;
+
+  @Input()
+  public overrides: Observable<Overrides>;
 
   constructor(public chartService: ChartService) {}
 
@@ -78,13 +92,18 @@ export class ChartPortalComponent implements OnInit, OnDestroy {
             startWith({ loading: true }),
             loadingTap((config) => {
               this.chartmeta = parseMetadata(config);
+              this.hasChartName = !!this.chartmeta['display.name'];
 
-              let type: ComponentType<Chart>;
+              let type: ComponentType<BaseChart<unknown>>;
 
-              if (this.chartmeta.type === MapChartComponent.Type) {
+              if (this.chartmeta.type === MapTypeKey) {
                 type = MapChartComponent;
-              } else if (this.chartmeta.type === KpiChartComponent.Type) {
+              } else if (this.chartmeta.type === KpiTypeKey) {
                 type = KpiChartComponent;
+              } else if (this.chartmeta.type === SankeyTypeKey) {
+                type = SankeyChartComponent;
+              } else if (this.chartmeta.type === TableTypeKey) {
+                type = TableChartComponent;
               }
 
               if (type) {
@@ -96,7 +115,7 @@ export class ChartPortalComponent implements OnInit, OnDestroy {
                 return of({ loading: true });
               }
 
-              return this.chartService.getChartBasic<BaseChartDataPoint>(name).pipe(
+              return this.chartService.getChart<CommonChartDataPoint>(name, this.pagination, this.overrides).pipe(
                 switchMap((data) => {
                   if (!data.data) {
                     return of(data);
