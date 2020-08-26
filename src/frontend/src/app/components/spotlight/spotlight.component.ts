@@ -10,16 +10,18 @@ import {
 } from '@fortawesome/free-solid-svg-icons';
 
 import { SearchFilterCategory } from 'src/app/models/search-filter-category';
-import { TranscriptSearchFilter, SearchFilter } from 'src/app/models/search-filter';
+import { TranscriptSearchFilter, SearchFilter, stripTranscriptText } from 'src/app/models/search-filter';
 import { FiltersService } from 'src/app/services/filters.service';
-import { SearchPersonType } from 'src/app/services/filter-update.type';
-import { searchPersonTypes } from 'src/app/models/word-search-types';
 
 import { Subject, combineLatest } from 'rxjs';
 import { map, debounceTime, tap, filter, takeUntil } from 'rxjs/operators';
 
 import Fuse from 'fuse.js';
 import { DataDictionaryService } from 'src/app/services/data-dictionary.service';
+import {
+  TranscriptSearchType,
+  TranscriptSearchTypeAlias,
+} from 'src/app/models/transcript-search-types';
 
 @Component({
   selector: 'app-spotlight',
@@ -32,14 +34,15 @@ export class SpotlightComponent implements OnInit, OnDestroy {
   faSlidersH = faSlidersH;
   faTimes = faTimes;
   faSearch = faSearch;
-  searchPersonTypes = searchPersonTypes;
+
+  TranscriptSearchTypeAlias = TranscriptSearchTypeAlias;
 
   private readonly destroy$ = new Subject<void>();
 
   @ViewChild('searchInput')
   private searchInputElement: ElementRef<HTMLInputElement>;
 
-  public selectedSearchPersonType: SearchPersonType = 'agent';
+  public selectedSearchPersonType: TranscriptSearchType = 'agent';
 
   public globalFilterSearchForm: FormGroup;
   public filteredResults: SearchFilterCategory[] = [];
@@ -166,7 +169,10 @@ export class SpotlightComponent implements OnInit, OnDestroy {
 
   public addTranscriptQuery(): void {
     this.filtersService.transcriptQueries.push(
-      new TranscriptSearchFilter(this.searchValue, this.selectedSearchPersonType)
+      new TranscriptSearchFilter(
+        stripTranscriptText(this.searchValue),
+        this.selectedSearchPersonType
+      )
     );
 
     this.filtersService.updateFilters();

@@ -54,12 +54,17 @@ export class ListFilterComponent implements ListFilterComponentSpec, AfterViewIn
   constructor(public dictionary: DataDictionaryService, private filtersService: FiltersService) {}
 
   ngAfterViewInit(): void {
-    if (this.filters.length === 0) {
+    if (
+      this.filtersService.filterSpecificity[this.name] === undefined &&
+      this.filters.length === 0
+    ) {
       this.filter.openPopup();
     }
   }
 
   clearFilters(): void {
+    this.filter.clearFilters();
+
     if (this.filters.length > 0) {
       this.filters.splice(0);
     }

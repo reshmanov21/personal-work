@@ -1,0 +1,18 @@
+:host {
+  @apply block relative w-full select-none;
+  height: 26rem;
+
+  .carousel-arrow {
+    @apply z-20 w-8 h-8 absolute flex items-center justify-center rounded-full bg-white shadow cursor-pointer;
+    top: 50%;
+    transform: translateY(-50%);
+
+    &:first-child {
+      @apply left-0 ml-2;
+    }
+
+    &:last-child {
+      @apply right-0 mr-2;
+    }
+  }
+}

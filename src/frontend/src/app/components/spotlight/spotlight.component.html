@@ -24,7 +24,7 @@
   >
     <input
       id="spotlightEditSearch"
-      class="w-full h-8 md:h-12 px-2 md:px-4 text-sm md:text-xl border-none outline-none"
+      class="w-full h-8 md:h-12 pl-2 md:pl-4 pr-10 text-sm md:text-xl border-none outline-none"
       #searchInput
       placeholder="Type here"
       formControlName="search"
@@ -107,9 +107,7 @@
         <img class="w-32 mb-8" src="assets/undraw_empty_xct9.svg" />
         <p>No filters found</p>
       </div>
-      <div class="filtering-overlay" *ngIf="filtering">
-        Filtering...
-      </div>
+      <div class="filtering-overlay" *ngIf="filtering">Filtering...</div>
     </div>
     <div>
       <div class="my-2 md:my-4 text-sm font-bold text-gray-500 uppercase">
@@ -147,7 +145,7 @@
               Narrow by...
             </li>
             <li
-              *ngFor="let option of searchPersonTypes | keyvalue"
+              *ngFor="let option of TranscriptSearchTypeAlias | keyvalue"
               role="menuitemcheckbox"
             >
               <button

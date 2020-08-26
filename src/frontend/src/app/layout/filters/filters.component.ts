@@ -93,7 +93,11 @@ function rangeFilter(
   };
 }
 
-function listFilter(name: string, filters: () => string[]): FilterMenuItem {
+function listFilter(
+  name: string,
+  filterSpecificify: () => FilterSpecificity,
+  filters: () => string[]
+): FilterMenuItem {
   return {
     name,
     create(outlet): BaseFilterComponentSpec {
@@ -106,7 +110,7 @@ function listFilter(name: string, filters: () => string[]): FilterMenuItem {
       return ref.instance;
     },
     filterShouldBeVisible(): boolean {
-      return filters().length > 0;
+      return filters().length > 0 || filterSpecificify()[name] !== undefined;
     },
   };
 }
@@ -269,6 +273,7 @@ export class FiltersComponent implements OnInit, OnDestroy {
           FilterNames.rcc_name,
           RccsFilterComponent,
           () =>
+            this.filtersService.filterSpecificity.rcc_name !== undefined ||
             Object.values(this.filtersService.filters.rcc_name).some((x) => x.selected) ||
             !!this.filtersService.rccHit ||
             !!this.filtersService.rccPresent ||
@@ -325,12 +330,36 @@ export class FiltersComponent implements OnInit, OnDestroy {
           () => Object.values(this.filtersService.filters.speed)
         ),
         seperator(),
-        listFilter(FilterNames.customer_number, () => this.filtersService.customerNumbers),
-        listFilter(FilterNames.call_ani, () => this.filtersService.callAnis),
-        listFilter(FilterNames.call_dnis, () => this.filtersService.callDnis),
-        listFilter(FilterNames.call_cti_id, () => this.filtersService.callCtiIds),
-        listFilter(FilterNames.call_xucid, () => this.filtersService.callXucIds),
-        listFilter(FilterNames.call_recording_id, () => this.filtersService.callRecordingIds),
+        listFilter(
+          FilterNames.customer_number,
+          () => this.filtersService.filterSpecificity,
+          () => this.filtersService.customerNumbers
+        ),
+        listFilter(
+          FilterNames.call_ani,
+          () => this.filtersService.filterSpecificity,
+          () => this.filtersService.callAnis
+        ),
+        listFilter(
+          FilterNames.call_dnis,
+          () => this.filtersService.filterSpecificity,
+          () => this.filtersService.callDnis
+        ),
+        listFilter(
+          FilterNames.call_cti_id,
+          () => this.filtersService.filterSpecificity,
+          () => this.filtersService.callCtiIds
+        ),
+        listFilter(
+          FilterNames.call_xucid,
+          () => this.filtersService.filterSpecificity,
+          () => this.filtersService.callXucIds
+        ),
+        listFilter(
+          FilterNames.call_recording_id,
+          () => this.filtersService.filterSpecificity,
+          () => this.filtersService.callRecordingIds
+        ),
       ];
     });
   }

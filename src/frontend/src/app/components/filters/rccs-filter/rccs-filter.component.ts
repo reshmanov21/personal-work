@@ -27,9 +27,7 @@ import { FilterNames } from 'src/app/services/data-dictionary.service';
       </button>
       <app-dropdown #rccDropdown [connectedTo]="rccDropdownButton">
         <ul menu id="searchOptionsDropdown" class="menu" role="menu">
-          <li class="py-1 px-4 text-gray-600" role="heading">
-            Visibility...
-          </li>
+          <li class="py-1 px-4 text-gray-600" role="heading">Visibility...</li>
           <li role="menuitemcheckbox">
             <button
               blurOnClick
@@ -82,9 +80,7 @@ import { FilterNames } from 'src/app/services/data-dictionary.service';
               Present
             </button>
           </li>
-          <li class="mt-4 py-1 px-4 text-gray-600" role="heading">
-            Hit...
-          </li>
+          <li class="mt-4 py-1 px-4 text-gray-600" role="heading">Hit...</li>
           <li role="menuitemcheckbox">
             <button
               blurOnClick
@@ -179,7 +175,7 @@ export class RccsFilterComponent implements BaseFilterComponentSpec {
       const extraHtml = `<span class="mr-1 text-indigo-500">${extras.join(', ')}</span>`;
       const selected = this.rccs.filter((x) => x.selected).map((x) => x.name);
 
-      if (selected.length === 0) {
+      if (this.filtersService.filterSpecificity.rcc_name === undefined && selected.length === 0) {
         selected.push('<span class="font-normal text-gray-500">Nothing selected</span>');
       }
 

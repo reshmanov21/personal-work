@@ -96,7 +96,7 @@ export class SankeyChartComponent implements Chart<SankeyDataPoint>, OnDestroy {
       })
       .padding(0, 25, 5, 25)
       .curveFactor(0.25)
-      .nodeWidth(180)
+      .nodeWidth(250)
       .nodePadding(8);
 
     this.sankey.credits().enabled(false);

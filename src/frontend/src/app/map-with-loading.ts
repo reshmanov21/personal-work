@@ -36,7 +36,7 @@ export function pagniationTap<T>(
   next: (pagination: PaginationResult) => void
 ): MonoTypeOperatorFunction<Loadable<T>> {
   return tap((value: ApiResult<T>) => {
-    if (!value.error && !value.warn && !value.loading) {
+    if (!value.error && !value.warn && !value.loading && value.pagination) {
       next(value.pagination);
     }
   });

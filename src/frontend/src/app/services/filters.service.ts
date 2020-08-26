@@ -351,7 +351,7 @@ export class FiltersService {
     // Grab all the agent and either transcripts and add them as agent_tsvectors
     currentFilters.user_filters.push(
       ...this.transcriptQueries
-        .filter((x) => x.searchPersonType === 'agent' || x.searchPersonType === 'either')
+        .filter((x) => x.transcriptSearchType === 'agent' || x.transcriptSearchType === 'either')
         .map((query) => ({
           filter_name: FilterNames.agent_tsvector,
           filter_value: query.key,
@@ -361,7 +361,7 @@ export class FiltersService {
     // Grab all the customer and either transcripts and add them as caller_tsvectors
     currentFilters.user_filters.push(
       ...this.transcriptQueries
-        .filter((x) => x.searchPersonType === 'customer' || x.searchPersonType === 'either')
+        .filter((x) => x.transcriptSearchType === 'customer' || x.transcriptSearchType === 'either')
         .map((query) => ({
           filter_name: FilterNames.caller_tsvector,
           filter_value: query.key,
@@ -488,7 +488,7 @@ export class FiltersService {
           userFilter.filter_name === FilterNames.caller_tsvector) &&
         this.transcriptQueries.some((q) => q.key === userFilter.filter_value)
       ) {
-        this.transcriptQueries.find((q) => q.key === userFilter.filter_value).searchPersonType =
+        this.transcriptQueries.find((q) => q.key === userFilter.filter_value).transcriptSearchType =
           'either';
         return;
       } else if (userFilter.filter_name === FilterNames.agent_tsvector) {

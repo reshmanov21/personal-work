@@ -1,27 +1,40 @@
 <div class="m-4 mt-10">
   <div class="card">
-    <div class="card-heading justify-between">
+    <form class="card-heading justify-between" [formGroup]="pageForm">
       <span>Transfers</span>
 
-      <label class="flex items-center">
-        <span class="mr-4 text-sm whitespace-no-wrap">Top # results</span>
+      <div class="flex-grow"></div>
+
+      <label class="flex items-center mr-6 text-sm">
+        <span class="mr-4 text-sm whitespace-no-wrap">Page</span>
+        <input
+          type="number"
+          class="form-input p-1 px-2 block w-16"
+          formControlName="page"
+        />
+        <span class="ml-2 text-base">/ {{ totalPages }}</span>
+      </label>
+
+      <label class="flex items-center text-sm">
+        <span class="mr-4 whitespace-no-wrap">Page Size</span>
         <select
-          class="form-select p-1 pl-2 pr-6 text-sm mt-1 block w-full"
-          [formControl]="pageSize"
+          class="form-select p-1 pl-2 pr-6 block w-full"
+          formControlName="pageSize"
         >
           <option *ngFor="let size of pageSizes" [value]="size">
             {{ size }}
           </option>
         </select>
       </label>
-    </div>
+    </form>
     <div
       class="card-body flex items-center justify-center"
-      style="height: 600px;"
+      style="height: 600px"
     >
       <app-chart-portal
         chartName="system.transfers.transfers"
         [pagination]="transfersPagination"
+        (paginationData)="totalPages = $event.totalPages"
       ></app-chart-portal>
     </div>
   </div>

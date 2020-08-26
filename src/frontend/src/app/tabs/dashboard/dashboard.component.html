@@ -57,17 +57,18 @@
     </div>
   </ng-container>
 
-  <div class="card">
-    <div class="card-heading">Calls Per State</div>
-    <div
-      class="card-body flex items-center justify-center"
-      style="height: 360px;"
-    >
+  <app-carousel>
+    <app-carousel-slide title="Timelines">
+      <app-chart-portal
+        chartName="system.dashboard.interaction_volumes"
+      ></app-chart-portal>
+    </app-carousel-slide>
+    <app-carousel-slide title="Calls Per State">
       <app-chart-portal
         chartName="system.dashboard.calls_per_state"
       ></app-chart-portal>
-    </div>
-  </div>
+    </app-carousel-slide>
+  </app-carousel>
 
   <div class="flex flex-col xl:flex-row xl:items-start mt-4">
     <div class="card xl:w-1/2 xl:mr-4 mb-4 xl:mb-0">

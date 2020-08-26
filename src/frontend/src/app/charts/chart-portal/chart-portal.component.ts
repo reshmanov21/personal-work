@@ -1,4 +1,12 @@
-import { Component, Input, OnDestroy, ComponentRef, OnInit } from '@angular/core';
+import {
+  Component,
+  Input,
+  OnDestroy,
+  ComponentRef,
+  OnInit,
+  Output,
+  EventEmitter,
+} from '@angular/core';
 import { ChartService, PageNumbers, Overrides } from 'src/app/services/chart.service';
 import { ReplaySubject, Subject, of, Observable } from 'rxjs';
 import { switchMap, tap, map, takeUntil, filter, startWith } from 'rxjs/operators';
@@ -7,11 +15,17 @@ import { faEdit, faRedo } from '@fortawesome/free-solid-svg-icons';
 import { ComponentPortal, ComponentType } from '@angular/cdk/portal';
 import { MapChartComponent, MapTypeKey } from 'src/app/charts/map-chart/map-chart.component';
 import { ChartMetadata, ChartSize, parseMetadata, Chart } from 'src/app/models/chart';
-import { loadingTap } from 'src/app/map-with-loading';
+import { loadingTap, pagniationTap } from 'src/app/map-with-loading';
 import { KpiChartComponent, KpiTypeKey } from '../kpi-chart/kpi-chart.component';
 import { SankeyChartComponent, SankeyTypeKey } from '../sankey-chart/sankey-chart.component';
+import {
+  CartesianChartComponent,
+  LineChartTypeKey,
+  BarChartTypeKey,
+  ColumnChartTypeKey,
+} from '../cartesian-chart/cartesian-chart.component';
 import { TableChartComponent, TableTypeKey } from '../table-chart/table-chart.component';
-import { LineTypeKey, LineChartComponent } from '../line-chart/line-chart.component';
+import { PaginationResult } from 'src/app/models/api-results';
 
 @Component({
   selector: 'app-chart-portal',
@@ -74,6 +88,9 @@ export class ChartPortalComponent implements OnInit, OnDestroy {
   @Input()
   public overrides: Observable<Overrides>;
 
+  @Output()
+  public paginationData = new EventEmitter<PaginationResult>();
+
   constructor(public chartService: ChartService) {}
 
   ngOnInit(): void {
@@ -90,10 +107,14 @@ export class ChartPortalComponent implements OnInit, OnDestroy {
 
               let type: ComponentType<Chart<unknown>>;
 
-              if (this.chartmeta.type === MapTypeKey) {
+              if (
+                this.chartmeta.type === BarChartTypeKey ||
+                this.chartmeta.type === LineChartTypeKey ||
+                this.chartmeta.type === ColumnChartTypeKey
+              ) {
+                type = CartesianChartComponent;
+              } else if (this.chartmeta.type === MapTypeKey) {
                 type = MapChartComponent;
-              } else if (this.chartmeta.type === LineTypeKey) {
-                type = LineChartComponent;
               } else if (this.chartmeta.type === KpiTypeKey) {
                 type = KpiChartComponent;
               } else if (this.chartmeta.type === SankeyTypeKey) {
@@ -114,6 +135,7 @@ export class ChartPortalComponent implements OnInit, OnDestroy {
               return this.chartService
                 .getChart<unknown>(name, this.pagination, this.overrides)
                 .pipe(
+                  pagniationTap((pagination) => this.paginationData.emit(pagination)),
                   switchMap((data) => {
                     if (!data.data) {
                       return of(data);

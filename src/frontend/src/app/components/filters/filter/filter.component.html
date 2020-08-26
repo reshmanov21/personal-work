@@ -12,9 +12,7 @@
     *ngIf="filtersService.filterSpecificity[name]"
     class="whitespace-no-wrap text-xs font-highlight font-bold"
   >
-    <span class="text-indigo-500">
-      Is Specified
-    </span>
+    <span class="text-indigo-500"> Is Specified </span>
   </div>
   <div
     *ngIf="!filtersService.filterSpecificity[name]"
@@ -78,7 +76,7 @@
     class="w-screen md:w-auto mt-2 md:mx-2 p-3 relative bg-white shadow-lg md:rounded"
   >
     <div class="mb-2 text-gray-700 text-sm text-center uppercase">
-      {{ dictionary.aliasOf[name] }}
+      {{ dictionary.aliasOf[name] || name }}
     </div>
     <button
       class="z-10 absolute top-0 right-0 py-1 px-1 text-gray-600 md:text-gray-400 hover:text-gray-500 active:text-gray-600 text-xs"

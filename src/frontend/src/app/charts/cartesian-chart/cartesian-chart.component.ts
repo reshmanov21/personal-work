@@ -4,9 +4,11 @@ import { FiltersService } from 'src/app/services/filters.service';
 import { groupByArray } from 'src/app/models/group-by-array';
 import { DataDictionaryService, FilterNames } from 'src/app/services/data-dictionary.service';
 
-export const LineTypeKey = 'line';
+export const ColumnChartTypeKey = 'column';
+export const BarChartTypeKey = 'bar';
+export const LineChartTypeKey = 'line';
 
-interface LineDataPoint {
+interface CartesianDataPoint {
   x: string;
   value: number;
 }
@@ -24,7 +26,7 @@ interface LineDataPoint {
     `,
   ],
 })
-export class LineChartComponent implements Chart<LineDataPoint>, OnDestroy {
+export class CartesianChartComponent implements Chart<CartesianDataPoint>, OnDestroy {
   private chart: anychart.charts.Cartesian;
   private metadata: ChartMetadata;
 
@@ -58,14 +60,36 @@ export class LineChartComponent implements Chart<LineDataPoint>, OnDestroy {
     }
   }
 
-  updateData(data: LineDataPoint[]): void {
+  updateData(data: CartesianDataPoint[]): void {
+    if (this.metadata['remap.x']) {
+      data = data.map((point) => ({ x: point[this.metadata['remap.x']], value: point.value }));
+    }
+
     this.chart?.dispose();
-    this.chart = anychart.line();
+
+    if (this.metadata.type === LineChartTypeKey) {
+      this.chart = anychart.line();
+    } else if (this.metadata.type === BarChartTypeKey) {
+      this.chart = anychart.bar();
+    } else if (this.metadata.type === ColumnChartTypeKey) {
+      this.chart = anychart.column();
+    }
+
     this.chart.credits().enabled(false);
 
     if (this.metadata.group) {
       groupByArray(data, this.metadata.group).forEach((group) => {
-        this.chart.line(group.values).name(group.key).meta('group', group.key);
+        let series: anychart.core.cartesian.series.Base;
+
+        if (this.metadata.type === LineChartTypeKey) {
+          series = this.chart.line(group.values);
+        } else if (this.metadata.type === BarChartTypeKey) {
+          series = this.chart.bar(group.values);
+        } else if (this.metadata.type === ColumnChartTypeKey) {
+          series = this.chart.column(group.values);
+        }
+
+        series.name(group.key).meta('group', group.key);
       });
 
       this.chart.legend(true).listen('legendItemDblclick', (e) => this.click(e));

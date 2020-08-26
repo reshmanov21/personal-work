@@ -44,7 +44,7 @@ import { IconCheckboxComponent } from './components/icon-checkbox/icon-checkbox.
 import { BiSimpleViewComponent } from './tabs/business-intelligence/bi-simple-view/bi-simple-view.component';
 import { BiAdvancedViewComponent } from './tabs/business-intelligence/bi-advanced-view/bi-advanced-view.component';
 import { SparklineComponent } from './components/sparkline/sparkline.component';
-import { BarChartComponent } from './charts/bar-chart/bar-chart.component';
+import { CartesianChartComponent } from './charts/cartesian-chart/cartesian-chart.component';
 import { RidgelineChartComponent } from './charts/ridgeline-chart/ridgeline-chart.component';
 import { HeatlineChartComponent } from './charts/heatline-chart/heatline-chart.component';
 import { RccsFilterComponent } from './components/filters/rccs-filter/rccs-filter.component';
@@ -86,7 +86,8 @@ import { MapDesignerComponent } from './designers/map-designer/map-designer.comp
 import { TransfersComponent } from './tabs/transfers/transfers.component';
 import { SankeyChartComponent } from './charts/sankey-chart/sankey-chart.component';
 import { TableChartComponent } from './charts/table-chart/table-chart.component';
-import { LineChartComponent } from './charts/line-chart/line-chart.component';
+import { CarouselComponent } from './components/carousel/carousel.component';
+import { CarouselSlideComponent } from './components/carousel-slide/carousel-slide.component';
 
 const appInitializerFn = (appConfig: AppConfigService) => {
   return () => {
@@ -137,7 +138,7 @@ const dateFnsConfigurationInitialiserFn = () => {
     BiSimpleViewComponent,
     BiAdvancedViewComponent,
     SparklineComponent,
-    BarChartComponent,
+    CartesianChartComponent,
     RidgelineChartComponent,
     HeatlineChartComponent,
     RccsFilterComponent,
@@ -165,7 +166,8 @@ const dateFnsConfigurationInitialiserFn = () => {
     TransfersComponent,
     SankeyChartComponent,
     TableChartComponent,
-    LineChartComponent,
+    CarouselComponent,
+    CarouselSlideComponent,
   ],
   imports: [
     BrowserModule,
