@@ -5,6 +5,7 @@ import { HttpClient } from '@angular/common/http';
 import { Filters } from '../models/filters';
 import { debounceTime, tap, switchMap } from 'rxjs/operators';
 import { FilterCategory } from '../models/filter-category';
+import { FilterSpecificity } from '../models/filter-specificity';
 import { InteractionSummary } from '../models/interaction-summary';
 import { Loading, Loadable } from '../models/loading';
 import { SessionService } from './session.service';
@@ -106,6 +107,12 @@ export class FiltersService {
   public callXucIds: string[] = [];
   public callRecordingIds: string[] = [];
 
+  /**
+   * `true` for `!Is Specified` (is not null)
+   * `false` for `!Not Specified` (is null)
+   */
+  public filterSpecificity: FilterSpecificity = {};
+
   public readonly filtersLoading$ = this._filtersLoading$.asObservable();
   public readonly summary$ = this._summaryCache$.asObservable();
   public readonly filterChanges$ = this._filterChangesLoading$.asObservable();
@@ -181,14 +188,14 @@ export class FiltersService {
 
     this._updateFilters$
       .pipe(
-        debounceTime(100),
+        debounceTime(500),
         tap(() => {
           this._filterChangesLoading$.next({ loading: true });
           this._summaryCache$.next({ loading: true });
         }),
         switchMap((shouldSetFilters) => {
           if (shouldSetFilters) {
-            return this.http.post('fn_set_user_filter', this.getCurrentFilters());
+            return this.http.post('fn_set_user_filter', this.getCurrentFiltersForBackend());
           } else {
             return of({});
           }
@@ -257,7 +264,7 @@ export class FiltersService {
     this.updateFilters();
   }
 
-  public getCurrentFilters(): UserFilters {
+  public getCurrentFiltersForBackend(): UserFilters {
     const currentFilters: UserFilters = {
       user_filters: [
         {
@@ -377,12 +384,28 @@ export class FiltersService {
       );
     });
 
+    Object.keys(this.filterSpecificity).forEach((s) => {
+      if (this.filterSpecificity[s]) {
+        currentFilters.user_filters.push({
+          filter_name: s as FilterNames,
+          filter_value: '!Is Specified',
+        });
+      } else {
+        currentFilters.user_filters.push({
+          filter_name: s as FilterNames,
+          filter_value: '!Not Specified',
+        });
+      }
+    });
+
     return currentFilters;
   }
 
-  public setFilter(filterName: FilterNames, value: string): void {
+  public setFilter(filterName: FilterNames, value: string, toggleSelection = false): void {
     if (this.filters[filterName] && this.filters[filterName][value]) {
-      this.filters[filterName][value].selected = !this.filters[filterName][value].selected;
+      this.filters[filterName][value].selected = toggleSelection
+        ? !this.filters[filterName][value].selected
+        : true;
       return;
     }
 
@@ -414,6 +437,8 @@ export class FiltersService {
     this.callCtiIds.splice(0);
     this.callXucIds.splice(0);
     this.callRecordingIds.splice(0);
+
+    this.filterSpecificity = {};
   }
 
   private deselectAllFilters(): void {
@@ -447,6 +472,16 @@ export class FiltersService {
         return;
       }
 
+      if (userFilter.filter_value === '!Not Specified') {
+        this.filterSpecificity[userFilter.filter_name] = false;
+        return;
+      }
+
+      if (userFilter.filter_value === '!Is Specified') {
+        this.filterSpecificity[userFilter.filter_name] = true;
+        return;
+      }
+
       // Ensure that any words already appearing in a vector set is set to `either` instead of adding it twice.
       if (
         (userFilter.filter_name === FilterNames.agent_tsvector ||
@@ -457,13 +492,11 @@ export class FiltersService {
           'either';
         return;
       } else if (userFilter.filter_name === FilterNames.agent_tsvector) {
-        this.transcriptQueries.push(
-          new TranscriptSearchFilter(userFilter.filter_value, 'agent', 'any')
-        );
+        this.transcriptQueries.push(new TranscriptSearchFilter(userFilter.filter_value, 'agent'));
         return;
       } else if (userFilter.filter_name === FilterNames.caller_tsvector) {
         this.transcriptQueries.push(
-          new TranscriptSearchFilter(userFilter.filter_value, 'customer', 'any')
+          new TranscriptSearchFilter(userFilter.filter_value, 'customer')
         );
         return;
       }

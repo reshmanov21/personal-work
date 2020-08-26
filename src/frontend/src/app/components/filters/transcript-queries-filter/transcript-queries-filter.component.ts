@@ -1,7 +1,7 @@
 import { Component } from '@angular/core';
 import { TranscriptSearchFilter } from 'src/app/models/search-filter';
 import { FiltersService } from 'src/app/services/filters.service';
-import { wordSearchTypes, searchPersonTypes } from 'src/app/models/word-search-types';
+import { searchPersonTypes } from 'src/app/models/word-search-types';
 
 import { faTimes } from '@fortawesome/free-solid-svg-icons';
 import { map } from 'rxjs/operators';
@@ -11,19 +11,15 @@ import { map } from 'rxjs/operators';
   template: `
     <div class="group flex h-full" *ngIf="filtersService.transcriptQueries.length > 0">
       <app-filter name="Transcript Queries" [selectedValues]="transcriptDisplay">
-        <table class="table">
+        <table class="table w-full">
           <thead>
             <th class="mr-2">Query</th>
-            <th class="mr-2">With</th>
             <th class="mr-2">By</th>
             <th></th>
           </thead>
           <tbody>
             <tr class="group" *ngFor="let query of filtersService.transcriptQueries">
               <td>{{ query.key }}</td>
-              <td class="text-gray-600">
-                {{ wordSearchTypes[query.wordSearchType] }}
-              </td>
               <td class="text-gray-600">
                 {{ searchPersonTypes[query.searchPersonType] }}
               </td>
@@ -53,7 +49,6 @@ hover:text-gray-500 active:text-gray-600 text-xs"
 })
 export class TranscriptQueriesFilterComponent {
   faTimes = faTimes;
-  wordSearchTypes = wordSearchTypes;
   searchPersonTypes = searchPersonTypes;
 
   public readonly transcriptDisplay = this.filtersService.filterChanges$.pipe(

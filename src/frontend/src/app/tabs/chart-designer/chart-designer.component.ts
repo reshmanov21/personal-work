@@ -166,7 +166,7 @@ export class ChartDesignerComponent implements OnInit, OnDestroy {
         loadingTap(() => {
           this.currentFilters = groupByArray(
             this.filtersService
-              .getCurrentFilters()
+              .getCurrentFiltersForBackend()
               .user_filters.filter((x) => !!x.filter_value)
               .map((x) => ({
                 name: this.dictionary.aliasOf[x.filter_name],

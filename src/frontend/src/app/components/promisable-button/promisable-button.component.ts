@@ -64,6 +64,7 @@ export class PromisableButtonComponent implements OnDestroy {
             this.warn = true;
           }
 
+          // if 'loading' isn't in x (i.e. it's a subscription not of Loading|Loadable<> type then just set to false)
           if (!('loading' in x)) {
             this.loading = false;
           }

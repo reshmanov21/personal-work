@@ -6,14 +6,15 @@ import { RangeFilterComponentSpec } from 'src/app/models/filter-component-spec';
 import { FilterRange } from 'src/app/models/filter-range';
 import { FormGroup, FormControl } from '@angular/forms';
 import { Subject, merge } from 'rxjs';
+import { DataDictionaryService } from 'src/app/services/data-dictionary.service';
 
 @Component({
   selector: 'app-range-filter',
   template: `
-    <app-filter [name]="name" [selectedValues]="rangeDisplay">
+    <app-filter [specifiable]="false" [name]="name" [selectedValues]="rangeDisplay">
       <div class="flex items-center justify-between mb-2">
         <div>
-          {{ name }}
+          {{ dictionary.aliasOf[name] }}
           <ng-container *ngIf="measurement">
             in <span class="text-indigo-500">{{ measurement }}</span>
           </ng-container>
@@ -105,7 +106,7 @@ export class RangeFilterComponent implements RangeFilterComponentSpec, AfterView
     takeUntil(this.destroy$)
   );
 
-  constructor(private filtersService: FiltersService) {
+  constructor(public dictionary: DataDictionaryService, private filtersService: FiltersService) {
     merge(this._rangeUpdate, this.filtersService.filterChanges$)
       .pipe(takeUntil(this.destroy$))
       .subscribe(() => {

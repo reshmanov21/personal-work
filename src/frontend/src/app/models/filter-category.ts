@@ -1,5 +1,6 @@
 import { SearchFilter } from './search-filter';
+import { FilterNames } from '../services/data-dictionary.service';
 
-export interface FilterCategory {
-  [key: string]: SearchFilter;
-}
+export type FilterCategory = {
+  [key in FilterNames]?: SearchFilter;
+};

@@ -143,35 +143,6 @@
           placement="above-right"
         >
           <ul id="searchOptionsDropdown" class="menu" role="menu">
-            <li class="py-1 px-4 text-gray-600" role="heading">
-              Find with...
-            </li>
-            <li
-              *ngFor="let option of wordSearchTypes | keyvalue"
-              role="menuitemcheckbox"
-            >
-              <button
-                blurOnClick
-                class="menu-item"
-                [class.text-blue-500]="selectedWordSearchType === option.key"
-                (click)="selectedWordSearchType = option.key"
-              >
-                <fa-icon
-                  class="mr-2"
-                  *ngIf="selectedWordSearchType === option.key"
-                  [icon]="faCheck"
-                  [fixedWidth]="true"
-                ></fa-icon>
-                <fa-icon
-                  class="mr-2"
-                  *ngIf="selectedWordSearchType !== option.key"
-                  [icon]="faCircle"
-                  [fixedWidth]="true"
-                  [transform]="'shrink-12'"
-                ></fa-icon>
-                {{ option.value }}
-              </button>
-            </li>
             <li class="mt-4 py-1 px-4 text-gray-600" role="heading">
               Narrow by...
             </li>

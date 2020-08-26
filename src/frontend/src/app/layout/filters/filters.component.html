@@ -47,7 +47,7 @@
                   : createFilter(item)
               "
             >
-              {{ item.name }}
+              {{ dictionary.aliasOf[item.name] }}
             </button>
           </li>
         </ng-template>
@@ -102,11 +102,11 @@
         Your bookmarks
       </button>
       <ng-container *ngIf="auth.isManager">
-      <li class="border-b mx-2 pb-2 border-gray-300"></li>
-      <a class="menu-item mt-2" target="_blank" [href]="userManageLink">
-        Manage Users
-      </a>
-    </ng-container>
+        <li class="border-b mx-2 pb-2 border-gray-300"></li>
+        <a class="menu-item mt-2" target="_blank" [href]="userManageLink">
+          Manage Users
+        </a>
+      </ng-container>
       <li class="border-b mx-2 pb-2 border-gray-300"></li>
       <li class="menu mt-2">
         <button id="filtersLogout" class="menu-item" (click)="auth.signout()">

@@ -1,12 +1,7 @@
-import { Component, OnInit, OnDestroy, ElementRef } from '@angular/core';
-import {
-  Chart,
-  ChartMetadata,
-  CommonChartDataPoint,
-  ChartSize,
-  BaseChart,
-} from 'src/app/models/chart';
+import { Component, OnDestroy, ElementRef } from '@angular/core';
+import { ChartMetadata, ChartSize, BaseChart } from 'src/app/models/chart';
 import { FiltersService } from 'src/app/services/filters.service';
+import { FilterNames } from 'src/app/services/data-dictionary.service';
 
 export const SankeyTypeKey = 'sankey';
 
@@ -18,7 +13,7 @@ export interface SankeyDataPoint {
 
 @Component({
   selector: 'app-sankey-chart',
-  template: ``,
+  template: '',
   styles: [
     `
       :host {
@@ -30,36 +25,31 @@ export interface SankeyDataPoint {
   ],
 })
 export class SankeyChartComponent implements BaseChart<SankeyDataPoint>, OnDestroy {
-  private _sankey: anychart.charts.Sankey;
-  private _metadata: ChartMetadata;
-  private _data: SankeyDataPoint[];
+  private sankey: anychart.charts.Sankey;
+  private click: ((value: string) => void)[] = [];
 
   public readonly availableSizes: ChartSize[];
-
-  clicked = (_e: any) => {};
 
   constructor(private filtersService: FiltersService, private element: ElementRef) {}
 
   updateSize(_size: ChartSize): void {}
 
   updateMetadata(metadata: ChartMetadata): void {
-    this._metadata = metadata;
-
-    if (metadata.click_filter) {
-      this.clicked = (e) => {
-        const filter = this._data[e.pointIndex];
-        const selectableFilter = this.filtersService.filters[metadata.click_filter][
-          filter.call_queue
-        ];
-        selectableFilter.selected = !selectableFilter.selected;
-        this.filtersService.updateFilters();
-      };
-    }
+    Object.keys(metadata).forEach((meta) => {
+      if (meta.startsWith('click.')) {
+        // grab the number (column index) out of `click.#=column_name`
+        // and set that as the column index to use for the click handler for the table
+        this.click[+meta.split('.')[1]] = (value: string) => {
+          this.filtersService.setFilter(metadata[meta] as FilterNames, value as string);
+          this.filtersService.updateFilters();
+        };
+      }
+    });
   }
 
   updateData(data: SankeyDataPoint[]): void {
-    this._sankey?.dispose();
-    this._sankey = anychart
+    this.sankey?.dispose();
+    this.sankey = anychart
       .sankey()
       .data(data.map((x) => ({ from: x.call_queue, to: x.to_queue, value: x.value })))
       // Set flow's normal and hovered fill
@@ -68,7 +58,7 @@ export class SankeyChartComponent implements BaseChart<SankeyDataPoint>, OnDestr
           fill: '#DFE0DF .6',
         },
         hovered: {
-          fill: '#DFE0DF .9',
+          fill: '#808080 .9',
         },
       })
       // Set flow's normal and hovered fill
@@ -102,20 +92,45 @@ export class SankeyChartComponent implements BaseChart<SankeyDataPoint>, OnDestr
           stroke: '#666',
         },
       })
-      .padding(0, 50, 0, 50)
+      .padding(0, 25, 5, 25)
       .curveFactor(0.25)
-      .nodeWidth(150)
+      .nodeWidth(180)
       .nodePadding(8);
 
-    this._sankey.credits().enabled(false);
-    this._sankey.listen('dblClick', (e: any) => this.clicked(e));
+    this.sankey.credits().enabled(false);
+    this.sankey.listen('dblClick', (e: any) => {
+      if (this.click.length === 0) {
+        return;
+      }
 
-    this._sankey.container(this.element.nativeElement).draw();
+      if (e.domTarget.tag && e.domTarget.tag.element) {
+        const el = e.domTarget.tag.element;
+        const type = el.type ? 'flow' : 'node';
 
-    this._data = data;
+        if (type === 'node') {
+          const level = el.level;
+          const name = el.name;
+
+          if (this.click[level]) {
+            this.click[level]((name as string).trim());
+          }
+        }
+
+        if (type === 'flow') {
+          Object.values<any>(el)
+            .filter((x) => typeof x === 'object' && !!(x as any).name)
+            .forEach(
+              (elementFound, index) =>
+                this.click[index] && this.click[index]((elementFound.name as string).trim())
+            );
+        }
+      }
+    });
+
+    this.sankey.container(this.element.nativeElement).draw();
   }
 
   ngOnDestroy(): void {
-    this._sankey?.dispose();
+    this.sankey?.dispose();
   }
 }

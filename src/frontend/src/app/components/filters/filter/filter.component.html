@@ -1,0 +1,111 @@
+<button
+  id="filterDateBar"
+  blurOnClick
+  #filterBar
+  class="block h-full md:min-w-32 p-1 text-left md:border-l-2 border-blue-500 rounded-none cursor-pointer"
+  (click)="filterPopup.open()"
+>
+  <div class="text-2xs leading-3 text-blue-500 font-bold">
+    {{ dictionary.aliasOf[name] || name }}
+  </div>
+  <div
+    *ngIf="filtersService.filterSpecificity[name]"
+    class="whitespace-no-wrap text-xs font-highlight font-bold"
+  >
+    <span class="text-indigo-500">
+      Is Specified
+    </span>
+  </div>
+  <div
+    *ngIf="!filtersService.filterSpecificity[name]"
+    class="whitespace-no-wrap text-xs font-highlight font-bold"
+  >
+    <span
+      *ngIf="filtersService.filterSpecificity[name] === false"
+      class="mr-2 text-indigo-500"
+      >Not Specified</span
+    >
+    <ng-container
+      *ngFor="
+        let value of selectedFilterNames | async;
+        let i = index;
+        let first = first;
+        let last = last
+      "
+    >
+      <span *ngIf="first && last" [innerHTML]="value"></span>
+      <span
+        *ngIf="!(first && last) && i < collapseAfterXValues"
+        [innerHTML]="
+          i < collapseAfterXValues - 1 &&
+          i !== (selectedFilterNames | async)?.length - 1
+            ? value + ', '
+            : value
+        "
+      >
+      </span>
+    </ng-container>
+    <span
+      *ngIf="(selectedFilterNames | async)?.length > collapseAfterXValues"
+      class="opacity-75 text-xs"
+    >
+      (+{{ (selectedFilterNames | async)?.length - collapseAfterXValues }}
+      {{ (selectedFilterNames | async)?.length === 2 ? 'other' : 'others' }})
+    </span>
+    <span
+      *ngIf="
+        filtersService.filterSpecificity[name] !== false &&
+        (selectedFilterNames | async)?.length === 0
+      "
+      class="font-normal text-gray-500"
+    >
+      Nothing selected
+    </span>
+  </div>
+</button>
+
+<app-dropdown
+  #filterPopup
+  [closeDropdownOnClick]="false"
+  [backdrop]="true"
+  [connectedTo]="filterBar"
+  [placement]="'left'"
+  [clickIgnoreContainers]="clickIgnoreContainers"
+  (openedStream)="openedStream.emit()"
+  (closedStream)="closedStream.emit()"
+>
+  <div
+    class="w-screen md:w-auto mt-2 md:mx-2 p-3 relative bg-white shadow-lg md:rounded"
+  >
+    <div class="mb-2 text-gray-700 text-sm text-center uppercase">
+      {{ dictionary.aliasOf[name] }}
+    </div>
+    <button
+      class="z-10 absolute top-0 right-0 py-1 px-1 text-gray-600 md:text-gray-400 hover:text-gray-500 active:text-gray-600 text-xs"
+      (click)="closePopup()"
+    >
+      <fa-icon [icon]="faTimes"></fa-icon>
+    </button>
+
+    <div *ngIf="specifiable" class="mb-4 flex">
+      <app-icon-checkbox
+        [loadingObservable]="filtersService.filterChanges$"
+        [ngModel]="filtersService.filterSpecificity[name]"
+        (ngModelChange)="specify()"
+        >Is Specified</app-icon-checkbox
+      >
+      <div class="flex-grow"></div>
+      <app-icon-checkbox
+        [loadingObservable]="filtersService.filterChanges$"
+        [ngModel]="filtersService.filterSpecificity[name] === false"
+        (ngModelChange)="unspecify()"
+        >Not Specified</app-icon-checkbox
+      >
+    </div>
+
+    <app-search-filter *ngIf="filters" [name]="name" [filters]="filters">
+      <ng-content select="[filter-menu]"></ng-content>
+    </app-search-filter>
+    <ng-content></ng-content>
+  </div>
+</app-dropdown>

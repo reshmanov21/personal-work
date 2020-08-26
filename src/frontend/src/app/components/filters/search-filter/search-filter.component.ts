@@ -6,55 +6,12 @@ import { takeUntil, tap } from 'rxjs/operators';
 
 import Fuse from 'fuse.js';
 import { FormControl } from '@angular/forms';
+import { FilterNames } from 'src/app/services/data-dictionary.service';
+import { faCheck, faCircle, faSlidersH } from '@fortawesome/free-solid-svg-icons';
 
 @Component({
-  selector: 'app-filter-list',
-  template: `
-    <div class="flex items-center justify-between sticky bg-white">
-      <div class="flex items-center text-sm uppercase text-gray-600">
-        <span class="pr-1 font-bold text-indigo-500">{{ filters.length }}</span>
-        {{ filters.length === 0 || filters.length > 1 ? 'results' : 'result' }},
-        <span class="px-1 font-bold text-indigo-500">
-          {{ selectedCount }}
-        </span>
-        selected
-      </div>
-      <ng-content></ng-content>
-    </div>
-
-    <div class="mt-2" *ngIf="filters.length > maximumShowableResults">
-      <input
-        class="w-full form-input p-1"
-        placeholder="Refine filters"
-        [formControl]="searchForm"
-      />
-    </div>
-
-    <ul class="mt-2 p-0 list-none overflow-y-auto">
-      <li *ngFor="let filter of displayedFilters">
-        <label class="flex items-center">
-          <input
-            type="checkbox"
-            class="form-checkbox text-blue-500"
-            [ngModel]="filter.selected"
-            (ngModelChange)="updateFilters(filter)"
-          />
-          <span class="ml-2">{{ filter.name }}</span>
-        </label>
-      </li>
-    </ul>
-
-    <div
-      *ngIf="filters.length > maximumShowableResults"
-      class="mt-2 text-2xs text-gray-500 uppercase"
-    >
-      ...
-      <span class="text-indigo-500">
-        {{ filters.length - displayedFilters.length }}
-      </span>
-      more results. refine query to show more
-    </div>
-  `,
+  selector: 'app-search-filter',
+  templateUrl: './search-filter.component.html',
   styles: [
     `
       :host {
@@ -72,10 +29,17 @@ import { FormControl } from '@angular/forms';
   ],
 })
 export class SearchFilterComponent implements OnInit, OnDestroy, OnChanges {
+  faCheck = faCheck;
+  faCircle = faCircle;
+  faSlidersH = faSlidersH;
+
   private readonly destroy$ = new Subject<void>();
   private _fuse: Fuse<SearchFilter, Fuse.IFuseOptions<SearchFilter>>;
 
   public maximumShowableResults = 150;
+
+  @Input()
+  public name: FilterNames;
 
   @Input()
   public filters: SearchFilter[];
@@ -86,7 +50,7 @@ export class SearchFilterComponent implements OnInit, OnDestroy, OnChanges {
   public searchForm = new FormControl();
   public filtering = false;
 
-  constructor(private filtersService: FiltersService) {}
+  constructor(public filtersService: FiltersService) {}
 
   ngOnInit(): void {
     this.filtersService.filterChanges$
@@ -132,8 +96,8 @@ export class SearchFilterComponent implements OnInit, OnDestroy, OnChanges {
     this.destroy$.complete();
   }
 
-  public updateFilters(filter: SearchFilter): void {
-    filter.selected = !filter.selected;
+  public updateFilters(filter: SearchFilter, checked: boolean): void {
+    filter.selected = checked;
     this.filtersService.updateFilters();
   }
 

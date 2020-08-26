@@ -1,12 +1,27 @@
 <div class="m-4 mt-10">
   <div class="card">
-    <div class="card-heading">Transfers</div>
+    <div class="card-heading justify-between">
+      <span>Transfers</span>
+
+      <label class="flex items-center">
+        <span class="mr-4 text-sm whitespace-no-wrap">Top # results</span>
+        <select
+          class="form-select p-1 pl-2 pr-6 text-sm mt-1 block w-full"
+          [formControl]="pageSize"
+        >
+          <option *ngFor="let size of pageSizes" [value]="size">
+            {{ size }}
+          </option>
+        </select>
+      </label>
+    </div>
     <div
       class="card-body flex items-center justify-center"
       style="height: 600px;"
     >
       <app-chart-portal
         chartName="system.transfers.transfers"
+        [pagination]="transfersPagination"
       ></app-chart-portal>
     </div>
   </div>

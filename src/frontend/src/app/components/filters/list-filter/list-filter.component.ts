@@ -5,6 +5,7 @@ import { FilterComponent } from '../filter/filter.component';
 import { FiltersService } from 'src/app/services/filters.service';
 import { map } from 'rxjs/operators';
 import { ListFilterComponentSpec } from 'src/app/models/filter-component-spec';
+import { DataDictionaryService } from 'src/app/services/data-dictionary.service';
 
 @Component({
   selector: 'app-list-filter',
@@ -18,7 +19,7 @@ import { ListFilterComponentSpec } from 'src/app/models/filter-component-spec';
             required
             autofocus="true"
             class="form-input outline-none"
-            [placeholder]="name"
+            [placeholder]="dictionary.aliasOf[name]"
             [ngClass]="{
               'border-red-500 text-red-500': f.dirty && !f.valid
             }"
@@ -27,17 +28,11 @@ import { ListFilterComponentSpec } from 'src/app/models/filter-component-spec';
         </div>
       </form>
       <ul class="mt-4 p-0 list-none overflow-y-auto">
-        <li *ngIf="filters.length === 0" class="text-gray-400">Add a {{ name }} to filter on</li>
+        <li *ngIf="filters.length === 0" class="text-gray-400">
+          Add a {{ dictionary.aliasOf[name] }} to filter on
+        </li>
         <li *ngFor="let item of filters; let index = index">
-          <label class="flex items-center">
-            <input
-              type="checkbox"
-              class="form-checkbox text-blue-500"
-              checked
-              (change)="remove(index)"
-            />
-            <span class="ml-2">{{ item }}</span>
-          </label>
+          <app-checkbox [ngModel]="true" (ngModelChange)="remove(index)">{{ item }}</app-checkbox>
         </li>
       </ul>
     </app-filter>
@@ -56,7 +51,7 @@ export class ListFilterComponent implements ListFilterComponentSpec, AfterViewIn
   @Input()
   public filters: string[];
 
-  constructor(private filtersService: FiltersService) {}
+  constructor(public dictionary: DataDictionaryService, private filtersService: FiltersService) {}
 
   ngAfterViewInit(): void {
     if (this.filters.length === 0) {

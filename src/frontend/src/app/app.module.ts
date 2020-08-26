@@ -40,6 +40,7 @@ import { SpotlightComponent } from './components/spotlight/spotlight.component';
 import { ReplacePipe } from './pipes/replace.pipe';
 import { ToggleComponent } from './components/toggle/toggle.component';
 import { CheckboxComponent } from './components/checkbox/checkbox.component';
+import { IconCheckboxComponent } from './components/icon-checkbox/icon-checkbox.component';
 import { BiSimpleViewComponent } from './tabs/business-intelligence/bi-simple-view/bi-simple-view.component';
 import { BiAdvancedViewComponent } from './tabs/business-intelligence/bi-advanced-view/bi-advanced-view.component';
 import { SparklineComponent } from './components/sparkline/sparkline.component';
@@ -47,7 +48,6 @@ import { BarChartComponent } from './charts/bar-chart/bar-chart.component';
 import { RidgelineChartComponent } from './charts/ridgeline-chart/ridgeline-chart.component';
 import { HeatlineChartComponent } from './charts/heatline-chart/heatline-chart.component';
 import { RccsFilterComponent } from './components/filters/rccs-filter/rccs-filter.component';
-import { MotivesFilterComponent } from './components/filters/motives-filter/motives-filter.component';
 import { SearchFilterComponent } from './components/filters/search-filter/search-filter.component';
 import { ListFilterComponent } from './components/filters/list-filter/list-filter.component';
 import { DateFilterComponent } from './components/filters/date-filter/date-filter.component';
@@ -132,6 +132,7 @@ const dateFnsConfigurationInitialiserFn = () => {
     ReplacePipe,
     ToggleComponent,
     CheckboxComponent,
+    IconCheckboxComponent,
     BiSimpleViewComponent,
     BiAdvancedViewComponent,
     SparklineComponent,
@@ -139,7 +140,6 @@ const dateFnsConfigurationInitialiserFn = () => {
     RidgelineChartComponent,
     HeatlineChartComponent,
     RccsFilterComponent,
-    MotivesFilterComponent,
     SearchFilterComponent,
     ListFilterComponent,
     DateFilterComponent,

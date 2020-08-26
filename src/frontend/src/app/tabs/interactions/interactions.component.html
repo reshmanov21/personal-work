@@ -101,8 +101,8 @@
           >
             <app-checkbox
               [loading]="columnStates[column].loading"
-              checked="true"
-              (checkedChange)="setColumnState(column, $event)"
+              [ngModel]="true"
+              (ngModelChange)="setColumnState(column, $event)"
             >
               <span>{{ dictionary.singularAliasOf[column] }}</span>
             </app-checkbox>
@@ -121,7 +121,8 @@
           >
             <app-checkbox
               [loading]="columnStates[column].loading"
-              (checkedChange)="setColumnState(column, $event)"
+              [ngModel]="false"
+              (ngModelChange)="setColumnState(column, $event)"
             >
               <span>{{ dictionary.singularAliasOf[column] }}</span>
             </app-checkbox>

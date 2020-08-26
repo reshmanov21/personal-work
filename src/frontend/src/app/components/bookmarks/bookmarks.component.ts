@@ -1,7 +1,7 @@
 import { Component, OnDestroy } from '@angular/core';
 import { BookmarksService } from 'src/app/services/bookmarks.service';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { Subject, Observable, ReplaySubject } from 'rxjs';
+import { Subject, ReplaySubject } from 'rxjs';
 import { faTrash } from '@fortawesome/free-solid-svg-icons';
 import { Loading } from 'src/app/models/loading';
 import { takeUntil } from 'rxjs/operators';
@@ -14,10 +14,9 @@ import { takeUntil } from 'rxjs/operators';
         <h3 class="mb-2 text-lg text-gray-700">Your bookmarks</h3>
 
         <div class="flex my-4">
-          <label class="flex items-center">
-            <input type="checkbox" class="form-checkbox" [(ngModel)]="copyDates" />
-            <span class="ml-2">Override current date filter with bookmarks</span>
-          </label>
+          <app-checkbox [(ngModel)]="copyDates"
+            >Override current date filter with bookmarks</app-checkbox
+          >
         </div>
 
         <app-alert

@@ -12,8 +12,8 @@ import {
 import { SearchFilterCategory } from 'src/app/models/search-filter-category';
 import { TranscriptSearchFilter, SearchFilter } from 'src/app/models/search-filter';
 import { FiltersService } from 'src/app/services/filters.service';
-import { SearchPersonType, WordSearchType } from 'src/app/services/filter-update.type';
-import { wordSearchTypes, searchPersonTypes } from 'src/app/models/word-search-types';
+import { SearchPersonType } from 'src/app/services/filter-update.type';
+import { searchPersonTypes } from 'src/app/models/word-search-types';
 
 import { Subject, combineLatest } from 'rxjs';
 import { map, debounceTime, tap, filter, takeUntil } from 'rxjs/operators';
@@ -32,7 +32,6 @@ export class SpotlightComponent implements OnInit, OnDestroy {
   faSlidersH = faSlidersH;
   faTimes = faTimes;
   faSearch = faSearch;
-  wordSearchTypes = wordSearchTypes;
   searchPersonTypes = searchPersonTypes;
 
   private readonly destroy$ = new Subject<void>();
@@ -41,7 +40,6 @@ export class SpotlightComponent implements OnInit, OnDestroy {
   private searchInputElement: ElementRef<HTMLInputElement>;
 
   public selectedSearchPersonType: SearchPersonType = 'agent';
-  public selectedWordSearchType: WordSearchType = 'any';
 
   public globalFilterSearchForm: FormGroup;
   public filteredResults: SearchFilterCategory[] = [];
@@ -81,7 +79,11 @@ export class SpotlightComponent implements OnInit, OnDestroy {
     }
   }
 
-  constructor(_formBuilder: FormBuilder, public filtersService: FiltersService, public dictionary: DataDictionaryService) {
+  constructor(
+    _formBuilder: FormBuilder,
+    public filtersService: FiltersService,
+    public dictionary: DataDictionaryService
+  ) {
     this.globalFilterSearchForm = _formBuilder.group({
       search: '',
     });
@@ -153,7 +155,6 @@ export class SpotlightComponent implements OnInit, OnDestroy {
   private hideSpotlight(): void {
     this.spotlightVisible = false;
     this.searchValue = '';
-    this.selectedWordSearchType = 'any';
     this.selectedSearchPersonType = 'agent';
   }
 
@@ -165,11 +166,7 @@ export class SpotlightComponent implements OnInit, OnDestroy {
 
   public addTranscriptQuery(): void {
     this.filtersService.transcriptQueries.push(
-      new TranscriptSearchFilter(
-        this.searchValue,
-        this.selectedSearchPersonType,
-        this.selectedWordSearchType
-      )
+      new TranscriptSearchFilter(this.searchValue, this.selectedSearchPersonType)
     );
 
     this.filtersService.updateFilters();

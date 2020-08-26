@@ -1,4 +1,4 @@
-import { Component, OnDestroy, Input, ViewChild } from '@angular/core';
+import { Component, Input, ViewChild } from '@angular/core';
 import { FiltersService } from 'src/app/services/filters.service';
 
 import { faCheck, faSlidersH, faCircle } from '@fortawesome/free-solid-svg-icons';
@@ -196,17 +196,11 @@ export class RccsFilterComponent implements BaseFilterComponentSpec {
   }
 
   clearFilters(): void {
-    if (
-      !!this.filtersService.rccRequired ||
-      !!this.filtersService.rccPresent ||
-      !!this.filtersService.rccHit ||
-      this.rccs.some((x) => x.selected)
-    ) {
-      this.filtersService.rccRequired = false;
-      this.filtersService.rccPresent = false;
-      this.filtersService.rccHit = undefined;
-      this.rccs.forEach((x) => (x.selected = false));
-    }
+    this.filtersService.rccRequired = false;
+    this.filtersService.rccPresent = false;
+    this.filtersService.rccHit = undefined;
+    this.rccs.forEach((x) => (x.selected = false));
+    delete this.filtersService.filterSpecificity[this.name];
   }
 
   openPopup(): void {

@@ -16,77 +16,11 @@ import { map } from 'rxjs/operators';
 import { Observable } from 'rxjs';
 
 import { SearchFilterComponentSpec } from 'src/app/models/filter-component-spec';
+import { DataDictionaryService } from 'src/app/services/data-dictionary.service';
 
 @Component({
   selector: 'app-filter',
-  template: `
-    <button
-      id="filterDateBar"
-      blurOnClick
-      #filterBar
-      class="block h-full md:min-w-32 p-1 text-left md:border-l-2 border-blue-500 rounded-none cursor-pointer"
-      (click)="filterPopup.open()"
-    >
-      <div class="text-2xs leading-3 text-blue-500 font-bold">
-        {{ name }}
-      </div>
-      <div class="whitespace-no-wrap text-xs font-highlight font-bold">
-        <ng-container
-          *ngFor="
-            let value of selectedFilterNames | async;
-            let i = index;
-            let first = first;
-            let last = last
-          "
-        >
-          <span *ngIf="first && last" [innerHTML]="value"></span>
-          <span
-            *ngIf="!(first && last) && i < collapseAfterXValues"
-            [innerHTML]="
-              i < collapseAfterXValues - 1 && i !== (selectedFilterNames | async)?.length - 1
-                ? value + ', '
-                : value
-            "
-          >
-          </span>
-        </ng-container>
-        <span
-          *ngIf="(selectedFilterNames | async)?.length > collapseAfterXValues"
-          class="opacity-75 text-xs"
-        >
-          (+{{ (selectedFilterNames | async)?.length - collapseAfterXValues }}
-          {{ (selectedFilterNames | async)?.length === 2 ? 'other' : 'others' }})
-        </span>
-        <span *ngIf="(selectedFilterNames | async)?.length === 0" class="font-normal text-gray-500">
-          Nothing selected
-        </span>
-      </div>
-    </button>
-
-    <app-dropdown
-      #filterPopup
-      [closeDropdownOnClick]="false"
-      [backdrop]="true"
-      [connectedTo]="filterBar"
-      [placement]="'left'"
-      [clickIgnoreContainers]="clickIgnoreContainers"
-      (openedStream)="openedStream.emit()"
-      (closedStream)="closedStream.emit()"
-    >
-      <div class="w-screen md:w-auto mt-2 md:mx-2 p-4 relative bg-white shadow-lg md:rounded">
-        <button
-          class="z-10 absolute top-0 right-0 py-2 px-3 text-gray-600 md:text-gray-400 hover:text-gray-500 active:text-gray-600 text-xs"
-          (click)="closePopup()"
-        >
-          <fa-icon [icon]="faTimes"></fa-icon>
-        </button>
-        <app-filter-list *ngIf="filters" [filters]="filters">
-          <ng-content select="[filter-menu]"></ng-content>
-        </app-filter-list>
-        <ng-content></ng-content>
-      </div>
-    </app-dropdown>
-  `,
+  templateUrl: './filter.component.html',
 })
 export class FilterComponent implements SearchFilterComponentSpec, AfterViewInit {
   faTimes = faTimes;
@@ -113,6 +47,9 @@ export class FilterComponent implements SearchFilterComponentSpec, AfterViewInit
   public filters: SearchFilter[];
 
   @Input()
+  public specifiable = true;
+
+  @Input()
   public clickIgnoreContainers: HTMLElement[];
 
   @Output()
@@ -128,14 +65,21 @@ export class FilterComponent implements SearchFilterComponentSpec, AfterViewInit
     }
   }
 
-  constructor(private filtersService: FiltersService) {}
+  constructor(public dictionary: DataDictionaryService, public filtersService: FiltersService) {}
 
   clearFilters(): void {
     this.filters?.forEach((x) => (x.selected = false));
+    delete this.filtersService.filterSpecificity[this.name];
   }
 
   ngAfterViewInit(): void {
-    if (this.filters && !this.filters.some((x) => x.selected)) {
+    // if the specificity is not set, and there are no filters selected
+    // then this filter was opened manually. Open it up.
+    if (
+      this.filtersService.filterSpecificity[this.name] === undefined &&
+      this.filters &&
+      !this.filters.some((x) => x.selected)
+    ) {
       this.openPopup();
     }
   }
@@ -146,5 +90,25 @@ export class FilterComponent implements SearchFilterComponentSpec, AfterViewInit
 
   public closePopup(): void {
     this.dropdown?.close();
+  }
+
+  public specify(): void {
+    if (this.filtersService.filterSpecificity[this.name]) {
+      delete this.filtersService.filterSpecificity[this.name];
+    } else {
+      this.filtersService.filterSpecificity[this.name] = true;
+    }
+
+    this.filtersService.updateFilters();
+  }
+
+  public unspecify(): void {
+    if (this.filtersService.filterSpecificity[this.name] === false) {
+      delete this.filtersService.filterSpecificity[this.name];
+    } else {
+      this.filtersService.filterSpecificity[this.name] = false;
+    }
+
+    this.filtersService.updateFilters();
   }
 }
