@@ -86,6 +86,7 @@ import { MapDesignerComponent } from './designers/map-designer/map-designer.comp
 import { TransfersComponent } from './tabs/transfers/transfers.component';
 import { SankeyChartComponent } from './charts/sankey-chart/sankey-chart.component';
 import { TableChartComponent } from './charts/table-chart/table-chart.component';
+import { LineChartComponent } from './charts/line-chart/line-chart.component';
 
 const appInitializerFn = (appConfig: AppConfigService) => {
   return () => {
@@ -164,6 +165,7 @@ const dateFnsConfigurationInitialiserFn = () => {
     TransfersComponent,
     SankeyChartComponent,
     TableChartComponent,
+    LineChartComponent,
   ],
   imports: [
     BrowserModule,

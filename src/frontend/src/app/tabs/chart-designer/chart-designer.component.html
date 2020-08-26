@@ -9,9 +9,7 @@
         <span class="mr-2 text-indigo-500">1.</span>
         Choose a chart to create
       </h2>
-      <p class="text-gray-700">
-        How do you want this chart to look?
-      </p>
+      <p class="text-gray-700">How do you want this chart to look?</p>
     </div>
     <div
       class="grid gap-4"
@@ -51,7 +49,7 @@
     </div>
     <div
       class="p-4 grid gap-6 bg-white shadow rounded"
-      style="grid-template-columns: 2fr minmax(300px, 1fr);"
+      style="grid-template-columns: 2fr minmax(300px, 1fr)"
     >
       <h3 class="text-xl">
         <strong class="text-blue-500">Fixed</strong> to a pre-defined set of
@@ -117,7 +115,7 @@
         <app-promisable-button
           class="mt-6"
           [observable]="exampleDownloaded"
-          (clicked)="useFixedFiltersExample(selectedDesigner)"
+          (clicked)="useFixedFiltersExample()"
         >
           <fa-icon
             class="text-blue-700 mr-1"
@@ -131,7 +129,7 @@
 
     <div
       class="p-4 mt-6 grid gap-6 bg-white shadow rounded"
-      style="grid-template-columns: 2fr minmax(300px, 1fr);"
+      style="grid-template-columns: 2fr minmax(300px, 1fr)"
     >
       <h3 class="text-xl">
         <strong class="text-blue-500">Flexible</strong> based on what other
@@ -185,7 +183,7 @@
         <app-promisable-button
           class="mt-6"
           [observable]="exampleDownloaded"
-          (clicked)="useFlexibleFiltersExample(selectedDesigner)"
+          (clicked)="useFlexibleFiltersExample()"
         >
           <fa-icon
             class="text-blue-700 mr-1"

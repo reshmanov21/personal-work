@@ -1,9 +1,15 @@
 import { Component, ElementRef, OnDestroy } from '@angular/core';
 
-import { Chart, ChartSize, ChartMetadata, CommonChartDataPoint } from 'src/app/models/chart';
+import { Chart, ChartSize, ChartMetadata } from 'src/app/models/chart';
 import { FiltersService } from 'src/app/services/filters.service';
+import { FilterNames } from 'src/app/services/data-dictionary.service';
 
 export const MapTypeKey = 'map';
+
+export interface MapDataPoint {
+  id: string;
+  value: number;
+}
 
 @Component({
   selector: 'app-map-chart',
@@ -18,56 +24,61 @@ export const MapTypeKey = 'map';
     `,
   ],
 })
-export class MapChartComponent implements Chart, OnDestroy {
-  private _map: anychart.charts.Map;
-  private _metadata: ChartMetadata;
-  private _data: CommonChartDataPoint[];
+export class MapChartComponent implements Chart<MapDataPoint>, OnDestroy {
+  private map: anychart.charts.Map;
+  private metadata: ChartMetadata;
+  private data: MapDataPoint[];
 
   public readonly availableSizes: ChartSize[];
 
-  clicked = (_e: any) => {};
+  click = (_e: any) => {};
 
   constructor(private filtersService: FiltersService, private element: ElementRef) {}
 
-  updateSize(_size: ChartSize): void {}
+  updateSize(_size: ChartSize): void {
+    throw new Error('Method not implemented.');
+  }
 
   updateMetadata(metadata: ChartMetadata): void {
-    this._metadata = metadata;
+    this.metadata = metadata;
 
     if (metadata.click_filter) {
-      this.clicked = (e) => {
-        const filter = this._data[e.pointIndex];
-        const selectableFilter = this.filtersService.filters[metadata.click_filter][filter.id];
-        selectableFilter.selected = !selectableFilter.selected;
+      this.click = (e) => {
+        this.filtersService.setFilter(
+          metadata.click_filter as FilterNames,
+          this.data[e.pointIndex].id,
+          true
+        );
+
         this.filtersService.updateFilters();
       };
     }
   }
 
-  updateData(data: CommonChartDataPoint[]): void {
-    this._map?.dispose();
-    this._map = anychart.map().interactivity({ selectionMode: 'none' });
+  updateData(data: MapDataPoint[]): void {
+    this.data = data;
 
-    if (this._metadata.map === 'united_states_of_america') {
-      this._map.geoData('anychart.maps.united_states_of_america').geoIdField('name');
+    this.map?.dispose();
+    this.map = anychart.map().interactivity({ selectionMode: 'none' });
+
+    if (this.metadata.map === 'united_states_of_america') {
+      this.map.geoData('anychart.maps.united_states_of_america').geoIdField('name');
     }
 
-    this._map
+    this.map
       .choropleth(data)
       .colorScale(anychart.scales.linearColor('#e9d8fd', '#6b46c1'))
       .hovered()
       .fill('#ed64a6');
 
-    this._map.credits().enabled(false);
-    this._map.background('transparent');
-    this._map.listen('pointDblClick', (e: any) => this.clicked(e));
+    this.map.credits().enabled(false);
+    this.map.background('transparent');
+    this.map.listen('pointDblClick', (e: any) => this.click(e));
 
-    this._map.container(this.element.nativeElement).draw();
-
-    this._data = data;
+    this.map.container(this.element.nativeElement).draw();
   }
 
   ngOnDestroy(): void {
-    this._map?.dispose();
+    this.map?.dispose();
   }
 }

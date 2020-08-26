@@ -1,9 +1,7 @@
 <ng-template #loading><div class="card-body"></div></ng-template>
 <div class="my-4 sm:mx-4">
   <div class="card mb-4">
-    <div class="card-heading">
-      Interaction Volumes
-    </div>
+    <div class="card-heading">Interaction Volumes</div>
     <div
       *ngIf="interactionVolumeLoading$ | async as chart; else loading"
       class="card-body"
@@ -95,6 +93,39 @@
       </app-alert>
       <app-alert type="warn" *ngIf="chart.warn" [message]="chart.warn">
       </app-alert>
+    </div>
+  </div>
+  <div class="card mb-4">
+    <div class="card-heading">
+      {{ dictionary.aliasOf.slact }}
+    </div>
+    <div class="card-body chart">
+      <app-chart-portal
+        chartName="system.timelines.slact"
+        [pagination]="pagination"
+      ></app-chart-portal>
+    </div>
+  </div>
+  <div class="card mb-4">
+    <div class="card-heading">
+      {{ dictionary.aliasOf.interaction_type }}
+    </div>
+    <div class="card-body chart">
+      <app-chart-portal
+        chartName="system.timelines.interaction_type"
+        [pagination]="pagination"
+      ></app-chart-portal>
+    </div>
+  </div>
+  <div class="card mb-4">
+    <div class="card-heading">
+      {{ dictionary.aliasOf.call_metadata_prefix }}
+    </div>
+    <div class="card-body chart">
+      <app-chart-portal
+        chartName="system.timelines.call_metadata_prefix"
+        [pagination]="pagination"
+      ></app-chart-portal>
     </div>
   </div>
 </div>

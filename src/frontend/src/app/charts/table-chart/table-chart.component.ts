@@ -1,5 +1,5 @@
 import { Component, OnInit } from '@angular/core';
-import { BaseChart, ChartSize, ChartMetadata } from 'src/app/models/chart';
+import { Chart, ChartSize, ChartMetadata } from 'src/app/models/chart';
 import { Click } from 'src/app/components/table/table.component';
 import { FiltersService } from 'src/app/services/filters.service';
 import { FilterNames } from 'src/app/services/data-dictionary.service';
@@ -19,7 +19,7 @@ export const TableTypeKey = 'table';
     `,
   ],
 })
-export class TableChartComponent implements BaseChart<unknown> {
+export class TableChartComponent implements Chart<unknown> {
   public click: Click[] = [];
   public data: unknown[];
 
@@ -27,7 +27,9 @@ export class TableChartComponent implements BaseChart<unknown> {
 
   constructor(private filtersService: FiltersService) {}
 
-  updateSize(_size: ChartSize): void {}
+  updateSize(_size: ChartSize): void {
+    throw new Error('Method not implemented.');
+  }
 
   updateMetadata(metadata: ChartMetadata): void {
     Object.keys(metadata).forEach((meta) => {

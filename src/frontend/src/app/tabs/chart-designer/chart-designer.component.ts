@@ -1,41 +1,34 @@
-import { Component, OnInit, ViewChild, ComponentRef, OnDestroy } from '@angular/core';
+import { Component, OnInit, ComponentRef, OnDestroy } from '@angular/core';
 import { KpiChartComponent, KpiTypeKey } from 'src/app/charts/kpi-chart/kpi-chart.component';
 import { KpiDesignerComponent } from 'src/app/designers/kpi-designer/kpi-designer.component';
 import { MapChartComponent, MapTypeKey } from 'src/app/charts/map-chart/map-chart.component';
 import { MapDesignerComponent } from 'src/app/designers/map-designer/map-designer.component';
-import { ComponentType, ComponentPortal } from '@angular/cdk/portal';
+import { ComponentPortal } from '@angular/cdk/portal';
 import { Chart, ChartExample, Designer } from 'src/app/models/chart';
-import { DesignerExamplesService } from 'src/app/services/designer-examples.service';
 import {
   faSwatchbook,
   faInfoCircle,
-  faMousePointer,
-  faHandPointUp,
-  faAngleDoubleRight,
-  faCopy,
-  faChartBar,
   faClone,
   faLightbulb,
   faCertificate,
 } from '@fortawesome/free-solid-svg-icons';
 import { FiltersService } from 'src/app/services/filters.service';
-import { takeUntil, filter, switchMap, tap } from 'rxjs/operators';
+import { takeUntil, switchMap, tap } from 'rxjs/operators';
 import { Subject, forkJoin, Observable } from 'rxjs';
 import { loadingTap } from 'src/app/map-with-loading';
 import { DataDictionaryService } from 'src/app/services/data-dictionary.service';
 import { groupByArray, Group } from 'src/app/models/group-by-array';
 import { BookmarksService } from 'src/app/services/bookmarks.service';
-import { faChartBar as faChartBarThin } from '@fortawesome/free-regular-svg-icons';
 import { ChartService, ChartConfig } from 'src/app/services/chart.service';
-import { Loadable, Loading } from 'src/app/models/loading';
+import { Loading } from 'src/app/models/loading';
 
 interface ChartDesigner {
   type: string;
   name: string;
   description: string;
   designerPortal: ComponentPortal<any>;
-  examplePortal: ComponentPortal<Chart>;
-  exampleData: ChartExample;
+  examplePortal: ComponentPortal<Chart<unknown>>;
+  exampleData: ChartExample<unknown>;
 }
 
 @Component({
@@ -156,8 +149,7 @@ export class ChartDesignerComponent implements OnInit, OnDestroy {
     public filtersService: FiltersService,
     private dictionary: DataDictionaryService,
     private bookmarksService: BookmarksService,
-    private chartService: ChartService,
-    designerExamples: DesignerExamplesService
+    private chartService: ChartService
   ) {}
 
   ngOnInit(): void {
@@ -193,7 +185,7 @@ export class ChartDesignerComponent implements OnInit, OnDestroy {
     this.flexibleChartName = 'system.designer.' + designer.type + '.user_filters';
   }
 
-  public exampleAttached(example: ChartExample, ref: ComponentRef<Chart>): void {
+  public exampleAttached(example: ChartExample<unknown>, ref: ComponentRef<Chart<unknown>>): void {
     ref.instance.updateMetadata(example.metadata);
     ref.instance.updateData(example.data);
   }
@@ -202,7 +194,7 @@ export class ChartDesignerComponent implements OnInit, OnDestroy {
     ref.instance.updateChartExample(this.designerChartConfig);
   }
 
-  public useFixedFiltersExample(designer: ChartDesigner): void {
+  public useFixedFiltersExample(): void {
     this.exampleDownloaded = forkJoin([
       this.chartService.getChartConfig(this.fixedChartName),
       this.bookmarksService.getBookmark(this.fixedChartName, true),
@@ -213,7 +205,7 @@ export class ChartDesignerComponent implements OnInit, OnDestroy {
     );
   }
 
-  public useFlexibleFiltersExample(designer: ChartDesigner): void {
+  public useFlexibleFiltersExample(): void {
     this.chartService
       .getChartConfig(this.flexibleChartName)
       .pipe(switchMap(() => this.filtersService.filterChanges$));

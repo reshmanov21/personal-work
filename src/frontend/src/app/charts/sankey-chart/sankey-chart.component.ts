@@ -1,5 +1,5 @@
 import { Component, OnDestroy, ElementRef } from '@angular/core';
-import { ChartMetadata, ChartSize, BaseChart } from 'src/app/models/chart';
+import { ChartMetadata, ChartSize, Chart } from 'src/app/models/chart';
 import { FiltersService } from 'src/app/services/filters.service';
 import { FilterNames } from 'src/app/services/data-dictionary.service';
 
@@ -24,7 +24,7 @@ export interface SankeyDataPoint {
     `,
   ],
 })
-export class SankeyChartComponent implements BaseChart<SankeyDataPoint>, OnDestroy {
+export class SankeyChartComponent implements Chart<SankeyDataPoint>, OnDestroy {
   private sankey: anychart.charts.Sankey;
   private click: ((value: string) => void)[] = [];
 
@@ -32,7 +32,9 @@ export class SankeyChartComponent implements BaseChart<SankeyDataPoint>, OnDestr
 
   constructor(private filtersService: FiltersService, private element: ElementRef) {}
 
-  updateSize(_size: ChartSize): void {}
+  updateSize(_size: ChartSize): void {
+    throw new Error('Method not implemented.');
+  }
 
   updateMetadata(metadata: ChartMetadata): void {
     Object.keys(metadata).forEach((meta) => {

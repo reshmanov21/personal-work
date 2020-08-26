@@ -210,6 +210,11 @@ export class FiltersComponent implements OnInit, OnDestroy {
           () => this.filtersService.filterSpecificity,
           () => Object.values(this.filtersService.filters.business_line)
         ),
+        searchFilter(
+          FilterNames.call_metadata_prefix,
+          () => this.filtersService.filterSpecificity,
+          () => Object.values(this.filtersService.filters.call_metadata_prefix)
+        ),
         seperator(),
         searchFilter(
           FilterNames.call_day_of_week,

@@ -6,18 +6,12 @@ import { Loading } from 'src/app/models/loading';
 import { faEdit, faRedo } from '@fortawesome/free-solid-svg-icons';
 import { ComponentPortal, ComponentType } from '@angular/cdk/portal';
 import { MapChartComponent, MapTypeKey } from 'src/app/charts/map-chart/map-chart.component';
-import {
-  ChartMetadata,
-  Chart,
-  ChartSize,
-  CommonChartDataPoint,
-  parseMetadata,
-  BaseChart,
-} from 'src/app/models/chart';
+import { ChartMetadata, ChartSize, parseMetadata, Chart } from 'src/app/models/chart';
 import { loadingTap } from 'src/app/map-with-loading';
 import { KpiChartComponent, KpiTypeKey } from '../kpi-chart/kpi-chart.component';
 import { SankeyChartComponent, SankeyTypeKey } from '../sankey-chart/sankey-chart.component';
 import { TableChartComponent, TableTypeKey } from '../table-chart/table-chart.component';
+import { LineTypeKey, LineChartComponent } from '../line-chart/line-chart.component';
 
 @Component({
   selector: 'app-chart-portal',
@@ -57,9 +51,9 @@ export class ChartPortalComponent implements OnInit, OnDestroy {
 
   private readonly destroy$ = new Subject<void>();
 
-  private chartInstanceAttached$ = new ReplaySubject<Chart>(1);
+  private chartInstanceAttached$ = new ReplaySubject<Chart<unknown>>(1);
 
-  public chartPortal: ComponentPortal<Chart>;
+  public chartPortal: ComponentPortal<Chart<unknown>>;
   public chartName$ = new ReplaySubject<string>(1);
   public readonly chartData$ = new ReplaySubject<Loading>(1);
 
@@ -94,10 +88,12 @@ export class ChartPortalComponent implements OnInit, OnDestroy {
               this.chartmeta = parseMetadata(config);
               this.hasChartName = !!this.chartmeta['display.name'];
 
-              let type: ComponentType<BaseChart<unknown>>;
+              let type: ComponentType<Chart<unknown>>;
 
               if (this.chartmeta.type === MapTypeKey) {
                 type = MapChartComponent;
+              } else if (this.chartmeta.type === LineTypeKey) {
+                type = LineChartComponent;
               } else if (this.chartmeta.type === KpiTypeKey) {
                 type = KpiChartComponent;
               } else if (this.chartmeta.type === SankeyTypeKey) {
@@ -115,20 +111,22 @@ export class ChartPortalComponent implements OnInit, OnDestroy {
                 return of({ loading: true });
               }
 
-              return this.chartService.getChart<CommonChartDataPoint>(name, this.pagination, this.overrides).pipe(
-                switchMap((data) => {
-                  if (!data.data) {
-                    return of(data);
-                  }
+              return this.chartService
+                .getChart<unknown>(name, this.pagination, this.overrides)
+                .pipe(
+                  switchMap((data) => {
+                    if (!data.data) {
+                      return of(data);
+                    }
 
-                  return this.chartInstanceAttached$.pipe(
-                    tap((instance) => {
-                      instance.updateData(data.data);
-                    }),
-                    map(() => data)
-                  );
-                })
-              );
+                    return this.chartInstanceAttached$.pipe(
+                      tap((instance) => {
+                        instance.updateData(data.data);
+                      }),
+                      map(() => data)
+                    );
+                  })
+                );
             })
           )
         ),
@@ -145,7 +143,7 @@ export class ChartPortalComponent implements OnInit, OnDestroy {
     this.destroy$.complete();
   }
 
-  public portalAttached(portal: ComponentRef<Chart>): void {
+  public portalAttached(portal: ComponentRef<Chart<unknown>>): void {
     this.availableSizes = portal.instance.availableSizes;
     portal.instance.updateMetadata(this.chartmeta);
 

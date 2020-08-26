@@ -1,9 +1,9 @@
 import { Component, OnInit, ViewChild, OnDestroy } from '@angular/core';
-import { KpiChartComponent } from 'src/app/charts/kpi-chart/kpi-chart.component';
-import { CommonChartDataPoint, Designer, parseMetadata } from 'src/app/models/chart';
+import { KpiChartComponent, KpiDataPoint } from 'src/app/charts/kpi-chart/kpi-chart.component';
+import { Designer, parseMetadata } from 'src/app/models/chart';
 import { ChartConfig, ChartService, Overrides } from 'src/app/services/chart.service';
 import { Subject, ReplaySubject, of, Observable } from 'rxjs';
-import { takeUntil, switchMap, tap, map, filter, take } from 'rxjs/operators';
+import { takeUntil, switchMap, tap, map, take } from 'rxjs/operators';
 import { FormGroup, FormControl } from '@angular/forms';
 import { DataDictionaryService, DictionaryItem } from 'src/app/services/data-dictionary.service';
 
@@ -96,7 +96,7 @@ export class KpiDesignerComponent implements OnInit, OnDestroy, Designer {
       .subscribe();
 
     this.chartService
-      .getChart<CommonChartDataPoint>(
+      .getChart<KpiDataPoint>(
         'dynamic_bi',
         undefined,
         this.config$.asObservable() as Observable<Overrides>

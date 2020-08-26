@@ -13,26 +13,19 @@ export interface ChartSize {
   h: number;
 }
 
-export interface CommonChartDataPoint {
-  id: string;
-  value: number;
-}
-
-export interface ChartExample {
+export interface ChartExample<DataPoint> {
   metadata: ChartMetadata;
-  data?: CommonChartDataPoint[];
+  data?: DataPoint[];
   overrides?: Overrides;
 }
 
-export interface BaseChart<DataPoint> {
+export interface Chart<DataPoint> {
   readonly availableSizes: ChartSize[];
 
   updateSize(size: ChartSize): void;
   updateMetadata(metadata: ChartMetadata): void;
   updateData(data: DataPoint[]): void;
 }
-
-export interface Chart extends BaseChart<CommonChartDataPoint> {}
 
 export interface Designer {
   updateChartExample(config: ChartConfig): void;

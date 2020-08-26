@@ -2,12 +2,13 @@ import { Component, OnInit, ViewChild, ElementRef, OnDestroy } from '@angular/co
 import { of, Subject, Observable } from 'rxjs';
 import { loadingMap, loadingTap } from 'src/app/map-with-loading';
 import { FiltersService } from 'src/app/services/filters.service';
-import { ChartService } from 'src/app/services/chart.service';
+import { ChartService, PageNumbers } from 'src/app/services/chart.service';
 import { groupByArray } from 'src/app/models/group-by-array';
 import { Loading } from 'src/app/models/loading';
 
 import { compareDesc } from 'date-fns';
-import { DataDictionaryService, FilterNames } from 'src/app/services/data-dictionary.service';
+import { DataDictionaryService } from 'src/app/services/data-dictionary.service';
+import { PaginationResult } from 'src/app/models/api-results';
 
 export interface InteractionTimeline {
   row_id: number;
@@ -42,14 +43,14 @@ export interface MotiveB {
   styleUrls: ['./timelines.component.scss'],
 })
 export class TimelinesComponent implements OnInit, OnDestroy {
-  FilterNames = FilterNames;
-
   private readonly destroy$ = new Subject<void>();
 
   private rccsChart: anychart.charts.Cartesian;
   private motivesAChart: anychart.charts.Cartesian;
   private motivesBChart: anychart.charts.Cartesian;
   private interactionVolumesChart: anychart.charts.Cartesian;
+
+  public readonly pagination: Observable<PageNumbers> = of({ page: 1, pageSize: 1_000_000 });
 
   public rccLoading$: Observable<Loading>;
   public motivesALoading$: Observable<Loading>;
@@ -96,7 +97,11 @@ export class TimelinesComponent implements OnInit, OnDestroy {
     this.interactionVolumesChart.draw();
   }
 
-  constructor(private filtersService: FiltersService, private chartService: ChartService, public dictionary: DataDictionaryService) {}
+  constructor(
+    private filtersService: FiltersService,
+    private chartService: ChartService,
+    public dictionary: DataDictionaryService
+  ) {}
 
   ngOnInit(): void {
     this.rccsChart = anychart.line();
