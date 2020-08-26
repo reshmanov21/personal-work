@@ -73,7 +73,9 @@ export class AuthService {
       this.oauthService.configure(authCodeFlowConfig);
 
       this.oauthService.events.subscribe((event) => {
-        if (event.type === 'token_received') {
+        // refresh tokens will cause a `token_received` event, need to check if state is set too
+        // this state is the redirect url back from keycloak
+        if (event.type === 'token_received' && this.oauthService.state) {
           this.router.navigateByUrl(decodeURIComponent(this.oauthService.state));
         }
       });
