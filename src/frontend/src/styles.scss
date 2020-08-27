@@ -111,6 +111,46 @@ $loading-bg-color: theme('backgroundColor.blue.300');
   }
 }
 
+.toggle-group-pill {
+  .toggle-group-element {
+    &:first-child {
+      @apply rounded-l-full;
+    }
+
+    &:last-child {
+      @apply rounded-r-full;
+    }
+  }
+}
+
+.toggle-group-sm {
+  .mat-button-toggle-button {
+    @apply flex items-center justify-center;
+  }
+
+  .mat-button-toggle-label-content {
+    @apply p-1 text-xs leading-normal;
+  }
+}
+
+.header-line-through {
+  @apply flex items-center justify-center;
+
+  &::before,
+  &::after {
+    @apply h-px flex-grow bg-gray-300;
+    content: '';
+  }
+
+  &::before {
+    @apply mr-4;
+  }
+
+  &::after {
+    @apply ml-4;
+  }
+}
+
 .justify-self-center {
   justify-self: center;
 }

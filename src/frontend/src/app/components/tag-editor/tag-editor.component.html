@@ -19,7 +19,7 @@
     <button
       class="px-2 bg-gray-200 text-gray-500 hover:bg-red-200 hover:text-red-700 outline-none rounded-r-lg rounded-l-none"
       [disabled]="tagInputControl.disabled"
-      (click)="removeAt(index)"
+      (click)="removeAt(index, $event)"
     >
       <fa-icon [icon]="faTimes" [fixedWidth]="true"></fa-icon>
     </button>
@@ -83,7 +83,7 @@
     *ngIf="autoCompleteResults.length > 0"
     [itemSize]="autoCompleteResultHeight"
     class="z-10 absolute left-0 right-0 mt-2 bg-white shadow-lg border border-gray-300 overflow-y-auto text-xs"
-    style="top: 2rem;"
+    style="top: 2rem"
     [style.height]="autoCompleteListHeight + 2 + 'px'"
   >
     <div

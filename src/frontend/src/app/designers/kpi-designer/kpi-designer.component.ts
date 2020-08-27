@@ -131,6 +131,6 @@ export class KpiDesignerComponent implements OnInit, OnDestroy, Designer {
       { emitEvent: false }
     );
 
-    this.config$.next(config as Overrides);
+    this.config$.next(config);
   }
 }

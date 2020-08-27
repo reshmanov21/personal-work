@@ -1,22 +1,12 @@
-<button
-  id="sportlightBtnSearch"
-  class="flex items-center justify-center relative h-8 md:h-10 w-full md:w-10 outline-none text-white bg-blue-500 hover:bg-blue-600 focus:bg-blue-600 rounded-none cursor-pointer"
-  (click)="toggleSpotlight()"
-  title="Open Spektrum"
->
-  <span class="md:hidden mr-4">Search Filters</span>
-  <fa-icon *ngIf="!spotlightVisible" [icon]="faSearch"></fa-icon>
-  <fa-icon *ngIf="spotlightVisible" [icon]="faTimes"></fa-icon>
-</button>
 <div
   class="z-40 fixed top-0 left-0 bottom-0 right-0"
-  *ngIf="spotlightVisible"
-  (click)="toggleSpotlight()"
+  *ngIf="spektrum.spektrumOpen"
+  (click)="spektrum.closeSpektrum()"
 ></div>
 <div
   class="spotlight z-50 absolute md:fixed top-0 left-0 right-0 flex flex-col p-2 md:p-4 opacity-0 bg-transparent"
   [class.show-results]="searchHasValue"
-  *ngIf="spotlightVisible"
+  *ngIf="spektrum.spektrumOpen"
 >
   <form
     class="relative shadow-lg bg-white"
@@ -33,7 +23,7 @@
       id="sportlightExitSearch"
       type="button"
       class="absolute flex items-center justify-center top-0 right-0 h-8 md:h-12 w-8 md:w-12 text-gray-300 hover:text-gray-500 focus:text-gray-500 outline-none"
-      (click)="toggleSpotlight()"
+      (click)="spektrum.closeSpektrum()"
     >
       <fa-icon [icon]="faTimes"></fa-icon>
     </button>
@@ -142,32 +132,29 @@
         >
           <ul id="searchOptionsDropdown" class="menu" role="menu">
             <li class="mt-4 py-1 px-4 text-gray-600" role="heading">
-              Narrow by...
+              Add query to...
             </li>
-            <li
-              *ngFor="let option of TranscriptSearchTypeAlias | keyvalue"
-              role="menuitemcheckbox"
-            >
+            <li *ngFor="let option of queryAgentTypes" role="menuitemcheckbox">
               <button
                 blurOnClick
                 class="menu-item"
-                [class.text-blue-500]="selectedSearchPersonType === option.key"
-                (click)="selectedSearchPersonType = option.key"
+                [class.text-blue-500]="queryAgentType === option"
+                (click)="queryAgentType = option"
               >
                 <fa-icon
                   class="mr-2"
-                  *ngIf="selectedSearchPersonType === option.key"
+                  *ngIf="queryAgentType === option"
                   [icon]="faCheck"
                   [fixedWidth]="true"
                 ></fa-icon>
                 <fa-icon
                   class="mr-2"
-                  *ngIf="selectedSearchPersonType !== option.key"
+                  *ngIf="queryAgentType !== option"
                   [icon]="faCircle"
                   [fixedWidth]="true"
                   [transform]="'shrink-12'"
                 ></fa-icon>
-                {{ option.value }}
+                {{ option }}
               </button>
             </li>
           </ul>

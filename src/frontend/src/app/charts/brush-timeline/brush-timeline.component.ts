@@ -1,4 +1,12 @@
-import { Component, OnInit, ElementRef, Input, OnDestroy, ViewEncapsulation, HostBinding } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  ElementRef,
+  Input,
+  OnDestroy,
+  ViewEncapsulation,
+  HostBinding,
+} from '@angular/core';
 
 import { ChartService } from 'src/app/services/chart.service';
 import { FiltersService, emptyDatefilters } from 'src/app/services/filters.service';
@@ -135,29 +143,25 @@ export class BrushTimelineComponent implements OnInit, OnDestroy {
     this._observer.observe(this.element.nativeElement);
 
     this.chartService
-      .getChart<{
+      .getChartBasic<{
         rowId: number;
         call_recording_date: string;
         interaction_count: string;
-      }>(
-        'dynamic_bi',
-        undefined,
-        of({
-          chart_config: [
-            {
-              config_item: 'attribute_list',
-              config_value: ['call_recording_id', 'call_recording_date'],
-            },
-            { config_item: 'dimension_list', config_value: ['call_recording_date'] },
-            {
-              config_item: 'function_list',
-              config_value: ['count(call_recording_id) as interaction_count'],
-            },
-            { config_item: 'sort_order', config_value: ['call_recording_date'] },
-          ],
-          user_filters: emptyDatefilters,
-        })
-      )
+      }>('dynamic_bi', undefined, {
+        chart_config: [
+          {
+            config_item: 'attribute_list',
+            config_value: ['call_recording_id', 'call_recording_date'],
+          },
+          { config_item: 'dimension_list', config_value: ['call_recording_date'] },
+          {
+            config_item: 'function_list',
+            config_value: ['count(call_recording_id) as interaction_count'],
+          },
+          { config_item: 'sort_order', config_value: ['call_recording_date'] },
+        ],
+        user_filters: emptyDatefilters,
+      })
       .pipe(
         loadingTap((data) => {
           this.data = data.map((x) => ({

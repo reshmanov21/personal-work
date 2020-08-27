@@ -69,6 +69,9 @@ export class TagEditorComponent implements ControlValueAccessor, OnDestroy {
   @Input()
   public tagsOnBottom = false;
 
+  @Input()
+  public parseInput: (input: string) => string;
+
   @ViewChild('tagInput')
   private tagInputElement: ElementRef<HTMLInputElement>;
 
@@ -203,11 +206,17 @@ export class TagEditorComponent implements ControlValueAccessor, OnDestroy {
       return;
     }
 
+    let value = this.tagInputControl.value;
+
+    if (this.parseInput) {
+      value = this.parseInput(value);
+    }
+
     if (this.editingIndex !== undefined) {
-      this.tags[this.editingIndex] = this.tagInputControl.value;
+      this.tags[this.editingIndex] = value;
       this.editingIndex = undefined;
     } else {
-      this.tags.push(this.tagInputControl.value);
+      this.tags.push(value);
     }
 
     this.tagInputControl.reset('', { emitEvent: false });
@@ -248,7 +257,9 @@ export class TagEditorComponent implements ControlValueAccessor, OnDestroy {
     }
   }
 
-  public removeAt(index: number): void {
+  public removeAt(index: number, event: KeyboardEvent): void {
+    event.stopPropagation();
+
     if (!!this.editingIndex) {
       this.editingIndex = undefined;
       this.tagInputControl.reset('', { emitEvent: false });

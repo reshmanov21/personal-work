@@ -17,7 +17,7 @@ export type ConfigItemNames =
   | 'substitute_filter'
   | 'bookmark';
 
-export interface Overrides extends ChartConfig, UserFilters {}
+export interface Overrides extends Partial<ChartConfig>, Partial<UserFilters> {}
 
 export interface ChartConfig {
   chart_config: ConfigNameValue[];
@@ -84,7 +84,7 @@ export class ChartService {
     configOverride?: Observable<Overrides>
   ): Observable<ApiResult<T[]>> {
     let page$: Observable<Loadable<PageNumbers>>;
-    let config$: Observable<Loadable<Overrides | {}>>;
+    let config$: Observable<Loadable<Overrides>>;
 
     if (pageUpdates) {
       page$ = new Observable((sub) => {

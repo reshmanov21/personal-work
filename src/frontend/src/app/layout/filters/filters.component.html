@@ -67,7 +67,16 @@
     <fa-icon [icon]="faEraser"></fa-icon>
   </button>
 
-  <app-spotlight></app-spotlight>
+  <button
+    id="sportlightBtnSearch"
+    class="flex items-center justify-center relative h-8 md:h-10 w-full md:w-10 outline-none text-white bg-blue-500 hover:bg-blue-600 focus:bg-blue-600 rounded-none cursor-pointer"
+    (click)="spektrum.toggleSpektrum()"
+    title="Open Spektrum"
+  >
+    <span class="md:hidden mr-4">Search Filters</span>
+    <fa-icon *ngIf="!spektrum.spektrumOpen" [icon]="faSearch"></fa-icon>
+    <fa-icon *ngIf="spektrum.spektrumOpen" [icon]="faTimes"></fa-icon>
+  </button>
 
   <button
     (click)="userDropper.open()"
@@ -87,7 +96,7 @@
         <a
           class="block py-2 px-4 hover:no-underline"
           [href]="userAccountLink"
-          style="color: inherit;"
+          style="color: inherit"
         >
           Signed in as
           <br />
@@ -95,9 +104,7 @@
         </a>
       </li>
       <li class="border-b mx-2 pb-2 border-gray-300"></li>
-      <a class="menu-item mt-2" [href]="userAccountLink">
-        Your profile
-      </a>
+      <a class="menu-item mt-2" [href]="userAccountLink"> Your profile </a>
       <button class="menu-item mt-2" (click)="openBookmarks()">
         Your bookmarks
       </button>

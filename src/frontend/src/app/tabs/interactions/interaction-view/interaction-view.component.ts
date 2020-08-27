@@ -251,23 +251,19 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
         switchMap((id) =>
           forkJoin([
             this.chartService
-              .getChart<InteractionUnformatted>(
-                'interaction',
-                undefined,
-                of({
-                  chart_config: [
-                    {
-                      config_item: 'attribute_list',
-                      config_value: columns,
-                    },
-                    {
-                      config_item: 'function_list',
-                      config_value: columns,
-                    },
-                  ],
-                  user_filters: this.emptyFiltersForId(id),
-                })
-              )
+              .getChartBasic<InteractionUnformatted>('interaction', undefined, {
+                chart_config: [
+                  {
+                    config_item: 'attribute_list',
+                    config_value: columns,
+                  },
+                  {
+                    config_item: 'function_list',
+                    config_value: columns,
+                  },
+                ],
+                user_filters: this.emptyFiltersForId(id),
+              })
               .pipe(
                 loadingMap((x) => x[0]),
                 loadingTap((interaction) => {
@@ -338,28 +334,20 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
                 takeUntil(this.destroy$)
               ),
             this.chartService
-              .getChart<Sequence>(
-                'transfer_sequence',
-                undefined,
-                of({
-                  chart_config: [],
-                  user_filters: this.emptyFiltersForId(id),
-                })
-              )
+              .getChartBasic<Sequence>('transfer_sequence', undefined, {
+                chart_config: [],
+                user_filters: this.emptyFiltersForId(id),
+              })
               .pipe(
                 loadingMap((x) => (Array.isArray(x) ? x : [])),
                 loadingTap((transfer) => (this.transferSequence = transfer)),
                 takeUntil(this.destroy$)
               ),
             this.chartService
-              .getChart<Sequence>(
-                'call_sequence',
-                undefined,
-                of({
-                  chart_config: [],
-                  user_filters: this.emptyFiltersForId(id),
-                })
-              )
+              .getChartBasic<Sequence>('call_sequence', undefined, {
+                chart_config: [],
+                user_filters: this.emptyFiltersForId(id),
+              })
               .pipe(
                 loadingMap((x) => (Array.isArray(x) ? x : [])),
                 loadingTap((call) => (this.callSequence = call)),

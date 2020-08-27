@@ -95,7 +95,7 @@ export class MotivesComponent implements OnInit, OnDestroy {
     this.motivesBreakdown$ = this.chartService.getChart('interaction_motives');
 
     this.motivesALoading$ = this.chartService
-      .getChart<MotiveA>('motive_a_interactions', of({ page: 1, pageSize: 10 }))
+      .getChartBasic<MotiveA>('motive_a_interactions', { page: 1, pageSize: 10 })
       .pipe(
         loadingTap((result) => {
           const data = result
@@ -109,7 +109,7 @@ export class MotivesComponent implements OnInit, OnDestroy {
       );
 
     this.motivesBLoading$ = this.chartService
-      .getChart<MotiveB>('motive_b_interactions', of({ page: 1, pageSize: 10 }))
+      .getChartBasic<MotiveB>('motive_b_interactions', { page: 1, pageSize: 10 })
       .pipe(
         loadingTap((result) => {
           const data = result

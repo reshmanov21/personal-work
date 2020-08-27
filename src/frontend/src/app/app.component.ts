@@ -69,6 +69,7 @@ import { Router } from '@angular/router';
       <main class="main-view" cdkScrollable>
         <router-outlet></router-outlet>
       </main>
+      <app-spektrum></app-spektrum>
     </div>
     <router-outlet *ngIf="errorService.hasError"></router-outlet>
   `,

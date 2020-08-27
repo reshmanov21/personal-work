@@ -95,6 +95,7 @@ export enum FilterNames {
   sentiment_to = 'sentiment_to',
   transfer_count_from = 'transfer_count_from',
   transfer_count_to = 'transfer_count_to',
+  text_search_join = 'text_search_join',
 }
 
 export interface DictionaryItem {

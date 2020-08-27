@@ -130,7 +130,7 @@ export class TimelinesComponent implements OnInit, OnDestroy {
     this.setCommonChartVariables(this.interactionVolumesChart);
 
     this.interactionVolumeLoading$ = this.chartService
-      .getChart<InteractionTimeline>('interaction_timeline', of({ page: 0, pageSize: 0 }))
+      .getChartBasic<InteractionTimeline>('interaction_timeline')
       .pipe(
         loadingMap((data) =>
           data
@@ -145,11 +145,35 @@ export class TimelinesComponent implements OnInit, OnDestroy {
         })
       );
 
-    this.rccLoading$ = this.chartService
-      .getChart<RccTimeline>('rcc_timeline', of({ page: 0, pageSize: 0 }))
-      .pipe(
-        loadingMap((rccs) => {
-          const series = groupByArray(rccs, 'rcc_name').map((x) => ({
+    this.rccLoading$ = this.chartService.getChartBasic<RccTimeline>('rcc_timeline').pipe(
+      loadingMap((rccs) => {
+        const series = groupByArray(rccs, 'rcc_name').map((x) => ({
+          name: x.key,
+          data: anychart.data.set(
+            x.values
+              .sort((a, b) =>
+                compareDesc(new Date(b.call_recording_date), new Date(a.call_recording_date))
+              )
+              .map((v) => [v.call_recording_date, v.interaction_count])
+          ),
+        }));
+
+        return series;
+      }),
+      loadingTap((data) => {
+        this.rccsChart.removeAllSeries();
+
+        data.forEach((v) => {
+          this.rccsChart.line(v.data).name(v.name);
+        });
+      })
+    );
+
+    this.motivesALoading$ = this.chartService.getChartBasic<MotiveA>('motive_a_timeline').pipe(
+      loadingMap((data) => {
+        const series = groupByArray(data, 'call_motive_a')
+          .filter((x) => !!x.key)
+          .map((x) => ({
             name: x.key,
             data: anychart.data.set(
               x.values
@@ -160,72 +184,42 @@ export class TimelinesComponent implements OnInit, OnDestroy {
             ),
           }));
 
-          return series;
-        }),
-        loadingTap((data) => {
-          this.rccsChart.removeAllSeries();
+        return series;
+      }),
+      loadingTap((data) => {
+        this.motivesAChart.removeAllSeries();
 
-          data.forEach((v) => {
-            this.rccsChart.line(v.data).name(v.name);
-          });
-        })
-      );
+        data.forEach((v) => {
+          this.motivesAChart.line(v.data).name(v.name);
+        });
+      })
+    );
 
-    this.motivesALoading$ = this.chartService
-      .getChart<MotiveA>('motive_a_timeline', of({ page: 0, pageSize: 0 }))
-      .pipe(
-        loadingMap((data) => {
-          const series = groupByArray(data, 'call_motive_a')
-            .filter((x) => !!x.key)
-            .map((x) => ({
-              name: x.key,
-              data: anychart.data.set(
-                x.values
-                  .sort((a, b) =>
-                    compareDesc(new Date(b.call_recording_date), new Date(a.call_recording_date))
-                  )
-                  .map((v) => [v.call_recording_date, v.interaction_count])
-              ),
-            }));
+    this.motivesBLoading$ = this.chartService.getChartBasic<MotiveB>('motive_b_timeline').pipe(
+      loadingMap((data) => {
+        const series = groupByArray(data, 'call_motive_b')
+          .filter((x) => !!x.key)
+          .map((x) => ({
+            name: x.key,
+            data: anychart.data.set(
+              x.values
+                .sort((a, b) =>
+                  compareDesc(new Date(b.call_recording_date), new Date(a.call_recording_date))
+                )
+                .map((v) => [v.call_recording_date, v.interaction_count])
+            ),
+          }));
 
-          return series;
-        }),
-        loadingTap((data) => {
-          this.motivesAChart.removeAllSeries();
+        return series;
+      }),
+      loadingTap((data) => {
+        this.motivesBChart.removeAllSeries();
 
-          data.forEach((v) => {
-            this.motivesAChart.line(v.data).name(v.name);
-          });
-        })
-      );
-
-    this.motivesBLoading$ = this.chartService
-      .getChart<MotiveB>('motive_b_timeline', of({ page: 0, pageSize: 0 }))
-      .pipe(
-        loadingMap((data) => {
-          const series = groupByArray(data, 'call_motive_b')
-            .filter((x) => !!x.key)
-            .map((x) => ({
-              name: x.key,
-              data: anychart.data.set(
-                x.values
-                  .sort((a, b) =>
-                    compareDesc(new Date(b.call_recording_date), new Date(a.call_recording_date))
-                  )
-                  .map((v) => [v.call_recording_date, v.interaction_count])
-              ),
-            }));
-
-          return series;
-        }),
-        loadingTap((data) => {
-          this.motivesBChart.removeAllSeries();
-
-          data.forEach((v) => {
-            this.motivesBChart.line(v.data).name(v.name);
-          });
-        })
-      );
+        data.forEach((v) => {
+          this.motivesBChart.line(v.data).name(v.name);
+        });
+      })
+    );
   }
 
   ngOnDestroy(): void {

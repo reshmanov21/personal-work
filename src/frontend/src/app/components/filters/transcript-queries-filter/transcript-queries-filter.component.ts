@@ -1,10 +1,10 @@
 import { Component } from '@angular/core';
-import { TranscriptSearchFilter, stripTranscriptText } from 'src/app/models/search-filter';
 import { FiltersService } from 'src/app/services/filters.service';
-import { TranscriptSearchTypeAlias } from 'src/app/models/transcript-search-types';
+import { QuerySearchJoin } from 'src/app/models/query-search-join';
 import { faTimes } from '@fortawesome/free-solid-svg-icons';
 import { map } from 'rxjs/operators';
 import { FormGroup, FormControl, Validators } from '@angular/forms';
+import { stripTranscriptText } from 'src/app/models/search-filter';
 
 @Component({
   selector: 'app-transcript-queries-filter',
@@ -15,71 +15,45 @@ import { FormGroup, FormControl, Validators } from '@angular/forms';
         [selectedValues]="transcriptDisplay"
         [specifiable]="false"
       >
-        <hr class="my-4" />
-        <form class="mb-4 text-sm" (ngSubmit)="addTranscript()" [formGroup]="transcriptForm">
+        <h4 class="mt-6 mb-2 text-gray-800 text-xs font-bold text-center">Agent Queries</h4>
+
+        <app-tag-editor
+          [parseInput]="stripTranscriptText"
+          [ngModel]="filtersService.agentQueries"
+          (ngModelChange)="filtersService.updateFilters()"
+        ></app-tag-editor>
+
+        <div class="header-line-through my-8">
           <mat-button-toggle-group
-            class="toggle-group mb-4"
+            class="toggle-group toggle-group-sm toggle-group-pill"
             aria-label="Fiscal Range"
-            formControlName="transcriptSearchType"
+            [ngModel]="filtersService.querySearchJoin"
+            (ngModelChange)="setQuerySearchJoin($event)"
           >
             <mat-button-toggle
-              *ngFor="let searchPersonType of transcriptSearchTypeAlias | keyvalue"
               class="toggle-group-element"
-              [value]="searchPersonType.key"
+              [value]="QuerySearchJoin.and"
               [disableRipple]="true"
             >
-              {{ searchPersonType.value }}
+              and
+            </mat-button-toggle>
+            <mat-button-toggle
+              class="toggle-group-element"
+              [value]="QuerySearchJoin.or"
+              [disableRipple]="true"
+            >
+              or
             </mat-button-toggle>
           </mat-button-toggle-group>
-          <div class="flex items-stretch justify-between">
-            <input
-              name="transcript"
-              required
-              autofocus="true"
-              class="form-input p-2 min-w-64 flex-grow outline-none"
-              placeholder="Add a query"
-              [ngClass]="{
-                'border-red-500 text-red-500': transcriptForm.dirty && !transcriptForm.valid
-              }"
-              formControlName="transcript"
-            />
-            <button class="ml-4 px-3 btn">Add</button>
-          </div>
-        </form>
-        <hr class="my-4" />
+        </div>
 
-        <button
-          class="btn ml-auto mb-4 outline-none flex items-center justify-center text-xs"
-          (click)="clearTranscriptQueries()"
-          [disabled]="filtersService.transcriptQueries.length === 0"
-        >
-          Clear Filters
-          <fa-icon class="ml-2" [icon]="faTimes" [fixedWidth]="true"></fa-icon>
-        </button>
+        <h4 class="mb-2 text-gray-800 text-xs font-bold text-center">Caller Queries</h4>
 
-        <table class="table w-full">
-          <thead>
-            <th class="mr-2">Query</th>
-            <th class="mr-2">By</th>
-            <th></th>
-          </thead>
-          <tbody>
-            <tr class="group" *ngFor="let query of filtersService.transcriptQueries">
-              <td>{{ query.key }}</td>
-              <td class="text-gray-600">
-                {{ transcriptSearchTypeAlias[query.transcriptSearchType] }}
-              </td>
-              <td>
-                <button
-                  class="flex items-center justify-center w-6 invisible group-hover:visible text-sm text-gray-500"
-                  (click)="removeTranscriptQuery(query, $event)"
-                >
-                  <fa-icon [icon]="faTimes" [transform]="'scale-5'"></fa-icon>
-                </button>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+        <app-tag-editor
+          [parseInput]="stripTranscriptText"
+          [ngModel]="filtersService.callerQueries"
+          (ngModelChange)="filtersService.updateFilters()"
+        ></app-tag-editor>
       </app-filter>
     </div>
   `,
@@ -87,16 +61,26 @@ import { FormGroup, FormControl, Validators } from '@angular/forms';
 })
 export class TranscriptQueriesFilterComponent {
   faTimes = faTimes;
-  transcriptSearchTypeAlias = TranscriptSearchTypeAlias;
+  QuerySearchJoin = QuerySearchJoin;
+  stripTranscriptText = stripTranscriptText;
 
   public readonly transcriptDisplay = this.filtersService.filterChanges$.pipe(
     map(() =>
-      this.filtersService.transcriptQueries.map(
-        (x) =>
-          `${x.key.slice(0, 40)}${
-            x.key.length < 40 ? '' : '...'
-          } <sup class="text-xs text-indigo-500 rounded-sm">${x.transcriptSearchType[0]}</sup>`
-      )
+      this.filtersService.agentQueries
+        .map(
+          (x) =>
+            `${x.slice(0, 40)}${
+              x.length < 40 ? '' : '...'
+            } <sup class="text-xs text-indigo-500 rounded-sm">a</sup>`
+        )
+        .concat(
+          this.filtersService.callerQueries.map(
+            (x) =>
+              `${x.slice(0, 40)}${
+                x.length < 40 ? '' : '...'
+              } <sup class="text-xs text-indigo-500 rounded-sm">c</sup>`
+          )
+        )
     )
   );
 
@@ -107,33 +91,14 @@ export class TranscriptQueriesFilterComponent {
 
   constructor(public filtersService: FiltersService) {}
 
-  public addTranscript(): void {
-    if (this.transcriptForm.valid) {
-      this.filtersService.transcriptQueries.push(
-        new TranscriptSearchFilter(
-          stripTranscriptText(this.transcriptForm.value.transcript),
-          this.transcriptForm.value.transcriptSearchType
-        )
-      );
+  public setQuerySearchJoin(querySearchJoin: QuerySearchJoin): void {
+    this.filtersService.querySearchJoin = querySearchJoin;
 
-      this.transcriptForm.reset({
-        transcriptSearchType: 'agent',
-        transcript: '',
-      });
-
+    if (
+      this.filtersService.agentQueries.length > 0 &&
+      this.filtersService.callerQueries.length > 0
+    ) {
       this.filtersService.updateFilters();
     }
-  }
-
-  public removeTranscriptQuery(query: TranscriptSearchFilter, event: MouseEvent): void {
-    const index = this.filtersService.transcriptQueries.indexOf(query);
-    this.filtersService.transcriptQueries.splice(index, 1);
-    this.filtersService.updateFilters();
-    event.stopPropagation();
-  }
-
-  public clearTranscriptQueries(): void {
-    this.filtersService.transcriptQueries = [];
-    this.filtersService.updateFilters();
   }
 }

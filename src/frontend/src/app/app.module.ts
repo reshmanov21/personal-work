@@ -36,7 +36,6 @@ import { BlurOnClickDirective } from './directives/blur-on-click.directive';
 import { TableComponent } from './components/table/table.component';
 import { SummaryBoxComponent } from './components/summary-box/summary-box.component';
 import { SummaryComponent } from './layout/summary/summary.component';
-import { SpotlightComponent } from './components/spotlight/spotlight.component';
 import { ReplacePipe } from './pipes/replace.pipe';
 import { ToggleComponent } from './components/toggle/toggle.component';
 import { CheckboxComponent } from './components/checkbox/checkbox.component';
@@ -88,6 +87,7 @@ import { SankeyChartComponent } from './charts/sankey-chart/sankey-chart.compone
 import { TableChartComponent } from './charts/table-chart/table-chart.component';
 import { CarouselComponent } from './components/carousel/carousel.component';
 import { CarouselSlideComponent } from './components/carousel-slide/carousel-slide.component';
+import { SpektrumComponent } from './components/spektrum/spektrum.component';
 
 const appInitializerFn = (appConfig: AppConfigService) => {
   return () => {
@@ -130,7 +130,6 @@ const dateFnsConfigurationInitialiserFn = () => {
     TableComponent,
     SummaryBoxComponent,
     SummaryComponent,
-    SpotlightComponent,
     ReplacePipe,
     ToggleComponent,
     CheckboxComponent,
@@ -168,6 +167,7 @@ const dateFnsConfigurationInitialiserFn = () => {
     TableChartComponent,
     CarouselComponent,
     CarouselSlideComponent,
+    SpektrumComponent,
   ],
   imports: [
     BrowserModule,

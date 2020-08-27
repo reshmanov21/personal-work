@@ -1,53 +1,47 @@
 import { Component, OnInit, ViewChild, ElementRef, HostListener, OnDestroy } from '@angular/core';
-import { FormGroup, FormBuilder } from '@angular/forms';
-
 import {
-  faSearch,
   faCheck,
-  faSlidersH,
   faCircle,
+  faSlidersH,
   faTimes,
+  faSearch,
 } from '@fortawesome/free-solid-svg-icons';
-
+import { FormGroup, FormBuilder } from '@angular/forms';
 import { SearchFilterCategory } from 'src/app/models/search-filter-category';
-import { TranscriptSearchFilter, SearchFilter, stripTranscriptText } from 'src/app/models/search-filter';
 import { FiltersService } from 'src/app/services/filters.service';
+import { DataDictionaryService } from 'src/app/services/data-dictionary.service';
+import { SearchFilter, stripTranscriptText } from 'src/app/models/search-filter';
 
 import { Subject, combineLatest } from 'rxjs';
-import { map, debounceTime, tap, filter, takeUntil } from 'rxjs/operators';
+import { tap, map, filter, debounceTime, takeUntil } from 'rxjs/operators';
 
 import Fuse from 'fuse.js';
-import { DataDictionaryService } from 'src/app/services/data-dictionary.service';
-import {
-  TranscriptSearchType,
-  TranscriptSearchTypeAlias,
-} from 'src/app/models/transcript-search-types';
+import { SpektrumService } from 'src/app/services/spektrum.service';
 
 @Component({
-  selector: 'app-spotlight',
-  templateUrl: './spotlight.component.html',
-  styleUrls: ['./spotlight.component.scss'],
+  selector: 'app-spektrum',
+  templateUrl: './spektrum.component.html',
+  styleUrls: ['./spektrum.component.scss'],
 })
-export class SpotlightComponent implements OnInit, OnDestroy {
+export class SpektrumComponent implements OnInit, OnDestroy {
   faCheck = faCheck;
   faCircle = faCircle;
   faSlidersH = faSlidersH;
   faTimes = faTimes;
   faSearch = faSearch;
 
-  TranscriptSearchTypeAlias = TranscriptSearchTypeAlias;
-
   private readonly destroy$ = new Subject<void>();
 
   @ViewChild('searchInput')
   private searchInputElement: ElementRef<HTMLInputElement>;
 
-  public selectedSearchPersonType: TranscriptSearchType = 'agent';
+  public readonly queryAgentTypes = ['Agent', 'Caller', 'Both'];
+
+  public queryAgentType = this.queryAgentTypes[0];
 
   public globalFilterSearchForm: FormGroup;
   public filteredResults: SearchFilterCategory[] = [];
 
-  public spotlightVisible = false;
   public spotlightMaxResultsPerCategory = 20;
   public filtering = false;
 
@@ -70,14 +64,14 @@ export class SpotlightComponent implements OnInit, OnDestroy {
   @HostListener('window:keydown', ['$event'])
   keyEvent(event: KeyboardEvent): void {
     if (
-      !this.spotlightVisible &&
+      !this.spektrum.spektrumOpen &&
       event.getModifierState('Control') &&
       (event.code === 'Space' || event.key === ' ')
     ) {
-      this.showSpotlight();
+      this.spektrum.openSpektrum();
       event.stopPropagation();
-    } else if (this.spotlightVisible && (event.key === 'Esc' || event.key === 'Escape')) {
-      this.hideSpotlight();
+    } else if (this.spektrum.spektrumOpen && (event.key === 'Esc' || event.key === 'Escape')) {
+      this.spektrum.closeSpektrum();
       event.stopPropagation();
     }
   }
@@ -85,7 +79,8 @@ export class SpotlightComponent implements OnInit, OnDestroy {
   constructor(
     _formBuilder: FormBuilder,
     public filtersService: FiltersService,
-    public dictionary: DataDictionaryService
+    public dictionary: DataDictionaryService,
+    public spektrum: SpektrumService
   ) {
     this.globalFilterSearchForm = _formBuilder.group({
       search: '',
@@ -93,6 +88,19 @@ export class SpotlightComponent implements OnInit, OnDestroy {
   }
 
   ngOnInit(): void {
+    this.spektrum.spektrumOpenStateChanged
+      .pipe(takeUntil(this.destroy$))
+      .subscribe((shouldOpen) => {
+        if (shouldOpen) {
+          setTimeout(() => {
+            this.searchInputElement?.nativeElement.focus();
+          });
+        } else {
+          this.searchValue = '';
+          this.queryAgentType = this.queryAgentTypes[0];
+        }
+      });
+
     combineLatest([
       this.globalFilterSearchForm.get('search')?.valueChanges,
       this.filtersService.filtersLoading$,
@@ -139,28 +147,6 @@ export class SpotlightComponent implements OnInit, OnDestroy {
     this.destroy$.complete();
   }
 
-  public toggleSpotlight(): void {
-    if (this.spotlightVisible) {
-      this.hideSpotlight();
-    } else {
-      this.showSpotlight();
-    }
-  }
-
-  private showSpotlight(): void {
-    this.spotlightVisible = true;
-
-    setTimeout(() => {
-      this.searchInputElement?.nativeElement.focus();
-    });
-  }
-
-  private hideSpotlight(): void {
-    this.spotlightVisible = false;
-    this.searchValue = '';
-    this.selectedSearchPersonType = 'agent';
-  }
-
   // tslint:disable-next-line: no-shadowed-variable
   public updateFilters(filter: SearchFilter): void {
     filter.selected = !filter.selected;
@@ -168,14 +154,15 @@ export class SpotlightComponent implements OnInit, OnDestroy {
   }
 
   public addTranscriptQuery(): void {
-    this.filtersService.transcriptQueries.push(
-      new TranscriptSearchFilter(
-        stripTranscriptText(this.searchValue),
-        this.selectedSearchPersonType
-      )
-    );
+    if (this.queryAgentType === 'Agent' || this.queryAgentType === 'Both') {
+      this.filtersService.agentQueries.push(stripTranscriptText(this.searchValue));
+    }
+
+    if (this.queryAgentType === 'Caller' || this.queryAgentType === 'Both') {
+      this.filtersService.callerQueries.push(stripTranscriptText(this.searchValue));
+    }
 
     this.filtersService.updateFilters();
-    this.hideSpotlight();
+    this.spektrum.closeSpektrum();
   }
 }

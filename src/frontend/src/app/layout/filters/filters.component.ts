@@ -7,17 +7,17 @@ import {
   ComponentFactoryResolver,
   Injector,
   ApplicationRef,
-  AfterViewInit,
 } from '@angular/core';
 
 import { ComponentPortal, ComponentType, DomPortalOutlet, PortalOutlet } from '@angular/cdk/portal';
 import { MatBottomSheet } from '@angular/material/bottom-sheet';
 import { FiltersService } from 'src/app/services/filters.service';
+import { SpektrumService } from 'src/app/services/spektrum.service';
 import { loadingTap } from 'src/app/map-with-loading';
 
 import { RccsFilterComponent } from 'src/app/components/filters/rccs-filter/rccs-filter.component';
 
-import { faPlus, faTimes, faEraser, faUser } from '@fortawesome/free-solid-svg-icons';
+import { faPlus, faTimes, faEraser, faUser, faSearch } from '@fortawesome/free-solid-svg-icons';
 import { Subject, Unsubscribable, combineLatest } from 'rxjs';
 import { takeUntil, filter, take, map } from 'rxjs/operators';
 import { AuthService } from 'src/app/services/auth.service';
@@ -156,6 +156,7 @@ export class FiltersComponent implements OnInit, OnDestroy {
   faTimes = faTimes;
   faEraser = faEraser;
   faUser = faUser;
+  faSearch = faSearch;
 
   private timePipe = new DurationToTimePipe();
   private readonly destroy$ = new Subject<void>();
@@ -194,6 +195,7 @@ export class FiltersComponent implements OnInit, OnDestroy {
   constructor(
     public dictionary: DataDictionaryService,
     public filtersService: FiltersService,
+    public spektrum: SpektrumService,
     public auth: AuthService,
     private config: AppConfigService,
     private bottomSheet: MatBottomSheet,

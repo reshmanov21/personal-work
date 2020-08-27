@@ -1,6 +1,6 @@
 import { Injectable } from '@angular/core';
 import { ReplaySubject, zip, Subject, of } from 'rxjs';
-import { SearchFilter, TranscriptSearchFilter } from '../models/search-filter';
+import { SearchFilter } from '../models/search-filter';
 import { HttpClient } from '@angular/common/http';
 import { Filters } from '../models/filters';
 import { debounceTime, tap, switchMap } from 'rxjs/operators';
@@ -16,6 +16,7 @@ import { UserDataService } from './user-data.service';
 import { startOfYear, endOfYear, formatISO, parseISO } from 'date-fns';
 import { FilterRange } from '../models/filter-range';
 import { FilterNames } from './data-dictionary.service';
+import { QuerySearchJoin } from '../models/query-search-join';
 
 export const emptyDatefilters: FilterNameValue[] = [
   { filter_name: FilterNames.date_from, filter_value: '1970-01-01' },
@@ -35,6 +36,14 @@ export function getEmptyUserFilters(): FilterNameValue[] {
     .map((x) => ({ filter_name: x, filter_value: null }));
 }
 
+export interface UserDataResponse {
+  user_data: Partial<UserData>;
+}
+
+export interface NewSessionResponse {
+  new_session: string;
+}
+
 export interface UserFilters {
   user_filters: FilterNameValue[];
 }
@@ -46,12 +55,14 @@ export interface FilterNameValue {
 
 export type FnGetFilterLists = ListNameValue[];
 
-export type FnCreateSession = [
-  { new_session: string },
-  InteractionSummary | FilterError | FilterWarning,
-  UserFilters,
-  { user_data: UserData }
-];
+export type FnCreateSession =
+  | [
+      NewSessionResponse,
+      InteractionSummary | FilterError | FilterWarning,
+      UserFilters,
+      { user_data: UserData }
+    ]
+  | (UserDataResponse & NewSessionResponse & FilterError);
 
 export interface ListNameValue {
   list_name: FilterNames;
@@ -91,7 +102,11 @@ export class FiltersService {
   public to: Date = endOfYear(new Date());
   public dateRange: string;
 
-  public transcriptQueries: TranscriptSearchFilter[] = [];
+  public agentQueries: string[] = [];
+  public callerQueries: string[] = [];
+
+  public querySearchJoin: QuerySearchJoin = QuerySearchJoin.and;
+
   public duration = new FilterRange();
   public sentiment = new FilterRange();
   public transferCount = new FilterRange();
@@ -129,62 +144,77 @@ export class FiltersService {
     this._summaryCache$.next({ loading: true });
 
     zip(
-      http.get<FnGetFilterLists>('fn_get_filter_lists'),
+      http.get<FnGetFilterLists | FilterError>('fn_get_filter_lists'),
       http.get<FnCreateSession>('fn_create_session')
-    ).subscribe(
-      ([filters, userFilters]) => {
-        userDataService.setUserData(userFilters[3].user_data);
-        sessionService.setSession(userFilters[0].new_session);
-
-        filters.forEach((list) => {
-          if (list.list_name === FilterNames.date_range) {
-            return;
+    )
+      .pipe(
+        tap(([filters, userFilters]) => {
+          if (isFilterError(filters)) {
+            throw filters.Filter_Api_Error;
           }
 
-          const category: FilterCategory = {};
+          if (isFilterError(userFilters)) {
+            throw userFilters.Filter_Api_Error;
+          }
+        })
+      )
+      .subscribe(
+        ([filters, userFilters]) => {
+          userDataService.setUserData(userFilters[3].user_data);
+          sessionService.setSession(userFilters[0].new_session);
 
-          list.list_values.forEach((filter) => {
-            category[filter] = new SearchFilter(filter, filter);
+          (filters as FnGetFilterLists).forEach((list) => {
+            if (
+              list.list_name === FilterNames.date_range ||
+              list.list_name === FilterNames.text_search_join
+            ) {
+              return;
+            }
+
+            const category: FilterCategory = {};
+
+            list.list_values.forEach((filter) => {
+              category[filter] = new SearchFilter(filter, filter);
+            });
+
+            this.filters[list.list_name] = category;
           });
 
-          this.filters[list.list_name] = category;
-        });
+          let summaryResult: Loadable<InteractionSummary>;
+          const summary = userFilters[1];
 
-        let summaryResult: Loadable<InteractionSummary>;
-        const summary = userFilters[1];
+          if (isFilterError(summary)) {
+            summaryResult = {
+              loading: false,
+              error: summary.Filter_Api_Error,
+            };
+          } else if (isFilterWarning(summary)) {
+            summaryResult = {
+              loading: false,
+              warn: summary.Filter_Api_Warning,
+            };
+          } else {
+            this.firstDate = summary.first_date;
+            this.lastDate = summary.last_date;
 
-        if (isFilterError(summary)) {
-          summaryResult = {
-            loading: false,
-            error: summary.Filter_Api_Error,
-          };
-        } else if (isFilterWarning(summary)) {
-          summaryResult = {
-            loading: false,
-            warn: summary.Filter_Api_Warning,
-          };
-        } else {
-          this.firstDate = summary.first_date;
-          this.lastDate = summary.last_date;
+            summaryResult = {
+              loading: false,
+              data: summary,
+            };
+          }
 
-          summaryResult = {
-            loading: false,
-            data: summary,
-          };
+          this.setFilters(userFilters[2]);
+
+          this._filtersLoading$.next(false);
+          this._summaryCache$.next(summaryResult);
+          this._filterChangesLoading$.next({ loading: false });
+        },
+        (error) => {
+          this._filtersLoading$.next(false);
+          this._filterChangesLoading$.next({ loading: false, error });
+          this._summaryCache$.next({ loading: false, error });
         }
-
-        this.setFilters(userFilters[2]);
-
-        this._filtersLoading$.next(false);
-        this._summaryCache$.next(summaryResult);
-        this._filterChangesLoading$.next({ loading: false });
-      },
-      (error) => {
-        this._filtersLoading$.next(false);
-        this._filterChangesLoading$.next({ loading: false, error });
-        this._summaryCache$.next({ loading: false, error });
-      }
-    );
+      );
 
     this._updateFilters$
       .pipe(
@@ -279,6 +309,12 @@ export class FiltersService {
           filter_name: FilterNames.date_range,
           filter_value: this.dateRange,
         },
+        ...this.agentQueries.map(
+          (x) => ({ filter_name: FilterNames.agent_tsvector, filter_value: x } as FilterNameValue)
+        ),
+        ...this.callerQueries.map(
+          (x) => ({ filter_name: FilterNames.caller_tsvector, filter_value: x } as FilterNameValue)
+        ),
         {
           filter_name: FilterNames.rcc_required,
           filter_value: this.rccRequired ? '1' : null,
@@ -348,25 +384,12 @@ export class FiltersService {
       ],
     };
 
-    // Grab all the agent and either transcripts and add them as agent_tsvectors
-    currentFilters.user_filters.push(
-      ...this.transcriptQueries
-        .filter((x) => x.transcriptSearchType === 'agent' || x.transcriptSearchType === 'either')
-        .map((query) => ({
-          filter_name: FilterNames.agent_tsvector,
-          filter_value: query.key,
-        }))
-    );
-
-    // Grab all the customer and either transcripts and add them as caller_tsvectors
-    currentFilters.user_filters.push(
-      ...this.transcriptQueries
-        .filter((x) => x.transcriptSearchType === 'customer' || x.transcriptSearchType === 'either')
-        .map((query) => ({
-          filter_name: FilterNames.caller_tsvector,
-          filter_value: query.key,
-        }))
-    );
+    if (this.agentQueries.length > 0 && this.callerQueries.length > 0) {
+      currentFilters.user_filters.push({
+        filter_name: FilterNames.text_search_join,
+        filter_value: this.querySearchJoin,
+      });
+    }
 
     Object.keys(this.filters).forEach((c) => {
       const values = Object.values(this.filters[c as FilterNames])
@@ -426,11 +449,14 @@ export class FiltersService {
     this.sentiment.reset();
     this.transferCount.reset();
 
+    this.agentQueries.splice(0);
+    this.callerQueries.splice(0);
+    this.querySearchJoin = QuerySearchJoin.and;
+
     this.rccRequired = false;
     this.rccPresent = false;
     this.rccHit = undefined;
 
-    this.transcriptQueries.splice(0);
     this.customerNumbers.splice(0);
     this.callAnis.splice(0);
     this.callDnis.splice(0);
@@ -482,22 +508,18 @@ export class FiltersService {
         return;
       }
 
-      // Ensure that any words already appearing in a vector set is set to `either` instead of adding it twice.
-      if (
-        (userFilter.filter_name === FilterNames.agent_tsvector ||
-          userFilter.filter_name === FilterNames.caller_tsvector) &&
-        this.transcriptQueries.some((q) => q.key === userFilter.filter_value)
-      ) {
-        this.transcriptQueries.find((q) => q.key === userFilter.filter_value).transcriptSearchType =
-          'either';
+      if (userFilter.filter_name === FilterNames.agent_tsvector) {
+        this.agentQueries.push(userFilter.filter_value);
         return;
-      } else if (userFilter.filter_name === FilterNames.agent_tsvector) {
-        this.transcriptQueries.push(new TranscriptSearchFilter(userFilter.filter_value, 'agent'));
+      }
+
+      if (userFilter.filter_name === FilterNames.caller_tsvector) {
+        this.callerQueries.push(userFilter.filter_value);
         return;
-      } else if (userFilter.filter_name === FilterNames.caller_tsvector) {
-        this.transcriptQueries.push(
-          new TranscriptSearchFilter(userFilter.filter_value, 'customer')
-        );
+      }
+
+      if (userFilter.filter_name === FilterNames.text_search_join) {
+        this.querySearchJoin = userFilter.filter_value as QuerySearchJoin;
         return;
       }
 

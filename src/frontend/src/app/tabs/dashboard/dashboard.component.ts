@@ -64,7 +64,7 @@ export class DashboardComponent implements OnInit {
   ) {}
 
   ngOnInit(): void {
-    this.rccDisclosures$ = this.chartService.getChart<Rcc>('rcc_summary').pipe(
+    this.rccDisclosures$ = this.chartService.getChartBasic<Rcc>('rcc_summary').pipe(
       loadingMap((x) =>
         x.map((d) => ({
           Name: d.rcc_name,
