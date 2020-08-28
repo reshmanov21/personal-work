@@ -72,14 +72,6 @@ export class AuthService {
 
       this.oauthService.configure(authCodeFlowConfig);
 
-      this.oauthService.events.subscribe((event) => {
-        // refresh tokens will cause a `token_received` event, need to check if state is set too
-        // this state is the redirect url back from keycloak
-        if (event.type === 'token_received' && this.oauthService.state) {
-          this.router.navigateByUrl(decodeURIComponent(this.oauthService.state));
-        }
-      });
-
       return this.oauthService
         .loadDiscoveryDocument()
         .then(() => this.oauthService.tryLogin())
@@ -87,6 +79,10 @@ export class AuthService {
           if (!this.oauthService.hasValidIdToken() || !this.oauthService.hasValidAccessToken()) {
             this.oauthService.initLoginFlow(this.router.url);
           } else {
+            if (this.oauthService.state) {
+              this.router.navigateByUrl(decodeURIComponent(this.oauthService.state));
+            }
+
             // grab the roles: [] array on the root of the access token.
             const roles: string[] =
               JSON.parse(atob(this.oauthService.getAccessToken().split('.')[1])).roles ?? [];
