@@ -63,6 +63,7 @@ import { ParseUtcPipe } from './pipes/parse-utc';
 import { DateFnsConfigurationService } from 'ngx-date-fns';
 import { enUS, enAU } from 'date-fns/locale';
 import { FaSortHeaderComponent } from './components/fa-sort-header/fa-sort-header.component';
+import { MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatBottomSheetModule } from '@angular/material/bottom-sheet';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatTableModule } from '@angular/material/table';
@@ -72,7 +73,6 @@ import { BrushTimelineComponent } from './charts/brush-timeline/brush-timeline.c
 import { FilterPortalComponent } from './components/filters/filter-portal/filter-portal.component';
 import { DfnsParseISOPipe } from './pipes/dfns-parse-iso.pipe';
 import { TagEditorComponent } from './components/tag-editor/tag-editor.component';
-import { ErrorComponent } from './layout/error/error.component';
 import { WorkspaceComponent } from './tabs/workspace/workspace.component';
 import { MatGridListModule } from '@angular/material/grid-list';
 import { LayoutModule } from '@angular/cdk/layout';
@@ -88,6 +88,7 @@ import { TableChartComponent } from './charts/table-chart/table-chart.component'
 import { CarouselComponent } from './components/carousel/carousel.component';
 import { CarouselSlideComponent } from './components/carousel-slide/carousel-slide.component';
 import { SpektrumComponent } from './components/spektrum/spektrum.component';
+import { SnackbarComponent } from './components/snackbar/snackbar.component';
 
 const appInitializerFn = (appConfig: AppConfigService) => {
   return () => {
@@ -154,7 +155,6 @@ const dateFnsConfigurationInitialiserFn = () => {
     FilterPortalComponent,
     DfnsParseISOPipe,
     TagEditorComponent,
-    ErrorComponent,
     WorkspaceComponent,
     ChartPortalComponent,
     MapChartComponent,
@@ -168,6 +168,7 @@ const dateFnsConfigurationInitialiserFn = () => {
     CarouselComponent,
     CarouselSlideComponent,
     SpektrumComponent,
+    SnackbarComponent,
   ],
   imports: [
     BrowserModule,
@@ -183,6 +184,7 @@ const dateFnsConfigurationInitialiserFn = () => {
     FontAwesomeModule,
     IconsModule,
     MatButtonToggleModule,
+    MatSnackBarModule,
     MatBottomSheetModule,
     MatSortModule,
     CdkTableModule,

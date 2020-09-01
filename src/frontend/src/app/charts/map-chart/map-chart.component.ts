@@ -42,10 +42,10 @@ export class MapChartComponent implements Chart<MapDataPoint>, OnDestroy {
   updateMetadata(metadata: ChartMetadata): void {
     this.metadata = metadata;
 
-    if (metadata.click_filter) {
+    if (metadata.click) {
       this.click = (e) => {
         this.filtersService.setFilter(
-          metadata.click_filter as FilterNames,
+          metadata.click as FilterNames,
           this.data[e.pointIndex].id,
           true
         );

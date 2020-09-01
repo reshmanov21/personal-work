@@ -5,7 +5,6 @@ import { InteractionsComponent } from './tabs/interactions/interactions.componen
 import { BusinessIntelligenceComponent } from './tabs/business-intelligence/business-intelligence.component';
 import { TimelinesComponent } from './tabs/timelines/timelines.component';
 import { InteractionViewComponent } from './tabs/interactions/interaction-view/interaction-view.component';
-import { ErrorComponent } from './layout/error/error.component';
 import { WorkspaceComponent } from './tabs/workspace/workspace.component';
 import { ChartDesignerComponent } from './tabs/chart-designer/chart-designer.component';
 import { TransfersComponent } from './tabs/transfers/transfers.component';
@@ -27,7 +26,6 @@ const routes: Routes = [
     canActivate: [FeatureFlagGuard],
     data: { flag: 'insiders.chart_designer' },
   },
-  { path: 'error', component: ErrorComponent },
   { path: '**', component: DashboardComponent },
 ];
 

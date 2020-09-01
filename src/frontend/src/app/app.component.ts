@@ -10,7 +10,7 @@ import { Router } from '@angular/router';
   selector: 'app-root',
   template: `
     <div
-      *ngIf="!loggedIn && !errorService.hasError"
+      *ngIf="!loggedIn"
       style="
           width: 100vw;
           height: 100vh;
@@ -41,7 +41,7 @@ import { Router } from '@angular/router';
         </p>
       </div>
     </div>
-    <div *ngIf="loggedIn && !errorService.hasError" class="wrapper" [class.open]="menuOpen">
+    <div *ngIf="loggedIn" class="wrapper" [class.open]="menuOpen">
       <app-filters class="filters z-10 fixed md:sticky h-screen md:h-10 bg-white"></app-filters>
       <div
         class="menu-btn sticky top-0 flex items-center justify-center md:hidden h-10 w-10 md:mr-2 bg-gray-800"
@@ -71,7 +71,6 @@ import { Router } from '@angular/router';
       </main>
       <app-spektrum></app-spektrum>
     </div>
-    <router-outlet *ngIf="errorService.hasError"></router-outlet>
   `,
   styleUrls: ['./app.component.scss'],
 })

@@ -1,5 +1,5 @@
 import { Component, OnInit, ElementRef, OnDestroy } from '@angular/core';
-import { ChartSize, ChartMetadata, Chart } from 'src/app/models/chart';
+import { ChartSize, ChartMetadata, Chart, ChartFormatPrefix } from 'src/app/models/chart';
 import { FiltersService } from 'src/app/services/filters.service';
 import { groupByArray } from 'src/app/models/group-by-array';
 import { DataDictionaryService, FilterNames } from 'src/app/services/data-dictionary.service';
@@ -61,10 +61,6 @@ export class CartesianChartComponent implements Chart<CartesianDataPoint>, OnDes
   }
 
   updateData(data: CartesianDataPoint[]): void {
-    if (this.metadata['remap.x']) {
-      data = data.map((point) => ({ x: point[this.metadata['remap.x']], value: point.value }));
-    }
-
     this.chart?.dispose();
 
     if (this.metadata.type === LineChartTypeKey) {
@@ -79,22 +75,12 @@ export class CartesianChartComponent implements Chart<CartesianDataPoint>, OnDes
 
     if (this.metadata.group) {
       groupByArray(data, this.metadata.group).forEach((group) => {
-        let series: anychart.core.cartesian.series.Base;
-
-        if (this.metadata.type === LineChartTypeKey) {
-          series = this.chart.line(group.values);
-        } else if (this.metadata.type === BarChartTypeKey) {
-          series = this.chart.bar(group.values);
-        } else if (this.metadata.type === ColumnChartTypeKey) {
-          series = this.chart.column(group.values);
-        }
-
-        series.name(group.key).meta('group', group.key);
+        this.addSeries(group.values, group.key);
       });
 
       this.chart.legend(true).listen('legendItemDblclick', (e) => this.click(e));
     } else {
-      this.chart.data(data);
+      this.addSeries(data);
     }
 
     if (this.metadata['display.x']) {
@@ -111,10 +97,57 @@ export class CartesianChartComponent implements Chart<CartesianDataPoint>, OnDes
         );
     }
 
+    // This will recurse into the anychart chart api and call the requested function
+    // with the data supplied.
+    // e.g. `format.chart.legend.itemsLayout=horizontal-expandable
+    // will call this.chart.legend().itemsLayout('horizontal-expandable')
+    Object.keys(this.metadata)
+      .filter((x) => x.startsWith(ChartFormatPrefix))
+      .forEach((key) => {
+        let currentObj: unknown = this.chart;
+
+        key
+          .substring(`${ChartFormatPrefix}.`.length)
+          .split('.')
+          .forEach((methodName, index, methodNames) => {
+            if (currentObj && typeof currentObj[methodName] === 'function') {
+              // if we are at the last method name in the chain
+              // call the method with the requested value
+              if (index === methodNames.length - 1) {
+                currentObj = currentObj[methodName](this.metadata[key]);
+              } else {
+                currentObj = currentObj[methodName]();
+              }
+            }
+          });
+      });
+
     this.chart.container(this.element.nativeElement).draw();
   }
 
   ngOnDestroy(): void {
     this.chart?.dispose();
+  }
+
+  private addSeries(data: CartesianDataPoint[], seriesName?: string): void {
+    let dataSet: anychart.data.Set | anychart.data.Mapping = anychart.data.set(data);
+
+    if (this.metadata['remap.x']) {
+      dataSet = dataSet.mapAs({ x: this.metadata['remap.x'], value: 'value' });
+    }
+
+    let series: anychart.core.cartesian.series.Base;
+
+    if (this.metadata.type === LineChartTypeKey) {
+      series = this.chart.line(dataSet);
+    } else if (this.metadata.type === BarChartTypeKey) {
+      series = this.chart.bar(dataSet);
+    } else if (this.metadata.type === ColumnChartTypeKey) {
+      series = this.chart.column(dataSet);
+    }
+
+    if (seriesName) {
+      series.name(seriesName).meta('group', seriesName);
+    }
   }
 }

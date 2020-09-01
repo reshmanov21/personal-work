@@ -16,6 +16,7 @@ import { environment } from './environments/environment';
 // import 'anychart/dist/js/anychart-stock.min.js';
 
 anychart.licenseKey('cr-x.com-e93bc32c-7750cf68');
+anychart.graphics.useAbsoluteReferences(false);
 
 if (environment.production) {
   enableProdMode();

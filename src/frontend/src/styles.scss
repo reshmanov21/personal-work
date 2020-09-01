@@ -65,6 +65,14 @@ $loading-bg-color: theme('backgroundColor.blue.300');
   @apply max-w-full;
 }
 
+.mat-snack-bar-container {
+  @apply bg-gray-900 text-white rounded overflow-hidden;
+
+  .mat-simple-snackbar-action {
+    @apply text-blue-300;
+  }
+}
+
 .mat-bottom-sheet-container {
   padding: 0;
   border-top-left-radius: theme('borderRadius.default') !important;

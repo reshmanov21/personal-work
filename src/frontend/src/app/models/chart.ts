@@ -1,6 +1,8 @@
 import { ConfigNameValue, Overrides, ChartConfig } from '../services/chart.service';
 import { Filters } from './filters';
 
+export const ChartFormatPrefix = 'format.chart';
+
 export interface ChartMetadata {
   [key: string]: string;
 
