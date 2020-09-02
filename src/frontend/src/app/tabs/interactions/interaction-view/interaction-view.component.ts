@@ -29,6 +29,7 @@ import {
   faTimes,
   faArrowLeft,
   faAngleLeft,
+  faStarOfLife,
 } from '@fortawesome/free-solid-svg-icons';
 
 import { faCircle } from '@fortawesome/free-regular-svg-icons';
@@ -75,6 +76,7 @@ export interface Sequence {
   call_recording_id: string;
   call_recording_duration_secs: number;
   call_cti_id: string;
+  call_queue: string;
 }
 
 const columns: string[] = [
@@ -123,6 +125,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
   faTimes = faTimes;
   faArrowLeft = faArrowLeft;
   faAngleLeft = faAngleLeft;
+  faStarOfLife = faStarOfLife;
 
   FilterNames = FilterNames;
   AccordionPane = AccordionPane;
@@ -448,11 +451,13 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
   }
 
   public selectMotiveA(motive: MotiveFormatted): void {
-    // TODO: Select offer
+    this.filtersService.setFilter(FilterNames.call_motive_a, motive.motive_a);
+    this.filtersService.updateFilters();
   }
 
   public selectMotiveB(motive: MotiveFormatted): void {
-    // TODO: Select offer
+    this.filtersService.setFilter(FilterNames.call_motive_b, motive.motive_b);
+    this.filtersService.updateFilters();
   }
 
   public selectRcc(rcc: RccFormatted): void {
@@ -461,7 +466,13 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
   }
 
   public selectOffer(offer: OfferFormatted): void {
-    // TODO: Select offer
+    this.filtersService.setFilter(FilterNames.speed, offer.offer_speed);
+    this.filtersService.updateFilters();
+  }
+
+  public selectQueue(queue: string): void {
+    this.filtersService.setFilter(FilterNames.call_queue, queue);
+    this.filtersService.updateFilters();
   }
 
   public selectTurn(turn?: number): void {

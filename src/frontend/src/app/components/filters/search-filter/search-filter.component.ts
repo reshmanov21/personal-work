@@ -18,6 +18,7 @@ import { faCheck, faCircle, faSlidersH } from '@fortawesome/free-solid-svg-icons
         display: flex;
         flex-direction: column;
         height: 100%;
+        overflow-y: auto;
       }
 
       @keyframes filtering-overlay {

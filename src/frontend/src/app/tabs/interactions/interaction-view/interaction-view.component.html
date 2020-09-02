@@ -130,7 +130,7 @@
   <section
     [class.hidden]="isChat"
     class="waveform sticky mt-2 flex flex-col mb-6 p-2 bg-white shadow-lg"
-    style="z-index: 1;"
+    style="z-index: 1"
   >
     <div class="flex self-stretch pb-3">
       <div class="flex flex-col items-center justify-around pr-2">
@@ -332,44 +332,77 @@
             {{ callSequence?.length || 0 }}
           </span>
         </span>
-        <div *ngIf="!callSequence">
-          Loading...
-        </div>
+        <div *ngIf="!callSequence">Loading...</div>
         <div *ngIf="callSequence?.length === 0">
           <app-alert type="info" message="No Results"></app-alert>
         </div>
-        <table *ngIf="callSequence?.length > 0" class="table responsive">
-          <thead>
-            <tr *ngFor="let _ of callSequence">
-              <th>Transaction</th>
-              <th>Duration</th>
-              <th>Timestamp</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let call of callSequence">
-              <td>
+
+        <div class="divide-y divide-indigo-500">
+          <div *ngFor="let call of callSequence" class="pt-2 first:pt-0">
+            <div class="mb-2 text-sm font-semibold">
+              <span class="mr-1">Call</span>
+
+              <a
+                *ngIf="
+                  call.call_recording_id !== interaction?.call_recording_id
+                "
+                [routerLink]="['/interactions', call.call_recording_id]"
+                queryParamsHandling="merge"
+              >
                 {{ call.call_cti_id }}
-                <!-- TODO: routing for this <a
-                  [routerLink]="['/interactions', call.call_recording_id]"
-                  queryParamsHandling="merge"
-                >
-                  {{ call.call_cti_id }}
-                </a> -->
-              </td>
-              <td>
-                <pre>{{
-                  call.call_recording_duration_secs | durationToTime
-                }}</pre>
-              </td>
-              <td>
-                <pre>{{
-                  call.call_recording_timestamp | parseUTC | dfnsFormat: 'Pp'
-                }}</pre>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+              </a>
+
+              <span
+                *ngIf="
+                  call.call_recording_id === interaction?.call_recording_id
+                "
+                class="text-indigo-500"
+                title="Current Call"
+              >
+                {{ call.call_cti_id }}
+                <sup
+                  ><fa-icon class="text-2xs" [icon]="faStarOfLife"></fa-icon
+                ></sup>
+              </span>
+            </div>
+            <table class="table responsive table-sm">
+              <thead>
+                <tr>
+                  <th>{{ dictionary.singularAliasOf.call_queue }}</th>
+                  <th>
+                    {{
+                      dictionary.singularAliasOf.call_recording_duration_secs
+                    }}
+                  </th>
+                  <th>
+                    {{ dictionary.singularAliasOf.call_recording_timestamp }}
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>
+                    <a tabindex="0" (click)="selectQueue(call.call_queue)">{{
+                      call.call_queue
+                    }}</a>
+                  </td>
+                  <td>
+                    <pre>{{
+                      call.call_recording_duration_secs | durationToTime
+                    }}</pre>
+                  </td>
+                  <td>
+                    <pre>{{
+                      call.call_recording_timestamp
+                        | parseUTC
+                        | dfnsFormat: 'Pp'
+                    }}</pre>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
       </app-accordion-item>
       <app-accordion-item
         [name]="AccordionPane.transfers"
@@ -387,46 +420,77 @@
             {{ transferSequence?.length || 0 }}
           </span>
         </span>
-        <div *ngIf="!transferSequence">
-          Loading...
-        </div>
+        <div *ngIf="!transferSequence">Loading...</div>
         <div *ngIf="transferSequence?.length === 0">
           <app-alert type="info" message="No Results"></app-alert>
         </div>
-        <table *ngIf="transferSequence?.length > 0" class="table responsive">
-          <thead>
-            <tr *ngFor="let _ of transferSequence">
-              <th>Transaction</th>
-              <th>Duration</th>
-              <th>Timestamp</th>
-            </tr>
-          </thead>
-          <tbody>
-            <tr *ngFor="let transfer of transferSequence">
-              <td>
-                {{ transfer.call_cti_id }}
-                <!-- TODO: routing for this <a
-                  [routerLink]="['/interactions', transfer.call_recording_id]"
-                  queryParamsHandling="merge"
-                >
-                  {{ transfer.call_cti_id }}
-                </a> -->
-              </td>
-              <td>
-                <pre>{{
-                  transfer.call_recording_duration_secs | durationToTime
-                }}</pre>
-              </td>
-              <td>
-                <pre>{{
-                  transfer.call_recording_timestamp
-                    | parseUTC
-                    | dfnsFormat: 'Pp'
-                }}</pre>
-              </td>
-            </tr>
-          </tbody>
-        </table>
+
+        <div class="divide-y divide-indigo-500">
+          <div *ngFor="let call of transferSequence" class="pt-2 first:pt-0">
+            <div class="mb-2 text-sm font-semibold">
+              <span class="mr-1">Call</span>
+
+              <a
+                *ngIf="
+                  call.call_recording_id !== interaction?.call_recording_id
+                "
+                [routerLink]="['/interactions', call.call_recording_id]"
+                queryParamsHandling="merge"
+              >
+                {{ call.call_cti_id }}
+              </a>
+
+              <span
+                *ngIf="
+                  call.call_recording_id === interaction?.call_recording_id
+                "
+                class="text-indigo-500"
+                title="Current Call"
+              >
+                {{ call.call_cti_id }}
+                <sup
+                  ><fa-icon class="text-2xs" [icon]="faStarOfLife"></fa-icon
+                ></sup>
+              </span>
+            </div>
+            <table class="table responsive table-sm">
+              <thead>
+                <tr>
+                  <th>{{ dictionary.singularAliasOf.call_queue }}</th>
+                  <th>
+                    {{
+                      dictionary.singularAliasOf.call_recording_duration_secs
+                    }}
+                  </th>
+                  <th>
+                    {{ dictionary.singularAliasOf.call_recording_timestamp }}
+                  </th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>
+                    <a tabindex="0" (click)="selectQueue(call.call_queue)">{{
+                      call.call_queue
+                    }}</a>
+                  </td>
+                  <td>
+                    <pre>{{
+                      call.call_recording_duration_secs | durationToTime
+                    }}</pre>
+                  </td>
+                  <td>
+                    <pre>{{
+                      call.call_recording_timestamp
+                        | parseUTC
+                        | dfnsFormat: 'Pp'
+                    }}</pre>
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
       </app-accordion-item>
       <app-accordion-item
         [name]="AccordionPane.motives"
@@ -444,9 +508,7 @@
             {{ interaction?.motive.length || 0 }}
           </span>
         </span>
-        <div *ngIf="!interaction">
-          Loading...
-        </div>
+        <div *ngIf="!interaction">Loading...</div>
         <div *ngIf="interaction?.motive.length === 0">
           <app-alert type="info" message="No Results"></app-alert>
         </div>
@@ -500,9 +562,7 @@
             {{ interaction?.rcc.length || 0 }}
           </span>
         </span>
-        <div *ngIf="!interaction">
-          Loading...
-        </div>
+        <div *ngIf="!interaction">Loading...</div>
         <div *ngIf="interaction?.rcc.length === 0">
           <app-alert type="info" message="No Results"></app-alert>
         </div>
@@ -575,9 +635,7 @@
             {{ interaction?.offers.length || 0 }}
           </span>
         </span>
-        <div *ngIf="!interaction">
-          Loading...
-        </div>
+        <div *ngIf="!interaction">Loading...</div>
         <div *ngIf="interaction?.offers.length === 0">
           <app-alert type="info" message="No Results"></app-alert>
         </div>
@@ -625,9 +683,7 @@
             {{ interaction?.amount.length || 0 }}
           </span>
         </span>
-        <div *ngIf="!interaction">
-          Loading...
-        </div>
+        <div *ngIf="!interaction">Loading...</div>
         <div *ngIf="interaction?.amount.length === 0">
           <app-alert type="info" message="No Results"></app-alert>
         </div>
@@ -677,9 +733,7 @@
             {{ interaction?.call_order.length || 0 }}
           </span>
         </span>
-        <div *ngIf="!interaction">
-          Loading...
-        </div>
+        <div *ngIf="!interaction">Loading...</div>
         <div *ngIf="interaction?.call_order.length === 0">
           <app-alert type="info" message="No Results"></app-alert>
         </div>
@@ -691,14 +745,14 @@
           >
             <div class="mb-2 flex justify-between text-sm font-semibold">
               <div>
-                <span class="mr-2">
+                <span class="mr-1">
                   {{ dictionary.singularAliasOf.order_number }}
                 </span>
                 <span class="text-indigo-500">{{ order.order_number }}</span>
               </div>
 
               <div *ngIf="order.order_ban">
-                <span class="ml-3 mr-2">
+                <span class="ml-3 mr-1">
                   {{ dictionary.aliasOf.order_ban }}
                 </span>
                 <span>{{ order.order_ban }}</span>
