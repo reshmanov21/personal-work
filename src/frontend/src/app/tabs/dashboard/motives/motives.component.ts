@@ -30,31 +30,9 @@ export class MotivesComponent implements OnInit, OnDestroy {
 
   private readonly destroy$ = new Subject<void>();
 
+  public readonly topTenResults = of({ page: 1, pageSize: 10 });
+
   public showBreakdown = false;
-
-  @ViewChild('motivesA')
-  set motivesAContainer(v: ElementRef<HTMLElement>) {
-    if (!v) {
-      return;
-    }
-
-    this.motivesAChart.container(v.nativeElement).draw();
-  }
-
-  @ViewChild('motivesB')
-  set motivesBContainer(v: ElementRef<HTMLElement>) {
-    if (!v) {
-      return;
-    }
-
-    this.motivesBChart.container(v.nativeElement).draw();
-  }
-
-  private motivesAChart: anychart.charts.Cartesian;
-  private motivesBChart: anychart.charts.Cartesian;
-
-  public motivesALoading$: Observable<Loading>;
-  public motivesBLoading$: Observable<Loading>;
 
   public motivesBreakdown$: Observable<ApiResult<unknown[]>>;
 
@@ -76,71 +54,12 @@ export class MotivesComponent implements OnInit, OnDestroy {
       )
       .subscribe((tab) => (this.showBreakdown = tab === 'table'));
 
-    this.motivesAChart = this.newChart();
-
-    this.motivesAChart.listen('pointClick', (item: any) => {
-      const name = item.point.get('x');
-      this.filtersService.filters.call_motive_a[name].selected = true;
-      this.filtersService.updateFilters();
-    });
-
-    this.motivesBChart = this.newChart();
-
-    this.motivesBChart.listen('pointClick', (item: any) => {
-      const name = item.point.get('x');
-      this.filtersService.filters.call_motive_b[name].selected = true;
-      this.filtersService.updateFilters();
-    });
-
     this.motivesBreakdown$ = this.chartService.getChart('interaction_motives');
-
-    this.motivesALoading$ = this.chartService
-      .getChartBasic<MotiveA>('motive_a_interactions', { page: 1, pageSize: 10 })
-      .pipe(
-        loadingTap((result) => {
-          const data = result
-            .map((d) => {
-              return { x: d.call_motive_a, value: d.interaction_count };
-            })
-            .filter((motive) => motive.x);
-
-          this.motivesAChart.data(data);
-        })
-      );
-
-    this.motivesBLoading$ = this.chartService
-      .getChartBasic<MotiveB>('motive_b_interactions', { page: 1, pageSize: 10 })
-      .pipe(
-        loadingTap((result) => {
-          const data = result
-            .map((d) => {
-              return { x: d.call_motive_b, value: d.interaction_count };
-            })
-            .filter((motive) => motive.x);
-
-          this.motivesBChart.data(data);
-        })
-      );
   }
 
   ngOnDestroy(): void {
-    this.motivesAChart.dispose();
-    this.motivesAChart = undefined;
-    this.motivesBChart.dispose();
-    this.motivesBChart = undefined;
-
     this.destroy$.next();
     this.destroy$.complete();
-  }
-
-  public selectA(a: string): void {
-    this.filtersService.filters.call_motive_a[a].selected = true;
-    this.filtersService.updateFilters();
-  }
-
-  public selectB(b: string): void {
-    this.filtersService.filters.call_motive_b[b].selected = true;
-    this.filtersService.updateFilters();
   }
 
   public toggleBreakdown(): void {
@@ -153,20 +72,13 @@ export class MotivesComponent implements OnInit, OnDestroy {
     });
   }
 
-  private newChart(): anychart.charts.Cartesian {
-    const chart = anychart.bar().background('transparent');
+  private selectA(a: string): void {
+    this.filtersService.filters.call_motive_a[a].selected = true;
+    this.filtersService.updateFilters();
+  }
 
-    chart
-      .xAxis()
-      .labels()
-      .width(150)
-      .fontSize(10)
-      .hAlign('right')
-      .wordWrap('break-word')
-      .wordBreak('break-all');
-
-    chart.credits().enabled(false);
-
-    return chart;
+  private selectB(b: string): void {
+    this.filtersService.filters.call_motive_b[b].selected = true;
+    this.filtersService.updateFilters();
   }
 }

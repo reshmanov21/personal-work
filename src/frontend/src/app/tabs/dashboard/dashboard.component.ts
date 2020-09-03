@@ -1,5 +1,4 @@
-import { Component, OnInit } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Component } from '@angular/core';
 
 import {
   faCircle,
@@ -13,39 +12,30 @@ import {
 import { loadingMap } from 'src/app/map-with-loading';
 import { FiltersService } from 'src/app/services/filters.service';
 import { ChartService } from 'src/app/services/chart.service';
-import { ApiResult } from 'src/app/models/api-results';
 import { DataDictionaryService } from 'src/app/services/data-dictionary.service';
 
-export interface Rcc {
+interface FilterTotals {
+  filter_records: number;
+  average_call_duration: number;
+  calls_with_rcc: number;
+  percent_with_rcc: number;
+}
+
+interface Rcc {
   row_id: number;
   rcc_name: string;
   rcc_required: number;
   rcc_present: number;
   rcc_hit: number;
   rcc_miss: number;
-  rcc_hit_percent: number;
-}
-
-export interface RccNamed {
-  Name: string;
-  Required: number;
-  Present: number;
-  Hit: number;
-  'Hit %': number;
-  Miss: number;
-}
-
-export interface StateTimes {
-  row_id: number;
-  state: string;
-  avg_time: number;
+  rcc_hit_percent: string;
 }
 
 @Component({
   selector: 'app-dashboard',
   templateUrl: './dashboard.component.html',
 })
-export class DashboardComponent implements OnInit {
+export class DashboardComponent {
   faCircle = faCircle;
   faClock = faClock;
   faFilter = faFilter;
@@ -53,30 +43,25 @@ export class DashboardComponent implements OnInit {
   faCheck = faCheck;
   faExclamation = faExclamation;
 
-  public rccClick = [(rcc: string) => this.selectRcc(rcc)];
+  public readonly rccClick = [(rcc: string) => this.selectRcc(rcc)];
 
-  public rccDisclosures$: Observable<ApiResult<RccNamed[]>>;
+  public readonly rccDisclosures$ = this.chartService
+    .getChartBasic<Rcc>('rcc_summary')
+    .pipe(
+      loadingMap((results) =>
+        results.map(({ rcc_hit_percent, ...rest }) => ({ ...rest, 'Hit %': rcc_hit_percent }))
+      )
+    );
+
+  public readonly summary$ = this.chartService
+    .getChartBasic<FilterTotals>('system.dashboard.kpi_summary')
+    .pipe(loadingMap((result) => result[0]));
 
   constructor(
     private chartService: ChartService,
     public filtersService: FiltersService,
     public dictionary: DataDictionaryService
   ) {}
-
-  ngOnInit(): void {
-    this.rccDisclosures$ = this.chartService.getChartBasic<Rcc>('rcc_summary').pipe(
-      loadingMap((x) =>
-        x.map((d) => ({
-          Name: d.rcc_name,
-          Required: d.rcc_required,
-          Present: d.rcc_present,
-          Miss: d.rcc_miss,
-          Hit: d.rcc_hit,
-          'Hit %': d.rcc_hit_percent,
-        }))
-      )
-    );
-  }
 
   public selectRcc(rcc: string): void {
     this.filtersService.filters.rcc_name[rcc].selected = true;

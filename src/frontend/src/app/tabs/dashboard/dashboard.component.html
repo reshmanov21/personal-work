@@ -1,5 +1,5 @@
 <div class="my-4 sm:mx-4">
-  <ng-container *ngIf="filtersService.summary$ | async as summary">
+  <ng-container *ngIf="summary$ | async as summary">
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 md:gap-4 lg:gap-8 mb-12">
       <app-summary-box
         [icon]="faFilter"
@@ -94,10 +94,8 @@
         >
         </app-alert>
         <app-table
-          *ngIf="disclosures.data?.length > 0"
           [data]="disclosures.data"
           sortOn="Required"
-          [postfix]="{ 'Hit %': '%' }"
           [click]="rccClick"
         ></app-table>
       </div>

@@ -29,6 +29,7 @@ interface CartesianDataPoint {
 export class CartesianChartComponent implements Chart<CartesianDataPoint>, OnDestroy {
   private chart: anychart.charts.Cartesian;
   private metadata: ChartMetadata;
+  private data: CartesianDataPoint[];
 
   readonly availableSizes: ChartSize[];
 
@@ -48,19 +49,35 @@ export class CartesianChartComponent implements Chart<CartesianDataPoint>, OnDes
     this.metadata = metadata;
 
     if (metadata.click) {
-      this.click = (e) => {
-        this.filtersService.setFilter(
-          metadata.click as FilterNames,
-          this.chart.getSeriesAt(e.itemIndex).meta('group'),
-          true
-        );
+      if (metadata.group) {
+        this.click = (e) => {
+          this.filtersService.setFilter(
+            metadata.click as FilterNames,
+            this.chart.getSeriesAt(e.itemIndex).meta('group'),
+            true
+          );
 
-        this.filtersService.updateFilters();
-      };
+          this.filtersService.updateFilters();
+        };
+      } else {
+        this.click = (e) => {
+          this.filtersService.setFilter(
+            metadata.click as FilterNames,
+            metadata['remap.x']
+              ? this.data[e.pointIndex][metadata['remap.x']]
+              : this.data[e.pointIndex].x,
+            true
+          );
+
+          this.filtersService.updateFilters();
+        };
+      }
     }
   }
 
   updateData(data: CartesianDataPoint[]): void {
+    this.data = data;
+
     this.chart?.dispose();
 
     if (this.metadata.type === LineChartTypeKey) {
@@ -144,6 +161,10 @@ export class CartesianChartComponent implements Chart<CartesianDataPoint>, OnDes
       series = this.chart.bar(dataSet);
     } else if (this.metadata.type === ColumnChartTypeKey) {
       series = this.chart.column(dataSet);
+    }
+
+    if (this.metadata.type === BarChartTypeKey || this.metadata.type === ColumnChartTypeKey) {
+      series.listen('dblclick', (e) => this.click(e));
     }
 
     if (seriesName) {

@@ -29,43 +29,21 @@
   </div>
   <div class="card-body" [hidden]="showBreakdown">
     <h5 class="mb-4">{{ dictionary.aliasOf.call_motive_a }}</h5>
-    <ng-container *ngIf="motivesALoading$ | async as chart">
-      <div
-        #motivesA
-        style="height: 20rem;"
-        [hidden]="chart.loading || chart.error || chart.warn"
-      ></div>
-      <div
-        class="flex items-center justify-center h-24"
-        [class.hidden]="!chart.loading"
-      >
-        Loading...
-      </div>
-      <app-alert type="error" *ngIf="chart.error" [message]="chart.error">
-      </app-alert>
-      <app-alert type="warn" *ngIf="chart.warn" [message]="chart.warn">
-      </app-alert>
-    </ng-container>
+    <app-chart-portal
+      style="height: 20rem"
+      chartName="system.dashboard.motive_a_interactions"
+      [pagination]="topTenResults"
+    >
+    </app-chart-portal>
     <h5 class="mt-6 mb-4">
       {{ dictionary.aliasOf.call_motive_b }}
     </h5>
-    <ng-container *ngIf="motivesBLoading$ | async as chart">
-      <div
-        #motivesB
-        style="height: 20rem;"
-        [hidden]="chart.loading || chart.error || chart.warn"
-      ></div>
-      <div
-        class="flex items-center justify-center h-24"
-        [class.hidden]="!chart.loading"
-      >
-        Loading...
-      </div>
-      <app-alert type="error" *ngIf="chart.error" [message]="chart.error">
-      </app-alert>
-      <app-alert type="warn" *ngIf="chart.warn" [message]="chart.warn">
-      </app-alert>
-    </ng-container>
+    <app-chart-portal
+      style="height: 20rem"
+      chartName="system.dashboard.motive_b_interactions"
+      [pagination]="topTenResults"
+    >
+    </app-chart-portal>
   </div>
   <div
     class="card-body"
@@ -82,9 +60,7 @@
       *ngIf="breakdown.warn"
       [message]="breakdown.warn"
     ></app-alert>
-    <ng-container *ngIf="breakdown.loading">
-      Loading...
-    </ng-container>
+    <ng-container *ngIf="breakdown.loading"> Loading... </ng-container>
     <app-table
       *ngIf="breakdown.data"
       [data]="breakdown.data"
