@@ -26,7 +26,7 @@ import { FilterNames } from 'src/app/services/data-dictionary.service';
         <fa-icon [icon]="faSlidersH" [fixedWidth]="true"></fa-icon>
       </button>
       <app-dropdown #rccDropdown [connectedTo]="rccDropdownButton">
-        <ul menu id="searchOptionsDropdown" class="menu" role="menu">
+        <ul menu class="menu" role="menu">
           <li class="py-1 px-4 text-gray-600" role="heading">Visibility...</li>
           <li role="menuitemcheckbox">
             <button

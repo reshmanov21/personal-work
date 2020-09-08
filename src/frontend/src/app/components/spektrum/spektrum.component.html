@@ -2,6 +2,7 @@
   class="z-40 fixed top-0 left-0 bottom-0 right-0"
   *ngIf="spektrum.spektrumOpen"
   (click)="spektrum.closeSpektrum()"
+  data-qa="spektrum.overlay"
 ></div>
 <div
   class="spotlight z-50 absolute md:fixed top-0 left-0 right-0 flex flex-col p-2 md:p-4 opacity-0 bg-transparent"
@@ -13,17 +14,17 @@
     [formGroup]="globalFilterSearchForm"
   >
     <input
-      id="spotlightEditSearch"
       class="w-full h-8 md:h-12 pl-2 md:pl-4 pr-10 text-sm md:text-xl border-none outline-none"
       #searchInput
       placeholder="Type here"
       formControlName="search"
+      data-qa="spektrum.popup.search"
     />
     <button
-      id="sportlightExitSearch"
       type="button"
       class="absolute flex items-center justify-center top-0 right-0 h-8 md:h-12 w-8 md:w-12 text-gray-300 hover:text-gray-500 focus:text-gray-500 outline-none"
       (click)="spektrum.closeSpektrum()"
+      data-qa="spektrum.popup.close"
     >
       <fa-icon [icon]="faTimes"></fa-icon>
     </button>
@@ -62,15 +63,13 @@
         </div>
         <div class="pl-4" *ngFor="let filter of group.filters; let i = index">
           <ng-container *ngIf="i < spotlightMaxResultsPerCategory">
-            <label class="flex items-center">
-              <input
-                class="mr-2 form-checkbox text-blue-500"
-                type="checkbox"
-                [ngModel]="filter.selected"
-                (ngModelChange)="updateFilters(filter)"
-              />
-              <span>{{ filter.name }}</span>
-            </label>
+            <app-checkbox
+              [ngModel]="filter.selected"
+              (ngModelChange)="updateFilters(filter)"
+              [qaId]="'spektrum.popup.item.' + group.key + '.' + filter.key"
+            >
+              {{ filter.name }}
+            </app-checkbox>
           </ng-container>
         </div>
         <div

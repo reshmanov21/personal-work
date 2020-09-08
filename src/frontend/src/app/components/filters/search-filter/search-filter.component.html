@@ -18,12 +18,14 @@
     class="w-full form-input p-1"
     placeholder="Refine filters"
     [formControl]="searchForm"
+    [attr.data-qa]="'filters.popup.search.' + name"
   />
 </div>
 
 <ul class="mt-2 p-0 list-none overflow-y-auto">
   <li *ngFor="let filter of displayedFilters">
     <app-checkbox
+      [qaId]="'filters.popup.item.' + name + '.' + filter.key"
       [disabled]="filtersService.filterSpecificity[name]"
       [ngModel]="filter.selected"
       (ngModelChange)="updateFilters(filter, $event)"

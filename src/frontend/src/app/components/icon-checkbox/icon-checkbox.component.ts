@@ -18,6 +18,7 @@ import { faCheck, faCircle, faSpinner } from '@fortawesome/free-solid-svg-icons'
       }"
       [disabled]="disabled"
       (click)="toggle(!checked)"
+      [attr.data-qa]="qaId"
     >
       <fa-icon *ngIf="loading" [icon]="faSpinner" [spin]="true" [fixedWidth]="true"></fa-icon>
       <fa-icon *ngIf="!loading && checked" [icon]="faCheck" [fixedWidth]="true"></fa-icon>
@@ -50,6 +51,9 @@ export class IconCheckboxComponent implements ControlValueAccessor {
 
   @Input()
   public loading = false;
+
+  @Input()
+  public qaId: string;
 
   @Input()
   public set loadingObservable(v: Observable<Loading | any>) {

@@ -53,6 +53,7 @@
                   'border border-red-500':
                     dates.controls.from.errors && dates.controls.from.dirty
                 }"
+                data-qa="filters.popup.Date.from"
               />
               <small
                 *ngIf="
@@ -77,6 +78,7 @@
                     dates.controls.to.errors &&
                     (dates.controls.to.dirty || dates.controls.to.touched)
                 }"
+                data-qa="filters.popup.Date.to"
               />
               <small
                 *ngIf="
@@ -197,6 +199,7 @@
               [class.font-bold]="filtersService.dateRange === term"
               (click)="setRange(term)"
               tabindex="0"
+              [attr.data-qa]="'filters.popup.Date.commonly-used.' + term"
             >
               {{ term }}
             </a>

@@ -21,6 +21,7 @@ import { faTimes } from '@fortawesome/free-solid-svg-icons';
     <button
       class="px-2 outline-none flex items-center justify-center md:invisible md:group-hover:visible text-gray-600 md:text-gray-400 hover:text-gray-500 active:text-gray-600 text-xs"
       (click)="removeFilter()"
+      [attr.data-qa]="'filters.toolbar.remove.' + name"
     >
       <fa-icon [icon]="faTimes" [fixedWidth]="true"></fa-icon>
     </button>
@@ -41,6 +42,9 @@ export class FilterPortalComponent implements OnInit {
 
   private _outlet: PortalOutlet;
   private _filterInstance: BaseFilterComponentSpec;
+
+  @Input()
+  public name: string;
 
   @Input()
   public createComponentFunction: (portal: PortalOutlet) => BaseFilterComponentSpec;

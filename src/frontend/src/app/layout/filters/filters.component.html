@@ -22,6 +22,7 @@
     aria-controls="filtersDropdown"
     aria-label="Add a new filter"
     title="Add a new filter"
+    data-qa="filters.add"
   >
     <span class="md:hidden mr-4">Add New Filter</span>
     <fa-icon [icon]="faPlus"></fa-icon>
@@ -46,6 +47,7 @@
                   ? filters[item.name].instance.openPopup()
                   : createFilter(item)
               "
+              [attr.data-qa]="'filters.menu.' + item.name"
             >
               {{ dictionary.aliasOf[item.name] }}
             </button>
@@ -62,6 +64,7 @@
     #button
     aria-label="Clear all filters"
     title="Clear all filters"
+    data-qa="filters.clear-all"
   >
     <span class="md:hidden mr-4">Clear all Filters</span>
     <fa-icon [icon]="faEraser"></fa-icon>
@@ -72,6 +75,7 @@
     class="flex items-center justify-center relative h-8 md:h-10 w-full md:w-10 outline-none text-white bg-blue-500 hover:bg-blue-600 focus:bg-blue-600 rounded-none cursor-pointer"
     (click)="spektrum.toggleSpektrum()"
     title="Open Spektrum"
+    data-qa="spektrum.toolbar.toggle"
   >
     <span class="md:hidden mr-4">Search Filters</span>
     <fa-icon *ngIf="!spektrum.spektrumOpen" [icon]="faSearch"></fa-icon>

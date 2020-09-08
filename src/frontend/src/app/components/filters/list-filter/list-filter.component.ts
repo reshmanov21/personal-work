@@ -32,7 +32,12 @@ import { DataDictionaryService } from 'src/app/services/data-dictionary.service'
           Add a {{ dictionary.aliasOf[name] }} to filter on
         </li>
         <li *ngFor="let item of filters; let index = index">
-          <app-checkbox [ngModel]="true" (ngModelChange)="remove(index)">{{ item }}</app-checkbox>
+          <app-checkbox
+            [qaId]="'filters.popup.item.' + name + '.' + item"
+            [ngModel]="true"
+            (ngModelChange)="remove(index)"
+            >{{ item }}</app-checkbox
+          >
         </li>
       </ul>
     </app-filter>

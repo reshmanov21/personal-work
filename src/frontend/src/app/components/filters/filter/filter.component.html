@@ -1,9 +1,9 @@
 <button
-  id="filterDateBar"
   blurOnClick
   #filterBar
   class="block h-full md:min-w-32 p-1 text-left md:border-l-2 border-blue-500 rounded-none cursor-pointer"
   (click)="filterPopup.open()"
+  [attr.data-qa]="'filters.toolbar.open.' + name"
 >
   <div class="text-2xs leading-3 text-blue-500 font-bold">
     {{ dictionary.aliasOf[name] || name }}
@@ -81,6 +81,7 @@
     <button
       class="z-10 absolute top-0 right-0 py-1 pl-1 pr-2 text-gray-600 md:text-gray-400 hover:text-gray-500 active:text-gray-600 text-xs"
       (click)="closePopup()"
+      [attr.data-qa]="'filters.popup.close.' + name"
     >
       <fa-icon [icon]="faTimes"></fa-icon>
     </button>
@@ -90,6 +91,7 @@
         [loadingObservable]="filtersService.filterChanges$"
         [ngModel]="filtersService.filterSpecificity[name]"
         (ngModelChange)="specify()"
+        [qaId]="'filters.popup.is-specified.' + name"
         >Is Specified</app-icon-checkbox
       >
       <div class="flex-grow"></div>
@@ -97,6 +99,7 @@
         [loadingObservable]="filtersService.filterChanges$"
         [ngModel]="filtersService.filterSpecificity[name] === false"
         (ngModelChange)="unspecify()"
+        [qaId]="'filters.popup.not-specified.' + name"
         >Not Specified</app-icon-checkbox
       >
     </div>

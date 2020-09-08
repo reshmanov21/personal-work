@@ -19,6 +19,7 @@ import { faCheck, faCircle } from '@fortawesome/free-solid-svg-icons';
         [disabled]="disabled || loading"
         [ngModel]="checked"
         (ngModelChange)="toggle($event)"
+        [attr.data-qa]="qaId"
       />
       <ng-content></ng-content>
     </label>
@@ -43,6 +44,9 @@ export class CheckboxComponent implements ControlValueAccessor {
 
   @Input()
   public loading = false;
+
+  @Input()
+  public qaId: string;
 
   @Input()
   public set loadingObservable(v: Observable<Loading | any>) {

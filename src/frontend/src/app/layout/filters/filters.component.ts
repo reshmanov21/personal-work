@@ -414,6 +414,7 @@ export class FiltersComponent implements OnInit, OnDestroy {
 
     const portal = new ComponentPortal(FilterPortalComponent);
     const ref = outlet.attachComponentPortal(portal);
+    ref.instance.name = f.name;
     ref.instance.createComponentFunction = f.create;
 
     this.filters[f.name] = {
