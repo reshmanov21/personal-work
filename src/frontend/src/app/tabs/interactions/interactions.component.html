@@ -33,7 +33,6 @@
       <app-chart-portal
         chartName="system.interactions.frequent_contacts"
         [pagination]="frequentContactsPagination"
-        [overrides]="frequentContactsOverrides"
       ></app-chart-portal>
     </div>
   </div>
@@ -269,8 +268,8 @@
           <td *ngSwitchCase="FilterNames.call_recording_timestamp">
             {{
               interaction.call_recording_timestamp
-                | parseUTC
-                | dfnsFormat: 'PPpp'
+                | parseZoned: 'America/Phoenix'
+                | dfnsFormat: 'Pp'
             }}
           </td>
           <td
@@ -404,7 +403,12 @@
           </td>
 
           <td class="p-1" *ngSwitchCase="FilterNames.sentiment">
-            <ng-container *ngIf="interaction.sentiment_per_min">
+            <ng-container
+              *ngIf="
+                interaction.sentiment_per_min !== undefined &&
+                interaction.sentiment_per_min !== null
+              "
+            >
               <div class="flex mb-1 text-sm" title="Sentiment per minute">
                 Score
                 <span
@@ -424,7 +428,10 @@
             </ng-container>
             <div
               class="flex items-center text-gray-400 h-12"
-              *ngIf="!interaction.sentiment_per_min"
+              *ngIf="
+                interaction.sentiment_per_min === undefined ||
+                interaction.sentiment_per_min === null
+              "
             >
               Not Available
             </div>
@@ -481,6 +488,10 @@
               {{ amount.amount_item
               }}<ng-container *ngIf="!last">,</ng-container>
             </ng-container>
+          </td>
+
+          <td *ngSwitchCase="FilterNames.call_recording_id">
+            {{ interaction.call_recording_id }}
           </td>
         </ng-container>
       </tr>

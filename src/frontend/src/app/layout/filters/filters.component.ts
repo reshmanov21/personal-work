@@ -42,11 +42,7 @@ interface FilterMenuItem {
   filterShouldBeVisible?(): boolean;
 }
 
-function searchFilter(
-  name: string,
-  filterSpecificify: () => FilterSpecificity,
-  filters: () => SearchFilter[]
-): FilterMenuItem {
+function searchFilter(name: FilterNames, filtersService: () => FiltersService): FilterMenuItem {
   return {
     name,
     create(outlet): BaseFilterComponentSpec {
@@ -54,12 +50,15 @@ function searchFilter(
       const ref = portal.attach(outlet);
 
       ref.instance.name = name;
-      ref.instance.filters = filters();
+      ref.instance.filters = Object.values(filtersService().filters[name]);
 
       return ref.instance;
     },
     filterShouldBeVisible(): boolean {
-      return filters().some((x) => x.selected) || filterSpecificify()[name] !== undefined;
+      return (
+        Object.values(filtersService().filters[name]).some((x) => x.selected) ||
+        filtersService().filterSpecificity[name] !== undefined
+      );
     },
   };
 }
@@ -88,16 +87,12 @@ function rangeFilter(
     filterShouldBeVisible(): boolean {
       const r = range();
 
-      return !!r.from || !!r.to;
+      return r.from !== undefined || r.to !== undefined;
     },
   };
 }
 
-function listFilter(
-  name: string,
-  filterSpecificify: () => FilterSpecificity,
-  filters: () => string[]
-): FilterMenuItem {
+function listFilter(name: FilterNames, filterService: () => FiltersService): FilterMenuItem {
   return {
     name,
     create(outlet): BaseFilterComponentSpec {
@@ -105,12 +100,15 @@ function listFilter(
       const ref = portal.attach(outlet);
 
       ref.instance.name = name;
-      ref.instance.filters = filters();
+      ref.instance.filters = filterService().dyanamicFilters[name];
 
       return ref.instance;
     },
     filterShouldBeVisible(): boolean {
-      return filters().length > 0 || filterSpecificify()[name] !== undefined;
+      return (
+        filterService().dyanamicFilters[name].length > 0 ||
+        filterService().filterSpecificity[name] !== undefined
+      );
     },
   };
 }
@@ -206,27 +204,11 @@ export class FiltersComponent implements OnInit, OnDestroy {
     // tslint:disable-next-line: angular-rxjs-takeuntil-before-subscribe
     dictionary.loaded$.pipe(take(1)).subscribe(() => {
       this.filterMenu = [
-        searchFilter(
-          FilterNames.call_queue,
-          () => this.filtersService.filterSpecificity,
-          () => Object.values(this.filtersService.filters.call_queue)
-        ),
-        searchFilter(
-          FilterNames.business_line,
-          () => this.filtersService.filterSpecificity,
-          () => Object.values(this.filtersService.filters.business_line)
-        ),
-        searchFilter(
-          FilterNames.call_metadata_prefix,
-          () => this.filtersService.filterSpecificity,
-          () => Object.values(this.filtersService.filters.call_metadata_prefix)
-        ),
+        searchFilter(FilterNames.call_queue, () => this.filtersService),
+        searchFilter(FilterNames.business_line, () => this.filtersService),
+        searchFilter(FilterNames.call_metadata_prefix, () => this.filtersService),
         seperator(),
-        searchFilter(
-          FilterNames.call_day_of_week,
-          () => this.filtersService.filterSpecificity,
-          () => Object.values(this.filtersService.filters.call_day_of_week)
-        ),
+        searchFilter(FilterNames.call_day_of_week, () => this.filtersService),
         rangeFilter(
           FilterNames.call_recording_duration_secs,
           () => this.filtersService.duration,
@@ -235,41 +217,13 @@ export class FiltersComponent implements OnInit, OnDestroy {
           (duration) => this.timePipe.transform(duration)
         ),
         seperator(),
-        searchFilter(
-          FilterNames.call_group,
-          () => this.filtersService.filterSpecificity,
-          () => Object.values(this.filtersService.filters.call_group)
-        ),
-        searchFilter(
-          FilterNames.call_supervisor,
-          () => this.filtersService.filterSpecificity,
-          () => Object.values(this.filtersService.filters.call_supervisor)
-        ),
-        searchFilter(
-          FilterNames.agent_name,
-          () => this.filtersService.filterSpecificity,
-          () => Object.values(this.filtersService.filters.agent_name)
-        ),
-        searchFilter(
-          FilterNames.call_market,
-          () => this.filtersService.filterSpecificity,
-          () => Object.values(this.filtersService.filters.call_market)
-        ),
-        searchFilter(
-          FilterNames.customer_region,
-          () => this.filtersService.filterSpecificity,
-          () => Object.values(this.filtersService.filters.customer_region)
-        ),
-        searchFilter(
-          FilterNames.call_site,
-          () => this.filtersService.filterSpecificity,
-          () => Object.values(this.filtersService.filters.call_site)
-        ),
-        searchFilter(
-          FilterNames.customer_state,
-          () => this.filtersService.filterSpecificity,
-          () => Object.values(this.filtersService.filters.customer_state)
-        ),
+        searchFilter(FilterNames.call_group, () => this.filtersService),
+        searchFilter(FilterNames.call_supervisor, () => this.filtersService),
+        searchFilter(FilterNames.agent_name, () => this.filtersService),
+        searchFilter(FilterNames.call_market, () => this.filtersService),
+        searchFilter(FilterNames.customer_region, () => this.filtersService),
+        searchFilter(FilterNames.call_site, () => this.filtersService),
+        searchFilter(FilterNames.customer_state, () => this.filtersService),
         seperator(),
         clearableFilter(
           FilterNames.rcc_name,
@@ -281,87 +235,27 @@ export class FiltersComponent implements OnInit, OnDestroy {
             !!this.filtersService.rccPresent ||
             !!this.filtersService.rccRequired
         ),
-        searchFilter(
-          FilterNames.call_motive_a,
-          () => this.filtersService.filterSpecificity,
-          () => Object.values(this.filtersService.filters.call_motive_a)
-        ),
-        searchFilter(
-          FilterNames.call_motive_b,
-          () => this.filtersService.filterSpecificity,
-          () => Object.values(this.filtersService.filters.call_motive_b)
-        ),
+        searchFilter(FilterNames.call_motive_a, () => this.filtersService),
+        searchFilter(FilterNames.call_motive_b, () => this.filtersService),
         seperator(),
         rangeFilter(FilterNames.sentiment, () => this.filtersService.sentiment),
         rangeFilter(FilterNames.transfer_count, () => this.filtersService.transferCount),
         seperator(),
-        searchFilter(
-          FilterNames.call_direction,
-          () => this.filtersService.filterSpecificity,
-          () => Object.values(this.filtersService.filters.call_direction)
-        ),
-        searchFilter(
-          FilterNames.from_queue,
-          () => this.filtersService.filterSpecificity,
-          () => Object.values(this.filtersService.filters.from_queue)
-        ),
-        searchFilter(
-          FilterNames.to_queue,
-          () => this.filtersService.filterSpecificity,
-          () => Object.values(this.filtersService.filters.to_queue)
-        ),
-        searchFilter(
-          FilterNames.interaction_type,
-          () => this.filtersService.filterSpecificity,
-          () => Object.values(this.filtersService.filters.interaction_type)
-        ),
+        searchFilter(FilterNames.call_direction, () => this.filtersService),
+        searchFilter(FilterNames.from_queue, () => this.filtersService),
+        searchFilter(FilterNames.to_queue, () => this.filtersService),
+        searchFilter(FilterNames.interaction_type, () => this.filtersService),
         seperator(),
-        searchFilter(
-          FilterNames.slact,
-          () => this.filtersService.filterSpecificity,
-          () => Object.values(this.filtersService.filters.slact)
-        ),
-        searchFilter(
-          FilterNames.order_record_type,
-          () => this.filtersService.filterSpecificity,
-          () => Object.values(this.filtersService.filters.order_record_type)
-        ),
-        searchFilter(
-          FilterNames.speed,
-          () => this.filtersService.filterSpecificity,
-          () => Object.values(this.filtersService.filters.speed)
-        ),
+        searchFilter(FilterNames.slact, () => this.filtersService),
+        searchFilter(FilterNames.order_record_type, () => this.filtersService),
+        searchFilter(FilterNames.speed, () => this.filtersService),
         seperator(),
-        listFilter(
-          FilterNames.customer_number,
-          () => this.filtersService.filterSpecificity,
-          () => this.filtersService.customerNumbers
-        ),
-        listFilter(
-          FilterNames.call_ani,
-          () => this.filtersService.filterSpecificity,
-          () => this.filtersService.callAnis
-        ),
-        listFilter(
-          FilterNames.call_dnis,
-          () => this.filtersService.filterSpecificity,
-          () => this.filtersService.callDnis
-        ),
-        listFilter(
-          FilterNames.call_cti_id,
-          () => this.filtersService.filterSpecificity,
-          () => this.filtersService.callCtiIds
-        ),
-        listFilter(
-          FilterNames.call_xucid,
-          () => this.filtersService.filterSpecificity,
-          () => this.filtersService.callXucIds
-        ),
-        listFilter(
-          FilterNames.call_recording_id,
-          () => this.filtersService.filterSpecificity,
-          () => this.filtersService.callRecordingIds
-        ),
+        listFilter(FilterNames.customer_number, () => this.filtersService),
+        listFilter(FilterNames.call_ani, () => this.filtersService),
+        listFilter(FilterNames.call_dnis, () => this.filtersService),
+        listFilter(FilterNames.call_cti_id, () => this.filtersService),
+        listFilter(FilterNames.call_xucid, () => this.filtersService),
+        listFilter(FilterNames.call_recording_id, () => this.filtersService),
       ];
     });
   }

@@ -89,6 +89,7 @@ import { CarouselComponent } from './components/carousel/carousel.component';
 import { CarouselSlideComponent } from './components/carousel-slide/carousel-slide.component';
 import { SpektrumComponent } from './components/spektrum/spektrum.component';
 import { SnackbarComponent } from './components/snackbar/snackbar.component';
+import { ParseZonedPipe } from './pipes/parse-zoned.pipe';
 
 const appInitializerFn = (appConfig: AppConfigService) => {
   return () => {
@@ -169,6 +170,7 @@ const dateFnsConfigurationInitialiserFn = () => {
     CarouselSlideComponent,
     SpektrumComponent,
     SnackbarComponent,
+    ParseZonedPipe,
   ],
   imports: [
     BrowserModule,

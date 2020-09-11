@@ -33,7 +33,9 @@
           <div class="text-xs text-gray-600 uppercase">Timestamp</div>
           <div>
             <pre>{{
-              interaction.call_recording_timestamp | parseUTC | dfnsFormat: 'Pp'
+              interaction.call_recording_timestamp
+                | parseZoned: 'America/Phoenix'
+                | dfnsFormat: 'Pp'
             }}</pre>
           </div>
         </div>
@@ -394,7 +396,7 @@
                   <td>
                     <pre>{{
                       call.call_recording_timestamp
-                        | parseUTC
+                        | parseZoned: 'America/Phoenix'
                         | dfnsFormat: 'Pp'
                     }}</pre>
                   </td>
@@ -482,7 +484,7 @@
                   <td>
                     <pre>{{
                       call.call_recording_timestamp
-                        | parseUTC
+                        | parseZoned: 'America/Phoenix'
                         | dfnsFormat: 'Pp'
                     }}</pre>
                   </td>

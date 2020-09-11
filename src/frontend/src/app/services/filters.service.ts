@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { ReplaySubject, zip, Subject, of } from 'rxjs';
 import { SearchFilter } from '../models/search-filter';
 import { HttpClient } from '@angular/common/http';
-import { Filters } from '../models/filters';
+import { Filters, DynamicFilters } from '../models/filters';
 import { debounceTime, tap, switchMap } from 'rxjs/operators';
 import { FilterCategory } from '../models/filter-category';
 import { FilterSpecificity } from '../models/filter-specificity';
@@ -115,13 +115,6 @@ export class FiltersService {
   public rccPresent = false;
   public rccHit: boolean | undefined;
 
-  public customerNumbers: string[] = [];
-  public callAnis: string[] = [];
-  public callDnis: string[] = [];
-  public callCtiIds: string[] = [];
-  public callXucIds: string[] = [];
-  public callRecordingIds: string[] = [];
-
   /**
    * `true` for `!Is Specified` (is not null)
    * `false` for `!Not Specified` (is null)
@@ -133,6 +126,14 @@ export class FiltersService {
   public readonly filterChanges$ = this._filterChangesLoading$.asObservable();
 
   public filters: Filters = {};
+  public dyanamicFilters: DynamicFilters = {
+    customer_number: [],
+    call_ani: [],
+    call_dnis: [],
+    call_cti_id: [],
+    call_xucid: [],
+    call_recording_id: [],
+  };
 
   constructor(
     private http: HttpClient,
@@ -355,32 +356,6 @@ export class FiltersService {
           filter_name: FilterNames.transfer_count_to,
           filter_value: this.transferCount.to?.toString() ?? null,
         },
-        ...this.customerNumbers.map(
-          (x) =>
-            ({
-              filter_name: FilterNames.customer_number,
-              filter_value: x,
-            } as FilterNameValue)
-        ),
-        ...this.callAnis.map(
-          (x) => ({ filter_name: FilterNames.call_ani, filter_value: x } as FilterNameValue)
-        ),
-        ...this.callDnis.map(
-          (x) => ({ filter_name: FilterNames.call_dnis, filter_value: x } as FilterNameValue)
-        ),
-        ...this.callCtiIds.map(
-          (x) => ({ filter_name: FilterNames.call_cti_id, filter_value: x } as FilterNameValue)
-        ),
-        ...this.callXucIds.map(
-          (x) => ({ filter_name: FilterNames.call_xucid, filter_value: x } as FilterNameValue)
-        ),
-        ...this.callRecordingIds.map(
-          (x) =>
-            ({
-              filter_name: FilterNames.call_recording_id,
-              filter_value: x,
-            } as FilterNameValue)
-        ),
       ],
     };
 
@@ -390,6 +365,14 @@ export class FiltersService {
         filter_value: this.querySearchJoin,
       });
     }
+
+    Object.keys(this.dyanamicFilters).forEach((df: FilterNames) => {
+      const values = this.dyanamicFilters[df];
+
+      currentFilters.user_filters.push(
+        ...values.map((value) => ({ filter_name: df, filter_value: value }))
+      );
+    });
 
     Object.keys(this.filters).forEach((c) => {
       const values = Object.values(this.filters[c as FilterNames])
@@ -432,16 +415,12 @@ export class FiltersService {
       return;
     }
 
-    switch (filterName) {
-      case FilterNames.customer_number:
-        this.customerNumbers.push(value);
-        break;
-
-      default:
-        throw new Error(
-          `Tried to set a filter '${filterName}' to value '${value}' that isn't known`
-        );
+    if (this.dyanamicFilters[filterName]) {
+      this.dyanamicFilters[filterName].push(value);
+      return;
     }
+
+    throw new Error(`Tried to set a filter '${filterName}' to value '${value}' that isn't known`);
   }
 
   private resetFields(): void {
@@ -457,14 +436,9 @@ export class FiltersService {
     this.rccPresent = false;
     this.rccHit = undefined;
 
-    this.customerNumbers.splice(0);
-    this.callAnis.splice(0);
-    this.callDnis.splice(0);
-    this.callCtiIds.splice(0);
-    this.callXucIds.splice(0);
-    this.callRecordingIds.splice(0);
-
     this.filterSpecificity = {};
+
+    Object.values(this.dyanamicFilters).forEach((array) => array.splice(0));
   }
 
   private deselectAllFilters(): void {
@@ -573,33 +547,8 @@ export class FiltersService {
         return;
       }
 
-      if (userFilter.filter_name === FilterNames.customer_number) {
-        this.customerNumbers.push(userFilter.filter_value);
-        return;
-      }
-
-      if (userFilter.filter_name === FilterNames.call_ani) {
-        this.callAnis.push(userFilter.filter_value);
-        return;
-      }
-
-      if (userFilter.filter_name === FilterNames.call_dnis) {
-        this.callDnis.push(userFilter.filter_value);
-        return;
-      }
-
-      if (userFilter.filter_name === FilterNames.call_cti_id) {
-        this.callCtiIds.push(userFilter.filter_value);
-        return;
-      }
-
-      if (userFilter.filter_name === FilterNames.call_xucid) {
-        this.callXucIds.push(userFilter.filter_value);
-        return;
-      }
-
-      if (userFilter.filter_name === FilterNames.call_recording_id) {
-        this.callRecordingIds.push(userFilter.filter_value);
+      if (this.dyanamicFilters[userFilter.filter_name]) {
+        this.dyanamicFilters[userFilter.filter_name].push(userFilter.filter_value);
         return;
       }
 

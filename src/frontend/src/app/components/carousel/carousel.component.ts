@@ -27,7 +27,7 @@ export class CarouselComponent implements AfterViewInit {
   private timer: number;
 
   @Input()
-  public nextInterval = 7000;
+  public nextInterval = 12000;
 
   @ContentChildren(CarouselSlideComponent)
   slides: QueryList<CarouselSlideComponent>;

@@ -23,16 +23,12 @@ import { DataDictionaryService } from 'src/app/services/data-dictionary.service'
       </div>
       <form class="flex flex-wrap" [formGroup]="rangeForm">
         <div class="w-full md:w-1/2 mb-4 md:mb-0 md:pr-3 input-with-label">
-          <label for="fromDateInput">
-            From
-          </label>
-          <input formControlName="from" id="fromDateInput" type="number" placeholder="From" />
+          <label for="fromRangeInput">From</label>
+          <input formControlName="from" id="fromRangeInput" type="number" placeholder="From" />
         </div>
         <div class="w-full md:w-1/2 input-with-label">
-          <label for="toDateInput">
-            To
-          </label>
-          <input formControlName="to" id="toDateInput" type="number" placeholder="To" />
+          <label for="toRangeInput">To</label>
+          <input formControlName="to" id="toRangeInput" type="number" placeholder="To" />
         </div>
       </form>
     </app-filter>
@@ -78,7 +74,7 @@ export class RangeFilterComponent implements RangeFilterComponentSpec, AfterView
       let from: string;
       let to: string;
 
-      if (this._range?.from) {
+      if (this._range?.from !== undefined) {
         from = this.measurementTransform
           ? this.measurementTransform(this._range.from)
           : this._range.from?.toString();
@@ -88,7 +84,7 @@ export class RangeFilterComponent implements RangeFilterComponentSpec, AfterView
         from = 'any';
       }
 
-      if (this._range?.to) {
+      if (this._range?.to !== undefined) {
         to = this.measurementTransform
           ? this.measurementTransform(this._range.to)
           : this._range.to?.toString();
@@ -112,8 +108,8 @@ export class RangeFilterComponent implements RangeFilterComponentSpec, AfterView
       .subscribe(() => {
         this.rangeForm.setValue(
           {
-            from: this._range?.from || null,
-            to: this._range?.to || null,
+            from: this._range?.from === undefined ? '' : this._range?.from,
+            to: this._range?.to === undefined ? '' : this._range?.to,
           },
           { emitEvent: false }
         );
@@ -122,8 +118,8 @@ export class RangeFilterComponent implements RangeFilterComponentSpec, AfterView
     this.rangeForm.valueChanges
       .pipe(debounceTime(500), takeUntil(this.destroy$))
       .subscribe((value) => {
-        this._range.from = value.from;
-        this._range.to = value.to;
+        this._range.from = value.from === '' ? undefined : value.from;
+        this._range.to = value.to === '' ? undefined : value.to;
         this.filtersService.updateFilters();
       });
   }
@@ -132,7 +128,7 @@ export class RangeFilterComponent implements RangeFilterComponentSpec, AfterView
     // if the values aren't set then open the popup
     // because it won't open automatically as we aren't
     // setting the filters array on app-filter
-    if (!this._range.from && !this._range.to) {
+    if (this._range.from === undefined && this._range.to === undefined) {
       this.filter.openPopup();
     }
   }

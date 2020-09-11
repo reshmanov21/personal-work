@@ -75,24 +75,6 @@ export class InteractionsComponent implements OnInit, OnDestroy {
     pageSize: 10,
   });
 
-  public readonly frequentContactsOverrides: Observable<
-    Overrides
-  > = this.filtersService.filterChanges$.pipe(
-    filter((x) => !x.loading),
-    map(() => {
-      if (this.filtersService.customerNumbers.length > 0) {
-        return {} as Overrides;
-      } else {
-        return {
-          chart_config: [],
-          user_filters: [
-            { filter_name: FilterNames.customer_number, filter_value: '!Is Specified' },
-          ],
-        };
-      }
-    })
-  );
-
   public oldColumnNames = [
     'Queue',
     'Customer',
@@ -164,6 +146,7 @@ export class InteractionsComponent implements OnInit, OnDestroy {
     this.columnMappings[FilterNames.offers] = [FilterNames.offers];
     this.columnMappings[FilterNames.call_order] = [FilterNames.call_order];
     this.columnMappings[FilterNames.amount] = [FilterNames.amount];
+    this.columnMappings[FilterNames.call_recording_id] = [FilterNames.call_recording_id];
   }
 
   ngOnInit(): void {
