@@ -13,7 +13,7 @@ export interface SnackbarData {
   template: `
     <div>
       <p class="break-words">{{ data.message }}</p>
-      <p class="mt-2 text-gray-600" *ngIf="data.details">Error: {{ data.details }}</p>
+      <p class="mt-2 text-gray-600 break-all" *ngIf="data.details">Error: {{ data.details }}</p>
     </div>
 
     <button class="ml-4 mat-simple-snackbar-action" (click)="snackBarRef.dismissWithAction()">
