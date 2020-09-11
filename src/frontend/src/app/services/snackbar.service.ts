@@ -3,6 +3,7 @@ import { MatSnackBar, MatSnackBarConfig } from '@angular/material/snack-bar';
 import { SnackbarComponent, SnackbarData } from '../components/snackbar/snackbar.component';
 
 export interface SnackbarOptions {
+  details?: any;
   duration?: number;
   onAction?: () => void;
 }
@@ -19,8 +20,9 @@ export class SnackbarService {
         data: {
           message,
           action,
+          details: options.details,
           duration: options?.duration,
-        },
+        } as SnackbarData,
         duration: options?.duration,
         horizontalPosition: 'end',
       } as MatSnackBarConfig<SnackbarData>)

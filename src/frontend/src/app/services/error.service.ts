@@ -9,6 +9,6 @@ export class ErrorService {
 
   public setError(code: number, msg: string, details?: any): void {
     console.error('Error thrown', code, msg, details);
-    this.snackbarService.openSnackbar(msg, 'Close');
+    this.snackbarService.openSnackbar(msg, 'Close', { details });
   }
 }

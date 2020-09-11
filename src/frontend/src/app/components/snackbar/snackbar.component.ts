@@ -3,6 +3,7 @@ import { MatSnackBarRef, MAT_SNACK_BAR_DATA } from '@angular/material/snack-bar'
 
 export interface SnackbarData {
   message: string;
+  details: any;
   action?: string;
   duration?: number;
 }
@@ -10,7 +11,10 @@ export interface SnackbarData {
 @Component({
   selector: 'app-snackbar',
   template: `
-    <p class="break-words">{{ data.message }}</p>
+    <div>
+      <p class="break-words">{{ data.message }}</p>
+      <p class="mt-2 text-gray-600" *ngIf="data.details">Error: {{ data.details }}</p>
+    </div>
 
     <button class="ml-4 mat-simple-snackbar-action" (click)="snackBarRef.dismissWithAction()">
       {{ data.action }}

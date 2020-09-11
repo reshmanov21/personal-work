@@ -17,6 +17,7 @@ import { startOfYear, endOfYear, formatISO, parseISO } from 'date-fns';
 import { FilterRange } from '../models/filter-range';
 import { FilterNames } from './data-dictionary.service';
 import { QuerySearchJoin } from '../models/query-search-join';
+import { ErrorService } from './error.service';
 
 export const emptyDatefilters: FilterNameValue[] = [
   { filter_name: FilterNames.date_from, filter_value: '1970-01-01' },
@@ -44,6 +45,10 @@ export interface NewSessionResponse {
   new_session: string;
 }
 
+export interface SetUserFilterResponse {
+  fn_set_filter: 'Success' | 'User Session Reset';
+}
+
 export interface UserFilters {
   user_filters: FilterNameValue[];
 }
@@ -62,12 +67,17 @@ export type FnCreateSession =
       UserFilters,
       { user_data: UserData }
     ]
-  | (UserDataResponse & NewSessionResponse & FilterError);
+  | (UserDataResponse & NewSessionResponse & FilterError)
+  | SessionApiError;
 
 export interface ListNameValue {
   list_name: FilterNames;
   list_values: string[];
   sort_orders?: string[];
+}
+
+export interface SessionApiError {
+  Session_Api_Error: string;
 }
 
 export interface FilterError {
@@ -76,6 +86,10 @@ export interface FilterError {
 
 export interface FilterWarning {
   Filter_Api_Warning: string;
+}
+
+export function isSessionError(object: any): object is SessionApiError {
+  return 'Session_Api_Error' in object;
 }
 
 export function isFilterError(object: any): object is FilterError {
@@ -137,6 +151,7 @@ export class FiltersService {
 
   constructor(
     private http: HttpClient,
+    errorService: ErrorService,
     sessionService: SessionService,
     userDataService: UserDataService
   ) {
@@ -150,6 +165,10 @@ export class FiltersService {
     )
       .pipe(
         tap(([filters, userFilters]) => {
+          if (isSessionError(userFilters)) {
+            throw userFilters.Session_Api_Error;
+          }
+
           if (isFilterError(filters)) {
             throw filters.Filter_Api_Error;
           }
@@ -211,6 +230,11 @@ export class FiltersService {
           this._filterChangesLoading$.next({ loading: false });
         },
         (error) => {
+          errorService.setError(
+            500,
+            'There was an error getting your session. Clear your filters and refresh the page to try again.',
+            error
+          );
           this._filtersLoading$.next(false);
           this._filterChangesLoading$.next({ loading: false, error });
           this._summaryCache$.next({ loading: false, error });
@@ -226,7 +250,15 @@ export class FiltersService {
         }),
         switchMap((shouldSetFilters) => {
           if (shouldSetFilters) {
-            return this.http.post('fn_set_user_filter', this.getCurrentFiltersForBackend());
+            return this.http
+              .post<SetUserFilterResponse>('fn_set_user_filter', this.getCurrentFiltersForBackend())
+              .pipe(
+                tap((response) => {
+                  if (response?.fn_set_filter === 'User Session Reset') {
+                    location.reload();
+                  }
+                })
+              );
           } else {
             return of({});
           }
