@@ -1,0 +1,31 @@
+<form class="p-4 bg-white shadow-lg" [formGroup]="form">
+  <div class="w-full mb-4 input-with-label">
+    <label for="panelTitleInput">Chart</label>
+    <select class="form-select mt-1 block w-full" formControlName="chart">
+      <option value="">Select a chart</option>
+      <option
+        *ngFor="let chart of (chartService.savedCharts$ | async).data"
+        [value]="chart"
+      >
+        {{ chart }}
+      </option>
+    </select>
+  </div>
+
+  <div class="w-full mb-4 input-with-label">
+    <label for="panelTitleInput">Panel Title</label>
+    <input
+      id="panelTitleInput"
+      placeholder="Panel Title (optional)"
+      formControlName="title"
+    />
+  </div>
+
+  <app-promisable-button
+    [disabled]="!form.valid"
+    [observable]="userDataService.currentSession$"
+    (click)="addPanel()"
+  >
+    Add Panel
+  </app-promisable-button>
+</form>

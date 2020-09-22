@@ -8,7 +8,7 @@ import { Loading } from 'src/app/models/loading';
   selector: 'app-promisable-button',
   template: `
     <button
-      [class]="'btn w-full h-full ' + buttonClass"
+      [class]="buttonClassOverride ? buttonClassOverride : 'btn w-full h-full ' + buttonClass"
       [class.error]="error"
       [class.warn]="warn"
       (click)="run()"
@@ -79,6 +79,9 @@ export class PromisableButtonComponent implements OnDestroy {
 
   @Input()
   public buttonClass = '';
+
+  @Input()
+  public buttonClassOverride: string;
 
   @Output()
   public clicked = new EventEmitter();

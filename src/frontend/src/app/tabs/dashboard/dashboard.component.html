@@ -75,24 +75,7 @@
       <div class="card-heading">{{ dictionary.aliasOf.rcc }}</div>
 
       <div *ngIf="rccDisclosures$ | async as disclosures" class="card-body">
-        <div
-          class="flex items-center justify-center h-24"
-          [class.hidden]="!disclosures.loading"
-        >
-          Loading...
-        </div>
-        <app-alert
-          type="error"
-          *ngIf="disclosures.error"
-          [message]="disclosures.error"
-        >
-        </app-alert>
-        <app-alert
-          type="warn"
-          *ngIf="disclosures.warn"
-          [message]="disclosures.warn"
-        >
-        </app-alert>
+        <app-alert [loading]="disclosures"></app-alert>
         <app-table
           [data]="disclosures.data"
           sortOn="Required"

@@ -26,16 +26,16 @@ export interface KpiDataPoint {
 @Component({
   selector: 'app-kpi-chart',
   template: `
-    <p *ngIf="id" [class]="'mb-1 whitespace-no-wrap text-lg'">
-      {{ id }}
-    </p>
     <div *ngIf="value" class="flex items-center">
       <fa-icon [icon]="icon" [class]="'text-2xl ' + iconColour"></fa-icon>
       <p class="ml-4 text-4xl">
-        {{ value }}
-        <small *ngIf="valueDisplay" class="text-base">{{ valueDisplay }}</small>
+        <span [class]="'font-semibold ' + iconColour">{{ value }}</span>
+        <small *ngIf="valueDisplay" class="ml-2 text-base">{{ valueDisplay }}</small>
       </p>
     </div>
+    <p *ngIf="id" class="mt-1 whitespace-no-wrap text-lg">
+      {{ id }}
+    </p>
   `,
   styles: [],
 })

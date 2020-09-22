@@ -11,9 +11,9 @@ module.exports = {
         '2xs': '.6rem',
       },
       minWidth: {
-        '32': '8rem',
-        '48': '12rem',
-        '64': '16rem',
+        32: '8rem',
+        48: '12rem',
+        64: '16rem',
       },
       maxHeight: {
         'screen-60': '60vh',
@@ -40,6 +40,7 @@ module.exports = {
     height: ['responsive', 'hover', 'group-hover'],
     borderWidth: ['responsive', 'last', 'hover', 'focus'],
     padding: ['responsive', 'first'],
+    opacity: ['responsive', 'hover', 'group-hover'],
   },
   plugins: [require('@tailwindcss/custom-forms')],
 };

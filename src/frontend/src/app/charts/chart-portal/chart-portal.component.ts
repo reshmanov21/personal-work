@@ -6,6 +6,8 @@ import {
   OnInit,
   Output,
   EventEmitter,
+  ChangeDetectorRef,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 import { ChartService, PageNumbers, Overrides } from 'src/app/services/chart.service';
 import { ReplaySubject, Subject, of, Observable } from 'rxjs';
@@ -30,16 +32,14 @@ import { PaginationResult } from 'src/app/models/api-results';
 @Component({
   selector: 'app-chart-portal',
   template: `
-    <div class="text-sm uppercase font-bold text-gray-500" [class.mb-2]="hasChartName">
-      {{ chartmeta && chartmeta['display.name'] }}
-    </div>
     <div
-      *ngIf="chartData$ | async as chartData"
-      class="z-10 col-start-1 row-start-2 pointer-events-none"
+      class="text-sm uppercase text-center font-bold text-gray-500"
+      [class.mb-2]="showDisplayName && chartmeta && chartmeta['display.name']"
     >
-      <app-alert *ngIf="chartData.loading" type="warn" message="Loading"></app-alert>
-      <app-alert *ngIf="chartData.error" type="error" [message]="chartData.error"></app-alert>
-      <app-alert *ngIf="chartData.warn" type="warn" [message]="chartData.warn"></app-alert>
+      {{ showDisplayName ? chartmeta && chartmeta['display.name'] : '' }}
+    </div>
+    <div *ngIf="chartData" class="z-10 col-start-1 row-start-2 pointer-events-none">
+      <app-alert [loading]="chartData"></app-alert>
     </div>
     <div class="col-start-1 row-start-2">
       <ng-template
@@ -58,6 +58,7 @@ import { PaginationResult } from 'src/app/models/api-results';
       }
     `,
   ],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class ChartPortalComponent implements OnInit, OnDestroy {
   faEdit = faEdit;
@@ -69,11 +70,13 @@ export class ChartPortalComponent implements OnInit, OnDestroy {
 
   public chartPortal: ComponentPortal<Chart<unknown>>;
   public chartName$ = new ReplaySubject<string>(1);
-  public readonly chartData$ = new ReplaySubject<Loading>(1);
+  public chartData: Loading;
 
   public chartmeta: ChartMetadata;
-  public hasChartName = false;
   public availableSizes: ChartSize[];
+
+  @Input()
+  public showDisplayName = true;
 
   @Input()
   public set chartName(v: string) {
@@ -91,7 +94,7 @@ export class ChartPortalComponent implements OnInit, OnDestroy {
   @Output()
   public paginationData = new EventEmitter<PaginationResult>();
 
-  constructor(public chartService: ChartService) {}
+  constructor(public chartService: ChartService, private cd: ChangeDetectorRef) {}
 
   ngOnInit(): void {
     this.chartName$
@@ -103,7 +106,6 @@ export class ChartPortalComponent implements OnInit, OnDestroy {
             startWith({ loading: true }),
             loadingTap((config) => {
               this.chartmeta = parseMetadata(config);
-              this.hasChartName = !!this.chartmeta['display.name'];
 
               let type: ComponentType<Chart<unknown>>;
 
@@ -125,6 +127,7 @@ export class ChartPortalComponent implements OnInit, OnDestroy {
 
               if (type) {
                 this.chartPortal = new ComponentPortal(type);
+                this.cd.detectChanges();
               }
             }),
             switchMap((result) => {
@@ -155,7 +158,8 @@ export class ChartPortalComponent implements OnInit, OnDestroy {
         takeUntil(this.destroy$)
       )
       .subscribe((result) => {
-        this.chartData$.next(result);
+        this.chartData = result;
+        this.cd.detectChanges();
       });
   }
 

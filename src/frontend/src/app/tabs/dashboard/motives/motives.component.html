@@ -50,17 +50,7 @@
     [hidden]="!showBreakdown"
     *ngIf="motivesBreakdown$ | async as breakdown"
   >
-    <app-alert
-      *ngIf="breakdown.error"
-      heading="Failed to load motives breakdown"
-      [message]="breakdown.error"
-    ></app-alert>
-    <app-alert
-      type="warn"
-      *ngIf="breakdown.warn"
-      [message]="breakdown.warn"
-    ></app-alert>
-    <ng-container *ngIf="breakdown.loading"> Loading... </ng-container>
+    <app-alert [loading]="breakdown"></app-alert>
     <app-table
       *ngIf="breakdown.data"
       [data]="breakdown.data"

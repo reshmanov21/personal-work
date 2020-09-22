@@ -12,10 +12,11 @@ import { stripTranscriptText } from 'src/app/models/search-filter';
     <div class="group flex h-full">
       <app-filter
         name="Transcript Queries"
+        [showNameHeading]="false"
         [selectedValues]="transcriptDisplay"
         [specifiable]="false"
       >
-        <h4 class="mt-6 mb-2 text-gray-800 text-xs font-bold text-center">Agent Queries</h4>
+        <h4 class="mb-2 text-gray-800 text-xs font-bold text-center">Agent Queries</h4>
 
         <app-tag-editor
           [parseInput]="stripTranscriptText"

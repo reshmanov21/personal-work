@@ -64,6 +64,9 @@ export class DateFilterComponent implements OnDestroy {
   @ViewChild('datePicker')
   private datePicker: ElementRef<HTMLElement>;
 
+  @ViewChild('rangePickerContainer')
+  private rangePickerContainer: ElementRef;
+
   constructor(
     public filtersService: FiltersService,
     private dateFnsConfig: DateFnsConfigurationService,
@@ -204,6 +207,8 @@ export class DateFilterComponent implements OnDestroy {
   public renderPicker(isActive: boolean): void {
     if (!this._picker && isActive) {
       this._picker = flatpickr(this.datePicker.nativeElement, {
+        appendTo: this.rangePickerContainer.nativeElement,
+        positionElement: this.datePicker.nativeElement,
         mode: 'range',
         weekNumbers: true,
         minDate: this.filtersService.firstDate,
@@ -232,11 +237,6 @@ export class DateFilterComponent implements OnDestroy {
       this._picker.destroy();
       this._picker = undefined;
     }
-  }
-
-  public openPicker(event: FocusEvent | MouseEvent, el: HTMLElement): void {
-    this._picker.open(event, el);
-    event.preventDefault();
   }
 
   private updateDisplay(): void {

@@ -75,16 +75,9 @@
   <div
     class="w-screen md:w-auto mt-2 md:mx-2 p-3 flex flex-col relative bg-white shadow-lg md:rounded"
   >
-    <div class="mb-2 text-gray-700 text-sm text-center uppercase">
+    <div *ngIf="showNameHeading" class="mb-2 text-gray-700 text-sm text-center uppercase">
       {{ dictionary.aliasOf[name] || name }}
     </div>
-    <button
-      class="z-10 absolute top-0 right-0 py-1 pl-1 pr-2 text-gray-600 md:text-gray-400 hover:text-gray-500 active:text-gray-600 text-xs"
-      (click)="closePopup()"
-      [attr.data-qa]="'filters.popup.close.' + name"
-    >
-      <fa-icon [icon]="faTimes"></fa-icon>
-    </button>
 
     <div *ngIf="specifiable" class="mb-4 flex">
       <app-icon-checkbox

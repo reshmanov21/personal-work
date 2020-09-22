@@ -95,35 +95,44 @@
     <fa-icon [icon]="faUser"></fa-icon>
   </button>
   <app-dropdown #userDropper [connectedTo]="userButton">
-    <ul id="userDropdown" class="menu mt-2 mr-2 min-w-48" role="menu">
-      <li>
-        <a
-          class="block py-2 px-4 hover:no-underline"
-          [href]="userAccountLink"
-          style="color: inherit"
-        >
-          Signed in as
-          <br />
-          <strong>{{ auth.username }}</strong>
-        </a>
-      </li>
-      <li class="border-b mx-2 pb-2 border-gray-300"></li>
-      <a class="menu-item mt-2" [href]="userAccountLink"> Your profile </a>
-      <button class="menu-item mt-2" (click)="openBookmarks()">
+    <div id="userDropdown" class="menu mt-2 mr-2 min-w-48" role="menu">
+      <a
+        class="block py-2 px-4 hover:no-underline"
+        [href]="userAccountLink"
+        style="color: inherit"
+        role="menuitem"
+      >
+        Signed in as
+        <br />
+        <strong>{{ auth.username }}</strong>
+      </a>
+      <div class="border-b mx-2 pb-2 border-gray-300"></div>
+      <a class="menu-item mt-2" [href]="userAccountLink" role="menuitem">
+        Your profile
+      </a>
+      <button class="menu-item mt-2" (click)="openBookmarks()" role="menuitem">
         Your bookmarks
       </button>
       <ng-container *ngIf="auth.isManager">
-        <li class="border-b mx-2 pb-2 border-gray-300"></li>
-        <a class="menu-item mt-2" target="_blank" [href]="userManageLink">
+        <div class="border-b mx-2 pb-2 border-gray-300"></div>
+        <a
+          class="menu-item mt-2"
+          target="_blank"
+          [href]="userManageLink"
+          role="menuitem"
+        >
           Manage Users
         </a>
       </ng-container>
-      <li class="border-b mx-2 pb-2 border-gray-300"></li>
-      <li class="menu mt-2">
-        <button id="filtersLogout" class="menu-item" (click)="auth.signout()">
-          Logout
-        </button>
-      </li>
-    </ul>
+      <div class="border-b mx-2 pb-2 border-gray-300"></div>
+      <button
+        id="filtersLogout"
+        class="menu-item mt-2"
+        (click)="auth.signout()"
+        role="menuitem"
+      >
+        Logout
+      </button>
+    </div>
   </app-dropdown>
 </div>

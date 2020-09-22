@@ -109,10 +109,6 @@ export class AppComponent implements OnInit, AfterViewInit {
           'There was an issue in finding the authentication server, please let us know of this error if this persisits.',
           reason
         );
-
-        this.router.navigate(['error'], {
-          skipLocationChange: true,
-        });
       });
   }
 }

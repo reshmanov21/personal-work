@@ -100,7 +100,16 @@ export enum FilterNames {
 
 export interface DictionaryItem {
   data_field: string;
-  data_format: string;
+  data_format:
+    | 'timestamp without time zone'
+    | 'text'
+    | 'jsonb_mapped_field'
+    | 'jsonb'
+    | 'numeric'
+    | 'integer'
+    | 'date'
+    | 'double precision'
+    | 'time without time zone';
   data_source: string;
   data_field_description: string;
   data_field_alias: string;

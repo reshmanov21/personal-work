@@ -31,6 +31,9 @@ export class FilterComponent implements SearchFilterComponentSpec, AfterViewInit
   @Input()
   public name: string;
 
+  @Input()
+  public showNameHeading = true;
+
   public selectedFilterNames = this.filtersService.filterChanges$.pipe(
     map(() => this.filters?.filter((x) => x.selected).map((x) => x.name))
   );

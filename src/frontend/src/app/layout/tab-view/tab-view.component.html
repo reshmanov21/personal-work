@@ -2,6 +2,16 @@
   class="group flex w-screen md:w-full overflow-x-auto md:block font-highlight"
 >
   <a
+    *ngIf="auth.roles['flags.insiders.workspace']"
+    class="tab"
+    [routerLink]="'/workspace'"
+    [routerLinkActiveOptions]="{ exact: true }"
+    routerLinkActive="active"
+  >
+    <fa-icon class="mr-3" [fixedWidth]="true" [icon]="faTh"></fa-icon>
+    <span>Workspace</span>
+  </a>
+  <a
     class="tab"
     [routerLink]="'/'"
     [routerLinkActiveOptions]="{ exact: true }"
@@ -31,7 +41,16 @@
     <span>Transfers</span>
   </a>
   <a
-    *ngIf="auth.flags['insiders.chart_designer']"
+    *ngIf="auth.roles.codeframe"
+    class="tab"
+    [routerLink]="'/codeframe'"
+    routerLinkActive="active"
+  >
+    <fa-icon class="mr-3" [fixedWidth]="true" [icon]="faCropAlt"></fa-icon>
+    <span>Codeframe</span>
+  </a>
+  <a
+    *ngIf="auth.roles['flags.insiders.chart_designer']"
     class="tab"
     [routerLink]="'/designer'"
     routerLinkActive="active"

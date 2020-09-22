@@ -8,7 +8,8 @@ import { InteractionViewComponent } from './tabs/interactions/interaction-view/i
 import { WorkspaceComponent } from './tabs/workspace/workspace.component';
 import { ChartDesignerComponent } from './tabs/chart-designer/chart-designer.component';
 import { TransfersComponent } from './tabs/transfers/transfers.component';
-import { FeatureFlagGuard } from './guards/feature-flag.guard';
+import { RoleGuard } from './guards/role.guard';
+import { CodeframeComponent } from './codeframe/codeframe.component';
 
 const routes: Routes = [
   { path: 'interactions', component: InteractionsComponent },
@@ -18,13 +19,24 @@ const routes: Routes = [
     path: 'business-intelligence',
     component: BusinessIntelligenceComponent,
   },
-  { path: 'workspace', component: WorkspaceComponent },
+  {
+    path: 'workspace',
+    component: WorkspaceComponent,
+    canActivate: [RoleGuard],
+    data: { role: 'flags.insiders.workspace' },
+  },
   { path: 'transfers', component: TransfersComponent },
   {
     path: 'designer',
     component: ChartDesignerComponent,
-    canActivate: [FeatureFlagGuard],
-    data: { flag: 'insiders.chart_designer' },
+    canActivate: [RoleGuard],
+    data: { role: 'flags.insiders.chart_designer' },
+  },
+  {
+    path: 'codeframe',
+    component: CodeframeComponent,
+    canActivate: [RoleGuard],
+    data: { role: 'codeframe' },
   },
   { path: '**', component: DashboardComponent },
 ];

@@ -1,6 +1,7 @@
 <app-filter
   class="mr-4"
   name="Date"
+  [showNameHeading]="false"
   [specifiable]="false"
   [selectedValues]="dateDisplay"
   [clickIgnoreContainers]="datePickerContainer"
@@ -27,11 +28,7 @@
         >
           <legend class="text-sm text-gray-500 mb-2">Common</legend>
           <div>
-            <button
-              #datePicker
-              class="text-blue-500"
-              (click)="openPicker($event, datePicker)"
-            >
+            <button #datePicker class="text-blue-500">
               <fa-icon [icon]="faCalendar"></fa-icon>
               <span class="ml-1 uppercase tracking-wide text-xs font-bold">
                 Range Picker
@@ -39,7 +36,9 @@
             </button>
           </div>
           <div class="mt-1">
-            <small class="text-gray-500">Only valid dates are selectable</small>
+            <small class="italic text-gray-500"
+              >Only valid dates are selectable</small
+            >
           </div>
           <form class="mt-4" [formGroup]="dates">
             <div class="w-full mb-4 input-with-label">
@@ -208,4 +207,5 @@
       </div>
     </div>
   </div>
+  <div #rangePickerContainer></div>
 </app-filter>

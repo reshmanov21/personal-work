@@ -7,6 +7,7 @@ import {
   OnDestroy,
   Output,
   EventEmitter,
+  HostListener,
 } from '@angular/core';
 
 import { filter, take, skip } from 'rxjs/operators';
@@ -24,6 +25,9 @@ import { TemplatePortal } from '@angular/cdk/portal';
   styles: [],
 })
 export class DropdownComponent implements OnDestroy {
+  private ref: OverlayRef;
+  private _sub: Subscription;
+
   ///                 above-left   above-right
   ///  []       []    []                    []
   ///  left  right
@@ -56,14 +60,18 @@ export class DropdownComponent implements OnDestroy {
 
   public isOpen = false;
 
+  @HostListener('window:keydown', ['$event'])
+  keyEvent(event: KeyboardEvent): void {
+    if (this.isOpen && (event.key === 'Esc' || event.key === 'Escape')) {
+      this.close();
+    }
+  }
+
   constructor(
     private overlay: Overlay,
     private viewContainerRef: ViewContainerRef,
     private scroll: ScrollDispatcher
   ) {}
-
-  private ref: OverlayRef;
-  private _sub: Subscription;
 
   public open(didStopPropagation = false): void {
     if (!this.ref) {

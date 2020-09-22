@@ -68,6 +68,12 @@ $loading-bg-color: theme('backgroundColor.blue.300');
 .mat-snack-bar-container {
   @apply bg-gray-900 text-white rounded overflow-hidden;
 
+  max-width: 100vw !important;
+
+  @screen lg {
+    max-width: 40vw !important;
+  }
+
   .mat-simple-snackbar-action {
     @apply text-blue-300;
   }
@@ -199,6 +205,15 @@ a {
     @apply bg-blue-300 text-blue-800;
   }
 
+  &.danger {
+    @apply text-red-500;
+
+    &:hover,
+    &:focus {
+      @apply bg-red-700 text-white;
+    }
+  }
+
   &.sm {
     @apply py-0 px-1 text-xs;
   }
@@ -212,15 +227,18 @@ a {
   @apply block py-2 px-4 w-full text-left rounded-none;
   color: inherit;
 
-  &:not([disabled]) {
-    &:hover,
-    &:focus {
-      @apply bg-blue-500 text-white no-underline;
-    }
+  &:hover,
+  &:focus {
+    @apply bg-blue-500 text-white no-underline;
   }
 
   &[disabled] {
     @apply text-gray-500 cursor-not-allowed;
+
+    &:hover,
+    &:focus {
+      @apply text-gray-500 cursor-not-allowed;
+    }
   }
 }
 
@@ -230,14 +248,8 @@ a {
   }
 
   input {
-    @apply appearance-none block w-full bg-gray-200 text-gray-700 rounded py-3 px-4 leading-tight;
-
-    outline: none;
-
-    &:focus,
-    &:active {
-      @apply bg-gray-100;
-    }
+    @apply block w-full text-gray-700 rounded shadow-sm py-2 px-3 leading-tight;
+    @extend .form-input;
   }
 }
 
@@ -453,6 +465,10 @@ table.table {
 
 h1 {
   @apply mb-6 text-3xl text-center font-semibold text-blue-500 uppercase tracking-wide;
+}
+
+code {
+  @apply text-red-700 bg-gray-200 p-1;
 }
 
 @import 'tailwindcss/utilities';

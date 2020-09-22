@@ -16,9 +16,7 @@
     <div class="p-2 bg-white shadow rounded-sm">
       <div class="mb-4 text-sm text-gray-800">
         Dimensions
-        <small class="block text-gray-600">
-          what data to return
-        </small>
+        <small class="block text-gray-600"> what data to return </small>
       </div>
       <app-tag-editor
         monospace="true"
@@ -81,9 +79,7 @@
     <div class="p-2 bg-white shadow rounded-sm">
       <div class="mb-4 text-sm text-gray-800">
         Chart Type
-        <small class="block text-gray-600">
-          internal
-        </small>
+        <small class="block text-gray-600"> internal </small>
       </div>
       <app-tag-editor
         monospace="true"
@@ -129,12 +125,12 @@
         />
       </div>
     </div>
-    <ng-container *ngIf="data$ | async as data">
-      <app-alert type="error" *ngIf="data.error" [message]="data.error">
-      </app-alert>
-      <app-alert type="warn" *ngIf="data.warn" [message]="data.warn">
-      </app-alert>
-    </ng-container>
+
+    <app-alert
+      [loading]="data$ | async"
+      [errorsAndWarningsOnly]="true"
+    ></app-alert>
+
     <app-promisable-button
       buttonClass="bg-green-200"
       [disabled]="form.pristine"
@@ -171,15 +167,14 @@
           class="block py-2"
           type="info"
           small="true"
-          message="You have no saved charts"
-        ></app-alert>
+        >
+          You have no saved charts
+        </app-alert>
 
         <app-alert
-          *ngIf="savedCharts.loading"
+          [loading]="savedCharts"
           class="block py-2"
-          type="warn"
           small="true"
-          message="Loading"
         ></app-alert>
       </ng-container>
       <app-promisable-button
@@ -194,9 +189,7 @@
     <hr class="my-4" />
 
     <div>
-      <div class="mb-2 text-gray-800">
-        Save as a chart
-      </div>
+      <div class="mb-2 text-gray-800">Save as a chart</div>
       <div
         class="flex items-center text-sm leading-5 font-medium text-gray-800"
       >
@@ -238,15 +231,14 @@
             class="block py-2"
             type="info"
             small="true"
-            message="You have no bookmarks"
-          ></app-alert>
+          >
+            You have no bookmarks
+          </app-alert>
 
           <app-alert
-            *ngIf="bookmarks.loading"
+            [loading]="bookmarks"
             class="block py-2"
-            type="warn"
             small="true"
-            message="Loading"
           ></app-alert>
         </ng-container>
       </div>
@@ -318,9 +310,7 @@
         </div>
       </div>
       <div class="flex m-2">
-        <p class="mr-2 text-sm leading-5 font-medium text-gray-800">
-          stack:
-        </p>
+        <p class="mr-2 text-sm leading-5 font-medium text-gray-800">stack:</p>
         <div class="flex flex-wrap items-center -m-1">
           <label class="radio-control" *ngFor="let radio of stackModes">
             <input
@@ -334,9 +324,7 @@
         </div>
       </div>
       <div class="flex m-2">
-        <p class="mr-2 text-sm leading-5 font-medium text-gray-800">
-          type:
-        </p>
+        <p class="mr-2 text-sm leading-5 font-medium text-gray-800">type:</p>
         <div class="flex flex-wrap items-center -m-1">
           <label class="radio-control" *ngFor="let radio of chartTypes">
             <input hidden type="radio" [value]="radio" formControlName="type" />
@@ -354,20 +342,11 @@
       *ngIf="data$ | async as data; else nothingChart"
       [class.my-6]="!data.data"
     >
-      <app-alert
-        *ngIf="data.loading"
-        class="block py-2"
-        type="warn"
-        message="Loading"
-      ></app-alert>
-      <app-alert type="error" *ngIf="data.error" [message]="data.error">
-      </app-alert>
-      <app-alert type="warn" *ngIf="data.warn" [message]="data.warn">
-      </app-alert>
+      <app-alert [loading]="data"></app-alert>
       <div
         [hidden]="!data.data || chartForm.controls.type.value === 'none'"
         class="my-2"
-        style="height: 60vh;"
+        style="height: 60vh"
         #chart
       ></div>
       <span
@@ -382,15 +361,11 @@
       class="flex flex-wrap -m-2"
     >
       <div class="flex items-center m-2">
-        <p class="mr-2 text-sm leading-5 font-medium text-gray-800">
-          legend:
-        </p>
+        <p class="mr-2 text-sm leading-5 font-medium text-gray-800">legend:</p>
         <app-toggle formControlName="ledgend"></app-toggle>
       </div>
       <div class="flex m-2">
-        <p class="mr-2 text-sm leading-5 font-medium text-gray-800">
-          layout:
-        </p>
+        <p class="mr-2 text-sm leading-5 font-medium text-gray-800">layout:</p>
         <div class="flex flex-wrap items-center -m-1">
           <label class="radio-control" *ngFor="let radio of legendLayouts">
             <input
@@ -468,15 +443,7 @@
     *ngIf="data$ | async as data; else nothingData"
     [class.my-2]="!data.data"
   >
-    <app-alert
-      *ngIf="data.loading"
-      class="block py-2"
-      type="warn"
-      message="Loading"
-    ></app-alert>
-    <app-alert type="error" *ngIf="data.error" [message]="data.error">
-    </app-alert>
-    <app-alert type="warn" *ngIf="data.warn" [message]="data.warn"> </app-alert>
+    <app-alert [loading]="data" class="block py-2"></app-alert>
     <app-table
       *ngIf="data.data"
       [data]="data.data"

@@ -23,15 +23,11 @@ import { takeUntil } from 'rxjs/operators';
           *ngIf="(bookmarksService.bookmarks$ | async).data?.length === 0"
           class="my-2"
           type="info"
-          message="You have no bookmarks"
-        ></app-alert>
+        >
+          You have no bookmarks
+        </app-alert>
 
-        <app-alert
-          *ngIf="(bookmarksService.bookmarks$ | async).loading"
-          class="my-2"
-          type="warn"
-          message="Loading"
-        ></app-alert>
+        <app-alert [loading]="bookmarksService.bookmarks$ | async" class="my-2"></app-alert>
 
         <ul class="overflow-y-auto divide-y divide-gray-300" style="max-height: 400px;">
           <li
@@ -41,7 +37,7 @@ import { takeUntil } from 'rxjs/operators';
             <a tabindex="0" class="mr-2" (click)="loadBookmark(bookmark)">{{ bookmark }}</a>
 
             <app-promisable-button
-              buttonClass="py-1 px-2 text-red-500 hover:text-red-700"
+              buttonClass="py-1 px-2 danger"
               [observable]="bookmarksService.bookmarks$"
               (clicked)="deleteBookmark(bookmark)"
             >
@@ -56,11 +52,11 @@ import { takeUntil } from 'rxjs/operators';
       <h3 class="mb-2 text-lg text-gray-700">Save a new bookmark</h3>
 
       <app-alert
-        *ngIf="(saveBookmark$ | async)?.error"
+        [loading]="saveBookmark$ | async"
+        [errorsAndWarningsOnly]="true"
         class="block my-4"
-        type="error"
-        [message]="(saveBookmark$ | async)?.error"
-      ></app-alert>
+      >
+      </app-alert>
 
       <form #f class="flex items-stretch" [formGroup]="saveBookmarkForm">
         <input

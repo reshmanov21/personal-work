@@ -6,6 +6,8 @@ import {
   OnDestroy,
   ViewEncapsulation,
   HostBinding,
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
 } from '@angular/core';
 
 import { ChartService } from 'src/app/services/chart.service';
@@ -22,8 +24,8 @@ export type BrushTimelineData = { date: Date; value: number };
 @Component({
   selector: 'app-brush-timeline',
   template: `
-    <app-alert type="error" *ngIf="chartError" [message]="chartError"></app-alert>
-    <app-alert type="warn" *ngIf="chartWarn" [message]="chartWarn"></app-alert>
+    <app-alert type="error" *ngIf="chartError">{{ chartError }}</app-alert>
+    <app-alert type="warn" *ngIf="chartWarn">{{ chartWarn }}</app-alert>
     <div
       *ngIf="chartLoading && data.length < 1"
       class="w-full h-full flex items-center justify-center"
@@ -33,6 +35,7 @@ export type BrushTimelineData = { date: Date; value: number };
   `,
   styleUrls: ['./brush-timeline.component.scss'],
   encapsulation: ViewEncapsulation.None,
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BrushTimelineComponent implements OnInit, OnDestroy {
   private readonly destroy$ = new Subject<void>();
@@ -71,7 +74,8 @@ export class BrushTimelineComponent implements OnInit, OnDestroy {
   constructor(
     private element: ElementRef<HTMLElement>,
     private chartService: ChartService,
-    private filterService: FiltersService
+    private filterService: FiltersService,
+    private cd: ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
@@ -189,6 +193,8 @@ export class BrushTimelineComponent implements OnInit, OnDestroy {
         } else if (result.error || result.warn) {
           svg.attr('hidden', true);
         }
+
+        this.cd.detectChanges();
       });
   }
 

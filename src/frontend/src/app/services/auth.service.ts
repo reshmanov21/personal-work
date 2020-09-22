@@ -8,9 +8,10 @@ import { Subject, ReplaySubject } from 'rxjs';
   providedIn: 'root',
 })
 export class AuthService {
-  private readonly _flagsSet = new ReplaySubject<void>(1);
-  public readonly flagsSet = this._flagsSet.asObservable();
-  public readonly flags: { [flag: string]: true } = {};
+  private readonly _rolesSet = new ReplaySubject<void>(1);
+
+  public readonly rolesSet = this._rolesSet.asObservable();
+  public roles: { [role: string]: true } = {};
 
   public username: string;
   public isManager = false;
@@ -72,6 +73,16 @@ export class AuthService {
 
       this.oauthService.configure(authCodeFlowConfig);
 
+      this.oauthService.events.subscribe((event) => {
+        // refresh tokens will cause a `token_received` event, need to check if state is set too
+        // this state is the redirect url back from keycloak
+        if (event.type === 'token_received') {
+          console.log('token recienved');
+
+          this.updateTokenData();
+        }
+      });
+
       return this.oauthService
         .loadDiscoveryDocument()
         .then(() => this.oauthService.tryLogin())
@@ -83,22 +94,7 @@ export class AuthService {
               this.router.navigateByUrl(decodeURIComponent(this.oauthService.state));
             }
 
-            // grab the roles: [] array on the root of the access token.
-            const roles: string[] =
-              JSON.parse(atob(this.oauthService.getAccessToken().split('.')[1])).roles ?? [];
-
-            roles
-              .filter((x) => x.startsWith('flags.'))
-              .forEach((flag) => {
-                this.flags[flag.substring('flags.'.length)] = true;
-              });
-
-            this._flagsSet.next();
-
-            this.isManager = roles.some((x) => x === 'manager');
-
-            this.username =
-              (this.oauthService.getIdentityClaims() as any)?.preferred_username ?? 'Logged out';
+            this.updateTokenData();
 
             this.oauthService.setupAutomaticSilentRefresh();
             res();
@@ -114,5 +110,24 @@ export class AuthService {
 
   public signout(): void {
     this.oauthService.logOut();
+  }
+
+  private updateTokenData(): void {
+    // grab the roles: [] array on the root of the access token.
+    const roles: string[] =
+      JSON.parse(atob(this.oauthService.getAccessToken().split('.')[1])).roles ?? [];
+
+    this.roles = {};
+
+    roles.forEach((role) => {
+      this.roles[role] = true;
+    });
+
+    this._rolesSet.next();
+
+    this.isManager = roles.some((x) => x === 'manager');
+
+    this.username =
+      (this.oauthService.getIdentityClaims() as any)?.preferred_username ?? 'Logged out';
   }
 }

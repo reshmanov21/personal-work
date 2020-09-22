@@ -1,22 +1,29 @@
 import { Component, OnInit, Input } from '@angular/core';
+import { Loading } from 'src/app/models/loading';
 
 @Component({
   selector: 'app-alert',
   template: `
     <div
-      class="border-l-4 shadow-md"
+      *ngIf="
+        loading === undefined ||
+        (loading?.loading && !errorsAndWarningsOnly) ||
+        loading?.error ||
+        loading?.warn
+      "
+      class="border-l-4 shadow-md text-sm"
       role="alert"
       [ngClass]="{
         'p-4': !small,
         'p-2': small,
-        'bg-red-100 border-red-500 text-red-900': type === 'error',
-        'bg-yellow-100 border-yellow-500 text-yellow-900': type === 'warn',
+        'bg-red-100 border-red-500 text-red-900': type === 'error' || loading?.error,
+        'bg-yellow-100 border-yellow-500 text-yellow-900':
+          type === 'warn' || loading?.loading || loading?.warn,
         'bg-teal-100 border-teal-300 text-teal-900': type === 'info'
       }"
     >
-      <p class="font-bold">{{ heading }}</p>
-      <p class="text-sm" *ngIf="!pre">{{ message }}</p>
-      <pre class="text-sm" *ngIf="pre">{{ message }}</pre>
+      <ng-content></ng-content>
+      {{ loading?.error || loading?.warn || (loading?.loading && 'Loading') }}
     </div>
   `,
   styles: [],
@@ -26,13 +33,10 @@ export class AlertComponent {
   public type = 'error';
 
   @Input()
-  public heading: string;
+  public loading: Loading;
 
   @Input()
-  public message: string;
-
-  @Input()
-  public pre = false;
+  public errorsAndWarningsOnly = false;
 
   @Input()
   public small = false;

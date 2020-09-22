@@ -29,9 +29,14 @@
             "aot": true,
             "assets": [
               "src/favicon.ico",
+              "src/assets",
               "src/appsettings.json",
               "src/appsettings.development.json",
-              "src/assets"
+              {
+                "glob": "**/*",
+                "input": "node_modules/ngx-monaco-editor/assets/monaco",
+                "output": "./assets/monaco"
+              }
             ],
             "styles": ["src/base.scss", "src/styles.scss"],
             "scripts": [

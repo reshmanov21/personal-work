@@ -91,8 +91,9 @@
           *ngIf="filtersService.filtersLoading$ | async"
           class="mb-8"
           type="warn"
-          message="We are still loading your filters so results may be incomplete!"
-        ></app-alert>
+        >
+          We are still loading your filters so results may be incomplete!
+        </app-alert>
         <img class="w-32 mb-8" src="assets/undraw_empty_xct9.svg" />
         <p>No filters found</p>
       </div>
