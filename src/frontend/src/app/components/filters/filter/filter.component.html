@@ -1,7 +1,7 @@
 <button
   blurOnClick
   #filterBar
-  class="block h-full md:min-w-32 p-1 text-left md:border-l-2 border-blue-500 rounded-none cursor-pointer"
+  class="block h-full p-1 text-left md:border-l-2 border-blue-500 rounded-none cursor-pointer"
   (click)="filterPopup.open()"
   [attr.data-qa]="'filters.toolbar.open.' + name"
 >
@@ -70,12 +70,15 @@
   [placement]="'left'"
   [clickIgnoreContainers]="clickIgnoreContainers"
   (openedStream)="openedStream.emit()"
-  (closedStream)="closedStream.emit()"
+  (closedStream)="filtersService.updateFilters(); closedStream.emit()"
 >
   <div
     class="w-screen md:w-auto mt-2 md:mx-2 p-3 flex flex-col relative bg-white shadow-lg md:rounded"
   >
-    <div *ngIf="showNameHeading" class="mb-2 text-gray-700 text-sm text-center uppercase">
+    <div
+      *ngIf="showNameHeading"
+      class="mb-2 text-gray-700 text-sm text-center uppercase"
+    >
       {{ dictionary.aliasOf[name] || name }}
     </div>
 

@@ -1,60 +1,62 @@
-<div
-  #filterOutlet
-  class="relative flex-grow flex flex-col items-stretch overflow-hidden md:flex-row"
+<ng-scrollbar
+  class="filters flex-grow"
+  track="horizontal"
+  visibility="hover"
+  [scrollAuditTime]="20"
 >
-  <app-date-filter></app-date-filter>
-  <app-transcript-queries-filter></app-transcript-queries-filter>
+  <div #filterOutlet class="flex md:h-10">
+    <app-date-filter></app-date-filter>
+    <app-transcript-queries-filter></app-transcript-queries-filter>
 
-  <div
-    class="absolute w-full flex items-center md:h-10 pl-2 bg-gray-200"
-    *ngIf="(filtersLoading$ | async) !== false"
-  >
-    Loading your filters
+    <div
+      class="absolute w-full h-full flex items-center pl-2 bg-gray-200"
+      *ngIf="(filtersLoading$ | async) !== false"
+    >
+      Loading your filters
+    </div>
   </div>
-</div>
+</ng-scrollbar>
 
 <div class="flex md:ml-auto text-xs md:text-base">
   <button
-    (click)="dropper.open()"
-    class="flex items-center justify-center relative h-8 md:h-10 w-full md:w-10 outline-none text-white bg-blue-500 hover:bg-blue-600 focus:bg-blue-600 rounded-none cursor-pointer"
-    type="button"
     #button
+    type="button"
+    class="flex items-center justify-center relative h-8 md:h-10 w-full md:w-10 outline-none text-white bg-blue-500 hover:bg-blue-600 focus:bg-blue-600 rounded-none cursor-pointer"
     aria-controls="filtersDropdown"
     aria-label="Add a new filter"
     title="Add a new filter"
     data-qa="filters.add"
+    (click)="dropper.open()"
   >
     <span class="md:hidden mr-4">Add New Filter</span>
     <fa-icon [icon]="faPlus"></fa-icon>
   </button>
-  <app-dropdown #dropper [connectedTo]="button">
-    <ul id="filtersDropdown" class="menu mt-2" role="menu">
-      <ng-container *ngFor="let item of filterMenu">
-        <ng-container>
-          <li
-            *ngIf="item.seperator; else listitem"
-            class="border-b mx-2 mb-2 pb-2 border-gray-300"
-          ></li>
-        </ng-container>
-        <ng-template #listitem>
-          <li>
-            <button
-              class="menu-item"
-              [class.font-semibold]="filters[item.name]"
-              [class.text-indigo-500]="filters[item.name]"
-              (click)="
-                filters[item.name]
-                  ? filters[item.name].instance.openPopup()
-                  : createFilter(item)
-              "
-              [attr.data-qa]="'filters.menu.' + item.name"
-            >
-              {{ dictionary.aliasOf[item.name] }}
-            </button>
-          </li>
-        </ng-template>
-      </ng-container>
-    </ul>
+  <app-dropdown #dropper [connectedTo]="button" [closeDropdownOnClick]="false">
+    <div id="filtersDropdown" class="menu mt-2 text-sm" role="menu">
+      <div class="m-2">
+        <input
+          class="w-full form-input p-1"
+          placeholder="Search filters"
+          [formControl]="filterMenuFilterControl"
+        />
+      </div>
+      <button
+        *ngFor="let item of filteredFilterMenu$ | async"
+        class="menu-item flex items-center"
+        role="menuitem"
+        [class.font-semibold]="filters[item.name]"
+        [class.text-indigo-500]="filters[item.name]"
+        (click)="openOrCreateFilter(item); dropper.close()"
+        [attr.data-qa]="'filters.menu.' + item.name"
+      >
+        <fa-icon
+          class="mr-3 -ml-1 text-sm"
+          [icon]="item.icon"
+          [fixedWidth]="true"
+        ></fa-icon>
+        {{ dictionary.aliasOf[item.name] }}
+      </button>
+    </div>
   </app-dropdown>
 
   <button

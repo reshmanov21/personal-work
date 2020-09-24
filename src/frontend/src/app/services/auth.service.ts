@@ -77,8 +77,6 @@ export class AuthService {
         // refresh tokens will cause a `token_received` event, need to check if state is set too
         // this state is the redirect url back from keycloak
         if (event.type === 'token_received') {
-          console.log('token recienved');
-
           this.updateTokenData();
         }
       });

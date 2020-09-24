@@ -89,27 +89,23 @@ export enum FilterNames {
   date_range = 'date_range',
   agent_tsvector = 'agent_tsvector',
   caller_tsvector = 'caller_tsvector',
-  duration_from = 'duration_from',
-  duration_to = 'duration_to',
-  sentiment_from = 'sentiment_from',
-  sentiment_to = 'sentiment_to',
-  transfer_count_from = 'transfer_count_from',
-  transfer_count_to = 'transfer_count_to',
   text_search_join = 'text_search_join',
 }
 
+export type DictionaryFormat =
+  | 'timestamp without time zone'
+  | 'text'
+  | 'jsonb_mapped_field'
+  | 'jsonb'
+  | 'numeric'
+  | 'integer'
+  | 'date'
+  | 'double precision'
+  | 'time without time zone';
+
 export interface DictionaryItem {
-  data_field: string;
-  data_format:
-    | 'timestamp without time zone'
-    | 'text'
-    | 'jsonb_mapped_field'
-    | 'jsonb'
-    | 'numeric'
-    | 'integer'
-    | 'date'
-    | 'double precision'
-    | 'time without time zone';
+  data_field: FilterNames;
+  data_format: DictionaryFormat;
   data_source: string;
   data_field_description: string;
   data_field_alias: string;

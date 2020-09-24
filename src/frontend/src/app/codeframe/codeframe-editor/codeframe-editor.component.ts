@@ -251,7 +251,7 @@ export class CodeframeEditorComponent implements AfterViewInit, OnDestroy {
     this.destroy$.complete();
   }
 
-  public initEditor(name: string, editor: monaco.editor.IEditor) {
+  public initEditor(name: string, editor: monaco.editor.IEditor): void {
     const model = editor.getModel() as monaco.editor.ITextModel;
 
     if (model) {
@@ -341,7 +341,7 @@ export class CodeframeEditorComponent implements AfterViewInit, OnDestroy {
     });
   }
 
-  public appendTo(where: 'rule' | 'pre' | 'global', andOr?: 'and' | 'or' | undefined) {
+  public appendTo(where: 'rule' | 'pre' | 'global', andOr?: 'and' | 'or' | undefined): void {
     const prePend = !!andOr ? ' ' + andOr.toUpperCase() + ' ' : '';
 
     let rule: AbstractControl;

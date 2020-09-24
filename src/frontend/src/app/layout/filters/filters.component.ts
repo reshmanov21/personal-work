@@ -17,7 +17,20 @@ import { loadingTap } from 'src/app/map-with-loading';
 
 import { RccsFilterComponent } from 'src/app/components/filters/rccs-filter/rccs-filter.component';
 
-import { faPlus, faTimes, faEraser, faUser, faSearch } from '@fortawesome/free-solid-svg-icons';
+import {
+  faPlus,
+  faTimes,
+  faEraser,
+  faUser,
+  faSearch,
+  IconDefinition,
+  faTasks,
+  faArrowsAltH,
+  faICursor,
+  faFilter,
+  faAngleLeft,
+  faAngleRight,
+} from '@fortawesome/free-solid-svg-icons';
 import { Subject, Unsubscribable, combineLatest } from 'rxjs';
 import { takeUntil, filter, take, map } from 'rxjs/operators';
 import { AuthService } from 'src/app/services/auth.service';
@@ -26,45 +39,27 @@ import { AppConfigService } from 'src/app/services/app-config.service';
 import { BookmarksComponent } from 'src/app/components/bookmarks/bookmarks.component';
 import { BaseFilterComponentSpec } from 'src/app/models/filter-component-spec';
 import { FilterPortalComponent } from 'src/app/components/filters/filter-portal/filter-portal.component';
-import { SearchFilter } from 'src/app/models/search-filter';
 import { FilterRange } from 'src/app/models/filter-range';
 import { DurationToTimePipe } from 'src/app/pipes/duration-to-time.pipe';
 import { FilterComponent } from 'src/app/components/filters/filter/filter.component';
 import { RangeFilterComponent } from 'src/app/components/filters/range-filter/range-filter.component';
 import { ListFilterComponent } from 'src/app/components/filters/list-filter/list-filter.component';
 import { DataDictionaryService, FilterNames } from 'src/app/services/data-dictionary.service';
-import { FilterSpecificity } from 'src/app/models/filter-specificity';
+import { FormControl } from '@angular/forms';
+
+import Fuse from 'fuse.js';
 
 interface FilterMenuItem {
-  seperator?: true;
-  name?: string;
-  create?(outlet: PortalOutlet): BaseFilterComponentSpec;
-  filterShouldBeVisible?(): boolean;
-}
-
-function searchFilter(name: FilterNames, filtersService: () => FiltersService): FilterMenuItem {
-  return {
-    name,
-    create(outlet): BaseFilterComponentSpec {
-      const portal = new ComponentPortal(FilterComponent);
-      const ref = portal.attach(outlet);
-
-      ref.instance.name = name;
-      ref.instance.filters = Object.values(filtersService().filters[name]);
-
-      return ref.instance;
-    },
-    filterShouldBeVisible(): boolean {
-      return (
-        Object.values(filtersService().filters[name]).some((x) => x.selected) ||
-        filtersService().filterSpecificity[name] !== undefined
-      );
-    },
-  };
+  name: string;
+  alias: string;
+  icon: IconDefinition;
+  create(outlet: PortalOutlet): BaseFilterComponentSpec;
+  filterShouldBeVisible(): boolean;
 }
 
 function rangeFilter(
   name: string,
+  alias: string,
   range: () => FilterRange,
   measurement?: string,
   symbol?: string,
@@ -72,6 +67,8 @@ function rangeFilter(
 ): FilterMenuItem {
   return {
     name,
+    alias,
+    icon: faArrowsAltH,
     create(outlet): BaseFilterComponentSpec {
       const portal = new ComponentPortal(RangeFilterComponent);
       const ref = portal.attach(outlet);
@@ -92,34 +89,16 @@ function rangeFilter(
   };
 }
 
-function listFilter(name: FilterNames, filterService: () => FiltersService): FilterMenuItem {
-  return {
-    name,
-    create(outlet): BaseFilterComponentSpec {
-      const portal = new ComponentPortal(ListFilterComponent);
-      const ref = portal.attach(outlet);
-
-      ref.instance.name = name;
-      ref.instance.filters = filterService().dyanamicFilters[name];
-
-      return ref.instance;
-    },
-    filterShouldBeVisible(): boolean {
-      return (
-        filterService().dyanamicFilters[name].length > 0 ||
-        filterService().filterSpecificity[name] !== undefined
-      );
-    },
-  };
-}
-
 function clearableFilter<T extends BaseFilterComponentSpec>(
   name: string,
+  alias: string,
   type: ComponentType<T>,
   filterShouldBeVisible: () => boolean
 ): FilterMenuItem {
   return {
     name,
+    alias,
+    icon: faFilter,
     create(outlet): BaseFilterComponentSpec {
       const portal = new ComponentPortal(type);
       const ref = portal.attach(outlet);
@@ -132,10 +111,6 @@ function clearableFilter<T extends BaseFilterComponentSpec>(
   };
 }
 
-function seperator(): FilterMenuItem {
-  return { seperator: true };
-}
-
 @Component({
   selector: 'app-filters',
   templateUrl: './filters.component.html',
@@ -146,6 +121,10 @@ function seperator(): FilterMenuItem {
         align-items: stretch;
         width: 100%;
       }
+
+      ::ng-deep .filters .ng-scroll-content {
+        display: block !important;
+      }
     `,
   ],
 })
@@ -155,6 +134,8 @@ export class FiltersComponent implements OnInit, OnDestroy {
   faEraser = faEraser;
   faUser = faUser;
   faSearch = faSearch;
+  faAngleLeft = faAngleLeft;
+  faAngleRight = faAngleRight;
 
   private timePipe = new DurationToTimePipe();
   private readonly destroy$ = new Subject<void>();
@@ -164,7 +145,23 @@ export class FiltersComponent implements OnInit, OnDestroy {
     this.dictionary.loaded$,
   ]).pipe(map(([loading, _]) => loading));
 
+  public filterMenuFilterControl = new FormControl();
   public filterMenu: FilterMenuItem[];
+
+  public filteredFilterMenu$ = this.filterMenuFilterControl.valueChanges.pipe(
+    map((value) => {
+      if (!!value) {
+        return new Fuse(this.filterMenu, {
+          threshold: 0.2,
+          keys: ['alias', 'name'],
+        })
+          .search(value)
+          .map((x) => x.item);
+      } else {
+        return this.filterMenu;
+      }
+    })
+  );
 
   public get userAccountLink(): string {
     return (
@@ -201,63 +198,93 @@ export class FiltersComponent implements OnInit, OnDestroy {
     private injector: Injector,
     private appRef: ApplicationRef
   ) {
-    // tslint:disable-next-line: angular-rxjs-takeuntil-before-subscribe
-    dictionary.loaded$.pipe(take(1)).subscribe(() => {
-      this.filterMenu = [
-        searchFilter(FilterNames.call_queue, () => this.filtersService),
-        searchFilter(FilterNames.business_line, () => this.filtersService),
-        searchFilter(FilterNames.call_metadata_prefix, () => this.filtersService),
-        seperator(),
-        searchFilter(FilterNames.call_day_of_week, () => this.filtersService),
-        rangeFilter(
-          FilterNames.call_recording_duration_secs,
-          () => this.filtersService.duration,
-          'seconds',
-          's',
-          (duration) => this.timePipe.transform(duration)
-        ),
-        seperator(),
-        searchFilter(FilterNames.call_group, () => this.filtersService),
-        searchFilter(FilterNames.call_supervisor, () => this.filtersService),
-        searchFilter(FilterNames.agent_name, () => this.filtersService),
-        searchFilter(FilterNames.call_market, () => this.filtersService),
-        searchFilter(FilterNames.customer_region, () => this.filtersService),
-        searchFilter(FilterNames.call_site, () => this.filtersService),
-        searchFilter(FilterNames.customer_state, () => this.filtersService),
-        seperator(),
-        clearableFilter(
-          FilterNames.rcc_name,
-          RccsFilterComponent,
-          () =>
-            this.filtersService.filterSpecificity.rcc_name !== undefined ||
-            Object.values(this.filtersService.filters.rcc_name).some((x) => x.selected) ||
-            !!this.filtersService.rccHit ||
-            !!this.filtersService.rccPresent ||
-            !!this.filtersService.rccRequired
-        ),
-        searchFilter(FilterNames.call_motive_a, () => this.filtersService),
-        searchFilter(FilterNames.call_motive_b, () => this.filtersService),
-        seperator(),
-        rangeFilter(FilterNames.sentiment, () => this.filtersService.sentiment),
-        rangeFilter(FilterNames.transfer_count, () => this.filtersService.transferCount),
-        seperator(),
-        searchFilter(FilterNames.call_direction, () => this.filtersService),
-        searchFilter(FilterNames.from_queue, () => this.filtersService),
-        searchFilter(FilterNames.to_queue, () => this.filtersService),
-        searchFilter(FilterNames.interaction_type, () => this.filtersService),
-        seperator(),
-        searchFilter(FilterNames.slact, () => this.filtersService),
-        searchFilter(FilterNames.order_record_type, () => this.filtersService),
-        searchFilter(FilterNames.speed, () => this.filtersService),
-        seperator(),
-        listFilter(FilterNames.customer_number, () => this.filtersService),
-        listFilter(FilterNames.call_ani, () => this.filtersService),
-        listFilter(FilterNames.call_dnis, () => this.filtersService),
-        listFilter(FilterNames.call_cti_id, () => this.filtersService),
-        listFilter(FilterNames.call_xucid, () => this.filtersService),
-        listFilter(FilterNames.call_recording_id, () => this.filtersService),
-      ];
-    });
+    filtersService.filtersLoading$
+      .pipe(
+        filter((x) => x === false),
+        take(1)
+      )
+      // tslint:disable-next-line: angular-rxjs-takeuntil-before-subscribe
+      .subscribe(() => {
+        this.filterMenu = [
+          clearableFilter(
+            FilterNames.rcc_name,
+            dictionary.aliasOf[FilterNames.rcc_name],
+            RccsFilterComponent,
+            () =>
+              this.filtersService.filterSpecificity.rcc_name !== undefined ||
+              Object.values(this.filtersService.filters.rcc_name).some((x) => x.selected) ||
+              !!this.filtersService.rccHit ||
+              !!this.filtersService.rccPresent ||
+              !!this.filtersService.rccRequired
+          ),
+          rangeFilter(
+            FilterNames.call_recording_duration_secs,
+            dictionary.aliasOf[FilterNames.call_recording_duration_secs],
+            () => this.filtersService.rangeFilters.call_recording_duration_secs,
+            'seconds',
+            's',
+            (duration) => this.timePipe.transform(duration)
+          ),
+        ];
+
+        this.filterMenu.push(
+          ...Object.keys(this.filtersService.filters)
+            .filter((x) => !this.filterMenu.some((customFilters) => customFilters.name === x))
+            .map((x: FilterNames) => ({
+              name: x,
+              alias: dictionary.aliasOf[x],
+              icon: faTasks,
+              create(outlet: PortalOutlet): BaseFilterComponentSpec {
+                const portal = new ComponentPortal(FilterComponent);
+                const ref = portal.attach(outlet);
+
+                ref.instance.name = x;
+                ref.instance.filters = Object.values(filtersService.filters[x]);
+
+                return ref.instance;
+              },
+              filterShouldBeVisible(): boolean {
+                return (
+                  Object.values(filtersService.filters[x]).some((f) => f.selected) ||
+                  filtersService.filterSpecificity[x] !== undefined
+                );
+              },
+            })),
+          ...Object.keys(this.filtersService.rangeFilters)
+            .filter((x) => !this.filterMenu.some((customFilters) => customFilters.name === x))
+            .map((x) =>
+              rangeFilter(x, dictionary.aliasOf[x], () => this.filtersService.rangeFilters[x])
+            ),
+          ...Object.keys(this.filtersService.listFilters)
+            .filter((x) => !this.filterMenu.some((customFilters) => customFilters.name === x))
+            .map((x: FilterNames) => ({
+              name: x,
+              alias: dictionary.aliasOf[x],
+              icon: faICursor,
+              create(outlet): BaseFilterComponentSpec {
+                const portal = new ComponentPortal(ListFilterComponent);
+                const ref = portal.attach(outlet);
+
+                ref.instance.name = x;
+                ref.instance.filters = filtersService.listFilters[x];
+
+                return ref.instance;
+              },
+              filterShouldBeVisible(): boolean {
+                return (
+                  filtersService.listFilters[x].length > 0 ||
+                  filtersService.filterSpecificity[x] !== undefined
+                );
+              },
+            }))
+        );
+
+        this.filterMenu.sort((a, b) =>
+          (dictionary.aliasOf[a.name] as string).localeCompare(dictionary.aliasOf[b.name])
+        );
+
+        this.filterMenuFilterControl.setValue('');
+      });
   }
 
   ngOnInit(): void {
@@ -276,7 +303,7 @@ export class FiltersComponent implements OnInit, OnDestroy {
         loadingTap(() => {
           this.filterMenu
             // if not exists and should be visible
-            .filter((x) => !x.seperator && !this.filters[x.name] && x.filterShouldBeVisible())
+            .filter((x) => !this.filters[x.name] && x.filterShouldBeVisible())
             .forEach((f: FilterMenuItem) => {
               this.createFilter(f);
             });
@@ -295,7 +322,13 @@ export class FiltersComponent implements OnInit, OnDestroy {
     this.bottomSheet.open(BookmarksComponent);
   }
 
-  public createFilter(f: FilterMenuItem): void {
+  public openOrCreateFilter(item: FilterMenuItem): void {
+    this.filters[item.name]
+      ? this.filters[item.name].instance.openPopup()
+      : this.createFilter(item);
+  }
+
+  public createFilter(item: FilterMenuItem): void {
     const outletElement = document.createElement('section');
     this.filterOutlet.nativeElement.appendChild(outletElement);
 
@@ -308,17 +341,17 @@ export class FiltersComponent implements OnInit, OnDestroy {
 
     const portal = new ComponentPortal(FilterPortalComponent);
     const ref = outlet.attachComponentPortal(portal);
-    ref.instance.name = f.name;
-    ref.instance.createComponentFunction = f.create;
+    ref.instance.name = item.name;
+    ref.instance.createComponentFunction = item.create;
 
-    this.filters[f.name] = {
+    this.filters[item.name] = {
       outlet,
       instance: ref.instance,
       subscription: ref.instance.filterRemoved.pipe(takeUntil(this.destroy$)).subscribe(() => {
-        const filterPortalOutlet = this.filters[f.name];
+        const filterPortalOutlet = this.filters[item.name];
         filterPortalOutlet.subscription.unsubscribe();
         filterPortalOutlet.outlet.dispose();
-        delete this.filters[f.name];
+        delete this.filters[item.name];
 
         this.filtersService.updateFilters();
       }),

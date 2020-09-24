@@ -121,18 +121,24 @@
             ></fa-icon>
           </li>
         </ul>
-        <div class="mb-2"></div>
+        <div class="my-2">
+          <input
+            class="w-full form-input p-1"
+            placeholder="Search columns"
+            [formControl]="notSelectedColumnsRefinementControl"
+          />
+        </div>
         <ul class="clear-both list-none mb-0 overflow-y-auto overflow-x-hidden">
           <li
             class="flex items-center justify-between pl-1 text-sm bg-white"
-            *ngFor="let column of notSelectedColumns"
+            *ngFor="let column of filteredNotSelectedColumns$ | async"
           >
             <app-checkbox
-              [loading]="columnStates[column].loading"
+              [loading]="columnStates[column.name].loading"
               [ngModel]="false"
-              (ngModelChange)="setColumnState(column, $event)"
+              (ngModelChange)="setColumnState(column.name, $event)"
             >
-              <span>{{ dictionary.singularAliasOf[column] }}</span>
+              <span>{{ column.alias }}</span>
             </app-checkbox>
           </li>
         </ul>
@@ -516,10 +522,19 @@
   </table>
 </div>
 
+<app-alert
+  *ngIf="+pagination?.totalPages > totalAllowedPages"
+  type="info"
+  [small]="true"
+  class="block m-4"
+>
+  Up to 20 pages shown. Please filter or sort results.
+</app-alert>
+
 <app-pagination
   *ngIf="loading || data"
   class="my-4"
-  [length]="pagination?.totalPages || 1"
+  [length]="numberOfPages"
   [value]="page"
   (valueChange)="setPage($event)"
   progress="true"

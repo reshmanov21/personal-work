@@ -1,36 +1,6 @@
 @import 'tailwindcss/base';
 @import 'tailwindcss/components';
 
-.flatpickr-calendar {
-  .flatpickr-current-month {
-    @apply flex items-center justify-center p-0;
-
-    .flatpickr-monthDropdown-months,
-    input.cur-year {
-      font-weight: theme('fontWeight.normal');
-    }
-  }
-
-  .flatpickr-day {
-    &.inRange,
-    &.prevMonthDay.inRange,
-    &.nextMonthDay.inRange,
-    &.today.inRange,
-    &.prevMonthDay.today.inRange,
-    &.nextMonthDay.today.inRange,
-    &.prevMonthDay:hover,
-    &.nextMonthDay:hover,
-    &.prevMonthDay:focus,
-    &.nextMonthDay:focus {
-      @apply bg-blue-100 border-blue-100 shadow-none;
-    }
-
-    &:hover,
-    &:focus {
-      @apply bg-blue-200 border-blue-200;
-    }
-  }
-}
 
 $loading-bg-color: theme('backgroundColor.blue.300');
 
@@ -61,29 +31,6 @@ $loading-bg-color: theme('backgroundColor.blue.300');
   }
 }
 
-.cdk-virtual-scroll-content-wrapper {
-  @apply max-w-full;
-}
-
-.mat-snack-bar-container {
-  @apply bg-gray-900 text-white rounded overflow-hidden;
-
-  max-width: 100vw !important;
-
-  @screen lg {
-    max-width: 40vw !important;
-  }
-
-  .mat-simple-snackbar-action {
-    @apply text-blue-300;
-  }
-}
-
-.mat-bottom-sheet-container {
-  padding: 0;
-  border-top-left-radius: theme('borderRadius.default') !important;
-  border-top-right-radius: theme('borderRadius.default') !important;
-}
 
 .toggle-group-element {
   @apply rounded-none border-r-0 border-l border-t border-b border-gray-300;
@@ -250,6 +197,12 @@ a {
   input {
     @apply block w-full text-gray-700 rounded shadow-sm py-2 px-3 leading-tight;
     @extend .form-input;
+  }
+}
+
+label:hover {
+  .form-checkbox {
+    @apply border-blue-400;
   }
 }
 

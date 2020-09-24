@@ -59,6 +59,7 @@ import { BookmarksComponent } from './components/bookmarks/bookmarks.component';
 import { DateFnsModule } from 'ngx-date-fns';
 import { OAuthModule } from 'angular-oauth2-oidc';
 import { ParseUtcPipe } from './pipes/parse-utc';
+import { NgScrollbarModule } from 'ngx-scrollbar';
 
 import { DateFnsConfigurationService } from 'ngx-date-fns';
 import { enUS, enAU } from 'date-fns/locale';
@@ -383,6 +384,7 @@ const monacoConfig: NgxMonacoEditorConfig = {
     MatTableModule,
     MatGridListModule,
     LayoutModule,
+    NgScrollbarModule,
     MonacoEditorModule.forRoot(monacoConfig), // use forRoot() in main app module only
     DateFnsModule.forRoot(),
     OAuthModule.forRoot(),

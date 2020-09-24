@@ -6,6 +6,7 @@ import {
   ElementRef,
   Output,
   EventEmitter,
+  ChangeDetectorRef,
 } from '@angular/core';
 
 interface Button {
@@ -134,6 +135,8 @@ export class PaginationComponent implements OnInit {
   @ViewChild('pagination')
   public pagniation: ElementRef<HTMLElement>;
 
+  constructor(private cd: ChangeDetectorRef) {}
+
   ngOnInit(): void {
     this.calculateButtons();
   }
@@ -192,7 +195,10 @@ export class PaginationComponent implements OnInit {
 
       this.lastTimeout = setTimeout(() => {
         this.activeClassMove = false;
+        this.cd.detectChanges();
       }, 300);
+
+      this.cd.detectChanges();
     });
 
     const max = this.isMobile ? 5 : this.max;

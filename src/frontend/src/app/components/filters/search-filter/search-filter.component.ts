@@ -99,7 +99,6 @@ export class SearchFilterComponent implements OnInit, OnDestroy, OnChanges {
 
   public updateFilters(filter: SearchFilter, checked: boolean): void {
     filter.selected = checked;
-    this.filtersService.updateFilters();
   }
 
   private updateSelectedCount(): void {

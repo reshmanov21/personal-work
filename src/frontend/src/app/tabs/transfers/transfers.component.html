@@ -9,6 +9,8 @@
         <span class="mr-4 text-sm whitespace-no-wrap">Page</span>
         <input
           type="number"
+          min="1"
+          [max]="totalPages"
           class="form-input p-1 px-2 block w-16"
           formControlName="page"
         />
@@ -27,12 +29,16 @@
         </select>
       </label>
     </form>
-    <div
-      class="card-body flex items-center justify-center"
-      style="height: 600px"
-    >
+    <div class="card-body" style="height: 600px">
       <app-chart-portal
         chartName="system.transfers.transfers"
+        [pagination]="transfersPagination"
+        (paginationData)="totalPages = $event.totalPages"
+      ></app-chart-portal>
+    </div>
+    <div class="card-body">
+      <app-chart-portal
+        chartName="system.transfers.transfers_table"
         [pagination]="transfersPagination"
         (paginationData)="totalPages = $event.totalPages"
       ></app-chart-portal>

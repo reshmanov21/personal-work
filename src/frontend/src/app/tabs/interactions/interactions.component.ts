@@ -44,6 +44,8 @@ import { SortDirection } from '@angular/material/sort';
 import { FormControl } from '@angular/forms';
 import { ChangeDetectorRef } from '@angular/core';
 
+import Fuse from 'fuse.js';
+
 type ColumnStates = { [key in FilterNames]?: ColumnState };
 type ColumnMappings = { [key in FilterNames]?: FilterNames[] };
 
@@ -79,6 +81,8 @@ export class InteractionsComponent implements OnInit, OnDestroy {
   private readonly destroy$ = new Subject<void>();
   private pageUpdates$ = new ReplaySubject<PageNumbers>(1);
 
+  public readonly totalAllowedPages = 20;
+
   public readonly pageSizes = [5, 10, 20, 30, 50];
   public readonly pageSize = new FormControl(this.pageSizes[1]);
   public readonly columnMappings: ColumnMappings = {};
@@ -108,9 +112,25 @@ export class InteractionsComponent implements OnInit, OnDestroy {
   public error?: string | unknown;
   public warn?: string | unknown;
 
-  public notSelectedColumns: FilterNames[] = [];
+  public notSelectedColumnsRefinementControl = new FormControl();
+  public notSelectedColumns: { name: FilterNames; alias: string }[] = [];
+  public filteredNotSelectedColumns$ = this.notSelectedColumnsRefinementControl.valueChanges.pipe(
+    map((value) => {
+      if (!!value) {
+        return new Fuse(this.notSelectedColumns, {
+          threshold: 0.2,
+          keys: ['alias', 'name'],
+        })
+          .search(value)
+          .map((x) => x.item);
+      } else {
+        return this.notSelectedColumns;
+      }
+    })
+  );
 
   public page = 1;
+  public numberOfPages = 1;
   public selectedTab = 0;
 
   constructor(
@@ -150,8 +170,8 @@ export class InteractionsComponent implements OnInit, OnDestroy {
           this.dictionary.dictionary.forEach((dictionaryItem) => {
             if (
               !this.columnMappings[dictionaryItem.data_field] &&
-              !existingMappings.some((x) => x === dictionaryItem.data_field) //&&
-              // dictionaryItem.data_format !== 'jsonb'
+              !existingMappings.some((x) => x === dictionaryItem.data_field) &&
+              dictionaryItem.data_format !== 'jsonb_mapped_field'
             ) {
               this.columnMappings[dictionaryItem.data_field] = [dictionaryItem.data_field];
             }
@@ -164,7 +184,7 @@ export class InteractionsComponent implements OnInit, OnDestroy {
         switchMap(() =>
           this.chartService.getChart<InteractionUnformatted>(
             'interaction_list',
-            this.pageUpdates$.pipe(tap((p) => console.log('page updates', p))),
+            this.pageUpdates$,
             this.userDataService.currentSession$.pipe(
               tap((data) => {
                 if (
@@ -173,7 +193,10 @@ export class InteractionsComponent implements OnInit, OnDestroy {
                 ) {
                   this.columnOrder = this.defaultColumns;
                 } else {
-                  this.columnOrder = data.interactionColumns;
+                  const allowedColumns = Object.keys(this.columnMappings);
+                  this.columnOrder = data.interactionColumns.filter((x) =>
+                    allowedColumns.includes(x)
+                  );
                 }
 
                 if (data?.sort) {
@@ -220,7 +243,10 @@ export class InteractionsComponent implements OnInit, OnDestroy {
             )
           )
         ),
-        pagniationTap((pagination) => (this.pagination = pagination)),
+        pagniationTap((pagination) => {
+          this.numberOfPages = Math.min(this.totalAllowedPages, +pagination.totalPages);
+          this.pagination = pagination;
+        }),
         loadingTap((data) => (this.data = data.map(formatInteraction))),
         takeUntil(this.destroy$)
       )
@@ -232,6 +258,7 @@ export class InteractionsComponent implements OnInit, OnDestroy {
 
         if (this.error || this.warn) {
           this.page = 1;
+          this.numberOfPages = 1;
         }
 
         this.cd.detectChanges();
@@ -368,8 +395,11 @@ export class InteractionsComponent implements OnInit, OnDestroy {
   private setNotSelectedColumns(): void {
     this.notSelectedColumns = (Object.keys(this.columnMappings) as FilterNames[])
       .filter((x) => this.columnOrder.indexOf(x) === -1)
-      .sort((a, b) =>
-        this.dictionary.singularAliasOf[a].localeCompare(this.dictionary.singularAliasOf[b])
-      );
+      .map((x) => ({ name: x, alias: this.dictionary.singularAliasOf[x] }))
+      .sort((a, b) => a.alias.localeCompare(b.alias));
+
+    this.notSelectedColumnsRefinementControl.setValue(
+      this.notSelectedColumnsRefinementControl.value
+    );
   }
 }

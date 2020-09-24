@@ -93,16 +93,8 @@
 }
 
 .main-view {
-  @apply overflow-y-auto;
-
-  max-height: calc(
-    theme('height.screen') - theme('height.10') - theme('height.8')
-  );
-
   @screen md {
     @apply border-l border-gray-200;
-
-    max-height: calc(theme('height.screen') - theme('height.10'));
   }
 
   grid-area: main;

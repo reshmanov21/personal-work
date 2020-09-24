@@ -1,10 +1,11 @@
-import { Component, AfterViewInit, OnInit } from '@angular/core';
+import { Component, AfterViewInit, OnInit, ViewChild } from '@angular/core';
 import { faBars, faTimes, faSpinner } from '@fortawesome/free-solid-svg-icons';
 import { AuthService } from 'src/app/services/auth.service';
 import { ErrorService } from './services/error.service';
+import { NgScrollbar } from 'ngx-scrollbar';
 
 import { versions } from 'src/environments/versions';
-import { Router } from '@angular/router';
+import { CdkScrollable, ScrollDispatcher } from '@angular/cdk/scrolling';
 
 @Component({
   selector: 'app-root',
@@ -66,9 +67,9 @@ import { Router } from '@angular/router';
         class="summary sticky top-0 bg-gray-800 md:bg-white text-white md:text-gray-800"
       ></app-summary>
       <app-tab-view class="tabs h-8 md:h-auto md:bg-white"></app-tab-view>
-      <main class="main-view" cdkScrollable>
+      <ng-scrollbar class="main-view" [track]="'all'">
         <router-outlet></router-outlet>
-      </main>
+      </ng-scrollbar>
       <app-spektrum></app-spektrum>
     </div>
   `,
@@ -79,14 +80,26 @@ export class AppComponent implements OnInit, AfterViewInit {
   faTimes = faTimes;
   faSpinner = faSpinner;
 
+  private fakeScrollable: any;
+
   public loggedIn = false;
   public showSlowMessage = false;
   public menuOpen = false;
 
+  @ViewChild(NgScrollbar)
+  set scrollbarRef(v: NgScrollbar) {
+    this.scroll.deregister(this.fakeScrollable);
+
+    if (v) {
+      this.fakeScrollable = { elementScrolled: () => v.scrolled } as CdkScrollable;
+      this.scroll.register(this.fakeScrollable);
+    }
+  }
+
   constructor(
     public errorService: ErrorService,
     private auth: AuthService,
-    private router: Router
+    private scroll: ScrollDispatcher
   ) {}
 
   ngOnInit(): void {

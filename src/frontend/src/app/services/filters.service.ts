@@ -2,8 +2,8 @@ import { Injectable } from '@angular/core';
 import { ReplaySubject, zip, Subject, of } from 'rxjs';
 import { SearchFilter } from '../models/search-filter';
 import { HttpClient } from '@angular/common/http';
-import { Filters, DynamicFilters } from '../models/filters';
-import { debounceTime, tap, switchMap } from 'rxjs/operators';
+import { Filters, DynamicFilters, RangeFilters } from '../models/filters';
+import { debounceTime, tap, switchMap, take } from 'rxjs/operators';
 import { FilterCategory } from '../models/filter-category';
 import { FilterSpecificity } from '../models/filter-specificity';
 import { InteractionSummary } from '../models/interaction-summary';
@@ -15,9 +15,11 @@ import { UserDataService } from './user-data.service';
 
 import { startOfYear, endOfYear, formatISO, parseISO } from 'date-fns';
 import { FilterRange } from '../models/filter-range';
-import { FilterNames } from './data-dictionary.service';
+import { DataDictionaryService, FilterNames } from './data-dictionary.service';
 import { QuerySearchJoin } from '../models/query-search-join';
 import { ErrorService } from './error.service';
+import Base64 from 'crypto-js/enc-base64';
+import md5 from 'crypto-js/md5';
 
 export const emptyDatefilters: FilterNameValue[] = [
   { filter_name: FilterNames.date_from, filter_value: '1970-01-01' },
@@ -100,6 +102,14 @@ export function isFilterWarning(object: any): object is FilterWarning {
   return 'Filter_Api_Warning' in object;
 }
 
+export const ignoredFilterNames: FilterNames[] = [
+  FilterNames.date_range,
+  FilterNames.date_from,
+  FilterNames.date_to,
+  FilterNames.agent_tsvector,
+  FilterNames.caller_tsvector,
+];
+
 @Injectable({
   providedIn: 'root',
 })
@@ -108,6 +118,8 @@ export class FiltersService {
   private _filterChangesLoading$ = new ReplaySubject<Loading>(1);
   private _summaryCache$ = new ReplaySubject<Loadable<InteractionSummary>>(1);
   private _filtersLoading$ = new ReplaySubject<boolean>(1);
+
+  private _lastFilterHash: string;
 
   public firstDate: string;
   public lastDate: string;
@@ -120,10 +132,6 @@ export class FiltersService {
   public callerQueries: string[] = [];
 
   public querySearchJoin: QuerySearchJoin = QuerySearchJoin.and;
-
-  public duration = new FilterRange();
-  public sentiment = new FilterRange();
-  public transferCount = new FilterRange();
 
   public rccRequired = false;
   public rccPresent = false;
@@ -140,28 +148,24 @@ export class FiltersService {
   public readonly filterChanges$ = this._filterChangesLoading$.asObservable();
 
   public filters: Filters = {};
-  public dyanamicFilters: DynamicFilters = {
-    customer_number: [],
-    call_ani: [],
-    call_dnis: [],
-    call_cti_id: [],
-    call_xucid: [],
-    call_recording_id: [],
-  };
+  public rangeFilters: RangeFilters = {};
+  public listFilters: DynamicFilters = {};
 
   constructor(
-    private http: HttpClient,
+    private _http: HttpClient,
     errorService: ErrorService,
     sessionService: SessionService,
-    userDataService: UserDataService
+    userDataService: UserDataService,
+    dictionary: DataDictionaryService
   ) {
     this._filtersLoading$.next(true);
     this._filterChangesLoading$.next({ loading: true });
     this._summaryCache$.next({ loading: true });
 
     zip(
-      http.get<FnGetFilterLists | FilterError>('fn_get_filter_lists'),
-      http.get<FnCreateSession>('fn_create_session')
+      _http.get<FnGetFilterLists | FilterError>('fn_get_filter_lists'),
+      _http.get<FnCreateSession>('fn_create_session'),
+      dictionary.loaded$.pipe(take(1))
     )
       .pipe(
         tap(([filters, userFilters]) => {
@@ -200,6 +204,23 @@ export class FiltersService {
             this.filters[list.list_name] = category;
           });
 
+          dictionary.dictionary
+            .filter((x) => !ignoredFilterNames.includes(x.data_field))
+            .forEach((x) => {
+              if (
+                (x.data_format === 'text' || x.data_format === 'jsonb_mapped_field') &&
+                !this.filters[x.data_field]
+              ) {
+                this.listFilters[x.data_field] = [];
+              } else if (
+                x.data_format === 'numeric' ||
+                x.data_format === 'integer' ||
+                x.data_format === 'double precision'
+              ) {
+                this.rangeFilters[x.data_field] = new FilterRange();
+              }
+            });
+
           let summaryResult: Loadable<InteractionSummary>;
           const summary = userFilters[1];
 
@@ -225,6 +246,7 @@ export class FiltersService {
 
           this.setFilters(userFilters[2]);
 
+          this._lastFilterHash = this.calculateFilterHash();
           this._filtersLoading$.next(false);
           this._summaryCache$.next(summaryResult);
           this._filterChangesLoading$.next({ loading: false });
@@ -250,7 +272,7 @@ export class FiltersService {
         }),
         switchMap((shouldSetFilters) => {
           if (shouldSetFilters) {
-            return this.http
+            return this._http
               .post<SetUserFilterResponse>('fn_set_user_filter', this.getCurrentFiltersForBackend())
               .pipe(
                 tap((response) => {
@@ -264,7 +286,7 @@ export class FiltersService {
           }
         }),
         switchMap(() =>
-          this.http
+          this._http
             .get<[InteractionSummary, UserFilters] | FilterError | FilterWarning>(
               'fn_get_user_filters'
             )
@@ -311,8 +333,18 @@ export class FiltersService {
     return Object.values(this.filters[key]).length;
   }
 
-  public updateFilters(): void {
-    this._updateFilters$.next(true);
+  public updateFilters(forceUpdate = false): void {
+    if (forceUpdate) {
+      this._updateFilters$.next(true);
+      return;
+    }
+
+    const hash = this.calculateFilterHash();
+
+    if (this._lastFilterHash !== hash) {
+      this._lastFilterHash = hash;
+      this._updateFilters$.next(true);
+    }
   }
 
   public reloadUserSessionFromBackend(): void {
@@ -328,82 +360,64 @@ export class FiltersService {
   }
 
   public getCurrentFiltersForBackend(): UserFilters {
-    const currentFilters: UserFilters = {
-      user_filters: [
-        {
-          filter_name: FilterNames.date_from,
-          filter_value: formatISO(this.from, { representation: 'date' }),
-        },
-        {
-          filter_name: FilterNames.date_to,
-          filter_value: formatISO(this.to, { representation: 'date' }),
-        },
-        {
-          filter_name: FilterNames.date_range,
-          filter_value: this.dateRange,
-        },
-        ...this.agentQueries.map(
-          (x) => ({ filter_name: FilterNames.agent_tsvector, filter_value: x } as FilterNameValue)
-        ),
-        ...this.callerQueries.map(
-          (x) => ({ filter_name: FilterNames.caller_tsvector, filter_value: x } as FilterNameValue)
-        ),
-        {
-          filter_name: FilterNames.rcc_required,
-          filter_value: this.rccRequired ? '1' : null,
-        },
-        {
-          filter_name: FilterNames.rcc_present,
-          filter_value: this.rccPresent ? '1' : null,
-        },
-        {
-          filter_name: FilterNames.rcc_hit,
-          filter_value: this.rccHit === true ? '1' : null,
-        },
-        {
-          filter_name: FilterNames.rcc_miss,
-          filter_value: this.rccHit === false ? '1' : null,
-        },
-        {
-          filter_name: FilterNames.duration_from,
-          filter_value: this.duration.from?.toString() ?? null,
-        },
-        {
-          filter_name: FilterNames.duration_to,
-          filter_value: this.duration.to?.toString() ?? null,
-        },
-        {
-          filter_name: FilterNames.sentiment_from,
-          filter_value: this.sentiment.from?.toString() ?? null,
-        },
-        {
-          filter_name: FilterNames.sentiment_to,
-          filter_value: this.sentiment.to?.toString() ?? null,
-        },
-        {
-          filter_name: FilterNames.transfer_count_from,
-          filter_value: this.transferCount.from?.toString() ?? null,
-        },
-        {
-          filter_name: FilterNames.transfer_count_to,
-          filter_value: this.transferCount.to?.toString() ?? null,
-        },
-      ],
-    };
+    const currentFilters: FilterNameValue[] = [
+      {
+        filter_name: FilterNames.date_from,
+        filter_value: formatISO(this.from, { representation: 'date' }),
+      },
+      {
+        filter_name: FilterNames.date_to,
+        filter_value: formatISO(this.to, { representation: 'date' }),
+      },
+      {
+        filter_name: FilterNames.date_range,
+        filter_value: this.dateRange,
+      },
+      ...this.agentQueries.map(
+        (x) => ({ filter_name: FilterNames.agent_tsvector, filter_value: x } as FilterNameValue)
+      ),
+      ...this.callerQueries.map(
+        (x) => ({ filter_name: FilterNames.caller_tsvector, filter_value: x } as FilterNameValue)
+      ),
+    ];
+
+    if (this.rccRequired) {
+      currentFilters.push({
+        filter_name: FilterNames.rcc_required,
+        filter_value: '1',
+      });
+    }
+
+    if (this.rccPresent) {
+      currentFilters.push({
+        filter_name: FilterNames.rcc_present,
+        filter_value: '1',
+      });
+    }
+
+    if (this.rccHit === true) {
+      currentFilters.push({
+        filter_name: FilterNames.rcc_hit,
+        filter_value: '1',
+      });
+    } else if (this.rccHit === false) {
+      currentFilters.push({
+        filter_name: FilterNames.rcc_miss,
+        filter_value: '1',
+      });
+    }
 
     if (this.agentQueries.length > 0 && this.callerQueries.length > 0) {
-      currentFilters.user_filters.push({
+      currentFilters.push({
         filter_name: FilterNames.text_search_join,
         filter_value: this.querySearchJoin,
       });
     }
 
-    Object.keys(this.dyanamicFilters).forEach((df: FilterNames) => {
-      const values = this.dyanamicFilters[df];
+    Object.keys(this.listFilters).forEach((filter: FilterNames) => {
+      const values = this.listFilters[filter];
 
-      currentFilters.user_filters.push(
-        ...values.map((value) => ({ filter_name: df, filter_value: value }))
-      );
+      currentFilters.push(...values.map((value) => ({ filter_name: filter, filter_value: value })));
     });
 
     Object.keys(this.filters).forEach((c) => {
@@ -411,7 +425,7 @@ export class FiltersService {
         .filter((x) => x.selected)
         .map((x) => x.key);
 
-      currentFilters.user_filters.push(
+      currentFilters.push(
         ...values.map(
           (value) =>
             ({
@@ -422,21 +436,41 @@ export class FiltersService {
       );
     });
 
+    Object.keys(this.rangeFilters)
+      .filter((filter: FilterNames) => this.rangeFilters[filter].hasValue)
+      .forEach((filter: FilterNames) => {
+        const range = this.rangeFilters[filter];
+
+        if (range.from) {
+          currentFilters.push({
+            filter_name: (filter + '_from') as FilterNames,
+            filter_value: range.from.toString(),
+          });
+        }
+
+        if (range.to) {
+          currentFilters.push({
+            filter_name: (filter + '_to') as FilterNames,
+            filter_value: range.to.toString(),
+          });
+        }
+      });
+
     Object.keys(this.filterSpecificity).forEach((s) => {
       if (this.filterSpecificity[s]) {
-        currentFilters.user_filters.push({
+        currentFilters.push({
           filter_name: s as FilterNames,
           filter_value: '!Is Specified',
         });
       } else {
-        currentFilters.user_filters.push({
+        currentFilters.push({
           filter_name: s as FilterNames,
           filter_value: '!Not Specified',
         });
       }
     });
 
-    return currentFilters;
+    return { user_filters: currentFilters };
   }
 
   public setFilter(filterName: FilterNames, value: string, toggleSelection = false): void {
@@ -447,18 +481,30 @@ export class FiltersService {
       return;
     }
 
-    if (this.dyanamicFilters[filterName]) {
-      this.dyanamicFilters[filterName].push(value);
+    if (this.listFilters[filterName]) {
+      this.listFilters[filterName].push(value);
       return;
     }
 
     throw new Error(`Tried to set a filter '${filterName}' to value '${value}' that isn't known`);
   }
 
+  private calculateFilterHash(): string {
+    // calculate a hash for the state of the filters, don't update filters if they are the same!
+    return Base64.stringify(
+      md5(
+        JSON.stringify(
+          Object.keys(this)
+            .filter((x) => !x.startsWith('_') && !x.endsWith('$') && typeof this[x] !== 'function')
+            .map((x) => this[x])
+        )
+      )
+    );
+  }
+
   private resetFields(): void {
-    this.duration.reset();
-    this.sentiment.reset();
-    this.transferCount.reset();
+    Object.values(this.rangeFilters).forEach((range) => range.reset());
+    Object.values(this.listFilters).forEach((filter) => filter.splice(0));
 
     this.agentQueries.splice(0);
     this.callerQueries.splice(0);
@@ -469,8 +515,6 @@ export class FiltersService {
     this.rccHit = undefined;
 
     this.filterSpecificity = {};
-
-    Object.values(this.dyanamicFilters).forEach((array) => array.splice(0));
   }
 
   private deselectAllFilters(): void {
@@ -549,51 +593,38 @@ export class FiltersService {
         return;
       }
 
-      if (userFilter.filter_name === FilterNames.duration_from) {
-        this.duration.from = +userFilter.filter_value;
+      if (this.listFilters[userFilter.filter_name]) {
+        this.listFilters[userFilter.filter_name].push(userFilter.filter_value);
         return;
       }
 
-      if (userFilter.filter_name === FilterNames.duration_to) {
-        this.duration.to = +userFilter.filter_value;
-        return;
-      }
-
-      if (userFilter.filter_name === FilterNames.sentiment_from) {
-        this.sentiment.from = +userFilter.filter_value;
-        return;
-      }
-
-      if (userFilter.filter_name === FilterNames.sentiment_to) {
-        this.sentiment.to = +userFilter.filter_value;
-        return;
-      }
-
-      if (userFilter.filter_name === FilterNames.transfer_count_from) {
-        this.transferCount.from = +userFilter.filter_value;
-        return;
-      }
-
-      if (userFilter.filter_name === FilterNames.transfer_count_to) {
-        this.transferCount.to = +userFilter.filter_value;
-        return;
-      }
-
-      if (this.dyanamicFilters[userFilter.filter_name]) {
-        this.dyanamicFilters[userFilter.filter_name].push(userFilter.filter_value);
-        return;
-      }
-
-      if (this.filters[userFilter.filter_name][userFilter.filter_value]) {
+      if (
+        this.filters[userFilter.filter_name] &&
+        this.filters[userFilter.filter_name][userFilter.filter_value]
+      ) {
         this.filters[userFilter.filter_name][userFilter.filter_value].selected = true;
-      } else {
-        console.warn(
-          'filter was not found',
-          userFilter,
-          this.filters[userFilter.filter_name],
-          filters
-        );
+        return;
       }
+
+      const fromFilterName = userFilter.filter_name.slice(0, -'_from'.length) as FilterNames;
+      const toFilterName = userFilter.filter_name.slice(0, -'_to'.length) as FilterNames;
+
+      if (this.rangeFilters[fromFilterName]) {
+        this.rangeFilters[fromFilterName].from = +userFilter.filter_value;
+        return;
+      }
+
+      if (this.rangeFilters[toFilterName]) {
+        this.rangeFilters[toFilterName].to = +userFilter.filter_value;
+        return;
+      }
+
+      console.warn(
+        'filter was not found',
+        userFilter,
+        this.filters[userFilter.filter_name],
+        filters
+      );
     });
   }
 }

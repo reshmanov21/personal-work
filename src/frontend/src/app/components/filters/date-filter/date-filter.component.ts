@@ -211,8 +211,6 @@ export class DateFilterComponent implements OnDestroy {
         positionElement: this.datePicker.nativeElement,
         mode: 'range',
         weekNumbers: true,
-        minDate: this.filtersService.firstDate,
-        maxDate: this.filtersService.lastDate,
         defaultDate: [this.dates.value.from, this.dates.value.to],
         locale: Object.assign(english, {
           firstDayOfWeek: this.dateFnsConfig.locale().options.weekStartsOn,

@@ -13,15 +13,16 @@ import { DataDictionaryService } from 'src/app/services/data-dictionary.service'
   template: `
     <app-filter [specifiable]="false" [name]="name" [selectedValues]="rangeDisplay">
       <div class="flex items-center justify-between mb-2">
-        <div>
+        <div *ngIf="measurement" class="text-sm">
           {{ dictionary.aliasOf[name] }}
           <ng-container *ngIf="measurement">
             in <span class="text-indigo-500">{{ measurement }}</span>
           </ng-container>
         </div>
+        <div></div>
         <button class="text-blue-500" (click)="reset()">Reset</button>
       </div>
-      <form class="flex flex-wrap" [formGroup]="rangeForm">
+      <form class="flex flex-wrap" [formGroup]="rangeForm" (ngSubmit)="formSubmit()">
         <div class="w-full md:w-1/2 mb-4 md:mb-0 md:pr-3 input-with-label">
           <label for="fromRangeInput">From</label>
           <input formControlName="from" id="fromRangeInput" type="number" placeholder="From" />
@@ -30,6 +31,7 @@ import { DataDictionaryService } from 'src/app/services/data-dictionary.service'
           <label for="toRangeInput">To</label>
           <input formControlName="to" id="toRangeInput" type="number" placeholder="To" />
         </div>
+        <button class="hidden" type="submit"></button>
       </form>
     </app-filter>
   `,
@@ -115,13 +117,10 @@ export class RangeFilterComponent implements RangeFilterComponentSpec, AfterView
         );
       });
 
-    this.rangeForm.valueChanges
-      .pipe(debounceTime(500), takeUntil(this.destroy$))
-      .subscribe((value) => {
-        this._range.from = value.from === '' ? undefined : value.from;
-        this._range.to = value.to === '' ? undefined : value.to;
-        this.filtersService.updateFilters();
-      });
+    this.rangeForm.valueChanges.pipe(takeUntil(this.destroy$)).subscribe((value) => {
+      this._range.from = value.from === '' ? undefined : value.from;
+      this._range.to = value.to === '' ? undefined : value.to;
+    });
   }
 
   ngAfterViewInit(): void {
@@ -146,6 +145,10 @@ export class RangeFilterComponent implements RangeFilterComponentSpec, AfterView
 
   openPopup(): void {
     this.filter?.openPopup();
+  }
+
+  public formSubmit(): void {
+    this.filtersService.updateFilters();
   }
 
   public reset(): void {
