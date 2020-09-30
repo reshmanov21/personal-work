@@ -1,5 +1,5 @@
-export class SearchFilter {
-  constructor(public key: string, public name: string, public selected = false) {}
+export class ValueListItem {
+  constructor(public name: string, public selected = false) {}
 }
 
 export function stripTranscriptText(text: string): string {

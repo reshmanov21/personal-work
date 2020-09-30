@@ -77,6 +77,7 @@
       <div *ngIf="rccDisclosures$ | async as disclosures" class="card-body">
         <app-alert [loading]="disclosures"></app-alert>
         <app-table
+          *ngIf="disclosures.data"
           [data]="disclosures.data"
           sortOn="Required"
           [click]="rccClick"

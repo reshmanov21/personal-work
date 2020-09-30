@@ -3,15 +3,14 @@ import { FiltersService } from 'src/app/services/filters.service';
 
 import { faCheck, faSlidersH, faCircle } from '@fortawesome/free-solid-svg-icons';
 import { map } from 'rxjs/operators';
-import { BaseFilterComponentSpec } from 'src/app/models/filter-component-spec';
+
 import { FilterComponent } from '../filter/filter.component';
-import { SearchFilter } from 'src/app/models/search-filter';
-import { FilterNames } from 'src/app/services/data-dictionary.service';
+import { FilterComponentSpec, RccFilter } from 'src/app/models/filters';
 
 @Component({
   selector: 'app-rccs-filter',
   template: `
-    <app-filter [name]="name" [filters]="rccs" [selectedValues]="rccsDisplay">
+    <app-value-list-filter [filter]="filter" [selectedValues]="rccsDisplay">
       <button
         filter-menu
         #rccDropdownButton
@@ -32,21 +31,18 @@ import { FilterNames } from 'src/app/services/data-dictionary.service';
             <button
               blurOnClick
               class="menu-item"
-              [class.text-blue-500]="filtersService.rccRequired"
-              (click)="
-                filtersService.rccRequired = !filtersService.rccRequired;
-                filtersService.updateFilters()
-              "
+              [class.text-blue-500]="filter.rccRequired"
+              (click)="toggleRequired()"
             >
               <fa-icon
                 class="mr-2"
-                *ngIf="filtersService.rccRequired"
+                *ngIf="filter.rccRequired"
                 [icon]="faCheck"
                 [fixedWidth]="true"
               ></fa-icon>
               <fa-icon
                 class="mr-2"
-                *ngIf="!filtersService.rccRequired"
+                *ngIf="!filter.rccRequired"
                 [icon]="faCircle"
                 [fixedWidth]="true"
                 [transform]="'shrink-12'"
@@ -58,21 +54,18 @@ import { FilterNames } from 'src/app/services/data-dictionary.service';
             <button
               blurOnClick
               class="menu-item"
-              [class.text-blue-500]="filtersService.rccPresent"
-              (click)="
-                filtersService.rccPresent = !filtersService.rccPresent;
-                filtersService.updateFilters()
-              "
+              [class.text-blue-500]="filter.rccPresent"
+              (click)="togglePresent()"
             >
               <fa-icon
                 class="mr-2"
-                *ngIf="filtersService.rccPresent"
+                *ngIf="filter.rccPresent"
                 [icon]="faCheck"
                 [fixedWidth]="true"
               ></fa-icon>
               <fa-icon
                 class="mr-2"
-                *ngIf="!filtersService.rccPresent"
+                *ngIf="!filter.rccPresent"
                 [icon]="faCircle"
                 [fixedWidth]="true"
                 [transform]="'shrink-12'"
@@ -85,21 +78,18 @@ import { FilterNames } from 'src/app/services/data-dictionary.service';
             <button
               blurOnClick
               class="menu-item"
-              [class.text-blue-500]="filtersService.rccHit"
-              (click)="
-                filtersService.rccHit = filtersService.rccHit !== true ? true : undefined;
-                filtersService.updateFilters()
-              "
+              [class.text-blue-500]="filter.rccHit"
+              (click)="toggleHit()"
             >
               <fa-icon
                 class="mr-2"
-                *ngIf="filtersService.rccHit"
+                *ngIf="filter.rccHit"
                 [icon]="faCheck"
                 [fixedWidth]="true"
               ></fa-icon>
               <fa-icon
                 class="mr-2"
-                *ngIf="!filtersService.rccHit"
+                *ngIf="!filter.rccHit"
                 [icon]="faCircle"
                 [fixedWidth]="true"
                 [transform]="'shrink-12'"
@@ -111,21 +101,18 @@ import { FilterNames } from 'src/app/services/data-dictionary.service';
             <button
               blurOnClick
               class="menu-item"
-              [class.text-blue-500]="filtersService.rccHit === false"
-              (click)="
-                filtersService.rccHit = filtersService.rccHit !== false ? false : undefined;
-                filtersService.updateFilters()
-              "
+              [class.text-blue-500]="filter.rccHit === false"
+              (click)="toggleMiss()"
             >
               <fa-icon
                 class="mr-2"
-                *ngIf="filtersService.rccHit === false"
+                *ngIf="filter.rccHit === false"
                 [icon]="faCheck"
                 [fixedWidth]="true"
               ></fa-icon>
               <fa-icon
                 class="mr-2"
-                *ngIf="filtersService.rccHit === undefined || filtersService.rccHit"
+                *ngIf="filter.rccHit === undefined || filter.rccHit"
                 [icon]="faCircle"
                 [fixedWidth]="true"
                 [transform]="'shrink-12'"
@@ -135,37 +122,35 @@ import { FilterNames } from 'src/app/services/data-dictionary.service';
           </li>
         </ul>
       </app-dropdown>
-    </app-filter>
+    </app-value-list-filter>
   `,
   styles: [],
 })
-export class RccsFilterComponent implements BaseFilterComponentSpec {
+export class RccsFilterComponent implements FilterComponentSpec<RccFilter> {
   faCheck = faCheck;
   faCircle = faCircle;
   faSlidersH = faSlidersH;
 
   @ViewChild(FilterComponent)
-  filterComponent: FilterComponent;
-
-  public rccs: SearchFilter[] = [];
+  public readonly filterComponent: FilterComponent;
 
   @Input()
-  public name: string;
+  public filter: RccFilter;
 
   public readonly rccsDisplay = this.filtersService.filterChanges$.pipe(
     map(() => {
       const extras: string[] = [];
 
-      if (this.filtersService.rccRequired) {
+      if (this.filter.rccRequired) {
         extras.push('<span title="RCC Required">R</span>');
       }
 
-      if (this.filtersService.rccPresent) {
+      if (this.filter.rccPresent) {
         extras.push('<span title="RCC Present">P</span>');
       }
 
-      if (this.filtersService.rccHit !== undefined) {
-        if (this.filtersService.rccHit) {
+      if (this.filter.rccHit !== undefined) {
+        if (this.filter.rccHit) {
           extras.push('<span title="RCC Hit">H</span>');
         } else {
           extras.push('<span title="RCC Miss">M</span>');
@@ -173,9 +158,9 @@ export class RccsFilterComponent implements BaseFilterComponentSpec {
       }
 
       const extraHtml = `<span class="mr-1 text-indigo-500">${extras.join(', ')}</span>`;
-      const selected = this.rccs.filter((x) => x.selected).map((x) => x.name);
+      const selected = this.filter.list.filter((x) => x.selected).map((x) => x.name);
 
-      if (this.filtersService.filterSpecificity.rcc_name === undefined && selected.length === 0) {
+      if (this.filter.isSpecified === undefined && selected.length === 0) {
         selected.push('<span class="font-normal text-gray-500">Nothing selected</span>');
       }
 
@@ -187,19 +172,29 @@ export class RccsFilterComponent implements BaseFilterComponentSpec {
     })
   );
 
-  constructor(public filtersService: FiltersService) {
-    this.rccs = Object.values(filtersService.filters[FilterNames.rcc_name]);
+  constructor(public filtersService: FiltersService) {}
+
+  public toggleRequired(): void {
+    this.filter.rccRequired = !this.filter.rccRequired;
+    this.filtersService.markChanged();
+    this.filtersService.updateFilters();
   }
 
-  clearFilters(): void {
-    this.filtersService.rccRequired = false;
-    this.filtersService.rccPresent = false;
-    this.filtersService.rccHit = undefined;
-    this.rccs.forEach((x) => (x.selected = false));
-    delete this.filtersService.filterSpecificity[this.name];
+  public togglePresent(): void {
+    this.filter.rccPresent = !this.filter.rccPresent;
+    this.filtersService.markChanged();
+    this.filtersService.updateFilters();
   }
 
-  openPopup(): void {
-    this.filterComponent?.openPopup();
+  public toggleHit(): void {
+    this.filter.rccHit = this.filter.rccHit !== true ? true : undefined;
+    this.filtersService.markChanged();
+    this.filtersService.updateFilters();
+  }
+
+  public toggleMiss(): void {
+    this.filter.rccHit = this.filter.rccHit !== false ? false : undefined;
+    this.filtersService.updateFilters();
+    this.filtersService.updateFilters();
   }
 }

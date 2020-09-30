@@ -1,8 +1,7 @@
 <app-filter
   class="mr-4"
-  name="Date"
+  [filter]="filter"
   [showNameHeading]="false"
-  [specifiable]="false"
   [selectedValues]="dateDisplay"
   [clickIgnoreContainers]="datePickerContainer"
   (openedStream)="renderPicker(true)"
@@ -195,7 +194,7 @@
           >
             <a
               *ngFor="let term of commonTermsRanges"
-              [class.font-bold]="filtersService.dateRange === term"
+              [class.font-bold]="filter.dateRange === term"
               (click)="setRange(term)"
               tabindex="0"
               [attr.data-qa]="'filters.popup.Date.commonly-used.' + term"

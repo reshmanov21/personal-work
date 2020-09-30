@@ -38,30 +38,22 @@
   </div>
 </div>
 
-<div class="flex items-center justify-end mr-4">
-  <div
-    *ngIf="!error && !warn"
-    class="sm:inline-block mr-3 px-3 py-1 text-gray-700"
-  >
-    <ng-container *ngIf="!loading && pagination">
-      <span class="text-indigo-500" [innerHTML]="rows(pagination.rows)"></span>
-      <span class="px-1 text-gray-600">of</span>
-      <span>{{ pagination.totalRows || 0 }}</span>
-      <span class="ml-1 text-gray-600">Rows</span>
-    </ng-container>
-    <span *ngIf="loading">loading</span>
-  </div>
+<div
+  class="z-10 flex items-center m-4 p-2 sticky top-0 bg-white rounded-sm shadow"
+>
   <label class="mr-3 flex items-center text-sm">
     <span class="mr-2 whitespace-no-wrap">Page Size</span>
     <select
       class="form-select p-1 pl-2 pr-6 block w-full"
-      [formControl]="pageSize"
+      [ngModel]="pageSize"
+      (ngModelChange)="updatePageSize($event)"
     >
       <option *ngFor="let size of pageSizes" [value]="size">
         {{ size }}
       </option>
     </select>
   </label>
+
   <div #columnDropdownButton>
     <button
       class="flex items-center py-1 px-3 outline-none font-bold rounded"
@@ -131,7 +123,7 @@
         <ul class="clear-both list-none mb-0 overflow-y-auto overflow-x-hidden">
           <li
             class="flex items-center justify-between pl-1 text-sm bg-white"
-            *ngFor="let column of filteredNotSelectedColumns$ | async"
+            *ngFor="let column of filteredNotSelectedColumns"
           >
             <app-checkbox
               [loading]="columnStates[column.name].loading"
@@ -145,19 +137,36 @@
       </div>
     </app-dropdown>
   </div>
+
+  <div class="flex-grow"></div>
+
+  <div *ngIf="!error && !warn" class="sm:inline-block mr-4 text-gray-700">
+    <ng-container *ngIf="!loading">
+      <span class="text-indigo-500">
+        {{ (page - 1) * pageSize + 1 }}
+        <span class="text-gray-500">to</span>
+        {{ page * pageSize }}
+      </span>
+      <span class="mr-1 text-gray-600">of</span>
+      <span>{{ totalRows }}</span>
+      <span class="ml-1 text-gray-600">Rows</span>
+    </ng-container>
+    <span *ngIf="loading">loading</span>
+  </div>
+
+  <button class="mr-2 btn" *ngIf="page > 1" (click)="firstPage()">
+    <fa-icon [icon]="faStepBackwards"></fa-icon>
+  </button>
+
+  <button class="mr-2 btn" [disabled]="page <= 1" (click)="previousPage()">
+    <fa-icon [icon]="faChevronLeft"></fa-icon>
+  </button>
+
+  <button class="btn" [disabled]="page >= totalPages" (click)="nextPage()">
+    <fa-icon [icon]="faChevronRight"></fa-icon>
+  </button>
 </div>
 
-<div
-  class="sm:hidden m-2 px-3 py-1 text-xs lg:text-lg bg-gray-200 rounded-full font-normal text-gray-700"
->
-  <ng-container *ngIf="!loading && pagination">
-    <span class="text-indigo-500" [innerHTML]="rows(pagination.rows)"></span>
-    <span class="px-1 text-gray-600">of</span>
-    <span>{{ pagination.totalRows || 0 }}</span>
-    <span class="ml-1 text-gray-600">Rows</span>
-  </ng-container>
-  <span *ngIf="loading">loading</span>
-</div>
 <div class="mx-4 relative">
   <div
     class="absolute top-0 bottom-0 font-semibold flex flex-col items-center justify-center w-full text-2xl text-indigo-500"
@@ -206,13 +215,13 @@
           </span>
         </button>
       </th>
+
+      <th></th>
     </thead>
     <tbody>
       <tr
         *ngFor="let interaction of data"
-        [routerLink]="['/interactions', interaction.call_recording_id]"
-        [queryParams]="{ page: page }"
-        class="h-10 text-2xs md:text-xs lg:text-sm hover:text-blue-500 rounded bg-white border shadow-sm hover:shadow-lg transition-shadow duration-200 ease-out cursor-pointer"
+        class="h-10 text-2xs md:text-xs lg:text-sm hover:text-blue-500 rounded bg-white border shadow-sm hover:shadow-lg transition-shadow duration-200 ease-out"
       >
         <!-- set the width to something, it will stretch for content -->
         <td class="w-1 rounded-l">
@@ -314,10 +323,13 @@
             {{ interaction.call_ani | replace: ',':', ' }}
           </td>
           <td class="p-1 text-xs" *ngSwitchCase="FilterNames.motive">
-            <span *ngIf="interaction.motive.length === 0" class="text-gray-400">
+            <span
+              *ngIf="!interaction.motive || interaction.motive.length === 0"
+              class="text-gray-400"
+            >
               None
             </span>
-            <div *ngIf="interaction.motive.length > 0">
+            <div *ngIf="interaction.motive?.length > 0">
               <span
                 class="px-1 rounded-l whitespace-no-wrap"
                 [ngClass]="{
@@ -337,23 +349,25 @@
               >
             </div>
 
-            <div
-              *ngIf="interaction.motive.length > 1"
-              (mouseover)="extraMotivesDropdown.open()"
-              (mouseout)="extraMotivesDropdown.close()"
-            >
-              <div class="text-2xs" #motivesButton>
-                <span class="text-indigo-500"
+            <div *ngIf="interaction.motive?.length > 1">
+              <button
+                class="text-2xs"
+                #motivesButton
+                (click)="extraMotivesDropdown.open()"
+              >
+                <span class="font-bold text-indigo-500"
                   >+{{ interaction.motive.length - 1 }}</span
                 >
                 others
-              </div>
+              </button>
               <app-dropdown
                 #extraMotivesDropdown
                 [connectedTo]="motivesButton"
-                [placement]="'above-right'"
+                [closeDropdownOnClick]="false"
               >
-                <div class="border-gray-300 border bg-white text-xs shadow-lg">
+                <div
+                  class="border-gray-300 border bg-white text-xs shadow-lg overflow-y-auto max-h-screen-60"
+                >
                   <table class="table table-sm">
                     <thead>
                       <tr>
@@ -461,7 +475,10 @@
           </td>
 
           <td class="p-1" *ngSwitchCase="FilterNames.offers">
-            <span *ngIf="interaction.offers.length === 0" class="text-gray-400">
+            <span
+              *ngIf="!interaction.offers || interaction.offers.length === 0"
+              class="text-gray-400"
+            >
               None
             </span>
             <ng-container
@@ -473,36 +490,70 @@
           </td>
 
           <td class="p-1" *ngSwitchCase="FilterNames.call_order">
-            <div [class.text-gray-400]="interaction.call_order.length === 0">
-              {{ interaction.call_order[0]?.order_number || 'None' }}
+            <div *ngIf="!interaction.call_order" class="text-gray-400">
+              None
             </div>
-            <div
-              *ngIf="interaction.call_order.length > 1"
-              (mouseover)="ordersDropdown.open()"
-              (mouseout)="ordersDropdown.close()"
-            >
-              <div class="text-2xs" #ordersButton>
-                <span class="text-indigo-500"
+            <div class="flex items-center" *ngIf="interaction.call_order">
+              <fa-icon
+                class="mr-1 text-2xs text-gray-600"
+                [icon]="faHashtag"
+              ></fa-icon>
+              <span
+                class="mr-4"
+                [title]="dictionary.singularAliasOf.order_number"
+                >{{ interaction.call_order[0].order_number }}</span
+              >
+              <fa-icon
+                class="mr-1 text-2xs text-gray-600"
+                [icon]="faFileInvoice"
+              ></fa-icon>
+              <span [title]="dictionary.singularAliasOf.order_ban">{{
+                interaction.call_order[0].order_ban
+              }}</span>
+            </div>
+            <div *ngIf="interaction.call_order?.length > 1">
+              <button
+                class="text-2xs"
+                #ordersButton
+                (click)="ordersDropdown.open()"
+              >
+                <span class="font-bold text-indigo-500"
                   >+{{ interaction.call_order.length - 1 }}</span
                 >
                 others
-              </div>
+              </button>
               <app-dropdown
                 #ordersDropdown
                 [connectedTo]="ordersButton"
-                [placement]="'above-right'"
+                [closeDropdownOnClick]="false"
               >
-                <div class="p-3 bg-white text-xs shadow space-y-2" menu>
-                  <div *ngFor="let order of interaction.call_order">
-                    {{ order.order_number }}
-                  </div>
+                <div
+                  class="grid items-center p-3 bg-white text-xs shadow overflow-y-auto max-h-screen-60"
+                  style="grid-template-columns: auto 1fr auto 1fr"
+                  menu
+                >
+                  <ng-container *ngFor="let order of interaction.call_order">
+                    <fa-icon
+                      class="mr-1 text-2xs text-gray-600"
+                      [icon]="faHashtag"
+                    ></fa-icon>
+                    <span class="mr-4">{{ order.order_number }}</span>
+                    <fa-icon
+                      class="mr-1 text-2xs text-gray-600"
+                      [icon]="faFileInvoice"
+                    ></fa-icon>
+                    {{ order.order_ban }}
+                  </ng-container>
                 </div>
               </app-dropdown>
             </div>
           </td>
 
           <td class="p-1" *ngSwitchCase="FilterNames.amount">
-            <span *ngIf="interaction.amount.length === 0" class="text-gray-400">
+            <span
+              *ngIf="!interaction.amount || interaction.amount.length === 0"
+              class="text-gray-400"
+            >
               None
             </span>
             <ng-container
@@ -517,25 +568,16 @@
             {{ interaction[column] }}
           </td>
         </ng-container>
+        <td
+          class="cursor-pointer opacity-50 hover:opacity-100"
+          (click)="goToInteraction(interaction)"
+        >
+          <fa-icon
+            class="text-blue-500 text-lg"
+            [icon]="faChevronRight"
+          ></fa-icon>
+        </td>
       </tr>
     </tbody>
   </table>
 </div>
-
-<app-alert
-  *ngIf="+pagination?.totalPages > totalAllowedPages"
-  type="info"
-  [small]="true"
-  class="block m-4"
->
-  Up to 20 pages shown. Please filter or sort results.
-</app-alert>
-
-<app-pagination
-  *ngIf="loading || data"
-  class="my-4"
-  [length]="numberOfPages"
-  [value]="page"
-  (valueChange)="setPage($event)"
-  progress="true"
-></app-pagination>

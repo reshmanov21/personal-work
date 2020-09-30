@@ -12,7 +12,7 @@ import {
 import { loadingMap } from 'src/app/map-with-loading';
 import { FiltersService } from 'src/app/services/filters.service';
 import { ChartService } from 'src/app/services/chart.service';
-import { DataDictionaryService } from 'src/app/services/data-dictionary.service';
+import { DataDictionaryService, FilterNames } from 'src/app/services/data-dictionary.service';
 
 interface FilterTotals {
   filter_records: number;
@@ -64,7 +64,7 @@ export class DashboardComponent {
   ) {}
 
   public selectRcc(rcc: string): void {
-    this.filtersService.filters.rcc_name[rcc].selected = true;
+    this.filtersService.setFilter(FilterNames.rcc_name, rcc);
     this.filtersService.updateFilters();
   }
 }

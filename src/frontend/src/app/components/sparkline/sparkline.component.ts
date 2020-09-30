@@ -1,4 +1,9 @@
 import { Component, OnInit, Input, ViewContainerRef, OnDestroy } from '@angular/core';
+import { Sentiment } from 'src/app/models/interaction';
+
+function isSentiment(object: any[]): object is Sentiment[] {
+  return 's_no' in object[0];
+}
 
 @Component({
   selector: 'app-sparkline',
@@ -17,8 +22,12 @@ export class SparklineComponent implements OnInit, OnDestroy {
   private chart: anychart.charts.Cartesian;
 
   @Input()
-  public set data(v: (string | number)[][]) {
-    this.dataSet.data(v);
+  public set data(v: (string | number)[][] | Sentiment[]) {
+    if (v && v.length > 0 && isSentiment(v)) {
+      this.dataSet.data(v.map((x) => [+x.s_no, +x.s_vl]).sort((a, b) => a[0] - b[0]));
+    } else {
+      this.dataSet.data(v);
+    }
   }
 
   constructor(private viewContainerRef: ViewContainerRef) {}

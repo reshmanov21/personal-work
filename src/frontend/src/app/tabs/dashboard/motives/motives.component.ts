@@ -73,12 +73,12 @@ export class MotivesComponent implements OnInit, OnDestroy {
   }
 
   private selectA(a: string): void {
-    this.filtersService.filters.call_motive_a[a].selected = true;
+    this.filtersService.setFilter(FilterNames.call_motive_a, a);
     this.filtersService.updateFilters();
   }
 
   private selectB(b: string): void {
-    this.filtersService.filters.call_motive_b[b].selected = true;
+    this.filtersService.setFilter(FilterNames.call_motive_b, b);
     this.filtersService.updateFilters();
   }
 }

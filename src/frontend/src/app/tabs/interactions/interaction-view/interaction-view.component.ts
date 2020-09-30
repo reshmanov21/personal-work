@@ -44,14 +44,7 @@ import {
   FilterNameValue,
   getEmptyUserFilters,
 } from 'src/app/services/filters.service';
-import {
-  InteractionFormatted,
-  InteractionUnformatted,
-  formatInteraction,
-  OfferFormatted,
-  RccFormatted,
-  MotiveFormatted,
-} from 'src/app/models/interaction';
+import { KnownChartData, Motive, Offer, Rcc } from 'src/app/models/interaction';
 import { ScrollDispatcher } from '@angular/cdk/overlay';
 import { Paragraph, ChatParagraph } from 'src/app/models/transcript';
 
@@ -127,7 +120,6 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
   faAngleLeft = faAngleLeft;
   faStarOfLife = faStarOfLife;
 
-  FilterNames = FilterNames;
   AccordionPane = AccordionPane;
 
   private scrollTimeout: number;
@@ -138,15 +130,14 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
 
   public isChat = false;
 
-  public interactionPage: number;
-
   public followTranscript = true;
 
-  public interaction: InteractionFormatted;
+  public interaction: KnownChartData;
   public transcript: Paragraph[];
   public chatTranscript: ChatParagraph[];
   public waveformLoaded = false;
   public audioReady = false;
+  public error: any;
 
   public transferSequence: Sequence[];
   public callSequence: Sequence[];
@@ -242,19 +233,13 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
         this.followTranscript = false;
       });
 
-    this.route.queryParamMap
-      .pipe(takeUntil(this.destroy$))
-      .subscribe(
-        (params) => (this.interactionPage = params.has('page') ? +params.get('page') : undefined)
-      );
-
     this.route.paramMap
       .pipe(
         map((params) => params.get('id')),
         switchMap((id) =>
           forkJoin([
             this.chartService
-              .getChartBasic<InteractionUnformatted>('interaction', undefined, {
+              .getChartBasic('interaction', undefined, {
                 chart_config: [
                   {
                     config_item: 'attribute_list',
@@ -270,7 +255,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
               .pipe(
                 loadingMap((x) => x[0]),
                 loadingTap((interaction) => {
-                  this.interaction = formatInteraction(interaction);
+                  this.interaction = interaction;
                   this.isChat = interaction.interaction_type === 'Chat';
                 }),
                 switchMap((interaction) => {
@@ -360,7 +345,13 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
         ),
         takeUntil(this.destroy$)
       )
-      .subscribe();
+      .subscribe(
+        () => {},
+        (error) => {
+          console.error(error);
+          this.error = error;
+        }
+      );
 
     this.route.queryParamMap
       .pipe(
@@ -450,22 +441,22 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
     this.audioElement.nativeElement.currentTime = 0;
   }
 
-  public selectMotiveA(motive: MotiveFormatted): void {
+  public selectMotiveA(motive: Motive): void {
     this.filtersService.setFilter(FilterNames.call_motive_a, motive.motive_a);
     this.filtersService.updateFilters();
   }
 
-  public selectMotiveB(motive: MotiveFormatted): void {
+  public selectMotiveB(motive: Motive): void {
     this.filtersService.setFilter(FilterNames.call_motive_b, motive.motive_b);
     this.filtersService.updateFilters();
   }
 
-  public selectRcc(rcc: RccFormatted): void {
-    this.filtersService.filters[FilterNames.rcc_name][rcc.rcc_name].selected = true;
+  public selectRcc(rcc: Rcc): void {
+    this.filtersService.setFilter(FilterNames.rcc_name, rcc.rcc_name);
     this.filtersService.updateFilters();
   }
 
-  public selectOffer(offer: OfferFormatted): void {
+  public selectOffer(offer: Offer): void {
     this.filtersService.setFilter(FilterNames.speed, offer.offer_speed);
     this.filtersService.updateFilters();
   }

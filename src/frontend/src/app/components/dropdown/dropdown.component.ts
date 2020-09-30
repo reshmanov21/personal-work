@@ -143,7 +143,9 @@ export class DropdownComponent implements OnDestroy {
   }
 
   ngOnDestroy(): void {
-    this.close();
+    this._sub?.unsubscribe();
+    this.ref?.dispose();
+    this.ref = undefined;
   }
 
   public close(): void {

@@ -179,7 +179,8 @@ a {
     @apply bg-blue-500 text-white no-underline;
   }
 
-  &[disabled] {
+  &[disabled],
+  &.disabled {
     @apply text-gray-500 cursor-not-allowed;
 
     &:hover,

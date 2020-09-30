@@ -71,6 +71,10 @@ $custom-typography: mat-typography-config(
   @apply cursor-pointer;
 }
 
+.cdk-virtual-scroll-viewport {
+  overflow-x: hidden;
+}
+
 .cdk-virtual-scroll-content-wrapper {
   @apply max-w-full;
 }

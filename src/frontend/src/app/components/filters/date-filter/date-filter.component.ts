@@ -2,7 +2,7 @@ import { Component, OnDestroy, ViewChild, ElementRef } from '@angular/core';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 
 import { faCalendar } from '@fortawesome/free-solid-svg-icons';
-import { isValid, parseISO, formatISO, format, parse } from 'date-fns';
+import { isValid, parseISO, formatISO, format } from 'date-fns';
 
 import { FiltersService } from 'src/app/services/filters.service';
 
@@ -14,6 +14,8 @@ import { DateFnsConfigurationService } from 'ngx-date-fns';
 
 import { english } from 'flatpickr/dist/l10n/default';
 import flatpickr from 'flatpickr';
+import { DateFilter, FilterComponentSpec } from 'src/app/models/filters';
+import { FilterComponent } from '../filter/filter.component';
 
 enum ActiveRange {
   dateRange = 'dateRange',
@@ -27,7 +29,7 @@ enum ActiveRange {
   templateUrl: './date-filter.component.html',
   styleUrls: ['./date-filter.component.scss'],
 })
-export class DateFilterComponent implements OnDestroy {
+export class DateFilterComponent implements FilterComponentSpec<DateFilter>, OnDestroy {
   faCalendar = faCalendar;
   activeRange = ActiveRange;
 
@@ -67,14 +69,21 @@ export class DateFilterComponent implements OnDestroy {
   @ViewChild('rangePickerContainer')
   private rangePickerContainer: ElementRef;
 
+  @ViewChild(FilterComponent)
+  public readonly filterComponent: FilterComponent;
+
+  public filter: DateFilter;
+
   constructor(
     public filtersService: FiltersService,
     private dateFnsConfig: DateFnsConfigurationService,
     fb: FormBuilder
   ) {
+    this.filter = filtersService.dateFilter;
+
     this.dates = fb.group({
-      from: [this.formatAsHtmlISODate(filtersService.from), [Validators.required]],
-      to: [this.formatAsHtmlISODate(filtersService.to), [Validators.required]],
+      from: [this.formatAsHtmlISODate(this.filter.from), [Validators.required]],
+      to: [this.formatAsHtmlISODate(this.filter.to), [Validators.required]],
     });
 
     this.fiscalRange = fb.group({
@@ -106,9 +115,10 @@ export class DateFilterComponent implements OnDestroy {
         this.resetFiscalRange();
         this.resetNumericRange();
 
-        filtersService.from = dates.from;
-        filtersService.to = dates.to;
-        filtersService.dateRange = null;
+        this.filter.from = dates.from;
+        this.filter.to = dates.to;
+        this.filter.dateRange = null;
+        filtersService.markChanged();
         filtersService.updateFilters();
       });
 
@@ -117,8 +127,10 @@ export class DateFilterComponent implements OnDestroy {
 
       this.resetNumericRange();
 
-      filtersService.dateRange =
+      this.filter.dateRange =
         `FY${fiscalRange.year}` + (fiscalRange.scale === 'FY' ? '' : ' ' + fiscalRange.scale);
+
+      filtersService.markChanged();
       filtersService.updateFilters();
     });
 
@@ -132,17 +144,18 @@ export class DateFilterComponent implements OnDestroy {
 
         this.resetFiscalRange();
 
-        filtersService.dateRange = `Last ${numericRange.amount} ${numericRange.scale}`;
+        this.filter.dateRange = `Last ${numericRange.amount} ${numericRange.scale}`;
+        filtersService.markChanged();
         filtersService.updateFilters();
       });
 
     filtersService.filterChanges$.pipe(takeUntil(this.destroy$)).subscribe(() => {
-      if (filtersService.dateRange) {
-        if (filtersService.dateRange.startsWith('FY')) {
+      if (this.filter.dateRange) {
+        if (this.filter.dateRange.startsWith('FY')) {
           this.activeUserRange = ActiveRange.fiscalRange;
 
-          const quarter = /Q(\d)$/.exec(filtersService.dateRange);
-          const year = /^FY(\d+)/.exec(filtersService.dateRange);
+          const quarter = /Q(\d)$/.exec(this.filter.dateRange);
+          const year = /^FY(\d+)/.exec(this.filter.dateRange);
 
           this.fiscalRange.setValue(
             {
@@ -151,11 +164,11 @@ export class DateFilterComponent implements OnDestroy {
             },
             { emitEvent: false }
           );
-        } else if (/^Last \d+/.test(filtersService.dateRange)) {
+        } else if (/^Last \d+/.test(this.filter.dateRange)) {
           this.activeUserRange = ActiveRange.timeAgo;
 
-          const amount = /\d+/.exec(filtersService.dateRange);
-          const scale = /\w+$/.exec(filtersService.dateRange);
+          const amount = /\d+/.exec(this.filter.dateRange);
+          const scale = /\w+$/.exec(this.filter.dateRange);
 
           this.relativeNumericRange.setValue(
             {
@@ -172,8 +185,8 @@ export class DateFilterComponent implements OnDestroy {
       }
 
       const dates = {
-        from: this.formatAsHtmlISODate(filtersService.from),
-        to: this.formatAsHtmlISODate(filtersService.to),
+        from: this.formatAsHtmlISODate(this.filter.from),
+        to: this.formatAsHtmlISODate(this.filter.to),
       };
 
       this.dates.setValue(dates, { emitEvent: false });
@@ -200,7 +213,8 @@ export class DateFilterComponent implements OnDestroy {
     this.resetFiscalRange();
     this.resetNumericRange();
 
-    this.filtersService.dateRange = span;
+    this.filter.dateRange = span;
+    this.filtersService.markChanged();
     this.filtersService.updateFilters();
   }
 
@@ -215,7 +229,7 @@ export class DateFilterComponent implements OnDestroy {
         locale: Object.assign(english, {
           firstDayOfWeek: this.dateFnsConfig.locale().options.weekStartsOn,
         } as flatpickr.Locale),
-        onOpen: (_, __, instance) => {
+        onOpen: (_dates, _currentDateString, instance) => {
           this.datePickerContainer = [instance.calendarContainer];
         },
         onClose: () => {
@@ -241,11 +255,11 @@ export class DateFilterComponent implements OnDestroy {
     const from = this.formatAsLocale(this.parseISODateString(this.dates.value.from));
     const to = this.formatAsLocale(this.parseISODateString(this.dates.value.to));
 
-    if (!!this.filtersService.dateRange) {
+    if (!!this.filter.dateRange) {
       this.dateDisplay.next([
         `<span class="text-xs text-gray-600">from ${from}</span>
         <span class="text-xs text-gray-600">to ${to}</span>`,
-        `<span class="text-xs text-indigo-500">${this.filtersService.dateRange}</span>`,
+        `<span class="text-xs text-indigo-500">${this.filter.dateRange}</span>`,
       ]);
     } else {
       this.dateDisplay.next([

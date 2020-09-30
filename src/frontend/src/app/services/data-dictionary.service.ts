@@ -90,6 +90,7 @@ export enum FilterNames {
   agent_tsvector = 'agent_tsvector',
   caller_tsvector = 'caller_tsvector',
   text_search_join = 'text_search_join',
+  transcript_queries_not_real_item = 'transcript_queries',
 }
 
 export type DictionaryFormat =
@@ -110,6 +111,13 @@ export interface DictionaryItem {
   data_field_description: string;
   data_field_alias: string;
   data_alias_singular: string;
+  list_filter_name: FilterNames;
+  list_has_values: 'Y' | null;
+  max_range_filter: string;
+  min_range_filter: string;
+  binary_filter_name: FilterNames;
+  control_group: string;
+  sort_order: number;
 }
 
 export type DictionaryLookup = { [key in FilterNames]?: string };

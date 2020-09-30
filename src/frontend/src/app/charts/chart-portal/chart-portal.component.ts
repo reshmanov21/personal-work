@@ -43,6 +43,7 @@ import { PaginationResult } from 'src/app/models/api-results';
     </div>
     <div class="col-start-1 row-start-2">
       <ng-template
+        *ngIf="!chartData.warn && !chartData.error"
         [cdkPortalOutlet]="chartPortal"
         (attached)="portalAttached($event)"
       ></ng-template>

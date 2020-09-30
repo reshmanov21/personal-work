@@ -26,7 +26,7 @@ export interface SnackbarData {
     `
       :host {
         display: flex;
-        align-items: center;
+        align-items: start;
         justify-content: space-between;
       }
     `,

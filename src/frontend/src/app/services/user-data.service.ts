@@ -14,6 +14,8 @@ export class UserDataService {
     return this._currentUserData;
   }
 
+  public interactionPage: number;
+
   public readonly currentSession$ = this._currentUserData$.asObservable();
 
   constructor(private http: HttpClient) {}

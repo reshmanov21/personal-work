@@ -79,7 +79,7 @@ export class BrushTimelineComponent implements OnInit, OnDestroy {
   ) {}
 
   ngOnInit(): void {
-    this.selectedRange = [this.filterService.from, this.filterService.to];
+    this.selectedRange = [this.filterService.dateFilter.from, this.filterService.dateFilter.to];
 
     this._x = d3.scaleTime();
     this._y = d3.scaleLinear();
@@ -118,10 +118,11 @@ export class BrushTimelineComponent implements OnInit, OnDestroy {
       if (selection && !isNaN(selection[0]) && !isNaN(selection[1])) {
         const dateSelection: [Date, Date] = selection.map(this._x.invert);
 
-        this.filterService.dateRange = undefined;
-        this.filterService.from = dateSelection[0];
-        this.filterService.to = dateSelection[1];
+        this.filterService.dateFilter.dateRange = undefined;
+        this.filterService.dateFilter.from = dateSelection[0];
+        this.filterService.dateFilter.to = dateSelection[1];
 
+        this.filterService.markChanged();
         this.filterService.updateFilters();
       }
     });
@@ -177,7 +178,10 @@ export class BrushTimelineComponent implements OnInit, OnDestroy {
             value: +x.interaction_count,
           }));
 
-          this.selectedRange = [this.filterService.from, this.filterService.to];
+          this.selectedRange = [
+            this.filterService.dateFilter.from,
+            this.filterService.dateFilter.to,
+          ];
 
           this.updateCharts();
         }),

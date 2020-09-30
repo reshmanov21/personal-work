@@ -33,8 +33,6 @@ export class KpiDesignerComponent implements OnInit, OnDestroy, Designer {
     { format: 'count(id)', name: 'Max' },
   ];
 
-  public columns: DictionaryItem[];
-
   @ViewChild(KpiChartComponent)
   set chart(v: KpiChartComponent) {
     if (!v) {
@@ -51,9 +49,7 @@ export class KpiDesignerComponent implements OnInit, OnDestroy, Designer {
     iconStyle: new FormControl(KpiChartComponent.IconStyles[0]),
   });
 
-  constructor(private chartService: ChartService, private dictionary: DataDictionaryService) {
-    this.columns = dictionary.dictionary;
-
+  constructor(public dictionary: DataDictionaryService, private chartService: ChartService) {
     this.form.valueChanges
       .pipe(
         switchMap((value) =>

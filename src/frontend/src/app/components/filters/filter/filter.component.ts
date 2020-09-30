@@ -8,49 +8,35 @@ import {
   HostListener,
 } from '@angular/core';
 
-import { SearchFilter } from 'src/app/models/search-filter';
 import { FiltersService } from 'src/app/services/filters.service';
 import { DropdownComponent } from 'src/app/components/dropdown/dropdown.component';
 import { faTimes } from '@fortawesome/free-solid-svg-icons';
-import { map } from 'rxjs/operators';
 import { Observable } from 'rxjs';
 
-import { SearchFilterComponentSpec } from 'src/app/models/filter-component-spec';
 import { DataDictionaryService } from 'src/app/services/data-dictionary.service';
+import { Filter } from 'src/app/models/filters';
 
 @Component({
   selector: 'app-filter',
   templateUrl: './filter.component.html',
 })
-export class FilterComponent implements SearchFilterComponentSpec, AfterViewInit {
+export class FilterComponent implements AfterViewInit {
   faTimes = faTimes;
 
   @ViewChild(DropdownComponent)
   private dropdown: DropdownComponent;
 
   @Input()
-  public name: string;
+  public filter: Filter;
 
   @Input()
   public showNameHeading = true;
 
-  public selectedFilterNames = this.filtersService.filterChanges$.pipe(
-    map(() => this.filters?.filter((x) => x.selected).map((x) => x.name))
-  );
-
   @Input()
-  public set selectedValues(v: Observable<string[]>) {
-    this.selectedFilterNames = v;
-  }
+  public selectedValues: Observable<string[]>;
 
   @Input()
   public collapseAfterXValues = 3;
-
-  @Input()
-  public filters: SearchFilter[];
-
-  @Input()
-  public specifiable = true;
 
   @Input()
   public clickIgnoreContainers: HTMLElement[];
@@ -70,19 +56,10 @@ export class FilterComponent implements SearchFilterComponentSpec, AfterViewInit
 
   constructor(public dictionary: DataDictionaryService, public filtersService: FiltersService) {}
 
-  clearFilters(): void {
-    this.filters?.forEach((x) => (x.selected = false));
-    delete this.filtersService.filterSpecificity[this.name];
-  }
-
   ngAfterViewInit(): void {
-    // if the specificity is not set, and there are no filters selected
+    // if the specificity is not set, and it's not meant to be visible
     // then this filter was opened manually. Open it up.
-    if (
-      this.filtersService.filterSpecificity[this.name] === undefined &&
-      this.filters &&
-      !this.filters.some((x) => x.selected)
-    ) {
+    if (!this.filter.shouldBeVisible) {
       this.openPopup();
     }
   }
@@ -95,23 +72,31 @@ export class FilterComponent implements SearchFilterComponentSpec, AfterViewInit
     this.dropdown?.close();
   }
 
+  public removeFilter(): void {
+    this.filter.reset();
+    this.filtersService.updateFilters();
+    this.filter.destroyComponentInstance();
+  }
+
   public specify(): void {
-    if (this.filtersService.filterSpecificity[this.name]) {
-      delete this.filtersService.filterSpecificity[this.name];
+    if (this.filter.isSpecified) {
+      this.filter.isSpecified = undefined;
     } else {
-      this.filtersService.filterSpecificity[this.name] = true;
+      this.filter.isSpecified = true;
     }
 
+    this.filtersService.markChanged();
     this.filtersService.updateFilters();
   }
 
   public unspecify(): void {
-    if (this.filtersService.filterSpecificity[this.name] === false) {
-      delete this.filtersService.filterSpecificity[this.name];
+    if (this.filter.isSpecified === false) {
+      this.filter.isSpecified = undefined;
     } else {
-      this.filtersService.filterSpecificity[this.name] = false;
+      this.filter.isSpecified = false;
     }
 
+    this.filtersService.markChanged();
     this.filtersService.updateFilters();
   }
 }

@@ -1,11 +1,17 @@
 import { Injectable } from '@angular/core';
 import { ReplaySubject, zip, Subject, of } from 'rxjs';
-import { SearchFilter } from '../models/search-filter';
+import { ValueListItem } from '../models/value-list-item';
 import { HttpClient } from '@angular/common/http';
-import { Filters, DynamicFilters, RangeFilters } from '../models/filters';
-import { debounceTime, tap, switchMap, take } from 'rxjs/operators';
-import { FilterCategory } from '../models/filter-category';
-import { FilterSpecificity } from '../models/filter-specificity';
+import {
+  Filter,
+  ValueListFilter,
+  RangeFilter,
+  ListFilter,
+  RccFilter,
+  DateFilter,
+  TranscriptFilter,
+} from '../models/filters';
+import { debounceTime, tap, switchMap, take, catchError } from 'rxjs/operators';
 import { InteractionSummary } from '../models/interaction-summary';
 import { Loading, Loadable } from '../models/loading';
 import { SessionService } from './session.service';
@@ -13,13 +19,12 @@ import { SessionService } from './session.service';
 import { UserData } from '../models/user-data';
 import { UserDataService } from './user-data.service';
 
-import { startOfYear, endOfYear, formatISO, parseISO } from 'date-fns';
-import { FilterRange } from '../models/filter-range';
+import { endOfYear, formatISO, parseISO } from 'date-fns';
 import { DataDictionaryService, FilterNames } from './data-dictionary.service';
 import { QuerySearchJoin } from '../models/query-search-join';
 import { ErrorService } from './error.service';
-import Base64 from 'crypto-js/enc-base64';
-import md5 from 'crypto-js/md5';
+import { DurationToTimePipe } from '../pipes/duration-to-time.pipe';
+import { Group, groupByArray } from '../models/group-by-array';
 
 export const emptyDatefilters: FilterNameValue[] = [
   { filter_name: FilterNames.date_from, filter_value: '1970-01-01' },
@@ -56,11 +61,16 @@ export interface UserFilters {
 }
 
 export interface FilterNameValue {
-  filter_name: FilterNames;
+  filter_name: string;
   filter_value: string | null;
 }
 
 export type FnGetFilterLists = ListNameValue[];
+
+const NEW_SESSION_RESPONSE = 0;
+const INTERACTION_SUMMARY = 1;
+const USER_FILTERS = 2;
+const USER_DATA = 3;
 
 export type FnCreateSession =
   | [
@@ -103,11 +113,13 @@ export function isFilterWarning(object: any): object is FilterWarning {
 }
 
 export const ignoredFilterNames: FilterNames[] = [
-  FilterNames.date_range,
-  FilterNames.date_from,
-  FilterNames.date_to,
   FilterNames.agent_tsvector,
   FilterNames.caller_tsvector,
+  FilterNames.text_search_join,
+  FilterNames.rcc_hit,
+  FilterNames.rcc_miss,
+  FilterNames.rcc_present,
+  FilterNames.rcc_required,
 ];
 
 @Injectable({
@@ -118,44 +130,28 @@ export class FiltersService {
   private _filterChangesLoading$ = new ReplaySubject<Loading>(1);
   private _summaryCache$ = new ReplaySubject<Loadable<InteractionSummary>>(1);
   private _filtersLoading$ = new ReplaySubject<boolean>(1);
+  private _timePipe = new DurationToTimePipe();
 
-  private _lastFilterHash: string;
+  private _requireUpdate = false;
 
   public firstDate: string;
   public lastDate: string;
-
-  public from: Date = startOfYear(new Date());
-  public to: Date = endOfYear(new Date());
-  public dateRange: string;
-
-  public agentQueries: string[] = [];
-  public callerQueries: string[] = [];
-
-  public querySearchJoin: QuerySearchJoin = QuerySearchJoin.and;
-
-  public rccRequired = false;
-  public rccPresent = false;
-  public rccHit: boolean | undefined;
-
-  /**
-   * `true` for `!Is Specified` (is not null)
-   * `false` for `!Not Specified` (is null)
-   */
-  public filterSpecificity: FilterSpecificity = {};
 
   public readonly filtersLoading$ = this._filtersLoading$.asObservable();
   public readonly summary$ = this._summaryCache$.asObservable();
   public readonly filterChanges$ = this._filterChangesLoading$.asObservable();
 
-  public filters: Filters = {};
-  public rangeFilters: RangeFilters = {};
-  public listFilters: DynamicFilters = {};
+  public readonly filters: Filter[] = [];
+  public readonly dateFilter = new DateFilter(this);
+  public readonly transcriptFilter = new TranscriptFilter(this);
+
+  public groupedFilters: Group<Filter>[];
 
   constructor(
     private _http: HttpClient,
     errorService: ErrorService,
     sessionService: SessionService,
-    userDataService: UserDataService,
+    private userDataService: UserDataService,
     dictionary: DataDictionaryService
   ) {
     this._filtersLoading$.next(true);
@@ -168,61 +164,78 @@ export class FiltersService {
       dictionary.loaded$.pipe(take(1))
     )
       .pipe(
-        tap(([filters, userFilters]) => {
-          if (isSessionError(userFilters)) {
-            throw userFilters.Session_Api_Error;
+        tap(([filters, createSession]) => {
+          if (isSessionError(createSession)) {
+            throw createSession.Session_Api_Error;
           }
 
           if (isFilterError(filters)) {
             throw filters.Filter_Api_Error;
           }
 
-          if (isFilterError(userFilters)) {
-            throw userFilters.Filter_Api_Error;
+          if (isFilterError(createSession)) {
+            throw createSession.Filter_Api_Error;
           }
         })
       )
       .subscribe(
-        ([filters, userFilters]) => {
-          userDataService.setUserData(userFilters[3].user_data);
-          sessionService.setSession(userFilters[0].new_session);
+        ([filters, createSession]) => {
+          userDataService.setUserData(createSession[USER_DATA].user_data);
+          sessionService.setSession(createSession[NEW_SESSION_RESPONSE].new_session);
 
-          (filters as FnGetFilterLists).forEach((list) => {
-            if (
-              list.list_name === FilterNames.date_range ||
-              list.list_name === FilterNames.text_search_join
-            ) {
-              return;
+          for (const dictionaryItem of dictionary.dictionary.filter(
+            (x) => !ignoredFilterNames.includes(x.data_field)
+          )) {
+            if (dictionaryItem.data_field === FilterNames.call_recording_date) {
+              this.dateFilter.dictionary = dictionaryItem;
+              continue;
             }
 
-            const category: FilterCategory = {};
+            if (dictionaryItem.list_has_values === 'Y' && dictionaryItem.list_filter_name) {
+              const searchFilterItems = (filters as FnGetFilterLists)
+                .find((x) => x.list_name === dictionaryItem.list_filter_name)
+                .list_values.map((item) => new ValueListItem(item));
 
-            list.list_values.forEach((filter) => {
-              category[filter] = new SearchFilter(filter, filter);
-            });
-
-            this.filters[list.list_name] = category;
-          });
-
-          dictionary.dictionary
-            .filter((x) => !ignoredFilterNames.includes(x.data_field))
-            .forEach((x) => {
-              if (
-                (x.data_format === 'text' || x.data_format === 'jsonb_mapped_field') &&
-                !this.filters[x.data_field]
-              ) {
-                this.listFilters[x.data_field] = [];
-              } else if (
-                x.data_format === 'numeric' ||
-                x.data_format === 'integer' ||
-                x.data_format === 'double precision'
-              ) {
-                this.rangeFilters[x.data_field] = new FilterRange();
+              // Specially handle rccs...
+              if (dictionaryItem.data_field === FilterNames.rcc_name) {
+                this.filters.push(new RccFilter(this, dictionaryItem, searchFilterItems));
+                continue;
               }
-            });
+
+              this.filters.push(new ValueListFilter(this, dictionaryItem, searchFilterItems));
+            } else if (dictionaryItem.min_range_filter && dictionaryItem.max_range_filter) {
+              if (dictionaryItem.data_field === FilterNames.call_recording_duration_secs) {
+                this.filters.push(
+                  new RangeFilter(
+                    this,
+                    dictionaryItem,
+                    undefined,
+                    undefined,
+                    'seconds',
+                    's',
+                    (duration) => this._timePipe.transform(duration)
+                  )
+                );
+                continue;
+              }
+
+              this.filters.push(new RangeFilter(this, dictionaryItem));
+            } else if (dictionaryItem.list_filter_name) {
+              this.filters.push(new ListFilter(this, dictionaryItem, []));
+            }
+          }
+
+          this.groupedFilters = groupByArray(
+            this.filters,
+            (filter) => filter.dictionary.control_group
+          );
+
+          for (const group of this.groupedFilters) {
+            group.values.sort((a, b) => a.dictionary.sort_order - b.dictionary.sort_order);
+          }
 
           let summaryResult: Loadable<InteractionSummary>;
-          const summary = userFilters[1];
+          const summary = createSession[INTERACTION_SUMMARY];
 
           if (isFilterError(summary)) {
             summaryResult = {
@@ -244,9 +257,8 @@ export class FiltersService {
             };
           }
 
-          this.setFilters(userFilters[2]);
+          this.setFilters(createSession[USER_FILTERS]);
 
-          this._lastFilterHash = this.calculateFilterHash();
           this._filtersLoading$.next(false);
           this._summaryCache$.next(summaryResult);
           this._filterChangesLoading$.next({ loading: false });
@@ -265,6 +277,7 @@ export class FiltersService {
 
     this._updateFilters$
       .pipe(
+        tap(() => (this._requireUpdate = false)),
         debounceTime(500),
         tap(() => {
           this._filterChangesLoading$.next({ loading: true });
@@ -315,316 +328,307 @@ export class FiltersService {
                 }
               })
             )
-        )
-      )
-      .subscribe(
-        () => {
-          this._filtersLoading$.next(false);
-        },
-        (error) => {
-          this._filtersLoading$.next(false);
+        ),
+        catchError((error) => {
+          console.error('there was an error updating filters', error);
+
           this._filterChangesLoading$.next({ loading: false, error });
           this._summaryCache$.next({ loading: false, error });
-        }
-      );
+
+          return of(undefined);
+        })
+      )
+      .subscribe(() => {
+        this._filtersLoading$.next(false);
+      });
   }
 
-  public totalInFilter(key: string): number {
-    return Object.values(this.filters[key]).length;
-  }
+  public setFilter(filterName: FilterNames, value: string, toggleSelection = false): void {
+    const filter = this.filters.find((x) => x.dictionary.data_field === filterName);
 
-  public updateFilters(forceUpdate = false): void {
-    if (forceUpdate) {
-      this._updateFilters$.next(true);
+    if (filter instanceof ListFilter) {
+      filter.list.push(value);
+      this.markChanged();
       return;
     }
 
-    const hash = this.calculateFilterHash();
+    if (filter instanceof ValueListFilter) {
+      const valueListItem = filter.list.find((x) => x.name === value);
 
-    if (this._lastFilterHash !== hash) {
-      this._lastFilterHash = hash;
+      if (valueListItem) {
+        valueListItem.selected = toggleSelection ? !valueListItem.selected : true;
+        this.markChanged();
+        return;
+      }
+    }
+
+    throw new Error(`Tried to set a filter '${filterName}' to value '${value}' that isn't known`);
+  }
+
+  public markChanged(): void {
+    this._requireUpdate = true;
+  }
+
+  public updateFilters(): void {
+    if (this._requireUpdate) {
+      this._requireUpdate = false;
+      this.userDataService.interactionPage = undefined;
       this._updateFilters$.next(true);
     }
   }
 
   public reloadUserSessionFromBackend(): void {
     this._filtersLoading$.next(true);
-    this.deselectAllFilters();
-    this._updateFilters$.next();
+
+    this.dateFilter.reset();
+    this.resetAllFilters();
+    this.destroyAllFilters();
+
+    this._updateFilters$.next(false);
   }
 
   public clearFilters(): void {
-    this.resetFields();
-    this.deselectAllFilters();
+    this.resetAllFilters();
+    this.destroyAllFilters();
     this.updateFilters();
   }
 
   public getCurrentFiltersForBackend(): UserFilters {
-    const currentFilters: FilterNameValue[] = [
+    const currentFilters: FilterNameValue[] = [];
+
+    currentFilters.push(
       {
-        filter_name: FilterNames.date_from,
-        filter_value: formatISO(this.from, { representation: 'date' }),
+        filter_name: this.dateFilter.dictionary.min_range_filter,
+        filter_value: formatISO(this.dateFilter.from, { representation: 'date' }),
       },
       {
-        filter_name: FilterNames.date_to,
-        filter_value: formatISO(this.to, { representation: 'date' }),
+        filter_name: this.dateFilter.dictionary.max_range_filter,
+        filter_value: formatISO(this.dateFilter.to, { representation: 'date' }),
       },
       {
-        filter_name: FilterNames.date_range,
-        filter_value: this.dateRange,
-      },
-      ...this.agentQueries.map(
+        filter_name: this.dateFilter.dictionary.list_filter_name,
+        filter_value: this.dateFilter.dateRange,
+      }
+    );
+
+    currentFilters.push(
+      ...this.transcriptFilter.agentQueries.map(
         (x) => ({ filter_name: FilterNames.agent_tsvector, filter_value: x } as FilterNameValue)
       ),
-      ...this.callerQueries.map(
+      ...this.transcriptFilter.callerQueries.map(
         (x) => ({ filter_name: FilterNames.caller_tsvector, filter_value: x } as FilterNameValue)
-      ),
-    ];
+      )
+    );
 
-    if (this.rccRequired) {
-      currentFilters.push({
-        filter_name: FilterNames.rcc_required,
-        filter_value: '1',
-      });
-    }
-
-    if (this.rccPresent) {
-      currentFilters.push({
-        filter_name: FilterNames.rcc_present,
-        filter_value: '1',
-      });
-    }
-
-    if (this.rccHit === true) {
-      currentFilters.push({
-        filter_name: FilterNames.rcc_hit,
-        filter_value: '1',
-      });
-    } else if (this.rccHit === false) {
-      currentFilters.push({
-        filter_name: FilterNames.rcc_miss,
-        filter_value: '1',
-      });
-    }
-
-    if (this.agentQueries.length > 0 && this.callerQueries.length > 0) {
+    if (
+      this.transcriptFilter.agentQueries.length > 0 &&
+      this.transcriptFilter.callerQueries.length > 0
+    ) {
       currentFilters.push({
         filter_name: FilterNames.text_search_join,
-        filter_value: this.querySearchJoin,
+        filter_value: this.transcriptFilter.querySearchJoin,
       });
     }
 
-    Object.keys(this.listFilters).forEach((filter: FilterNames) => {
-      const values = this.listFilters[filter];
-
-      currentFilters.push(...values.map((value) => ({ filter_name: filter, filter_value: value })));
-    });
-
-    Object.keys(this.filters).forEach((c) => {
-      const values = Object.values(this.filters[c as FilterNames])
-        .filter((x) => x.selected)
-        .map((x) => x.key);
-
-      currentFilters.push(
-        ...values.map(
-          (value) =>
-            ({
-              filter_name: c,
-              filter_value: value,
-            } as FilterNameValue)
-        )
-      );
-    });
-
-    Object.keys(this.rangeFilters)
-      .filter((filter: FilterNames) => this.rangeFilters[filter].hasValue)
-      .forEach((filter: FilterNames) => {
-        const range = this.rangeFilters[filter];
-
-        if (range.from) {
-          currentFilters.push({
-            filter_name: (filter + '_from') as FilterNames,
-            filter_value: range.from.toString(),
-          });
-        }
-
-        if (range.to) {
-          currentFilters.push({
-            filter_name: (filter + '_to') as FilterNames,
-            filter_value: range.to.toString(),
-          });
-        }
-      });
-
-    Object.keys(this.filterSpecificity).forEach((s) => {
-      if (this.filterSpecificity[s]) {
+    for (const filter of this.filters) {
+      if (filter.isSpecifiable && filter.isSpecified !== undefined) {
         currentFilters.push({
-          filter_name: s as FilterNames,
-          filter_value: '!Is Specified',
-        });
-      } else {
-        currentFilters.push({
-          filter_name: s as FilterNames,
-          filter_value: '!Not Specified',
+          filter_name: filter.dictionary.list_filter_name || filter.dictionary.data_field,
+          filter_value: filter.isSpecified ? '!Is Specified' : '!Not Specified',
         });
       }
-    });
+
+      if (filter instanceof ListFilter) {
+        currentFilters.push(
+          ...filter.list.map((value) => ({
+            filter_name: filter.dictionary.list_filter_name,
+            filter_value: value,
+          }))
+        );
+      } else if (filter instanceof ValueListFilter) {
+        currentFilters.push(
+          ...filter.list
+            .filter((x) => x.selected)
+            .map(
+              (value) =>
+                ({
+                  filter_name: filter.dictionary.list_filter_name,
+                  filter_value: value.name,
+                } as FilterNameValue)
+            )
+        );
+
+        if (filter instanceof RccFilter) {
+          if (filter.rccRequired) {
+            currentFilters.push({
+              filter_name: FilterNames.rcc_required,
+              filter_value: '1',
+            });
+          }
+
+          if (filter.rccPresent) {
+            currentFilters.push({
+              filter_name: FilterNames.rcc_present,
+              filter_value: '1',
+            });
+          }
+
+          if (filter.rccHit === true) {
+            currentFilters.push({
+              filter_name: FilterNames.rcc_hit,
+              filter_value: '1',
+            });
+          } else if (filter.rccHit === false) {
+            currentFilters.push({
+              filter_name: FilterNames.rcc_miss,
+              filter_value: '1',
+            });
+          }
+        }
+      } else if (filter instanceof RangeFilter) {
+        if (filter.min) {
+          currentFilters.push({
+            filter_name: filter.dictionary.min_range_filter,
+            filter_value: filter.min.toString(),
+          });
+        }
+
+        if (filter.max) {
+          currentFilters.push({
+            filter_name: filter.dictionary.max_range_filter,
+            filter_value: filter.max.toString(),
+          });
+        }
+      }
+    }
 
     return { user_filters: currentFilters };
   }
 
-  public setFilter(filterName: FilterNames, value: string, toggleSelection = false): void {
-    if (this.filters[filterName] && this.filters[filterName][value]) {
-      this.filters[filterName][value].selected = toggleSelection
-        ? !this.filters[filterName][value].selected
-        : true;
-      return;
+  private resetAllFilters(): void {
+    this.transcriptFilter.reset();
+
+    for (const filter of this.filters) {
+      filter.reset();
     }
+  }
 
-    if (this.listFilters[filterName]) {
-      this.listFilters[filterName].push(value);
-      return;
+  private destroyAllFilters(): void {
+    for (const filter of this.filters) {
+      filter.destroyComponentInstance();
     }
-
-    throw new Error(`Tried to set a filter '${filterName}' to value '${value}' that isn't known`);
-  }
-
-  private calculateFilterHash(): string {
-    // calculate a hash for the state of the filters, don't update filters if they are the same!
-    return Base64.stringify(
-      md5(
-        JSON.stringify(
-          Object.keys(this)
-            .filter((x) => !x.startsWith('_') && !x.endsWith('$') && typeof this[x] !== 'function')
-            .map((x) => this[x])
-        )
-      )
-    );
-  }
-
-  private resetFields(): void {
-    Object.values(this.rangeFilters).forEach((range) => range.reset());
-    Object.values(this.listFilters).forEach((filter) => filter.splice(0));
-
-    this.agentQueries.splice(0);
-    this.callerQueries.splice(0);
-    this.querySearchJoin = QuerySearchJoin.and;
-
-    this.rccRequired = false;
-    this.rccPresent = false;
-    this.rccHit = undefined;
-
-    this.filterSpecificity = {};
-  }
-
-  private deselectAllFilters(): void {
-    Object.values(this.filters).forEach((filterGroup) => {
-      Object.values(filterGroup).forEach((filter) => {
-        filter.selected = false;
-      });
-    });
   }
 
   private setFilters(filters: UserFilters): void {
-    this.resetFields();
+    this.resetAllFilters();
+    this._requireUpdate = false;
 
-    filters.user_filters.forEach((userFilter) => {
+    const rccFilter = this.filters.find((x) => x instanceof RccFilter) as RccFilter;
+
+    for (const userFilter of filters.user_filters) {
       if (!userFilter.filter_value) {
-        return;
+        continue;
       }
 
       if (userFilter.filter_name === FilterNames.date_from) {
-        this.from = parseISO(userFilter.filter_value);
-        return;
+        this.dateFilter.from = parseISO(userFilter.filter_value);
+        continue;
       }
 
       if (userFilter.filter_name === FilterNames.date_to) {
-        this.to = parseISO(userFilter.filter_value);
-        return;
+        this.dateFilter.to = parseISO(userFilter.filter_value);
+        continue;
       }
 
       if (userFilter.filter_name === FilterNames.date_range) {
-        this.dateRange = userFilter.filter_value;
-        return;
-      }
-
-      if (userFilter.filter_value === '!Not Specified') {
-        this.filterSpecificity[userFilter.filter_name] = false;
-        return;
-      }
-
-      if (userFilter.filter_value === '!Is Specified') {
-        this.filterSpecificity[userFilter.filter_name] = true;
-        return;
+        this.dateFilter.dateRange = userFilter.filter_value;
+        continue;
       }
 
       if (userFilter.filter_name === FilterNames.agent_tsvector) {
-        this.agentQueries.push(userFilter.filter_value);
-        return;
+        this.transcriptFilter.agentQueries.push(userFilter.filter_value);
+        continue;
       }
 
       if (userFilter.filter_name === FilterNames.caller_tsvector) {
-        this.callerQueries.push(userFilter.filter_value);
-        return;
+        this.transcriptFilter.callerQueries.push(userFilter.filter_value);
+        continue;
       }
 
       if (userFilter.filter_name === FilterNames.text_search_join) {
-        this.querySearchJoin = userFilter.filter_value as QuerySearchJoin;
-        return;
+        this.transcriptFilter.querySearchJoin = userFilter.filter_value as QuerySearchJoin;
+        continue;
       }
 
       if (userFilter.filter_name === FilterNames.rcc_required && userFilter.filter_value === '1') {
-        this.rccRequired = true;
-        return;
+        rccFilter.rccRequired = true;
+        continue;
       }
 
       if (userFilter.filter_name === FilterNames.rcc_present && userFilter.filter_value === '1') {
-        this.rccPresent = true;
-        return;
+        rccFilter.rccPresent = true;
+        continue;
       }
 
       if (userFilter.filter_name === FilterNames.rcc_hit && userFilter.filter_value === '1') {
-        this.rccHit = true;
-        return;
+        rccFilter.rccHit = true;
+        continue;
       }
 
       if (userFilter.filter_name === FilterNames.rcc_miss && userFilter.filter_value === '1') {
-        this.rccHit = false;
-        return;
+        rccFilter.rccHit = false;
+        continue;
       }
 
-      if (this.listFilters[userFilter.filter_name]) {
-        this.listFilters[userFilter.filter_name].push(userFilter.filter_value);
-        return;
-      }
-
-      if (
-        this.filters[userFilter.filter_name] &&
-        this.filters[userFilter.filter_name][userFilter.filter_value]
-      ) {
-        this.filters[userFilter.filter_name][userFilter.filter_value].selected = true;
-        return;
-      }
-
-      const fromFilterName = userFilter.filter_name.slice(0, -'_from'.length) as FilterNames;
-      const toFilterName = userFilter.filter_name.slice(0, -'_to'.length) as FilterNames;
-
-      if (this.rangeFilters[fromFilterName]) {
-        this.rangeFilters[fromFilterName].from = +userFilter.filter_value;
-        return;
-      }
-
-      if (this.rangeFilters[toFilterName]) {
-        this.rangeFilters[toFilterName].to = +userFilter.filter_value;
-        return;
-      }
-
-      console.warn(
-        'filter was not found',
-        userFilter,
-        this.filters[userFilter.filter_name],
-        filters
+      const filter = this.filters.find(
+        (x) =>
+          x.dictionary.data_field === userFilter.filter_name ||
+          x.dictionary.min_range_filter === userFilter.filter_name ||
+          x.dictionary.max_range_filter === userFilter.filter_name
       );
-    });
+
+      if (userFilter.filter_value === '!Not Specified') {
+        filter.isSpecified = false;
+        continue;
+      }
+
+      if (userFilter.filter_value === '!Is Specified') {
+        filter.isSpecified = true;
+        continue;
+      }
+
+      if (filter instanceof ListFilter) {
+        filter.list.push(userFilter.filter_value);
+        continue;
+      }
+
+      if (filter instanceof ValueListFilter) {
+        const valueListItem = filter.list.find((x) => x.name === userFilter.filter_value);
+
+        if (valueListItem) {
+          valueListItem.selected = true;
+        } else {
+          console.warn('value list item filter was not found', userFilter);
+        }
+
+        continue;
+      }
+
+      if (filter instanceof RangeFilter) {
+        if (filter.dictionary.min_range_filter === userFilter.filter_name) {
+          filter.min = +userFilter.filter_value;
+        } else if (filter.dictionary.max_range_filter === userFilter.filter_name) {
+          filter.max = +userFilter.filter_value;
+        }
+
+        continue;
+      }
+
+      console.warn('filter was not found', userFilter);
+    }
+
+    for (const filter of this.filters) {
+      filter.update();
+    }
   }
 }

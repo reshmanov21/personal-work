@@ -1,4 +1,4 @@
-import { Component, OnDestroy, OnInit } from '@angular/core';
+import { Component } from '@angular/core';
 import {
   faChevronDown,
   faEdit,
@@ -10,11 +10,7 @@ import { Panel } from 'src/app/models/workspace';
 
 import { GridStackNode } from 'gridstack';
 import { ChartService } from 'src/app/services/chart.service';
-import { FormControl, Validators } from '@angular/forms';
 import { UserDataService } from 'src/app/services/user-data.service';
-import { take, takeUntil } from 'rxjs/operators';
-import { Subject } from 'rxjs';
-import { guid } from 'src/app/models/guid';
 import { MatBottomSheet } from '@angular/material/bottom-sheet';
 import { EditPanelComponent } from './edit-panel/edit-panel.component';
 import { AddNewPanelComponent } from './add-new-panel/add-new-panel.component';

@@ -34,58 +34,67 @@
       Select a filter
     </div>
     <div class="overflow-y-auto" cdkScrollable>
-      <div
-        class="relative"
-        *ngFor="let group of filteredResults; let first = first"
-      >
-        <div
-          class="flex items-center justify-center sticky top-0 bg-white w-full p-1 text-sm text-gray-500 uppercase"
-          [class.mt-4]="!first"
-        >
-          <span class="mr-2">
-            {{ dictionary.aliasOf[group.key] }}
-          </span>
-          <span
-            class="px-3 py-1 bg-gray-200 rounded-full text-2xs font-semibold text-gray-700 mr-2"
+      <ng-container *ngFor="let filter of valueListFilters; let first = first">
+        <div class="relative" *ngIf="filter.spektrumFilteredList?.length > 0">
+          <div
+            class="flex items-center justify-center sticky top-0 bg-white w-full p-1 text-sm text-gray-500 uppercase"
+            [class.mt-4]="!first"
           >
-            <span
-              title="Selected"
-              [class.text-indigo-500]="group.selected > 0"
-              >{{ group.selected }}</span
-            >
-            /
-            <span title="Filtered">{{ group.filters.length }}</span>
-            <span class="px-1 text-gray-500">of</span>
-            <span title="Total in Filter">
-              {{ filtersService.totalInFilter(group.key) }}
+            <span class="mr-2">
+              {{ filter.dictionary.data_field_alias }}
             </span>
-          </span>
-        </div>
-        <div class="pl-4" *ngFor="let filter of group.filters; let i = index">
-          <ng-container *ngIf="i < spotlightMaxResultsPerCategory">
-            <app-checkbox
-              [ngModel]="filter.selected"
-              (ngModelChange)="updateFilters(filter)"
-              [qaId]="'spektrum.popup.item.' + group.key + '.' + filter.key"
+            <span
+              class="px-3 py-1 bg-gray-200 rounded-full text-2xs font-semibold text-gray-700 mr-2"
             >
-              {{ filter.name }}
-            </app-checkbox>
-          </ng-container>
+              <span
+                title="Selected"
+                [class.text-indigo-500]="selected(filter) > 0"
+                >{{ selected(filter) }}</span
+              >
+              /
+              <span title="Filtered">{{
+                filter.spektrumFilteredList.length
+              }}</span>
+              <span class="px-1 text-gray-500">of</span>
+              <span title="Total in Filter">
+                {{ filter.list.length }}
+              </span>
+            </span>
+          </div>
+          <div
+            class="pl-4"
+            *ngFor="let item of filter.spektrumFilteredList; let i = index"
+          >
+            <ng-container *ngIf="i < spotlightMaxResultsPerCategory">
+              <app-checkbox
+                [ngModel]="item.selected"
+                (ngModelChange)="updateFilter(filter)"
+                [qaId]="
+                  'spektrum.popup.item.' +
+                  filter.dictionary.data_field +
+                  '.' +
+                  item.name
+                "
+              >
+                {{ item.name }}
+              </app-checkbox>
+            </ng-container>
+          </div>
+          <div
+            *ngIf="filter.list.length > spotlightMaxResultsPerCategory"
+            class="mt-2 ml-4 text-2xs text-gray-500 uppercase"
+          >
+            ...
+            <span class="text-indigo-500">
+              {{ filter.list.length - spotlightMaxResultsPerCategory }}
+            </span>
+            more results. refine query to show more
+          </div>
         </div>
-        <div
-          *ngIf="group.filters.length > spotlightMaxResultsPerCategory"
-          class="mt-2 ml-4 text-2xs text-gray-500 uppercase"
-        >
-          ...
-          <span class="text-indigo-500">
-            {{ group.filters.length - spotlightMaxResultsPerCategory }}
-          </span>
-          more results. refine query to show more
-        </div>
-      </div>
+      </ng-container>
       <div
-        class="flex flex-col items-center justify-center h-full text-gray-500"
-        *ngIf="!filtering && filteredResults.length === 0"
+      *ngIf="!filtering && noResults()"
+      class="flex flex-col items-center justify-center h-full text-gray-500"
       >
         <app-alert
           *ngIf="filtersService.filtersLoading$ | async"

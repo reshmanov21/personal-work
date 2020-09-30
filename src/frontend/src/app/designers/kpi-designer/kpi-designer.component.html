@@ -14,16 +14,17 @@
           class="toggle-group-element"
           [value]="aggregation"
           [disableRipple]="true"
-          >{{ aggregation.name }}</mat-button-toggle
         >
+          {{ aggregation.name }}
+        </mat-button-toggle>
       </mat-button-toggle-group>
       <div>
-        <input class="form-input" list="columns" formControlName="column" />
-        <datalist id="columns">
-          <option *ngFor="let column of columns" [value]="column">
+        <select class="form-select" formControlName="column">
+          <option value="">Select a datapoint</option>
+          <option *ngFor="let column of dictionary.dictionary" [value]="column">
             {{ column.data_field_alias }}
           </option>
-        </datalist>
+        </select>
       </div>
       <div>
         <mat-button-toggle-group

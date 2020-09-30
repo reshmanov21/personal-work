@@ -1,10 +1,7 @@
 <div class="p-2">
   <div class="p-2 text-sm shadow-lg bg-white">
     <div class="mb-4">
-      <a
-        [routerLink]="['/interactions']"
-        [queryParams]="{ page: interactionPage }"
-      >
+      <a [routerLink]="['/interactions']">
         <fa-icon [icon]="faAngleLeft"></fa-icon> Back to Interactions
       </a>
     </div>
@@ -23,14 +20,18 @@
         </div>
 
         <div>
-          <div class="text-xs text-gray-600 uppercase">Agent</div>
+          <div class="text-xs text-gray-600 uppercase">
+            {{ dictionary.singularAliasOf.agent_name }}
+          </div>
           <div [title]="interaction.call_agent_id">
             {{ interaction.agent_name }}
           </div>
         </div>
 
         <div>
-          <div class="text-xs text-gray-600 uppercase">Timestamp</div>
+          <div class="text-xs text-gray-600 uppercase">
+            {{ dictionary.singularAliasOf.call_recording_timestamp }}
+          </div>
           <div>
             <pre>{{
               interaction.call_recording_timestamp
@@ -40,7 +41,9 @@
           </div>
         </div>
         <div>
-          <div class="text-xs text-gray-600 uppercase">Duration</div>
+          <div class="text-xs text-gray-600 uppercase">
+            {{ dictionary.singularAliasOf.call_recording_duration_secs }}
+          </div>
           <div>
             <pre>{{
               interaction.call_recording_duration_secs | durationToTime
@@ -91,46 +94,60 @@
       }"
     >
       <div class="col-span-2 sm:col-span-3 xl:col-span-2">
-        <div class="text-xs text-gray-600 uppercase">Recording ID</div>
+        <div class="text-xs text-gray-600 uppercase">
+          {{ dictionary.singularAliasOf.call_recording_id }}
+        </div>
         <div class="break-all">{{ interaction.call_recording_id }}</div>
       </div>
 
       <div class="col-span-2 sm:col-span-3 xl:col-span-2">
-        <div class="text-xs text-gray-600 uppercase">XUCID</div>
+        <div class="text-xs text-gray-600 uppercase">
+          {{ dictionary.singularAliasOf.call_xucid }}
+        </div>
         <div>{{ interaction.call_xucid }}</div>
       </div>
 
       <div>
-        <div class="text-xs text-gray-600 uppercase">Customer ANI</div>
+        <div class="text-xs text-gray-600 uppercase">
+          {{ dictionary.singularAliasOf.call_ani }}
+        </div>
         <div>{{ interaction.call_ani }}</div>
       </div>
 
       <div>
-        <div class="text-xs text-gray-600 uppercase">Customer DNIS</div>
+        <div class="text-xs text-gray-600 uppercase">
+          {{ dictionary.singularAliasOf.call_dnis }}
+        </div>
         <div>{{ interaction.call_dnis }}</div>
       </div>
 
       <div>
-        <div class="text-xs text-gray-600 uppercase">Direction</div>
+        <div class="text-xs text-gray-600 uppercase">
+          {{ dictionary.singularAliasOf.call_direction }}
+        </div>
         <div>{{ interaction.call_direction }}</div>
       </div>
 
       <div>
-        <div class="text-xs text-gray-600 uppercase">Metadata Prefix</div>
+        <div class="text-xs text-gray-600 uppercase">
+          {{ dictionary.singularAliasOf.call_metadata_prefix }}
+        </div>
         <div>{{ interaction.call_metadata_prefix }}</div>
       </div>
 
       <div>
-        <div class="text-xs text-gray-600 uppercase">Releasing Party</div>
-        <div [class.text-gray-400]="!interaction.call_releasing_party">
-          {{ interaction.call_releasing_party || 'None' }}
+        <div class="text-xs text-gray-600 uppercase">
+          {{ dictionary.singularAliasOf.call_releasing_party_name }}
+        </div>
+        <div [class.text-gray-400]="!interaction.call_releasing_party_name">
+          {{ interaction.call_releasing_party_name || 'Unknown' }}
         </div>
       </div>
     </div>
   </div>
 
   <section
-    [class.hidden]="isChat"
+    [class.hidden]="isChat || error"
     class="waveform sticky mt-2 flex flex-col mb-6 p-2 bg-white shadow-lg"
     style="z-index: 1"
   >
@@ -228,9 +245,12 @@
 
   <div class="grid grid-cols-1 lg:grid-cols-2 gap-2 mt-2">
     <div class="px-2 shadow-lg bg-white overflow-y-auto">
-      <div *ngIf="!transcript && !chatTranscript" class="my-4 mx-2">
+      <div *ngIf="!transcript && !chatTranscript && !error" class="my-4 mx-2">
         Loading Transcript...
       </div>
+      <app-alert *ngIf="error" class="block m-4" type="error">
+        There was an error grabbing the transcript. Please try again later.
+      </app-alert>
       <ul
         *ngIf="transcript || chatTranscript"
         class="timeline relative m-0 mt-4"
@@ -315,7 +335,6 @@
     </div>
     <app-accordion
       class="order-first lg:order-2"
-      [multiple]="true"
       (itemsSelected)="accordionSelected($event)"
     >
       <app-accordion-item
@@ -503,22 +522,22 @@
           class="w-full flex justify-between"
           [class.text-blue-500]="selectedAccordions[AccordionPane.motives]"
         >
-          {{ dictionary.aliasOf[FilterNames.motive] }}
+          {{ dictionary.aliasOf.motive }}
           <span
             class="px-3 py-1 bg-gray-200 rounded-full text-xs font-semibold text-gray-700 mr-2"
           >
-            {{ interaction?.motive.length || 0 }}
+            {{ interaction?.motive?.length || 0 }}
           </span>
         </span>
         <div *ngIf="!interaction">Loading...</div>
-        <div *ngIf="interaction?.motive.length === 0">
+        <div *ngIf="!interaction?.motive">
           <app-alert type="info">No Results</app-alert>
         </div>
-        <table *ngIf="interaction?.motive.length > 0" class="table responsive">
+        <table *ngIf="interaction?.motive" class="table responsive">
           <thead>
             <tr *ngFor="let _ of interaction.motive">
-              <th>{{ dictionary.aliasOf[FilterNames.call_motive_a] }}</th>
-              <th>{{ dictionary.aliasOf[FilterNames.call_motive_b] }}</th>
+              <th>{{ dictionary.aliasOf.call_motive_a }}</th>
+              <th>{{ dictionary.aliasOf.call_motive_b }}</th>
               <th>Turn</th>
             </tr>
           </thead>
@@ -535,7 +554,7 @@
                 }}</a>
               </td>
               <td>
-                <ng-container *ngIf="motive.motive_sentence > 0; else noturn">
+                <ng-container *ngIf="+motive.motive_sentence > 0; else noturn">
                   <a tabindex="0" (click)="selectTurn(motive.motive_sentence)">
                     {{ motive.motive_sentence }}
                   </a>
@@ -561,14 +580,14 @@
           <span
             class="px-3 py-1 bg-gray-200 rounded-full text-xs font-semibold text-gray-700 mr-2"
           >
-            {{ interaction?.rcc.length || 0 }}
+            {{ interaction?.rcc?.length || 0 }}
           </span>
         </span>
         <div *ngIf="!interaction">Loading...</div>
-        <div *ngIf="interaction?.rcc.length === 0">
+        <div *ngIf="!interaction?.rcc">
           <app-alert type="info">No Results</app-alert>
         </div>
-        <table *ngIf="interaction?.rcc.length > 0" class="table responsive">
+        <table *ngIf="interaction?.rcc" class="table responsive">
           <thead>
             <tr *ngFor="let _ of interaction.rcc">
               <th>{{ dictionary.singularAliasOf.rcc_name }}</th>
@@ -610,7 +629,7 @@
               </td>
               <td>
                 <a
-                  *ngIf="rcc.speaker_turn > 0"
+                  *ngIf="+rcc.speaker_turn > 0"
                   tabindex="0"
                   (click)="selectTurn(rcc.speaker_turn)"
                 >
@@ -634,14 +653,14 @@
           <span
             class="px-3 py-1 bg-gray-200 rounded-full text-xs font-semibold text-gray-700 mr-2"
           >
-            {{ interaction?.offers.length || 0 }}
+            {{ interaction?.offers?.length || 0 }}
           </span>
         </span>
         <div *ngIf="!interaction">Loading...</div>
-        <div *ngIf="interaction?.offers.length === 0">
+        <div *ngIf="!interaction?.offers">
           <app-alert type="info">No Results</app-alert>
         </div>
-        <table *ngIf="interaction?.offers.length > 0" class="table responsive">
+        <table *ngIf="interaction?.offers" class="table responsive">
           <thead>
             <tr *ngFor="let _ of interaction.offers">
               <th>Offer</th>
@@ -656,7 +675,7 @@
                 }}</a>
               </td>
               <td>
-                <ng-container *ngIf="offer.offer_sentence > 0; else noturn">
+                <ng-container *ngIf="+offer.offer_sentence > 0; else noturn">
                   <a tabindex="0" (click)="selectTurn(offer.offer_sentence)">
                     {{ offer.offer_sentence }}
                   </a>
@@ -682,14 +701,14 @@
           <span
             class="px-3 py-1 bg-gray-200 rounded-full text-xs font-semibold text-gray-700 mr-2"
           >
-            {{ interaction?.amount.length || 0 }}
+            {{ interaction?.amount?.length || 0 }}
           </span>
         </span>
         <div *ngIf="!interaction">Loading...</div>
-        <div *ngIf="interaction?.amount.length === 0">
+        <div *ngIf="!interaction?.amount">
           <app-alert type="info">No Results</app-alert>
         </div>
-        <table *ngIf="interaction?.amount.length > 0" class="table responsive">
+        <table *ngIf="interaction?.amount" class="table responsive">
           <thead>
             <tr *ngFor="let _ of interaction.amount">
               <th>{{ dictionary.singularAliasOf.amount }}</th>
@@ -706,7 +725,7 @@
                 {{ amount.amount_value }}
               </td>
               <td>
-                <ng-container *ngIf="amount.amount_sentence > 0; else noturn">
+                <ng-container *ngIf="+amount.amount_sentence > 0; else noturn">
                   <a tabindex="0" (click)="selectTurn(amount.amount_sentence)">
                     {{ amount.amount_sentence }}
                   </a>
@@ -732,11 +751,11 @@
           <span
             class="px-3 py-1 bg-gray-200 rounded-full text-xs font-semibold text-gray-700 mr-2"
           >
-            {{ interaction?.call_order.length || 0 }}
+            {{ interaction?.call_order?.length || 0 }}
           </span>
         </span>
         <div *ngIf="!interaction">Loading...</div>
-        <div *ngIf="interaction?.call_order.length === 0">
+        <div *ngIf="!interaction?.call_order">
           <app-alert type="info">No Results</app-alert>
         </div>
 

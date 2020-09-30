@@ -85,8 +85,8 @@ export class BiAdvancedViewComponent implements OnInit, OnDestroy {
     substituteFilters: new FormControl([]),
     chartType: new FormControl([]),
     bookmark: new FormControl(''),
-    page: new FormControl(0),
-    pageSize: new FormControl(0),
+    page: new FormControl(1),
+    pageSize: new FormControl(10),
   });
 
   public userChartsForm = new FormControl('', { validators: Validators.required });
@@ -487,8 +487,8 @@ export class BiAdvancedViewComponent implements OnInit, OnDestroy {
       sortOrders: [],
       clearFilters: [],
       substituteFilters: [],
-      page: 0,
-      pageSize: 0,
+      page: 1,
+      pageSize: 10,
     });
   }
 

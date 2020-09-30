@@ -5,6 +5,7 @@ import { switchMap, map, startWith, tap } from 'rxjs/operators';
 import { Observable, combineLatest, of, ReplaySubject } from 'rxjs';
 import { ApiResult } from '../models/api-results';
 import { Loadable } from '../models/loading';
+import { KnownChartData } from '../models/interaction';
 
 export type ConfigItemNames =
   | 'chart_name'
@@ -78,7 +79,7 @@ export class ChartService {
     this.loadSavedCharts().subscribe();
   }
 
-  public getChart<T>(
+  public getChart<T = KnownChartData>(
     chartId: string,
     pageUpdates?: Observable<PageNumbers>,
     configOverride?: Observable<Overrides>
@@ -169,7 +170,7 @@ export class ChartService {
     );
   }
 
-  public getChartBasic<T>(
+  public getChartBasic<T = KnownChartData>(
     chartId: string,
     pageNumbers?: PageNumbers,
     configOverride?: Overrides
@@ -226,6 +227,60 @@ export class ChartService {
           );
       })
     );
+  }
+
+  /**
+   * This should be called after user session is loaded otherwise bad things™.
+   */
+  public getChartWithNoUpdates<T = KnownChartData>(
+    chartId: string,
+    pageNumbers?: PageNumbers,
+    configOverride?: Overrides
+  ): Observable<ApiResult<T[]>> {
+    return this.http
+      .post<FnGetChart<T>>('fn_get_chart2', configOverride || {}, {
+        params: {
+          chartId,
+          pageNumber: pageNumbers?.page?.toString() || '0',
+          pageSize: pageNumbers?.pageSize?.toString() || '0',
+        },
+      })
+      .pipe(
+        switchMap((x) => {
+          if (isChartError(x)) {
+            return of({
+              loading: false,
+              error: x.Chart_Api_Error,
+            });
+          }
+
+          if (isChartWarning(x)) {
+            return of({
+              loading: false,
+              warn: x.Chart_Api_Warning,
+            });
+          }
+
+          if (isChartPageData<T>(x)) {
+            return of({
+              loading: false,
+              pagination: {
+                rows: x.rows,
+                totalRows: x.totalRows,
+                page: x.page,
+                totalPages: x.totalPages,
+              },
+              data: x.chartData,
+            });
+          }
+
+          return of({
+            loading: false,
+            data: x.chartData,
+          });
+        }),
+        startWith({ loading: true })
+      );
   }
 
   public getChartConfig(chartName: string): Observable<ChartConfig> {

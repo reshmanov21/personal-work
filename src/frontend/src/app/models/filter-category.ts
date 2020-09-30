@@ -1,6 +1,6 @@
-import { SearchFilter } from './search-filter';
+import { ValueListItem } from './value-list-item';
 import { FilterNames } from '../services/data-dictionary.service';
 
 export type FilterCategory = {
-  [key in FilterNames]?: SearchFilter;
+  [key in FilterNames]?: ValueListItem;
 };

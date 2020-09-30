@@ -1,22 +1,21 @@
-import { Component, Input, ViewChild, AfterViewInit, OnDestroy } from '@angular/core';
+import { Component, Input, ViewChild, AfterViewInit, OnDestroy, OnInit } from '@angular/core';
 import { FilterComponent } from '../filter/filter.component';
 import { FiltersService } from 'src/app/services/filters.service';
-import { map, takeUntil, debounceTime } from 'rxjs/operators';
-import { RangeFilterComponentSpec } from 'src/app/models/filter-component-spec';
-import { FilterRange } from 'src/app/models/filter-range';
+import { map, takeUntil } from 'rxjs/operators';
 import { FormGroup, FormControl } from '@angular/forms';
 import { Subject, merge } from 'rxjs';
 import { DataDictionaryService } from 'src/app/services/data-dictionary.service';
+import { FilterComponentSpec, RangeFilter } from 'src/app/models/filters';
 
 @Component({
   selector: 'app-range-filter',
   template: `
-    <app-filter [specifiable]="false" [name]="name" [selectedValues]="rangeDisplay">
+    <app-filter [filter]="filter" [selectedValues]="rangeDisplay">
       <div class="flex items-center justify-between mb-2">
-        <div *ngIf="measurement" class="text-sm">
-          {{ dictionary.aliasOf[name] }}
-          <ng-container *ngIf="measurement">
-            in <span class="text-indigo-500">{{ measurement }}</span>
+        <div *ngIf="filter.measurement" class="text-sm">
+          {{ filter.dictionary.data_field_alias }}
+          <ng-container *ngIf="filter.measurement">
+            in <span class="text-indigo-500">{{ filter.measurement }}</span>
           </ng-container>
         </div>
         <div></div>
@@ -36,31 +35,15 @@ import { DataDictionaryService } from 'src/app/services/data-dictionary.service'
     </app-filter>
   `,
 })
-export class RangeFilterComponent implements RangeFilterComponentSpec, AfterViewInit, OnDestroy {
-  private _range: FilterRange;
-  private _rangeUpdate = new Subject<void>();
+export class RangeFilterComponent
+  implements FilterComponentSpec<RangeFilter>, OnInit, AfterViewInit, OnDestroy {
   private readonly destroy$ = new Subject<void>();
 
   @ViewChild(FilterComponent)
-  private filter: FilterComponent;
+  public readonly filterComponent: FilterComponent;
 
   @Input()
-  public name: string;
-
-  @Input()
-  public set range(v: FilterRange) {
-    this._range = v;
-    this._rangeUpdate.next();
-  }
-
-  @Input()
-  public measurement: string;
-
-  @Input()
-  public symbol: string;
-
-  @Input()
-  public measurementTransform: (num: number) => string;
+  public filter: RangeFilter;
 
   public rangeForm = new FormGroup({
     from: new FormControl(''),
@@ -68,7 +51,6 @@ export class RangeFilterComponent implements RangeFilterComponentSpec, AfterView
   });
 
   public readonly rangeDisplay = merge(
-    this._rangeUpdate,
     this.rangeForm.valueChanges,
     this.filtersService.filterChanges$
   ).pipe(
@@ -76,22 +58,22 @@ export class RangeFilterComponent implements RangeFilterComponentSpec, AfterView
       let from: string;
       let to: string;
 
-      if (this._range?.from !== undefined) {
-        from = this.measurementTransform
-          ? this.measurementTransform(this._range.from)
-          : this._range.from?.toString();
+      if (!!this.filter.min) {
+        from = this.filter.measurementTransform
+          ? this.filter.measurementTransform(this.filter.min)
+          : this.filter.min.toString();
 
-        from += this.symbol ?? '';
+        from += this.filter.symbol ?? '';
       } else {
         from = 'any';
       }
 
-      if (this._range?.to !== undefined) {
-        to = this.measurementTransform
-          ? this.measurementTransform(this._range.to)
-          : this._range.to?.toString();
+      if (!!this.filter.max) {
+        to = this.filter.measurementTransform
+          ? this.filter.measurementTransform(this.filter.max)
+          : this.filter.max?.toString();
 
-        to += this.symbol ?? '';
+        to += this.filter.symbol ?? '';
       } else {
         to = 'any';
       }
@@ -104,22 +86,23 @@ export class RangeFilterComponent implements RangeFilterComponentSpec, AfterView
     takeUntil(this.destroy$)
   );
 
-  constructor(public dictionary: DataDictionaryService, private filtersService: FiltersService) {
-    merge(this._rangeUpdate, this.filtersService.filterChanges$)
-      .pipe(takeUntil(this.destroy$))
-      .subscribe(() => {
-        this.rangeForm.setValue(
-          {
-            from: this._range?.from === undefined ? '' : this._range?.from,
-            to: this._range?.to === undefined ? '' : this._range?.to,
-          },
-          { emitEvent: false }
-        );
-      });
+  constructor(public dictionary: DataDictionaryService, private filtersService: FiltersService) {}
+
+  ngOnInit(): void {
+    this.filtersService.filterChanges$.pipe(takeUntil(this.destroy$)).subscribe(() => {
+      this.rangeForm.setValue(
+        {
+          from: this.filter.min === undefined ? '' : this.filter.min,
+          to: this.filter.max === undefined ? '' : this.filter.max,
+        },
+        { emitEvent: false }
+      );
+    });
 
     this.rangeForm.valueChanges.pipe(takeUntil(this.destroy$)).subscribe((value) => {
-      this._range.from = value.from === '' ? undefined : value.from;
-      this._range.to = value.to === '' ? undefined : value.to;
+      this.filter.min = value.from === '' ? undefined : value.from;
+      this.filter.max = value.to === '' ? undefined : value.to;
+      this.filtersService.markChanged();
     });
   }
 
@@ -127,32 +110,23 @@ export class RangeFilterComponent implements RangeFilterComponentSpec, AfterView
     // if the values aren't set then open the popup
     // because it won't open automatically as we aren't
     // setting the filters array on app-filter
-    if (this._range.from === undefined && this._range.to === undefined) {
-      this.filter.openPopup();
+    if (this.filter.min === undefined && this.filter.max === undefined) {
+      this.filterComponent.openPopup();
     }
   }
 
   ngOnDestroy(): void {
-    this._rangeUpdate.complete();
     this.destroy$.next();
     this.destroy$.complete();
   }
 
-  clearFilters(): void {
-    this._range.from = undefined;
-    this._range.to = undefined;
-  }
-
-  openPopup(): void {
-    this.filter?.openPopup();
-  }
-
   public formSubmit(): void {
+    this.filtersService.markChanged();
     this.filtersService.updateFilters();
   }
 
   public reset(): void {
-    this.clearFilters();
+    this.filter.reset();
     this.rangeForm.reset(
       {
         from: null,

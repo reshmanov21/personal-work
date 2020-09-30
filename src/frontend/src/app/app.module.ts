@@ -47,7 +47,7 @@ import { CartesianChartComponent } from './charts/cartesian-chart/cartesian-char
 import { RidgelineChartComponent } from './charts/ridgeline-chart/ridgeline-chart.component';
 import { HeatlineChartComponent } from './charts/heatline-chart/heatline-chart.component';
 import { RccsFilterComponent } from './components/filters/rccs-filter/rccs-filter.component';
-import { SearchFilterComponent } from './components/filters/search-filter/search-filter.component';
+import { ValueListFilterComponent } from './components/filters/value-list-filter/value-list-filter.component';
 import { ListFilterComponent } from './components/filters/list-filter/list-filter.component';
 import { DateFilterComponent } from './components/filters/date-filter/date-filter.component';
 import { TranscriptQueriesFilterComponent } from './components/filters/transcript-queries-filter/transcript-queries-filter.component';
@@ -71,7 +71,6 @@ import { MatTableModule } from '@angular/material/table';
 import { CdkTableModule } from '@angular/cdk/table';
 import { MatSortModule } from '@angular/material/sort';
 import { BrushTimelineComponent } from './charts/brush-timeline/brush-timeline.component';
-import { FilterPortalComponent } from './components/filters/filter-portal/filter-portal.component';
 import { DfnsParseISOPipe } from './pipes/dfns-parse-iso.pipe';
 import { TagEditorComponent } from './components/tag-editor/tag-editor.component';
 import { WorkspaceComponent } from './tabs/workspace/workspace.component';
@@ -102,6 +101,7 @@ import { GridstackItemComponent } from './components/gridstack/gridstack-item/gr
 import { GridstackDraggableDirective } from './components/gridstack/gridstack-draggable.directive';
 import { EditPanelComponent } from './tabs/workspace/edit-panel/edit-panel.component';
 import { AddNewPanelComponent } from './tabs/workspace/add-new-panel/add-new-panel.component';
+import { MatPaginatorModule } from '@angular/material/paginator';
 
 const appInitializerFn = (appConfig: AppConfigService) => {
   return () => {
@@ -325,7 +325,7 @@ const monacoConfig: NgxMonacoEditorConfig = {
     RidgelineChartComponent,
     HeatlineChartComponent,
     RccsFilterComponent,
-    SearchFilterComponent,
+    ValueListFilterComponent,
     ListFilterComponent,
     DateFilterComponent,
     TranscriptQueriesFilterComponent,
@@ -335,7 +335,6 @@ const monacoConfig: NgxMonacoEditorConfig = {
     ParseUtcPipe,
     FaSortHeaderComponent,
     BrushTimelineComponent,
-    FilterPortalComponent,
     DfnsParseISOPipe,
     TagEditorComponent,
     WorkspaceComponent,
@@ -380,6 +379,7 @@ const monacoConfig: NgxMonacoEditorConfig = {
     MatSnackBarModule,
     MatBottomSheetModule,
     MatSortModule,
+    MatPaginatorModule,
     CdkTableModule,
     MatTableModule,
     MatGridListModule,

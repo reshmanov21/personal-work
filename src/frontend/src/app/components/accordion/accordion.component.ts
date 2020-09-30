@@ -1,7 +1,5 @@
 import {
   Component,
-  OnInit,
-  ViewChildren,
   QueryList,
   AfterViewInit,
   OnDestroy,
@@ -25,7 +23,10 @@ export class AccordionComponent implements AfterViewInit, OnDestroy {
   public items: QueryList<AccordionItemComponent>;
 
   @Input()
-  public multiple = false;
+  public multiple = true;
+
+  @Input()
+  public wrapperClass = 'shadow-lg';
 
   @Output()
   public itemsSelected = new EventEmitter<AccordionItemComponent[]>();
@@ -39,7 +40,7 @@ export class AccordionComponent implements AfterViewInit, OnDestroy {
 
     this.destroy$.push(
       // tslint:disable-next-line: angular-rxjs-takeuntil-before-subscribe
-      this.items.changes.subscribe((r) => {
+      this.items.changes.subscribe(() => {
         this.setupSubscriptions();
       })
     );
@@ -51,11 +52,19 @@ export class AccordionComponent implements AfterViewInit, OnDestroy {
   }
 
   public collapseAll(): void {
-    this.items.forEach((item) => {
+    for (const item of this.items) {
       item.selected = false;
-    });
+    }
 
     this.itemsSelected.emit([]);
+  }
+
+  public expandAll(): void {
+    for (const item of this.items) {
+      item.selected = true;
+    }
+
+    this.itemsSelected.emit(this.items.toArray());
   }
 
   private setupSubscriptions(): void {

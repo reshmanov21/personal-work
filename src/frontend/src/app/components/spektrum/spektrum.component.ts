@@ -7,16 +7,15 @@ import {
   faSearch,
 } from '@fortawesome/free-solid-svg-icons';
 import { FormGroup, FormBuilder } from '@angular/forms';
-import { SearchFilterCategory } from 'src/app/models/search-filter-category';
 import { FiltersService } from 'src/app/services/filters.service';
 import { DataDictionaryService } from 'src/app/services/data-dictionary.service';
-import { SearchFilter, stripTranscriptText } from 'src/app/models/search-filter';
+import { ValueListItem, stripTranscriptText } from 'src/app/models/value-list-item';
 
 import { Subject, combineLatest } from 'rxjs';
-import { tap, map, filter, debounceTime, takeUntil } from 'rxjs/operators';
+import { tap, map, debounceTime, takeUntil } from 'rxjs/operators';
 
-import Fuse from 'fuse.js';
 import { SpektrumService } from 'src/app/services/spektrum.service';
+import { ValueListFilter } from 'src/app/models/filters';
 
 @Component({
   selector: 'app-spektrum',
@@ -40,7 +39,7 @@ export class SpektrumComponent implements OnInit, OnDestroy {
   public queryAgentType = this.queryAgentTypes[0];
 
   public globalFilterSearchForm: FormGroup;
-  public filteredResults: SearchFilterCategory[] = [];
+  public valueListFilters: ValueListFilter[];
 
   public spotlightMaxResultsPerCategory = 20;
   public filtering = false;
@@ -98,46 +97,33 @@ export class SpektrumComponent implements OnInit, OnDestroy {
         } else {
           this.searchValue = '';
           this.queryAgentType = this.queryAgentTypes[0];
+          this.filtersService.updateFilters();
         }
       });
 
     combineLatest([
       this.globalFilterSearchForm.get('search')?.valueChanges,
-      this.filtersService.filtersLoading$,
+      this.filtersService.filtersLoading$.pipe(
+        tap((loading) => {
+          if (!loading) {
+            this.valueListFilters = this.filtersService.filters.filter(
+              (x) => x instanceof ValueListFilter
+            ) as ValueListFilter[];
+          }
+        })
+      ),
     ])
       .pipe(
         tap(() => (this.filtering = true)),
         map(([x, _]) => x),
-        filter((x) => x !== ''),
-        debounceTime(500),
-        map((value) => {
-          const allCategories = Object.keys(this.filtersService.filters).map((cat) => {
-            return new SearchFilterCategory(cat, Object.values(this.filtersService.filters[cat]));
-          });
-
-          if (typeof value === 'string' && value !== '') {
-            const cats = allCategories
-              .map((cat) => {
-                cat.filters = new Fuse(cat.filters, {
-                  tokenize: true,
-                  threshold: 0.2,
-                  keys: ['name', 'value'],
-                })
-                  .search(value)
-                  .map((x) => x.item);
-
-                return cat;
-              })
-              .filter((cat) => cat.filters.length > 0);
-            return cats;
-          }
-
-          return allCategories;
-        }),
+        debounceTime(800),
         takeUntil(this.destroy$)
       )
-      .subscribe((results) => {
-        this.filteredResults = results;
+      .subscribe((value) => {
+        for (const valueListFilter of this.valueListFilters) {
+          valueListFilter.performSpektrumSearch(value);
+        }
+
         this.filtering = false;
       });
   }
@@ -147,22 +133,31 @@ export class SpektrumComponent implements OnInit, OnDestroy {
     this.destroy$.complete();
   }
 
-  // tslint:disable-next-line: no-shadowed-variable
-  public updateFilters(filter: SearchFilter): void {
+  public updateFilter(filter: ValueListItem): void {
     filter.selected = !filter.selected;
-    this.filtersService.updateFilters();
+    this.filtersService.markChanged();
   }
 
   public addTranscriptQuery(): void {
     if (this.queryAgentType === 'Agent' || this.queryAgentType === 'Both') {
-      this.filtersService.agentQueries.push(stripTranscriptText(this.searchValue));
+      this.filtersService.transcriptFilter.agentQueries.push(stripTranscriptText(this.searchValue));
     }
 
     if (this.queryAgentType === 'Caller' || this.queryAgentType === 'Both') {
-      this.filtersService.callerQueries.push(stripTranscriptText(this.searchValue));
+      this.filtersService.transcriptFilter.callerQueries.push(
+        stripTranscriptText(this.searchValue)
+      );
     }
 
-    this.filtersService.updateFilters();
+    this.filtersService.markChanged();
     this.spektrum.closeSpektrum();
+  }
+
+  public selected(filter: ValueListFilter): number {
+    return filter.list.filter((x) => x.selected).length;
+  }
+
+  public noResults(): boolean {
+    return this.valueListFilters.every((x) => x.spektrumFilteredList?.length === 0);
   }
 }
