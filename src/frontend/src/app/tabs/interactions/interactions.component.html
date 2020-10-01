@@ -73,11 +73,7 @@
         [icon]="faTh"
       ></fa-icon>
     </button>
-    <app-dropdown
-      #columnDropdown
-      [connectedTo]="columnDropdownButton"
-      [closeDropdownOnClick]="false"
-    >
+    <app-dropdown #columnDropdown [connectedTo]="columnDropdownButton">
       <div class="mt-2 p-4 max-h-screen flex flex-col shadow-lg bg-white">
         <div class="self-end mb-4">
           <button class="btn" (click)="resetColumns()">Reset</button>
@@ -360,11 +356,7 @@
                 >
                 others
               </button>
-              <app-dropdown
-                #extraMotivesDropdown
-                [connectedTo]="motivesButton"
-                [closeDropdownOnClick]="false"
-              >
+              <app-dropdown #extraMotivesDropdown [connectedTo]="motivesButton">
                 <div
                   class="border-gray-300 border bg-white text-xs shadow-lg overflow-y-auto max-h-screen-60"
                 >
@@ -522,11 +514,7 @@
                 >
                 others
               </button>
-              <app-dropdown
-                #ordersDropdown
-                [connectedTo]="ordersButton"
-                [closeDropdownOnClick]="false"
-              >
+              <app-dropdown #ordersDropdown [connectedTo]="ordersButton">
                 <div
                   class="grid items-center p-3 bg-white text-xs shadow overflow-y-auto max-h-screen-60"
                   style="grid-template-columns: auto 1fr auto 1fr"
@@ -550,18 +538,75 @@
           </td>
 
           <td class="p-1" *ngSwitchCase="FilterNames.amount">
-            <span
-              *ngIf="!interaction.amount || interaction.amount.length === 0"
-              class="text-gray-400"
-            >
+            <span *ngIf="!interaction.amount" class="text-gray-400">
               None
             </span>
-            <ng-container
-              *ngFor="let amount of interaction.amount; let last = last"
-            >
-              {{ amount.amount_item
-              }}<ng-container *ngIf="!last">,</ng-container>
-            </ng-container>
+            <div class="text-sm" *ngIf="interaction.amount">
+              <div
+                [class.text-gray-600]="!interaction.amount[0].amount_item"
+                [title]="'Group: ' + interaction.amount[0].amount_group"
+              >
+                {{
+                  interaction.amount[0].amount_item ||
+                    interaction.amount[0].amount_group
+                }}
+              </div>
+              <div
+                [ngClass]="{
+                  'text-indigo-500': interaction.amount[0].amount_value,
+                  'text-gray-600': !interaction.amount[0].amount_value
+                }"
+              >
+                {{ interaction.amount[0].amount_value || 'None' }}
+              </div>
+            </div>
+
+            <div *ngIf="interaction.amount?.length > 1">
+              <button
+                #amountsButton
+                class="text-2xs"
+                (click)="amountsDropdown.open()"
+              >
+                <span class="font-bold text-indigo-500"
+                  >+{{ interaction.amount.length - 1 }}</span
+                >
+                others
+              </button>
+              <app-dropdown #amountsDropdown [connectedTo]="amountsButton">
+                <div
+                  class="border-gray-300 border bg-white text-xs shadow-lg overflow-y-auto max-h-screen-60"
+                >
+                  <table *ngIf="interaction?.amount" class="table table-sm">
+                    <thead>
+                      <tr>
+                        <th>{{ dictionary.singularAliasOf.amount }}</th>
+                        <th>Value</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      <tr *ngFor="let amount of interaction.amount">
+                        <td>
+                          <div [class.text-gray-600]="!amount.amount_item">
+                            {{ amount.amount_item || 'Unknown' }}
+                          </div>
+                          <div class="text-2xs text-gray-600">
+                            {{ amount.amount_group }}
+                          </div>
+                        </td>
+                        <td
+                          [ngClass]="{
+                            'text-indigo-500': amount.amount_value,
+                            'text-gray-600': !amount.amount_value
+                          }"
+                        >
+                          {{ amount.amount_value || 'None' }}
+                        </td>
+                      </tr>
+                    </tbody>
+                  </table>
+                </div>
+              </app-dropdown>
+            </div>
           </td>
 
           <td *ngSwitchDefault>

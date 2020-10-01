@@ -64,6 +64,7 @@ export class SpektrumComponent implements OnInit, OnDestroy {
   keyEvent(event: KeyboardEvent): void {
     if (
       !this.spektrum.spektrumOpen &&
+      event.getModifierState &&
       event.getModifierState('Control') &&
       (event.code === 'Space' || event.key === ' ')
     ) {
@@ -133,8 +134,8 @@ export class SpektrumComponent implements OnInit, OnDestroy {
     this.destroy$.complete();
   }
 
-  public updateFilter(filter: ValueListItem): void {
-    filter.selected = !filter.selected;
+  public updateFilter(item: ValueListItem): void {
+    item.selected = !item.selected;
     this.filtersService.markChanged();
   }
 

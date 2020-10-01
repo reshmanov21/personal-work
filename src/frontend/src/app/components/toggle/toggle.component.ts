@@ -6,7 +6,7 @@ import { guid } from 'src/app/models/guid';
   selector: 'app-toggle',
   template: `
     <div
-      class="toggle relative flex items-center justify-center h-6 w-12"
+      class="toggle relative flex items-center justify-center h-5 w-12"
       [class.slim]="slim"
       [class.checked]="checked"
     >

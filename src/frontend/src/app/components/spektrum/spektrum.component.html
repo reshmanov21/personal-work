@@ -68,7 +68,7 @@
             <ng-container *ngIf="i < spotlightMaxResultsPerCategory">
               <app-checkbox
                 [ngModel]="item.selected"
-                (ngModelChange)="updateFilter(filter)"
+                (ngModelChange)="updateFilter(item)"
                 [qaId]="
                   'spektrum.popup.item.' +
                   filter.dictionary.data_field +
@@ -93,8 +93,8 @@
         </div>
       </ng-container>
       <div
-      *ngIf="!filtering && noResults()"
-      class="flex flex-col items-center justify-center h-full text-gray-500"
+        *ngIf="!filtering && noResults()"
+        class="flex flex-col items-center justify-center h-full text-gray-500"
       >
         <app-alert
           *ngIf="filtersService.filtersLoading$ | async"

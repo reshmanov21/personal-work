@@ -170,7 +170,7 @@ export class CodeframeEditorComponent implements AfterViewInit, OnDestroy {
       .subscribe((params) => {
         if (params.has('builder')) {
           try {
-            this.builderForm.patchValue(JSON.parse(params.get('builder')));
+            this.builderForm.patchValue(this.deurlify(params.get('builder')));
           } catch (error) {
             console.warn('Failed to parse builder json', error);
           }
@@ -178,7 +178,7 @@ export class CodeframeEditorComponent implements AfterViewInit, OnDestroy {
 
         if (params.has('rules')) {
           try {
-            this.ruleForm.patchValue(JSON.parse(params.get('rules')));
+            this.ruleForm.patchValue(this.deurlify(params.get('rules')));
           } catch (error) {
             console.warn('Failed to parse rules json', error);
           }
@@ -190,7 +190,7 @@ export class CodeframeEditorComponent implements AfterViewInit, OnDestroy {
         tap((builder) => {
           router.navigate([], {
             relativeTo: route,
-            queryParams: { builder: JSON.stringify(builder) },
+            queryParams: { builder: this.urlify(builder) },
             queryParamsHandling: 'merge',
             replaceUrl: true,
           });
@@ -215,7 +215,7 @@ export class CodeframeEditorComponent implements AfterViewInit, OnDestroy {
       .subscribe((values) => {
         router.navigate([], {
           relativeTo: route,
-          queryParams: { rules: JSON.stringify(values) },
+          queryParams: { rules: this.urlify(values) },
           queryParamsHandling: 'merge',
           replaceUrl: true,
         });
@@ -396,5 +396,13 @@ export class CodeframeEditorComponent implements AfterViewInit, OnDestroy {
     if (editor) {
       monaco.editor.setModelMarkers(editor, 'ownwer', this.validator.validateRule(value));
     }
+  }
+
+  private urlify(object: any): string {
+    return encodeURIComponent(btoa(JSON.stringify(object)));
+  }
+
+  private deurlify(str: string): any {
+    return JSON.parse(atob(decodeURIComponent(str)));
   }
 }

@@ -35,7 +35,6 @@
     #dropper
     [connectedTo]="button"
     [backdrop]="true"
-    [closeDropdownOnClick]="false"
   >
     <div class="mt-2 p-2 bg-white overflow-y-auto">
       <app-accordion [wrapperClass]="'shadow-lg'">
@@ -144,6 +143,10 @@
           Manage Users
         </a>
       </ng-container>
+      <div class="border-b mx-2 pb-2 border-gray-300"></div>
+      <button class="menu-item mt-2" (click)="submitFeedback()" role="menuitem">
+        Submit feedback
+      </button>
       <div class="border-b mx-2 pb-2 border-gray-300"></div>
       <button
         id="filtersLogout"

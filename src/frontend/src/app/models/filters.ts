@@ -3,7 +3,7 @@ import { DictionaryItem, FilterNames } from '../services/data-dictionary.service
 import { FilterRange } from './filter-range';
 import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 import { ComponentPortal, ComponentType, PortalOutlet } from '@angular/cdk/portal';
-import { faArrowsAltH, faICursor, faTasks } from '@fortawesome/free-solid-svg-icons';
+import { faArrowsAltH, faICursor, faTasks, faToggleOn } from '@fortawesome/free-solid-svg-icons';
 import { RangeFilterComponent } from '../components/filters/range-filter/range-filter.component';
 import { ListFilterComponent } from '../components/filters/list-filter/list-filter.component';
 import { ValueListItem } from './value-list-item';
@@ -15,6 +15,7 @@ import { DateFilterComponent } from '../components/filters/date-filter/date-filt
 import { QuerySearchJoin } from './query-search-join';
 import Fuse from 'fuse.js';
 import { FiltersService } from '../services/filters.service';
+import { BinarySwitchFilterComponent } from '../components/filters/binary-switch-filter/binary-switch-filter.component';
 
 export type Filters = {
   [key in FilterNames]?: FilterCategory;
@@ -216,6 +217,29 @@ export class ValueListFilter extends Filter {
   }
 }
 
+export class BinarySwitchFilter extends Filter {
+  constructor(filtersService: FiltersService, dictionary: DictionaryItem, public value = false) {
+    super(filtersService, dictionary, faToggleOn, false);
+  }
+
+  createComponentInstance(outlet: PortalOutlet): FilterComponentSpec<Filter> {
+    return super.createInternal(outlet, BinarySwitchFilterComponent);
+  }
+
+  update(): void {
+    this.shouldBeVisible = !!this.value;
+  }
+
+  reset(): void {
+    super.reset();
+
+    if (this.value) {
+      this.value = false;
+      this.filtersService.markChanged();
+    }
+  }
+}
+
 export class DateFilter extends Filter {
   public dictionary: DictionaryItem;
   public from: Date = startOfYear(new Date());
@@ -285,40 +309,6 @@ export class TranscriptFilter extends Filter {
       this.agentQueries.splice(0);
       this.callerQueries.splice(0);
       this.querySearchJoin = QuerySearchJoin.and;
-      this.filtersService.markChanged();
-    }
-  }
-}
-
-export class RccFilter extends ValueListFilter {
-  public rccRequired = false;
-  public rccPresent = false;
-  public rccHit: boolean | undefined;
-
-  constructor(filtersService: FiltersService, dictionary: DictionaryItem, list: ValueListItem[]) {
-    super(filtersService, dictionary, list);
-  }
-
-  createComponentInstance(outlet: PortalOutlet): FilterComponentSpec<Filter> {
-    return this.createInternal(outlet, ValueListFilterComponent);
-  }
-
-  update(): void {
-    this.shouldBeVisible =
-      this.list.some((x) => x.selected) ||
-      this.isSpecified !== undefined ||
-      !!this.rccHit ||
-      !!this.rccPresent ||
-      !!this.rccRequired;
-  }
-
-  reset(): void {
-    super.reset();
-
-    if (this.rccRequired !== false || this.rccPresent !== false || this.rccHit !== undefined) {
-      this.rccRequired = false;
-      this.rccPresent = false;
-      this.rccHit = undefined;
       this.filtersService.markChanged();
     }
   }

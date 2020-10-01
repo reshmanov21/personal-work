@@ -24,7 +24,10 @@ export class FilterComponent implements AfterViewInit {
   faTimes = faTimes;
 
   @ViewChild(DropdownComponent)
-  private dropdown: DropdownComponent;
+  public dropdown: DropdownComponent;
+
+  @Input()
+  public hasPopup = true;
 
   @Input()
   public filter: Filter;
@@ -49,7 +52,7 @@ export class FilterComponent implements AfterViewInit {
 
   @HostListener('window:keydown', ['$event'])
   keyEvent(event: KeyboardEvent): void {
-    if (this.dropdown.isOpen && (event.key === 'Esc' || event.key === 'Escape')) {
+    if (this.dropdown?.isOpen && (event.key === 'Esc' || event.key === 'Escape')) {
       this.closePopup();
     }
   }

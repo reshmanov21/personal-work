@@ -2,8 +2,10 @@
   <button
     blurOnClick
     #filterBar
-    class="block h-full p-1 text-left md:border-l-2 border-blue-500 rounded-none cursor-pointer"
-    (click)="filterPopup.open()"
+    class="block h-full p-1 text-left md:border-l-2 border-blue-500 rounded-none"
+    [class.cursor-default]="!hasPopup"
+    (click)="dropdown?.open()"
+    [disabled]="!hasPopup"
     [attr.data-qa]="
       'filters.toolbar.open.' + filter.dictionary.data_field_alias
     "
@@ -24,6 +26,7 @@
       <span *ngIf="filter.isSpecified === false" class="mr-2 text-indigo-500"
         >Not Specified</span
       >
+      <ng-content select="[selectedValues]"></ng-content>
       <ng-container
         *ngFor="
           let value of selectedValues | async;
@@ -74,9 +77,8 @@
 </div>
 
 <app-dropdown
-  #filterPopup
+  *ngIf="hasPopup"
   [closeOnScroll]="false"
-  [closeDropdownOnClick]="false"
   [backdrop]="true"
   [connectedTo]="filterBar"
   [placement]="'left'"

@@ -7,9 +7,9 @@ import {
   ValueListFilter,
   RangeFilter,
   ListFilter,
-  RccFilter,
   DateFilter,
   TranscriptFilter,
+  BinarySwitchFilter,
 } from '../models/filters';
 import { debounceTime, tap, switchMap, take, catchError } from 'rxjs/operators';
 import { InteractionSummary } from '../models/interaction-summary';
@@ -116,10 +116,6 @@ export const ignoredFilterNames: FilterNames[] = [
   FilterNames.agent_tsvector,
   FilterNames.caller_tsvector,
   FilterNames.text_search_join,
-  FilterNames.rcc_hit,
-  FilterNames.rcc_miss,
-  FilterNames.rcc_present,
-  FilterNames.rcc_required,
 ];
 
 @Injectable({
@@ -196,12 +192,6 @@ export class FiltersService {
                 .find((x) => x.list_name === dictionaryItem.list_filter_name)
                 .list_values.map((item) => new ValueListItem(item));
 
-              // Specially handle rccs...
-              if (dictionaryItem.data_field === FilterNames.rcc_name) {
-                this.filters.push(new RccFilter(this, dictionaryItem, searchFilterItems));
-                continue;
-              }
-
               this.filters.push(new ValueListFilter(this, dictionaryItem, searchFilterItems));
             } else if (dictionaryItem.min_range_filter && dictionaryItem.max_range_filter) {
               if (dictionaryItem.data_field === FilterNames.call_recording_duration_secs) {
@@ -222,6 +212,8 @@ export class FiltersService {
               this.filters.push(new RangeFilter(this, dictionaryItem));
             } else if (dictionaryItem.list_filter_name) {
               this.filters.push(new ListFilter(this, dictionaryItem, []));
+            } else if (dictionaryItem.binary_filter_name) {
+              this.filters.push(new BinarySwitchFilter(this, dictionaryItem));
             }
           }
 
@@ -457,34 +449,6 @@ export class FiltersService {
                 } as FilterNameValue)
             )
         );
-
-        if (filter instanceof RccFilter) {
-          if (filter.rccRequired) {
-            currentFilters.push({
-              filter_name: FilterNames.rcc_required,
-              filter_value: '1',
-            });
-          }
-
-          if (filter.rccPresent) {
-            currentFilters.push({
-              filter_name: FilterNames.rcc_present,
-              filter_value: '1',
-            });
-          }
-
-          if (filter.rccHit === true) {
-            currentFilters.push({
-              filter_name: FilterNames.rcc_hit,
-              filter_value: '1',
-            });
-          } else if (filter.rccHit === false) {
-            currentFilters.push({
-              filter_name: FilterNames.rcc_miss,
-              filter_value: '1',
-            });
-          }
-        }
       } else if (filter instanceof RangeFilter) {
         if (filter.min) {
           currentFilters.push({
@@ -497,6 +461,13 @@ export class FiltersService {
           currentFilters.push({
             filter_name: filter.dictionary.max_range_filter,
             filter_value: filter.max.toString(),
+          });
+        }
+      } else if (filter instanceof BinarySwitchFilter) {
+        if (filter.value) {
+          currentFilters.push({
+            filter_name: filter.dictionary.binary_filter_name,
+            filter_value: '1',
           });
         }
       }
@@ -522,8 +493,6 @@ export class FiltersService {
   private setFilters(filters: UserFilters): void {
     this.resetAllFilters();
     this._requireUpdate = false;
-
-    const rccFilter = this.filters.find((x) => x instanceof RccFilter) as RccFilter;
 
     for (const userFilter of filters.user_filters) {
       if (!userFilter.filter_value) {
@@ -557,26 +526,6 @@ export class FiltersService {
 
       if (userFilter.filter_name === FilterNames.text_search_join) {
         this.transcriptFilter.querySearchJoin = userFilter.filter_value as QuerySearchJoin;
-        continue;
-      }
-
-      if (userFilter.filter_name === FilterNames.rcc_required && userFilter.filter_value === '1') {
-        rccFilter.rccRequired = true;
-        continue;
-      }
-
-      if (userFilter.filter_name === FilterNames.rcc_present && userFilter.filter_value === '1') {
-        rccFilter.rccPresent = true;
-        continue;
-      }
-
-      if (userFilter.filter_name === FilterNames.rcc_hit && userFilter.filter_value === '1') {
-        rccFilter.rccHit = true;
-        continue;
-      }
-
-      if (userFilter.filter_name === FilterNames.rcc_miss && userFilter.filter_value === '1') {
-        rccFilter.rccHit = false;
         continue;
       }
 
@@ -624,8 +573,16 @@ export class FiltersService {
         continue;
       }
 
+      if (filter instanceof BinarySwitchFilter) {
+        filter.value = userFilter.filter_value === '1';
+        continue;
+      }
+
       console.warn('filter was not found', userFilter);
     }
+
+    this.dateFilter.update();
+    this.transcriptFilter.update();
 
     for (const filter of this.filters) {
       filter.update();

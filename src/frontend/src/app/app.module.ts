@@ -46,8 +46,8 @@ import { SparklineComponent } from './components/sparkline/sparkline.component';
 import { CartesianChartComponent } from './charts/cartesian-chart/cartesian-chart.component';
 import { RidgelineChartComponent } from './charts/ridgeline-chart/ridgeline-chart.component';
 import { HeatlineChartComponent } from './charts/heatline-chart/heatline-chart.component';
-import { RccsFilterComponent } from './components/filters/rccs-filter/rccs-filter.component';
 import { ValueListFilterComponent } from './components/filters/value-list-filter/value-list-filter.component';
+import { BinarySwitchFilterComponent } from './components/filters/binary-switch-filter/binary-switch-filter.component';
 import { ListFilterComponent } from './components/filters/list-filter/list-filter.component';
 import { DateFilterComponent } from './components/filters/date-filter/date-filter.component';
 import { TranscriptQueriesFilterComponent } from './components/filters/transcript-queries-filter/transcript-queries-filter.component';
@@ -102,6 +102,7 @@ import { GridstackDraggableDirective } from './components/gridstack/gridstack-dr
 import { EditPanelComponent } from './tabs/workspace/edit-panel/edit-panel.component';
 import { AddNewPanelComponent } from './tabs/workspace/add-new-panel/add-new-panel.component';
 import { MatPaginatorModule } from '@angular/material/paginator';
+import { FeedbackComponent } from './components/feedback/feedback.component';
 
 const appInitializerFn = (appConfig: AppConfigService) => {
   return () => {
@@ -324,8 +325,8 @@ const monacoConfig: NgxMonacoEditorConfig = {
     CartesianChartComponent,
     RidgelineChartComponent,
     HeatlineChartComponent,
-    RccsFilterComponent,
     ValueListFilterComponent,
+    BinarySwitchFilterComponent,
     ListFilterComponent,
     DateFilterComponent,
     TranscriptQueriesFilterComponent,
@@ -361,6 +362,7 @@ const monacoConfig: NgxMonacoEditorConfig = {
     GridstackDraggableDirective,
     EditPanelComponent,
     AddNewPanelComponent,
+    FeedbackComponent,
   ],
   imports: [
     BrowserModule,

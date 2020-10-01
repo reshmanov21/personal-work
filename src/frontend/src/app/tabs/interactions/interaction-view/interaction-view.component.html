@@ -360,31 +360,33 @@
 
         <div class="divide-y divide-indigo-500">
           <div *ngFor="let call of callSequence" class="pt-2 first:pt-0">
-            <div class="mb-2 text-sm font-semibold">
-              <span class="mr-1">Call</span>
+            <div class="mb-2 flex justify-between text-sm font-semibold">
+              <div>
+                <span class="mr-1">Call</span>
 
-              <a
-                *ngIf="
-                  call.call_recording_id !== interaction?.call_recording_id
-                "
-                [routerLink]="['/interactions', call.call_recording_id]"
-                queryParamsHandling="merge"
-              >
-                {{ call.call_cti_id }}
-              </a>
+                <a
+                  *ngIf="
+                    call.call_recording_id !== interaction?.call_recording_id
+                  "
+                  [routerLink]="['/interactions', call.call_recording_id]"
+                  queryParamsHandling="merge"
+                >
+                  {{ call.call_cti_id }}
+                </a>
 
-              <span
-                *ngIf="
-                  call.call_recording_id === interaction?.call_recording_id
-                "
-                class="text-indigo-500"
-                title="Current Call"
-              >
-                {{ call.call_cti_id }}
-                <sup
-                  ><fa-icon class="text-2xs" [icon]="faStarOfLife"></fa-icon
-                ></sup>
-              </span>
+                <span
+                  *ngIf="
+                    call.call_recording_id === interaction?.call_recording_id
+                  "
+                  class="text-indigo-500"
+                  title="Current Call"
+                >
+                  {{ call.call_cti_id }}
+                  <sup
+                    ><fa-icon class="text-2xs" [icon]="faStarOfLife"></fa-icon
+                  ></sup>
+                </span>
+              </div>
             </div>
             <table class="table responsive table-sm">
               <thead>
@@ -448,31 +450,33 @@
 
         <div class="divide-y divide-indigo-500">
           <div *ngFor="let call of transferSequence" class="pt-2 first:pt-0">
-            <div class="mb-2 text-sm font-semibold">
-              <span class="mr-1">Call</span>
+            <div class="mb-2 flex justify-between text-sm font-semibold">
+              <div>
+                <span class="mr-1">Call</span>
 
-              <a
-                *ngIf="
-                  call.call_recording_id !== interaction?.call_recording_id
-                "
-                [routerLink]="['/interactions', call.call_recording_id]"
-                queryParamsHandling="merge"
-              >
-                {{ call.call_cti_id }}
-              </a>
+                <a
+                  *ngIf="
+                    call.call_recording_id !== interaction?.call_recording_id
+                  "
+                  [routerLink]="['/interactions', call.call_recording_id]"
+                  queryParamsHandling="merge"
+                >
+                  {{ call.call_cti_id }}
+                </a>
 
-              <span
-                *ngIf="
-                  call.call_recording_id === interaction?.call_recording_id
-                "
-                class="text-indigo-500"
-                title="Current Call"
-              >
-                {{ call.call_cti_id }}
-                <sup
-                  ><fa-icon class="text-2xs" [icon]="faStarOfLife"></fa-icon
-                ></sup>
-              </span>
+                <span
+                  *ngIf="
+                    call.call_recording_id === interaction?.call_recording_id
+                  "
+                  class="text-indigo-500"
+                  title="Current Call"
+                >
+                  {{ call.call_cti_id }}
+                  <sup
+                    ><fa-icon class="text-2xs" [icon]="faStarOfLife"></fa-icon
+                  ></sup>
+                </span>
+              </div>
             </div>
             <table class="table responsive table-sm">
               <thead>
@@ -719,10 +723,20 @@
           <tbody>
             <tr *ngFor="let amount of interaction.amount">
               <td>
-                {{ amount.amount_item }}
+                <div [class.text-gray-600]="!amount.amount_item">
+                  {{ amount.amount_item || 'Unknown' }}
+                </div>
+                <div class="text-2xs text-gray-600">
+                  {{ amount.amount_group }}
+                </div>
               </td>
-              <td>
-                {{ amount.amount_value }}
+              <td
+                [ngClass]="{
+                  'text-indigo-500': amount.amount_value,
+                  'text-gray-600': !amount.amount_value
+                }"
+              >
+                {{ amount.amount_value || 'None' }}
               </td>
               <td>
                 <ng-container *ngIf="+amount.amount_sentence > 0; else noturn">

@@ -46,6 +46,7 @@ export enum FilterNames {
   external_id = 'external_id',
   from_queue = 'from_queue',
   interaction_type = 'interaction_type',
+  interaction_ban = 'interaction_ban',
   motive = 'motive',
   motive_sentence = 'motive_sentence',
   offers = 'offers',

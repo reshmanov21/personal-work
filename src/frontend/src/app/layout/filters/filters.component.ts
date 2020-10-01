@@ -23,7 +23,7 @@ import {
   faSearch,
   faAngleLeft,
   faAngleRight,
-  faSpinner
+  faSpinner,
 } from '@fortawesome/free-solid-svg-icons';
 import { Subject, combineLatest } from 'rxjs';
 import { takeUntil, map } from 'rxjs/operators';
@@ -34,6 +34,7 @@ import { BookmarksComponent } from 'src/app/components/bookmarks/bookmarks.compo
 import { DataDictionaryService } from 'src/app/services/data-dictionary.service';
 
 import { Filter } from 'src/app/models/filters';
+import { FeedbackComponent } from 'src/app/components/feedback/feedback.component';
 
 @Component({
   selector: 'app-filters',
@@ -143,5 +144,9 @@ export class FiltersComponent implements OnInit, OnDestroy {
     );
 
     item.createComponentInstance(outlet);
+  }
+
+  public submitFeedback(): void {
+    this.bottomSheet.open(FeedbackComponent);
   }
 }

@@ -44,7 +44,7 @@ export class DropdownComponent implements OnDestroy {
   public backdrop = false;
 
   @Input()
-  public closeDropdownOnClick = true;
+  public closeDropdownOnClick = false;
 
   @Input()
   public clickIgnoreContainers: HTMLElement[];
@@ -112,20 +112,34 @@ export class DropdownComponent implements OnDestroy {
           // so the click target is always going to be outside the ref :)
           skip(didStopPropagation ? 0 : 1),
           filter((event) => {
-            if (event instanceof Event) {
+            if (event instanceof MouseEvent) {
+              // always close on click (anywhere) if set
+              if (this.closeDropdownOnClick) {
+                return true;
+              }
+
+              const rect = this.ref.overlayElement.getBoundingClientRect();
+
+              // or click event inside the bounding box of the target
+              if (
+                event.clientX >= rect.left &&
+                event.clientX <= rect.right &&
+                event.clientY >= rect.top &&
+                event.clientY <= rect.bottom
+              ) {
+                return false;
+              }
+
               const clickTarget = event.target as HTMLElement;
 
-              return (
-                // always close on click (anywhere) if set
-                this.closeDropdownOnClick ||
-                // otherwise if the user click within the pop
-                (!this.ref.overlayElement.contains(clickTarget) &&
+              return !(
+                // or if clicked inside the container
+                (
+                  this.ref.overlayElement.contains(clickTarget) ||
                   // or clicks on any of the ignored containers then
                   // don't close the popup
-                  !(
-                    this.clickIgnoreContainers &&
-                    this.clickIgnoreContainers.some((x) => x.contains(clickTarget))
-                  ))
+                  this.clickIgnoreContainers?.some((x) => x.contains(clickTarget))
+                )
               );
             } else {
               return this.closeOnScroll;
