@@ -293,12 +293,14 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
                             tap((result) => {
                               this.transcript = result.paragraphs;
 
-                              const mappedSentiment = this.interaction.sentiment.map((s) => {
-                                return [
-                                  result.paragraphs[s[0]]?.start || result.transcript.length / 1000,
-                                  s[1],
-                                ];
-                              });
+                              const mappedSentiment =
+                                this.interaction.sentiment?.map((s) => {
+                                  return [
+                                    result.paragraphs[s[0]]?.start ||
+                                      result.transcript.length / 1000,
+                                    s[1],
+                                  ];
+                                }) || [];
 
                               this.sentimentChart
                                 .line(mappedSentiment)
