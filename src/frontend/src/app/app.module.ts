@@ -104,6 +104,10 @@ import { AddNewPanelComponent } from './tabs/workspace/add-new-panel/add-new-pan
 import { MatPaginatorModule } from '@angular/material/paginator';
 import { FeedbackComponent } from './components/feedback/feedback.component';
 import { AboutComponent } from './components/about/about.component';
+import { AdminComponent } from './tabs/admin/admin.component';
+import { DataDictionaryComponent } from './tabs/admin/data-dictionary/data-dictionary.component';
+import { DictionaryItemEditComponent } from './tabs/admin/data-dictionary/dictionary-item-edit/dictionary-item-edit.component';
+import { PromisableFieldComponent } from './components/promisable-field/promisable-field.component';
 
 const appInitializerFn = (appConfig: AppConfigService) => {
   return () => {
@@ -365,6 +369,10 @@ const monacoConfig: NgxMonacoEditorConfig = {
     AddNewPanelComponent,
     FeedbackComponent,
     AboutComponent,
+    AdminComponent,
+    DataDictionaryComponent,
+    DictionaryItemEditComponent,
+    PromisableFieldComponent,
   ],
   imports: [
     BrowserModule,

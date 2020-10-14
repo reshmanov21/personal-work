@@ -91,7 +91,7 @@ export class CartesianChartComponent implements Chart<CartesianDataPoint>, OnDes
     this.chart.credits().enabled(false);
 
     if (this.metadata.group) {
-      groupByArray(data, this.metadata.group).forEach((group) => {
+      groupByArray(data, this.metadata.group as keyof CartesianDataPoint).forEach((group) => {
         this.addSeries(group.values, group.key);
       });
 

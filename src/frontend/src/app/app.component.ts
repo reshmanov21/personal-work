@@ -1,4 +1,4 @@
-import { Component, AfterViewInit, OnInit, ViewChild } from '@angular/core';
+import { Component, AfterViewInit, OnInit, ViewChild, ElementRef } from '@angular/core';
 import { faBars, faTimes, faSpinner } from '@fortawesome/free-solid-svg-icons';
 import { AuthService } from 'src/app/services/auth.service';
 import { ErrorService } from './services/error.service';
@@ -91,7 +91,10 @@ export class AppComponent implements OnInit, AfterViewInit {
     this.scroll.deregister(this.fakeScrollable);
 
     if (v) {
-      this.fakeScrollable = { elementScrolled: () => v.scrolled } as CdkScrollable;
+      this.fakeScrollable = {
+        elementScrolled: () => v.scrolled,
+        getElementRef: () => v as ElementRef,
+      } as CdkScrollable;
       this.scroll.register(this.fakeScrollable);
     }
   }

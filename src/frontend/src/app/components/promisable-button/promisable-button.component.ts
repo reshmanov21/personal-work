@@ -38,7 +38,10 @@ export class PromisableButtonComponent implements OnDestroy {
     this._subscription?.unsubscribe();
     this._subscription = v
       .pipe(
-        tap(() => (this.error = false)),
+        tap(() => {
+          this.error = false;
+          this.warn = false;
+        }),
         catchError(() => {
           this.error = true;
           return of(undefined);

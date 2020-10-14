@@ -1,0 +1,21 @@
+.error {
+  @apply border-red-500;
+  animation: error 2s;
+}
+
+.warn {
+  @apply border-yellow-500;
+  animation: warn 2s;
+}
+
+@keyframes warn {
+  20% {
+    background-color: theme('colors.yellow.500');
+  }
+}
+
+@keyframes error {
+  20% {
+    background-color: theme('colors.red.500');
+  }
+}

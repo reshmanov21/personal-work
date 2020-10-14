@@ -5,14 +5,14 @@ export interface Group<T> {
 
 export function groupByArray<T>(
   xs: T[] | undefined,
-  key: string | number | ((key: T) => string)
+  key: keyof T | number | ((key: T) => string)
 ): Group<T>[] {
   if (!xs) {
     return [];
   }
 
   return xs.reduce((rv, x) => {
-    const v = key instanceof Function ? key(x) : x[key];
+    const v = key instanceof Function ? key(x) : x[key as string | number];
     const el = rv.find((r) => r && r.key === v);
 
     if (el) {

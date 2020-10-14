@@ -58,4 +58,13 @@
     <fa-icon class="mr-3" [fixedWidth]="true" [icon]="faSwatchbook"></fa-icon>
     <span>Chart Designer</span>
   </a>
+  <a
+    *ngIf="auth.roles['admin']"
+    class="tab"
+    [routerLink]="'/admin'"
+    routerLinkActive="active"
+  >
+    <fa-icon class="mr-3" [fixedWidth]="true" [icon]="faCog"></fa-icon>
+    <span>Admin Portal</span>
+  </a>
 </nav>

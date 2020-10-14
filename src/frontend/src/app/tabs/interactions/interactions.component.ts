@@ -12,13 +12,13 @@ import {
   faTh,
   faSignOutAlt,
   faSignInAlt,
-  faGripLinesVertical,
+  faGripVertical,
   faSort,
   faSortDown,
   faSortUp,
   faStepBackward,
   faHashtag,
-  faFileInvoice
+  faFileInvoice,
 } from '@fortawesome/free-solid-svg-icons';
 
 import { ChartService, PageNumbers, Overrides } from 'src/app/services/chart.service';
@@ -64,7 +64,7 @@ export class InteractionsComponent implements OnInit, OnDestroy {
   faTh = faTh;
   faSignOutAlt = faSignOutAlt;
   faSignInAlt = faSignInAlt;
-  faGripLinesVertical = faGripLinesVertical;
+  faGripVertical = faGripVertical;
   faSort = faSort;
   faSortDown = faSortDown;
   faSortUp = faSortUp;

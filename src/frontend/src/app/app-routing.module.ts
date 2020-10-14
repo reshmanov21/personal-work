@@ -10,6 +10,7 @@ import { ChartDesignerComponent } from './tabs/chart-designer/chart-designer.com
 import { TransfersComponent } from './tabs/transfers/transfers.component';
 import { RoleGuard } from './guards/role.guard';
 import { CodeframeComponent } from './codeframe/codeframe.component';
+import { DataDictionaryComponent } from './tabs/admin/data-dictionary/data-dictionary.component';
 
 const routes: Routes = [
   { path: 'interactions', component: InteractionsComponent },
@@ -37,6 +38,19 @@ const routes: Routes = [
     component: CodeframeComponent,
     canActivate: [RoleGuard],
     data: { role: 'codeframe' },
+  },
+  {
+    path: 'admin',
+    pathMatch: 'full',
+    redirectTo: 'admin/data-dictionary',
+    canActivate: [RoleGuard],
+    data: { role: 'admin' },
+  },
+  {
+    path: 'admin/data-dictionary',
+    component: DataDictionaryComponent,
+    canActivate: [RoleGuard],
+    data: { role: 'admin' },
   },
   { path: '**', component: DashboardComponent },
 ];

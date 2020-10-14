@@ -1,0 +1,30 @@
+<div class="p-4 bg-white shadow-lg space-y-4" style="width: 30rem">
+  <app-promisable-field
+    class="block"
+    label="Alias"
+    [ngModel]="item.data_field_alias"
+    (ngModelChange)="item.data_field_alias = $event; touched('alias', item)"
+    [observable]="loadings['alias']"
+  ></app-promisable-field>
+
+  <app-promisable-field
+    class="block"
+    label="Singular Alias"
+    [ngModel]="item.data_alias_singular"
+    (ngModelChange)="
+      item.data_alias_singular = $event; touched('singular', item)
+    "
+    [observable]="loadings['singular']"
+  ></app-promisable-field>
+
+  <app-promisable-field
+    class="block"
+    label="Description"
+    [isTextArea]="true"
+    [ngModel]="item.data_field_description"
+    (ngModelChange)="
+      item.data_field_description = $event; touched('description', item)
+    "
+    [observable]="loadings['description']"
+  ></app-promisable-field>
+</div>

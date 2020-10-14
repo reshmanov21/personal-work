@@ -217,14 +217,7 @@ export class FiltersService {
             }
           }
 
-          this.groupedFilters = groupByArray(
-            this.filters,
-            (filter) => filter.dictionary.control_group
-          );
-
-          for (const group of this.groupedFilters) {
-            group.values.sort((a, b) => a.dictionary.sort_order - b.dictionary.sort_order);
-          }
+          this.sortAndGroupFilters();
 
           let summaryResult: Loadable<InteractionSummary>;
           const summary = createSession[INTERACTION_SUMMARY];
@@ -474,6 +467,20 @@ export class FiltersService {
     }
 
     return { user_filters: currentFilters };
+  }
+
+  public sortAndGroupFilters(): void {
+    this.groupedFilters = groupByArray(this.filters, (filter) => filter.dictionary.control_group);
+
+    this.groupedFilters.sort(
+      (a, b) =>
+        Math.min(...a.values.map((x) => x.dictionary.sort_order)) -
+        Math.min(...b.values.map((x) => x.dictionary.sort_order))
+    );
+
+    for (const group of this.groupedFilters) {
+      group.values.sort((a, b) => a.dictionary.sort_order - b.dictionary.sort_order);
+    }
   }
 
   private resetAllFilters(): void {

@@ -1,6 +1,8 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { ReplaySubject } from 'rxjs';
+import { Observable, ReplaySubject } from 'rxjs';
+import { map, startWith } from 'rxjs/operators';
+import { Loading } from '../models/loading';
 
 export enum FilterNames {
   agent_name = 'agent_name',
@@ -123,6 +125,20 @@ export interface DictionaryItem {
 
 export type DictionaryLookup = { [key in FilterNames]?: string };
 
+export type FnSetDataDictionary = DictionaryResponse | DictionaryError;
+
+export interface DictionaryResponse {
+  fn_set_data_dictionary: 'Success';
+}
+
+export interface DictionaryError {
+  Dictionary_Api_Error: string;
+}
+
+export function isDictionaryError(object: any): object is DictionaryError {
+  return 'Dictionary_Api_Error' in object;
+}
+
 @Injectable({
   providedIn: 'root',
 })
@@ -135,15 +151,44 @@ export class DataDictionaryService {
 
   public readonly loaded$ = this._loaded$.asObservable();
 
-  constructor(http: HttpClient) {
+  constructor(private http: HttpClient) {
     http.get<DictionaryItem[]>('fn_get_data_dictionary').subscribe((result) => {
-      result.forEach((item) => {
+      for (const item of result) {
         this.aliasOf[item.data_field] = item.data_field_alias;
         this.singularAliasOf[item.data_field] = item.data_alias_singular;
-      });
+      }
 
       this.dictionary.push(...result);
       this._loaded$.next();
     });
+  }
+
+  public updateDictionary(items: DictionaryItem[]): Observable<Loading> {
+    return this.http.post<FnSetDataDictionary>('fn_set_data_dictionary', items).pipe(
+      map((response) => {
+        if (isDictionaryError(response)) {
+          return { loading: false, error: response.Dictionary_Api_Error };
+        } else {
+          for (const item of items) {
+            this.updateDictionaryItemValues(item);
+          }
+
+          return { loading: false };
+        }
+      }),
+      startWith({ loading: true })
+    );
+  }
+
+  private updateDictionaryItemValues(item: DictionaryItem): void {
+    const dictionaryItem = this.dictionary.find((x) => x.data_field === item.data_field);
+
+    if (dictionaryItem) {
+      Object.assign(dictionaryItem, item);
+      this.aliasOf[item.data_field] = item.data_field_alias;
+      this.singularAliasOf[item.data_field] = item.data_alias_singular;
+    } else {
+      console.warn('Failed to find dictionary item', item.data_field, 'passed in item was', item);
+    }
   }
 }
