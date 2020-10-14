@@ -35,6 +35,7 @@ import { DataDictionaryService } from 'src/app/services/data-dictionary.service'
 
 import { Filter } from 'src/app/models/filters';
 import { FeedbackComponent } from 'src/app/components/feedback/feedback.component';
+import { AboutComponent } from 'src/app/components/about/about.component';
 
 @Component({
   selector: 'app-filters',
@@ -148,5 +149,9 @@ export class FiltersComponent implements OnInit, OnDestroy {
 
   public submitFeedback(): void {
     this.bottomSheet.open(FeedbackComponent);
+  }
+
+  public about(): void {
+    this.bottomSheet.open(AboutComponent);
   }
 }

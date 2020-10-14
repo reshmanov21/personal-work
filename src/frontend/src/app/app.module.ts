@@ -103,6 +103,7 @@ import { EditPanelComponent } from './tabs/workspace/edit-panel/edit-panel.compo
 import { AddNewPanelComponent } from './tabs/workspace/add-new-panel/add-new-panel.component';
 import { MatPaginatorModule } from '@angular/material/paginator';
 import { FeedbackComponent } from './components/feedback/feedback.component';
+import { AboutComponent } from './components/about/about.component';
 
 const appInitializerFn = (appConfig: AppConfigService) => {
   return () => {
@@ -363,6 +364,7 @@ const monacoConfig: NgxMonacoEditorConfig = {
     EditPanelComponent,
     AddNewPanelComponent,
     FeedbackComponent,
+    AboutComponent,
   ],
   imports: [
     BrowserModule,

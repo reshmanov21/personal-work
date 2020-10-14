@@ -39,7 +39,7 @@ export class SpektrumComponent implements OnInit, OnDestroy {
   public queryAgentType = this.queryAgentTypes[0];
 
   public globalFilterSearchForm: FormGroup;
-  public valueListFilters: ValueListFilter[];
+  public valueListFilters: ValueListFilter[] = [];
 
   public spotlightMaxResultsPerCategory = 20;
   public filtering = false;

@@ -31,11 +31,7 @@
     <span class="md:hidden mr-4">Add New Filter</span>
     <fa-icon [icon]="faPlus"></fa-icon>
   </button>
-  <app-dropdown
-    #dropper
-    [connectedTo]="button"
-    [backdrop]="true"
-  >
+  <app-dropdown #dropper [connectedTo]="button" [backdrop]="true">
     <div class="mt-2 p-2 bg-white overflow-y-auto">
       <app-accordion [wrapperClass]="'shadow-lg'">
         <div
@@ -144,10 +140,6 @@
         </a>
       </ng-container>
       <div class="border-b mx-2 pb-2 border-gray-300"></div>
-      <button class="menu-item mt-2" (click)="submitFeedback()" role="menuitem">
-        Submit feedback
-      </button>
-      <div class="border-b mx-2 pb-2 border-gray-300"></div>
       <button
         id="filtersLogout"
         class="menu-item mt-2"
@@ -155,6 +147,21 @@
         role="menuitem"
       >
         Logout
+      </button>
+      <div class="border-b mx-2 pb-2 border-gray-300"></div>
+      <button
+        class="menu-item mt-2"
+        role="menuitem"
+        (click)="submitFeedback(); userDropper.close()"
+      >
+        Submit feedback
+      </button>
+      <button
+        class="menu-item mt-2"
+        role="menuitem"
+        (click)="about(); userDropper.close()"
+      >
+        About
       </button>
     </div>
   </app-dropdown>
