@@ -8,6 +8,7 @@ import {
   Output,
   EventEmitter,
   HostListener,
+  ChangeDetectorRef,
 } from '@angular/core';
 
 import { filter, take, skip } from 'rxjs/operators';
@@ -70,7 +71,8 @@ export class DropdownComponent implements OnDestroy {
   constructor(
     private overlay: Overlay,
     private viewContainerRef: ViewContainerRef,
-    private scroll: ScrollDispatcher
+    private scroll: ScrollDispatcher,
+    private cd: ChangeDetectorRef
   ) {}
 
   public open(didStopPropagation = false): void {
@@ -105,6 +107,7 @@ export class DropdownComponent implements OnDestroy {
 
       this.openedStream.emit();
       this.isOpen = true;
+      this.cd.markForCheck();
 
       this._sub = merge(fromEvent(document, 'click'), this.scroll.scrolled())
         .pipe(
@@ -168,5 +171,6 @@ export class DropdownComponent implements OnDestroy {
     this.ref = undefined;
     this.closedStream.emit();
     this.isOpen = false;
+    this.cd.markForCheck();
   }
 }

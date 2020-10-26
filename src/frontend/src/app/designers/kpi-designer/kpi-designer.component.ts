@@ -1,11 +1,12 @@
-import { Component, OnInit, ViewChild, OnDestroy } from '@angular/core';
+import { Component, OnInit, ViewChild, OnDestroy, Inject } from '@angular/core';
 import { KpiChartComponent, KpiDataPoint } from 'src/app/charts/kpi-chart/kpi-chart.component';
 import { Designer, parseMetadata } from 'src/app/models/chart';
-import { ChartConfig, ChartService, Overrides } from 'src/app/services/chart.service';
 import { Subject, ReplaySubject, of, Observable } from 'rxjs';
 import { takeUntil, switchMap, tap, map, take } from 'rxjs/operators';
 import { FormGroup, FormControl } from '@angular/forms';
-import { DataDictionaryService, DictionaryItem } from 'src/app/services/data-dictionary.service';
+import { ActivatedRoute } from '@angular/router';
+import { ChartConfig, FilterSystem } from 'src/app/models/filters-system';
+import { FilterSystemProvider, FILTER_SYSTEM } from 'src/app/filter-system-provider';
 
 interface Aggregation {
   format: string;
@@ -13,6 +14,7 @@ interface Aggregation {
 }
 
 @Component({
+  providers: [FilterSystemProvider],
   selector: 'app-kpi-designer',
   templateUrl: './kpi-designer.component.html',
   styles: [],
@@ -49,7 +51,7 @@ export class KpiDesignerComponent implements OnInit, OnDestroy, Designer {
     iconStyle: new FormControl(KpiChartComponent.IconStyles[0]),
   });
 
-  constructor(public dictionary: DataDictionaryService, private chartService: ChartService) {
+  constructor(@Inject(FILTER_SYSTEM) public readonly filterSystem: FilterSystem) {
     this.form.valueChanges
       .pipe(
         switchMap((value) =>
@@ -91,12 +93,8 @@ export class KpiDesignerComponent implements OnInit, OnDestroy, Designer {
       )
       .subscribe();
 
-    this.chartService
-      .getChart<KpiDataPoint>(
-        'dynamic_bi',
-        undefined,
-        this.config$.asObservable() as Observable<Overrides>
-      )
+    this.filterSystem
+      .getChart<KpiDataPoint>('dynamic_bi', undefined, this.config$.asObservable())
       .pipe(
         switchMap((data) => {
           if (!data.data) {

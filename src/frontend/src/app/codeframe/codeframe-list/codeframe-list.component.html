@@ -1,4 +1,8 @@
-<h1 class="mb-6">Existing Codeframe Rules</h1>
+<h1
+  class="mb-6 text-2xl text-center font-semibold text-blue-500 uppercase tracking-wide"
+>
+  Existing Codeframe Rules
+</h1>
 
 <form class="grid grid-cols-3 gap-2" [formGroup]="filterForm">
   <label class="form-group mt-0">
@@ -119,7 +123,7 @@
 
     <code class="relative block break-all" title="Rule"
       >{{ rule.category_rule_rule | slice: 0:100
-      }}{{ (rule.category_rule_rule | slice: 0:100).length < 100 ? "" : "..."
+      }}{{ (rule.category_rule_rule | slice: 0:100).length < 100 ? '' : '...'
       }}<fa-icon
         class="absolute bottom-0 right-0 pb-1 pr-2 text-yellow-600"
         [icon]="faRuler"
@@ -134,8 +138,8 @@
       >{{ rule.category_rule_precursor_rule | slice: 0:100
       }}{{
         (rule.category_rule_precursor_rule | slice: 0:100).length < 100
-          ? ""
-          : "..."
+          ? ''
+          : '...'
       }}<fa-icon
         class="absolute bottom-0 right-0 pb-1 pr-2 text-teal-600"
         [icon]="faHandPointLeft"
@@ -150,8 +154,8 @@
       >{{ rule.category_rule_global_rule | slice: 0:100
       }}{{
         (rule.category_rule_global_rule | slice: 0:100).length < 100
-          ? ""
-          : "..."
+          ? ''
+          : '...'
       }}<fa-icon
         class="absolute bottom-0 right-0 pb-1 pr-2 text-green-600"
         [icon]="faGlobeAmericas"

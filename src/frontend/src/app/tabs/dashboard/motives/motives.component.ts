@@ -1,13 +1,10 @@
-import { Component, OnInit, ViewChild, ElementRef, OnDestroy } from '@angular/core';
+import { Component, OnInit, OnDestroy } from '@angular/core';
 import { of, Subject, Observable } from 'rxjs';
-import { FiltersService } from 'src/app/services/filters.service';
-import { Router, ActivatedRoute } from '@angular/router';
-import { map, takeUntil } from 'rxjs/operators';
-import { ChartService } from 'src/app/services/chart.service';
-import { Loadable, Loading } from 'src/app/models/loading';
-import { loadingMap, loadingTap } from 'src/app/map-with-loading';
 import { ApiResult } from 'src/app/models/api-results';
-import { DataDictionaryService, FilterNames } from 'src/app/services/data-dictionary.service';
+import {
+  FilterNames,
+  InteractionFilterSystemService,
+} from 'src/app/services/interaction-filter-system.service';
 
 export interface MotiveA {
   row_id: number;
@@ -26,35 +23,18 @@ export interface MotiveB {
   templateUrl: './motives.component.html',
 })
 export class MotivesComponent implements OnInit, OnDestroy {
-  FilterNames = FilterNames;
-
   private readonly destroy$ = new Subject<void>();
 
   public readonly topTenResults = of({ page: 1, pageSize: 10 });
 
   public showBreakdown = false;
-
   public motivesBreakdown$: Observable<ApiResult<unknown[]>>;
-
   public motiveClick = [(cell: string) => this.selectA(cell), (cell: string) => this.selectB(cell)];
 
-  constructor(
-    public dictionary: DataDictionaryService,
-    private route: ActivatedRoute,
-    private router: Router,
-    private chartService: ChartService,
-    private filtersService: FiltersService
-  ) {}
+  constructor(public readonly filterSystem: InteractionFilterSystemService) {}
 
   ngOnInit(): void {
-    this.route.queryParamMap
-      .pipe(
-        map((q) => q.get('d')),
-        takeUntil(this.destroy$)
-      )
-      .subscribe((tab) => (this.showBreakdown = tab === 'table'));
-
-    this.motivesBreakdown$ = this.chartService.getChart('interaction_motives');
+    this.motivesBreakdown$ = this.filterSystem.getChart('interaction_motives');
   }
 
   ngOnDestroy(): void {
@@ -64,21 +44,15 @@ export class MotivesComponent implements OnInit, OnDestroy {
 
   public toggleBreakdown(): void {
     this.showBreakdown = !this.showBreakdown;
-
-    this.router.navigate([], {
-      relativeTo: this.route,
-      queryParams: { d: this.showBreakdown ? 'table' : 'chart' },
-      queryParamsHandling: 'merge',
-    });
   }
 
   private selectA(a: string): void {
-    this.filtersService.setFilter(FilterNames.call_motive_a, a);
-    this.filtersService.updateFilters();
+    this.filterSystem.setFilter(FilterNames.call_motive_a, a);
+    this.filterSystem.updateFilters();
   }
 
   private selectB(b: string): void {
-    this.filtersService.setFilter(FilterNames.call_motive_b, b);
-    this.filtersService.updateFilters();
+    this.filterSystem.setFilter(FilterNames.call_motive_b, b);
+    this.filterSystem.updateFilters();
   }
 }

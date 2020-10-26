@@ -1,70 +1,73 @@
-<nav
-  class="group flex w-screen md:w-full overflow-x-auto md:block font-highlight"
->
-  <a
-    *ngIf="auth.roles['flags.insiders.workspace']"
-    class="tab"
-    [routerLink]="'/workspace'"
-    [routerLinkActiveOptions]="{ exact: true }"
-    routerLinkActive="active"
-  >
-    <fa-icon class="mr-3" [fixedWidth]="true" [icon]="faTh"></fa-icon>
-    <span>Workspace</span>
-  </a>
-  <a
-    class="tab"
-    [routerLink]="'/'"
-    [routerLinkActiveOptions]="{ exact: true }"
-    routerLinkActive="active"
-  >
-    <fa-icon class="mr-3" [fixedWidth]="true" [icon]="faHome"></fa-icon>
-    <span>Dashboard</span>
-  </a>
-  <a class="tab" [routerLink]="'/interactions'" routerLinkActive="active">
-    <fa-icon class="mr-3" [fixedWidth]="true" [icon]="faComments"></fa-icon>
-    <span>Interactions</span>
-  </a>
-  <a class="tab" [routerLink]="'/timelines'" routerLinkActive="active">
-    <fa-icon class="mr-3" [fixedWidth]="true" [icon]="faChartBar"></fa-icon>
-    <span>Timelines</span>
-  </a>
-  <a
-    class="tab"
-    [routerLink]="'/business-intelligence'"
-    routerLinkActive="active"
-  >
-    <fa-icon class="mr-3" [fixedWidth]="true" [icon]="faLightbulb"></fa-icon>
-    <span>Business Intelligence</span>
-  </a>
-  <a class="tab" [routerLink]="'/transfers'" routerLinkActive="active">
-    <fa-icon class="mr-3" [fixedWidth]="true" [icon]="faRandom"></fa-icon>
-    <span>Transfers</span>
-  </a>
-  <a
-    *ngIf="auth.roles.codeframe"
-    class="tab"
-    [routerLink]="'/codeframe'"
-    routerLinkActive="active"
-  >
-    <fa-icon class="mr-3" [fixedWidth]="true" [icon]="faCropAlt"></fa-icon>
-    <span>Codeframe</span>
-  </a>
-  <a
-    *ngIf="auth.roles['flags.insiders.chart_designer']"
-    class="tab"
-    [routerLink]="'/designer'"
-    routerLinkActive="active"
-  >
-    <fa-icon class="mr-3" [fixedWidth]="true" [icon]="faSwatchbook"></fa-icon>
-    <span>Chart Designer</span>
-  </a>
-  <a
-    *ngIf="auth.roles['admin']"
-    class="tab"
-    [routerLink]="'/admin'"
-    routerLinkActive="active"
-  >
-    <fa-icon class="mr-3" [fixedWidth]="true" [icon]="faCog"></fa-icon>
-    <span>Admin Portal</span>
-  </a>
+<nav class="flex w-screen md:w-full overflow-x-auto md:block">
+  <ng-container *ngFor="let menuItem of menu">
+    <div
+      *ngIf="!menuItem.role || auth.roles[menuItem.role]"
+      class="tab-group"
+      [class.active]="menuItemActive.isActive"
+    >
+      <a
+        class="tab header"
+        [class.menu-open]="isOpen[menuItem.name]"
+        [routerLink]="menuItem.route"
+        routerLinkActive="active"
+        cdkOverlayOrigin
+        #menuItemOrigin="cdkOverlayOrigin"
+        #menuItemActive="routerLinkActive"
+      >
+        <fa-icon
+          [fixedWidth]="true"
+          [icon]="menuItem.loading ? faSpinner : menuItem.icon"
+          [spin]="menuItem.loading"
+        ></fa-icon>
+        <span>{{ menuItem.name }}</span>
+      </a>
+
+      <ng-container *ngIf="menuItemActive.isActive">
+        <ng-container *ngFor="let subMenuItem of menuItem.subMenu">
+          <a
+            *ngIf="!subMenuItem.role || auth.roles[subMenuItem.role]"
+            class="tab"
+            [routerLink]="subMenuItem.route"
+            routerLinkActive="active"
+          >
+            <span class="indent"></span>
+            <span>{{ subMenuItem.name }}</span>
+          </a>
+        </ng-container>
+      </ng-container>
+
+      <app-tab-menu
+        *ngIf="menuItem.subMenu && (!menuItemActive.isActive || collapsed)"
+        [overlayOrigin]="menuItemOrigin"
+        (isOpenedChanged)="isOpen[menuItem.name] = $event"
+      >
+        <ng-container *ngIf="collapsed">
+          <a
+            class="menu-item text-sm font-bold text-gray-800"
+            [routerLink]="menuItem.route"
+            routerLinkActive="active"
+          >
+            {{ menuItem.name }}
+          </a>
+          <div *ngIf="menuItem.subMenu" class="menu-divider"></div>
+        </ng-container>
+        <ng-container *ngFor="let subMenuItem of menuItem.subMenu">
+          <a
+            *ngIf="!subMenuItem.role || auth.roles[subMenuItem.role]"
+            class="menu-item text-sm"
+            [routerLink]="subMenuItem.route"
+            routerLinkActive="active"
+          >
+            {{ subMenuItem.name }}
+          </a>
+        </ng-container>
+      </app-tab-menu>
+    </div>
+  </ng-container>
 </nav>
+
+<button blurOnClick class="tab" (click)="toggleSidebar()">
+  <fa-icon *ngIf="!collapsed" [icon]="faAngleDoubleLeft"></fa-icon>
+  <fa-icon *ngIf="collapsed" [icon]="faAngleDoubleRight"></fa-icon>
+  <ng-container *ngIf="!collapsed">Collapse navbar</ng-container>
+</button>

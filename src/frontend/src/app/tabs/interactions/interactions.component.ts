@@ -21,22 +21,30 @@ import {
   faFileInvoice,
 } from '@fortawesome/free-solid-svg-icons';
 
-import { ChartService, PageNumbers, Overrides } from 'src/app/services/chart.service';
-
 import { pagniationTap, loadingTap } from 'src/app/map-with-loading';
-import { Subject, of, Observable, combineLatest } from 'rxjs';
-import { takeUntil, startWith, tap, take, switchMap } from 'rxjs/operators';
-import { UserDataService } from 'src/app/services/user-data.service';
+import { Subject, of, Observable } from 'rxjs';
+import {
+  takeUntil,
+  startWith,
+  switchMap,
+  switchMapTo,
+  debounce,
+  debounceTime,
+  map,
+  filter,
+} from 'rxjs/operators';
 import { moveItemInArray, CdkDragDrop } from '@angular/cdk/drag-drop';
-import { DataDictionaryService, FilterNames } from 'src/app/services/data-dictionary.service';
-import { SortDirection } from '@angular/material/sort';
 import { FormControl } from '@angular/forms';
 import { ChangeDetectorRef } from '@angular/core';
 
 import Fuse from 'fuse.js';
-import { FiltersService } from 'src/app/services/filters.service';
 import { KnownChartData } from 'src/app/models/interaction';
 import { Router } from '@angular/router';
+import {
+  FilterNames,
+  InteractionFilterSystemService,
+} from 'src/app/services/interaction-filter-system.service';
+import { Pagination } from 'src/app/models/filters-system';
 
 type ColumnStates = { [key in FilterNames]?: ColumnState };
 type ColumnMappings = { [key in FilterNames]?: FilterNames[] };
@@ -74,7 +82,8 @@ export class InteractionsComponent implements OnInit, OnDestroy {
   FilterNames = FilterNames;
 
   private readonly destroy$ = new Subject<void>();
-  private readonly update$ = new Subject<void>();
+  private readonly pagination$ = new Subject<Pagination>();
+  private readonly columnChanged$ = new Subject<{ updateTable?: boolean }>();
 
   public readonly pageSizes = [5, 10, 20, 30, 50];
   public readonly columnMappings: ColumnMappings = {};
@@ -87,15 +96,11 @@ export class InteractionsComponent implements OnInit, OnDestroy {
     FilterNames.call_recording_duration_secs,
   ];
 
-  public sort: SortDirection = '';
-  public sortOn: FilterNames;
-
-  public readonly frequentContactsPagination: Observable<PageNumbers> = of({
+  public readonly frequentContactsPagination: Observable<Pagination> = of({
     page: 1,
     pageSize: 10,
   });
 
-  public columnOrder: FilterNames[] = [];
   public columnStates: ColumnStates = {};
 
   public loading = true;
@@ -107,19 +112,17 @@ export class InteractionsComponent implements OnInit, OnDestroy {
   public notSelectedColumns: { name: FilterNames; alias: string }[] = [];
   public filteredNotSelectedColumns: { name: FilterNames; alias: string }[] = [];
 
-  public page = this.userDataService.interactionPage || 1;
+  public page = this.filterSystem.interactionPage || 1;
+
   public pageSize = this.pageSizes[2];
   public totalPages = 1;
   public totalRows = 0;
   public selectedTab = 0;
 
   constructor(
-    public dictionary: DataDictionaryService,
-    private router: Router,
-    private chartService: ChartService,
-    private filtersService: FiltersService,
-    private userDataService: UserDataService,
-    private cd: ChangeDetectorRef
+    public readonly filterSystem: InteractionFilterSystemService,
+    private readonly router: Router,
+    private readonly cd: ChangeDetectorRef
   ) {
     this.columnMappings[FilterNames.agent_name] = [
       FilterNames.call_agent_id,
@@ -154,100 +157,76 @@ export class InteractionsComponent implements OnInit, OnDestroy {
         }
       });
 
-    this.dictionary.loaded$
+    const existingMappings = Object.values(this.columnMappings).reduce((prev, current) =>
+      current.concat(prev)
+    );
+
+    this.filterSystem.dictionary.forEach((dictionaryItem) => {
+      if (
+        !this.columnMappings[dictionaryItem.data_field] &&
+        !existingMappings.some((x) => x === dictionaryItem.data_field) &&
+        dictionaryItem.data_format !== 'jsonb_mapped_field'
+      ) {
+        this.columnMappings[dictionaryItem.data_field] = [dictionaryItem.data_field];
+      }
+    });
+
+    Object.keys(this.columnMappings).forEach((x) => (this.columnStates[x] = { loading: false }));
+
+    // Use default columns if user doesn't have anything in their config
+    if (!Array.isArray(this.filterSystem.sessionData?.interactionColumns)) {
+      this.filterSystem.sessionData.interactionColumns = this.defaultColumns;
+    }
+
+    this.setNotSelectedColumns();
+
+    this.filterSystem.filtersUpdated$
       .pipe(
-        take(1),
-        tap(() => {
-          const existingMappings = Object.values(this.columnMappings).reduce((prev, current) =>
-            current.concat(prev)
-          );
-
-          this.dictionary.dictionary.forEach((dictionaryItem) => {
-            if (
-              !this.columnMappings[dictionaryItem.data_field] &&
-              !existingMappings.some((x) => x === dictionaryItem.data_field) &&
-              dictionaryItem.data_format !== 'jsonb_mapped_field'
-            ) {
-              this.columnMappings[dictionaryItem.data_field] = [dictionaryItem.data_field];
-            }
-          });
-
-          Object.keys(this.columnMappings).forEach(
-            (x) => (this.columnStates[x] = { loading: false })
-          );
-        }),
-        switchMap(() =>
-          combineLatest([this.filtersService.filterChanges$, this.userDataService.currentSession$])
-        ),
-        switchMap(([filterChanges, userData]) => {
+        switchMap((filterChanges) => {
           if (filterChanges.loading) {
             return of({ loading: true });
           }
 
-          this.page = this.userDataService.interactionPage || 1;
+          this.page = this.filterSystem.interactionPage || 1;
           this.totalPages = 0;
           this.totalRows = 0;
 
-          this.userDataService.interactionPage = undefined;
+          this.filterSystem.interactionPage = undefined;
 
-          if (
-            !Array.isArray(userData?.interactionColumns) ||
-            typeof userData.interactionColumns[0] !== 'string'
-          ) {
-            this.columnOrder = this.defaultColumns;
-          } else {
-            const allowedColumns = Object.keys(this.columnMappings);
-            this.columnOrder = userData.interactionColumns.filter((x) =>
-              allowedColumns.includes(x)
-            );
-          }
+          return this.filterSystem.getChart(
+            'interaction_list',
+            this.pagination$.pipe(startWith({ page: this.page, pageSize: this.pageSize })),
+            this.columnChanged$.pipe(
+              debounceTime(1000),
+              startWith({ updateTable: true }),
+              filter((x) => x?.updateTable),
+              map(() => {
+                const configValues = this.filterSystem.sessionData.interactionColumns
+                  .map((x) => this.columnMappings[x])
+                  .reduce((a, b) => a.concat(b))
+                  // Require these fields all the time for UX
+                  .concat([
+                    FilterNames.call_recording_id,
+                    FilterNames.call_recording_timestamp,
+                    FilterNames.interaction_type,
+                    FilterNames.call_direction,
+                  ])
+                  .filter((x, i, array) => array.indexOf(x) === i);
 
-          if (userData?.sort) {
-            this.sort = userData.sort;
-          }
+                let sort: string = null;
 
-          if (userData?.sortOn) {
-            this.sortOn = userData.sortOn;
-          }
+                if (this.filterSystem.sessionData.sort && this.filterSystem.sessionData.sortOn) {
+                  sort = `${this.filterSystem.sessionData.sortOn} ${this.filterSystem.sessionData.sort} nulls last`;
+                }
 
-          this.setNotSelectedColumns();
-
-          // Use default columns if user doesn't have anything in their config
-          const configValues = this.columnOrder
-            .map((x) => this.columnMappings[x])
-            .reduce((a, b) => a.concat(b))
-            // Require these fields all the time for UX
-            .concat([
-              FilterNames.call_recording_id,
-              FilterNames.call_recording_timestamp,
-              FilterNames.interaction_type,
-              FilterNames.call_direction,
-            ])
-            .filter((x, i, array) => array.indexOf(x) === i);
-
-          let sort: string = null;
-
-          if (this.sortOn && this.sort) {
-            sort = `${this.sortOn} ${this.sort} nulls last`;
-          }
-
-          const overrides: Overrides = {
-            chart_config: [
-              { config_item: 'attribute_list', config_value: configValues },
-              { config_item: 'function_list', config_value: configValues },
-              { config_item: 'sort_order', config_value: sort },
-            ],
-            user_filters: [],
-          };
-
-          return this.update$.pipe(
-            startWith([undefined]),
-            switchMap(() =>
-              this.chartService.getChartWithNoUpdates(
-                'interaction_list',
-                { page: this.page, pageSize: this.pageSize },
-                overrides
-              )
+                return {
+                  chart_config: [
+                    { config_item: 'attribute_list', config_value: configValues },
+                    { config_item: 'function_list', config_value: configValues },
+                    { config_item: 'sort_order', config_value: sort },
+                  ],
+                };
+              })
             )
           );
         }),
@@ -260,7 +239,6 @@ export class InteractionsComponent implements OnInit, OnDestroy {
         takeUntil(this.destroy$)
       )
       .subscribe((result) => {
-        Object.values(this.columnStates).forEach((x) => (x.loading = false));
         this.loading = result.loading;
         this.error = result.error;
         this.warn = result.warn;
@@ -272,115 +250,126 @@ export class InteractionsComponent implements OnInit, OnDestroy {
 
         this.cd.detectChanges();
       });
+
+    this.columnChanged$
+      .pipe(
+        debounceTime(1000),
+        switchMap(() => this.filterSystem.updateSessionData()),
+        takeUntil(this.destroy$)
+      )
+      .subscribe(() => {
+        Object.values(this.columnStates).forEach((x) => (x.loading = false));
+        this.cd.markForCheck();
+      });
   }
 
   ngOnDestroy(): void {
-    this.update$.complete();
+    this.pagination$.complete();
+    this.columnChanged$.complete();
     this.destroy$.next();
     this.destroy$.complete();
   }
 
   public goToInteraction(interaction: KnownChartData): void {
-    this.userDataService.interactionPage = this.page;
+    this.filterSystem.interactionPage = this.page;
     this.router.navigate(['/interactions', interaction.call_recording_id]);
   }
 
   public firstPage(): void {
     this.page = 1;
-    this.update$.next();
+    this.updatePagination();
   }
 
   public previousPage(): void {
     this.page = Math.max(1, --this.page);
-    this.update$.next();
+    this.updatePagination();
   }
 
   public nextPage(): void {
     this.page = Math.min(this.totalPages, ++this.page);
-    this.update$.next();
+    this.updatePagination();
   }
 
   public updatePageSize(pageSize: string): void {
     this.page = 1;
     this.pageSize = +pageSize || this.pageSizes[2];
-    this.update$.next();
+    this.updatePagination();
   }
 
   public setColumnState(column: FilterNames, state: boolean): void {
     this.columnStates[column].loading = true;
 
     if (state) {
-      this.columnOrder.push(column);
+      this.filterSystem.sessionData.interactionColumns.push(column);
+      this.columnChanged$.next({ updateTable: true });
     } else {
-      const index = this.columnOrder.indexOf(column);
-      this.columnOrder.splice(index, 1);
+      const index = this.filterSystem.sessionData.interactionColumns.indexOf(column);
+      this.filterSystem.sessionData.interactionColumns.splice(index, 1);
+      this.columnChanged$.next();
     }
 
-    this.updateColumns();
-  }
-
-  public columnOrderChanges(event: CdkDragDrop<ColumnState[]>): void {
-    this.columnOrder.forEach((column) => {
-      this.columnStates[column].loading = true;
-    });
-
-    moveItemInArray(this.columnOrder, event.previousIndex, event.currentIndex);
-
-    this.updateColumns();
-  }
-
-  public resetColumns(): void {
-    this.columnOrder = this.defaultColumns;
-    this.sort = '';
-    this.sortOn = undefined;
-    this.updateColumns();
-  }
-
-  public performSort(column: FilterNames): void {
-    if (!this.sortOn) {
-      this.sortOn = column;
-      this.sort = 'asc';
-      this.updateUserDataService();
-      return;
-    }
-
-    if (this.sortOn === column) {
-      if (this.sort === '') {
-        this.sort = 'asc';
-      } else if (this.sort === 'asc') {
-        this.sort = 'desc';
-      } else {
-        this.sort = '';
-        this.sortOn = undefined;
-      }
-    } else {
-      this.sortOn = column;
-    }
-
-    this.updateUserDataService();
-  }
-
-  private updateColumns(): void {
-    if (this.columnOrder.length === 0) {
-      return;
-    }
-
-    this.updateUserDataService();
     this.setNotSelectedColumns();
   }
 
-  private updateUserDataService(): void {
-    this.userDataService.updateUserData({
-      interactionColumns: this.columnOrder,
-      sort: this.sort,
-      sortOn: this.sortOn,
+  public columnOrderChanges(event: CdkDragDrop<ColumnState[]>): void {
+    this.filterSystem.sessionData.interactionColumns.forEach((column) => {
+      this.columnStates[column].loading = true;
     });
+
+    moveItemInArray(
+      this.filterSystem.sessionData.interactionColumns,
+      event.previousIndex,
+      event.currentIndex
+    );
+
+    this.columnChanged$.next();
+  }
+
+  public resetColumns(): void {
+    this.filterSystem.sessionData.interactionColumns.forEach((column) => {
+      this.columnStates[column].loading = true;
+    });
+
+    this.filterSystem.sessionData.interactionColumns = this.defaultColumns;
+    this.filterSystem.sessionData.sort = '';
+    this.filterSystem.sessionData.sortOn = undefined;
+
+    this.columnChanged$.next({ updateTable: true });
+    this.setNotSelectedColumns();
+  }
+
+  public performSort(column: FilterNames): void {
+    if (!this.filterSystem.sessionData.sortOn) {
+      this.filterSystem.sessionData.sortOn = column;
+      this.filterSystem.sessionData.sort = 'asc';
+      this.columnChanged$.next();
+      return;
+    }
+
+    if (this.filterSystem.sessionData.sortOn === column) {
+      if (this.filterSystem.sessionData.sort === '') {
+        this.filterSystem.sessionData.sort = 'asc';
+      } else if (this.filterSystem.sessionData.sort === 'asc') {
+        this.filterSystem.sessionData.sort = 'desc';
+      } else {
+        this.filterSystem.sessionData.sort = '';
+        this.filterSystem.sessionData.sortOn = undefined;
+      }
+    } else {
+      this.filterSystem.sessionData.sortOn = column;
+    }
+
+    this.columnChanged$.next();
+  }
+
+  private updatePagination(): void {
+    this.pagination$.next({ page: this.page, pageSize: this.pageSize });
   }
 
   private setNotSelectedColumns(): void {
     this.notSelectedColumns = (Object.keys(this.columnMappings) as FilterNames[])
-      .filter((x) => this.columnOrder.indexOf(x) === -1)
-      .map((x) => ({ name: x, alias: this.dictionary.singularAliasOf[x] }))
+      .filter((x) => this.filterSystem.sessionData.interactionColumns.indexOf(x) === -1)
+      .map((x) => ({ name: x, alias: this.filterSystem.singularAliasOf[x] }))
       .sort((a, b) => a.alias.localeCompare(b.alias));
 
     this.notSelectedColumnsRefinementControl.setValue(

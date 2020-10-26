@@ -94,7 +94,11 @@ $custom-typography: mat-typography-config(
 }
 
 .mat-bottom-sheet-container {
-  padding: 0;
+  padding: 0 !important;
   border-top-left-radius: theme('borderRadius.default') !important;
   border-top-right-radius: theme('borderRadius.default') !important;
+}
+
+.mat-tooltip {
+  background: rgba(0, 0, 0, 0.75);
 }

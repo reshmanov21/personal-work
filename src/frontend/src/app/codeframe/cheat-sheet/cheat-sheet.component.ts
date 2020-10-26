@@ -14,7 +14,9 @@ import { faTimes } from '@fortawesome/free-solid-svg-icons';
       style="max-height: 90vh;"
       [class.hidden]="hidden"
     >
-      <h1 class="mb-4 flex items-center justify-between">
+      <h1
+        class="mb-4 flex items-center justify-between text-2xl text-blue-500 uppercase tracking-wide"
+      >
         Cheat sheet
         <fa-icon
           class="py-2 pl-4 pr-2 text-xl font-normal text-gray-400 hover:text-gray-600 cursor-pointer"
@@ -25,9 +27,7 @@ import { faTimes } from '@fortawesome/free-solid-svg-icons';
       </h1>
 
       <div class="space-y-4 overflow-y-auto">
-        <h2>
-          Worded Matches
-        </h2>
+        <h2>Worded Matches</h2>
         <h3>
           <code>CONTAINS[<span class="text-indigo-500">"some phrase"</span>, pass_percent]</code>
         </h3>
@@ -77,9 +77,7 @@ import { faTimes } from '@fortawesome/free-solid-svg-icons';
         </p>
 
         <h3><code>NOT</code></h3>
-        <p>
-          Requires that the operator to the right is false.
-        </p>
+        <p>Requires that the operator to the right is false.</p>
 
         <h2>SEMPAL Maches</h2>
         <h3>
@@ -101,9 +99,7 @@ import { faTimes } from '@fortawesome/free-solid-svg-icons';
         <h4><code>value</code></h4>
         <p>The value of the attribute.</p>
 
-        <h4>
-          Multipliers
-        </h4>
+        <h4>Multipliers</h4>
         <ul class="space-y-2 list-inside list-disc">
           <li><code>01</code> Optional term – either one or none</li>
           <li><code>0m</code> zero or more occurances</li>

@@ -11,27 +11,70 @@ import { TransfersComponent } from './tabs/transfers/transfers.component';
 import { RoleGuard } from './guards/role.guard';
 import { CodeframeComponent } from './codeframe/codeframe.component';
 import { DataDictionaryComponent } from './tabs/admin/data-dictionary/data-dictionary.component';
+import { SessionsComponent } from './tabs/admin/sessions/sessions.component';
+import { AdminFilterSystemService } from './services/admin-filter-system.service';
+import { InteractionFilterSystemService } from './services/interaction-filter-system.service';
 
 const routes: Routes = [
-  { path: 'interactions', component: InteractionsComponent },
-  { path: 'interactions/:id', component: InteractionViewComponent },
-  { path: 'timelines', component: TimelinesComponent },
+  {
+    path: 'dashboard',
+    component: DashboardComponent,
+    resolve: {
+      filterSystem: InteractionFilterSystemService,
+    },
+  },
+  {
+    path: 'interactions',
+    component: InteractionsComponent,
+    resolve: {
+      filterSystem: InteractionFilterSystemService,
+    },
+  },
+  {
+    path: 'interactions/:id',
+    component: InteractionViewComponent,
+    resolve: {
+      filterSystem: InteractionFilterSystemService,
+    },
+  },
+  {
+    path: 'timelines',
+    component: TimelinesComponent,
+    resolve: {
+      filterSystem: InteractionFilterSystemService,
+    },
+  },
   {
     path: 'business-intelligence',
     component: BusinessIntelligenceComponent,
+    resolve: {
+      filterSystem: InteractionFilterSystemService,
+    },
   },
   {
     path: 'workspace',
     component: WorkspaceComponent,
     canActivate: [RoleGuard],
     data: { role: 'flags.insiders.workspace' },
+    resolve: {
+      filterSystem: InteractionFilterSystemService,
+    },
   },
-  { path: 'transfers', component: TransfersComponent },
+  {
+    path: 'transfers',
+    component: TransfersComponent,
+    resolve: {
+      filterSystem: InteractionFilterSystemService,
+    },
+  },
   {
     path: 'designer',
     component: ChartDesignerComponent,
     canActivate: [RoleGuard],
     data: { role: 'flags.insiders.chart_designer' },
+    resolve: {
+      filterSystem: InteractionFilterSystemService,
+    },
   },
   {
     path: 'codeframe',
@@ -42,17 +85,29 @@ const routes: Routes = [
   {
     path: 'admin',
     pathMatch: 'full',
-    redirectTo: 'admin/data-dictionary',
+    redirectTo: 'admin/sessions',
     canActivate: [RoleGuard],
     data: { role: 'admin' },
+  },
+  {
+    path: 'admin/sessions',
+    component: SessionsComponent,
+    canActivate: [RoleGuard],
+    data: { no_scroll: true, role: 'admin' },
+    resolve: {
+      filterSystem: AdminFilterSystemService,
+    },
   },
   {
     path: 'admin/data-dictionary',
     component: DataDictionaryComponent,
     canActivate: [RoleGuard],
-    data: { role: 'admin' },
+    data: { no_scroll: true, role: 'admin' },
+    resolve: {
+      filterSystem: AdminFilterSystemService,
+    },
   },
-  { path: '**', component: DashboardComponent },
+  { path: '**', redirectTo: 'dashboard' },
 ];
 
 @NgModule({

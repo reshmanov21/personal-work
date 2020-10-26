@@ -1,19 +1,20 @@
 import { CdkDragDrop, moveItemInArray, transferArrayItem } from '@angular/cdk/drag-drop';
 import { _ParseAST } from '@angular/compiler';
-import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { Component, Inject, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { MatBottomSheet } from '@angular/material/bottom-sheet';
 import { faEdit, faGripVertical, faPlus, faTrashAlt } from '@fortawesome/free-solid-svg-icons';
 import { NgScrollbar } from 'ngx-scrollbar';
 import { Observable, Subject } from 'rxjs';
 import { takeUntil, tap } from 'rxjs/operators';
 import { PromisableFieldComponent } from 'src/app/components/promisable-field/promisable-field.component';
+import { FilterSystemProvider, FILTER_SYSTEM } from 'src/app/filter-system-provider';
+import { DictionaryItem, FilterSystem } from 'src/app/models/filters-system';
 import { Group, groupByArray } from 'src/app/models/group-by-array';
 import { Loading } from 'src/app/models/loading';
-import { DataDictionaryService, DictionaryItem } from 'src/app/services/data-dictionary.service';
-import { FiltersService } from 'src/app/services/filters.service';
 import { DictionaryItemEditComponent } from './dictionary-item-edit/dictionary-item-edit.component';
 
 @Component({
+  providers: [FilterSystemProvider],
   selector: 'app-data-dictionary',
   templateUrl: './data-dictionary.component.html',
   styleUrls: ['data-dictionary.component.scss'],
@@ -35,15 +36,12 @@ export class DataDictionaryComponent implements OnInit, OnDestroy {
   public scrollbar: NgScrollbar;
 
   constructor(
-    private dataDictionaryService: DataDictionaryService,
-    private filtersService: FiltersService,
+    @Inject(FILTER_SYSTEM) public readonly filterSystem: FilterSystem,
     public bottomsheet: MatBottomSheet
   ) {}
 
   ngOnInit(): void {
-    this.dataDictionaryService.loaded$.pipe(takeUntil(this.destroy$)).subscribe(() => {
-      this.setGroups();
-    });
+    this.setGroups();
   }
 
   ngOnDestroy(): void {
@@ -139,13 +137,11 @@ export class DataDictionaryComponent implements OnInit, OnDestroy {
       }
     }
 
-    this.rearrangeResult$ = this.dataDictionaryService.updateDictionary(items).pipe(
+    this.rearrangeResult$ = this.filterSystem.updateDictionary(items).pipe(
       tap((result) => {
         this.lockMovement = result.loading;
 
         if (!result.loading) {
-          this.filtersService.sortAndGroupFilters();
-
           if (afterUpdate) {
             afterUpdate();
           }
@@ -156,7 +152,7 @@ export class DataDictionaryComponent implements OnInit, OnDestroy {
   }
 
   private setGroups(): void {
-    const copy = JSON.parse(JSON.stringify(this.dataDictionaryService.dictionary));
+    const copy = JSON.parse(JSON.stringify(this.filterSystem.dictionary));
     this.groups = groupByArray(copy, 'control_group');
 
     this.groups.sort(

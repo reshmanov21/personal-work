@@ -1,0 +1,6 @@
+.popup {
+  @screen md {
+    min-width: theme('screens.md');
+    width: 60vw;
+  }
+}

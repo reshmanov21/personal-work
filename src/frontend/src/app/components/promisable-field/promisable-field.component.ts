@@ -163,8 +163,6 @@ export class PromisableFieldComponent implements ControlValueAccessor, OnDestroy
       return;
     }
 
-    console.log('new subscription');
-
     this._subscription?.unsubscribe();
 
     this.loading = false;
@@ -240,7 +238,6 @@ export class PromisableFieldComponent implements ControlValueAccessor, OnDestroy
 
     this.model = obj;
     this.modelBeforePush = obj;
-    console.log('write called with ', obj);
 
     this.reset();
   }

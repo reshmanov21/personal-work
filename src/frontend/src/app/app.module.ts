@@ -35,7 +35,7 @@ import { RangeFilterComponent } from './components/filters/range-filter/range-fi
 import { BlurOnClickDirective } from './directives/blur-on-click.directive';
 import { TableComponent } from './components/table/table.component';
 import { SummaryBoxComponent } from './components/summary-box/summary-box.component';
-import { SummaryComponent } from './layout/summary/summary.component';
+import { ArrayToStringPipe } from './pipes/array-to-string.pipe';
 import { ReplacePipe } from './pipes/replace.pipe';
 import { ToggleComponent } from './components/toggle/toggle.component';
 import { CheckboxComponent } from './components/checkbox/checkbox.component';
@@ -64,6 +64,7 @@ import { NgScrollbarModule } from 'ngx-scrollbar';
 import { DateFnsConfigurationService } from 'ngx-date-fns';
 import { enUS, enAU } from 'date-fns/locale';
 import { FaSortHeaderComponent } from './components/fa-sort-header/fa-sort-header.component';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatBottomSheetModule } from '@angular/material/bottom-sheet';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
@@ -72,6 +73,7 @@ import { CdkTableModule } from '@angular/cdk/table';
 import { MatSortModule } from '@angular/material/sort';
 import { BrushTimelineComponent } from './charts/brush-timeline/brush-timeline.component';
 import { DfnsParseISOPipe } from './pipes/dfns-parse-iso.pipe';
+import { SecondsFromTimeStringPipe } from './pipes/seconds-from-time-string.pipe';
 import { TagEditorComponent } from './components/tag-editor/tag-editor.component';
 import { WorkspaceComponent } from './tabs/workspace/workspace.component';
 import { MatGridListModule } from '@angular/material/grid-list';
@@ -104,10 +106,15 @@ import { AddNewPanelComponent } from './tabs/workspace/add-new-panel/add-new-pan
 import { MatPaginatorModule } from '@angular/material/paginator';
 import { FeedbackComponent } from './components/feedback/feedback.component';
 import { AboutComponent } from './components/about/about.component';
-import { AdminComponent } from './tabs/admin/admin.component';
 import { DataDictionaryComponent } from './tabs/admin/data-dictionary/data-dictionary.component';
 import { DictionaryItemEditComponent } from './tabs/admin/data-dictionary/dictionary-item-edit/dictionary-item-edit.component';
 import { PromisableFieldComponent } from './components/promisable-field/promisable-field.component';
+import { TabMenuComponent } from './components/tab-menu/tab-menu.component';
+import { SessionsComponent } from './tabs/admin/sessions/sessions.component';
+import { monacoConfig } from './monaco.config';
+import { PromisableAlertComponent } from './components/promisable-alert/promisable-alert.component';
+import { SessionViewComponent } from './tabs/admin/sessions/session-view/session-view.component';
+import { JsonViewerComponent } from './tabs/admin/sessions/json-viewer/json-viewer.component';
 
 const appInitializerFn = (appConfig: AppConfigService) => {
   return () => {
@@ -125,176 +132,6 @@ const dateFnsConfigurationInitialiserFn = () => {
   }
 
   return config;
-};
-
-const monacoConfig: NgxMonacoEditorConfig = {
-  onMonacoLoad: () => {
-    window.monaco.languages.register({ id: 'sempal' });
-
-    // Register a tokens provider for the language
-    window.monaco.languages.setMonarchTokensProvider('sempal', {
-      keywords: ['CONTAINS', 'M', 'ADJ'],
-
-      typeKeywords: ['boolean', 'double', 'byte', 'int', 'short', 'char', 'void', 'long', 'float'],
-
-      operators: ['AND', 'OR', 'NOT'],
-
-      // we include these common regular expressions
-      symbols: /[=><!~?:&|+\-*\/\^%]+@/,
-
-      // C# style strings
-      escapes: /\\(?:[abfnrtv\\"']|x[0-9A-Fa-f]{1,4}|u[0-9A-Fa-f]{4}|U[0-9A-Fa-f]{8})/,
-
-      tokenizer: {
-        root: [
-          // identifiers and keywords
-          [
-            /[A-Za-z_$][\w$]*/,
-            {
-              cases: {
-                '@typeKeywords': 'keyword',
-                '@keywords': 'keyword',
-                '@default': 'identifier',
-              },
-            },
-          ],
-          [/[A-Z][\w\$]*/, 'type.identifier'], // to show class names nicely
-
-          // whitespace
-          {
-            include: '@whitespace',
-          },
-
-          // delimiters and operators
-          [/[{}()\[\]]/, '@brackets'],
-          [/[<>](?!@symbols)/, '@brackets'],
-          [
-            /@symbols/,
-            {
-              cases: {
-                '@operators': 'operator',
-                '@default': '',
-              },
-            },
-          ],
-
-          // @ annotations.
-          // As an example, we emit a debugging log message on these tokens.
-          // Note: message are supressed during the first load -- change some lines to see them.
-          [
-            /@\s*[a-zA-Z_\$][\w\$]*/,
-            {
-              token: 'annotation',
-              log: 'annotation token: $0',
-            },
-          ],
-
-          // numbers
-          [/\d*\.\d+([eE][\-+]?\d+)?/, 'number.float'],
-          [/0[xX][0-9a-fA-F]+/, 'number.hex'],
-          [/\d+/, 'number'],
-
-          // delimiter: after number because of .\d floats
-          [/[;,.]/, 'delimiter'],
-
-          // strings
-          [/"([^"\\]|\\.)*$/, 'string.invalid'], // non-teminated string
-          [
-            /"/,
-            {
-              token: 'string.quote',
-              bracket: '@open',
-              next: '@string',
-            },
-          ],
-
-          // characters
-          [/'[^\\']'/, 'string'],
-          [/(')(@escapes)(')/, ['string', 'string.escape', 'string']],
-          [/'/, 'string.invalid'],
-        ],
-
-        comment: [
-          [/[^\/*]+/, 'comment'],
-          [/\/\*/, 'comment', '@push'], // nested comment
-          [/\\*/, 'comment', '@pop'],
-          [/[\/*]/, 'comment'],
-        ],
-
-        string: [
-          [/[^\\"]+/, 'string'],
-          [/@escapes/, 'string.escape'],
-          [/\\./, 'string.escape.invalid'],
-          [
-            /"/,
-            {
-              token: 'string.quote',
-              bracket: '@close',
-              next: '@pop',
-            },
-          ],
-        ],
-
-        whitespace: [
-          [/[ \t\r\n]+/, 'white'],
-          [/\/\*/, 'comment', '@comment'],
-          [/\/\/.*$/, 'comment'],
-        ],
-      },
-    } as any);
-
-    // Define a new theme that contains only rules that match this language
-
-    // Register a completion item provider for the new language
-    window.monaco.languages.registerCompletionItemProvider('sempal', {
-      provideCompletionItems: () => {
-        const suggestions = [
-          {
-            label: 'AND',
-            kind: monaco.languages.CompletionItemKind.Text,
-            insertText: 'AND',
-          },
-          {
-            label: 'OR',
-            kind: monaco.languages.CompletionItemKind.Text,
-            insertText: 'OR',
-          },
-          {
-            label: 'NOT',
-            kind: monaco.languages.CompletionItemKind.Text,
-            insertText: 'NOT',
-          },
-          {
-            label: 'CONTAINS',
-            kind: monaco.languages.CompletionItemKind.Keyword,
-            insertText: 'CONTAINS["${1:string}", ${2:percent}]',
-            insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
-          },
-          {
-            label: 'TAG',
-            kind: monaco.languages.CompletionItemKind.Keyword,
-            insertText: 'TAG["${1:tag name}"]',
-            insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
-          },
-          {
-            label: 'ADJ',
-            kind: monaco.languages.CompletionItemKind.Keyword,
-            insertText: 'ADJ["${1:noun}"]= ${2:adjective}]',
-            insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
-          },
-          {
-            label: 'M',
-            kind: monaco.languages.CompletionItemKind.Keyword,
-            insertText: 'M["(${1:word1})"]',
-            insertTextRules: monaco.languages.CompletionItemInsertTextRule.InsertAsSnippet,
-          },
-        ];
-        return {
-          suggestions,
-        } as monaco.languages.CompletionList;
-      },
-    });
-  },
 };
 
 @NgModule({
@@ -319,7 +156,7 @@ const monacoConfig: NgxMonacoEditorConfig = {
     BlurOnClickDirective,
     TableComponent,
     SummaryBoxComponent,
-    SummaryComponent,
+    ArrayToStringPipe,
     ReplacePipe,
     ToggleComponent,
     CheckboxComponent,
@@ -342,6 +179,7 @@ const monacoConfig: NgxMonacoEditorConfig = {
     FaSortHeaderComponent,
     BrushTimelineComponent,
     DfnsParseISOPipe,
+    SecondsFromTimeStringPipe,
     TagEditorComponent,
     WorkspaceComponent,
     ChartPortalComponent,
@@ -369,10 +207,14 @@ const monacoConfig: NgxMonacoEditorConfig = {
     AddNewPanelComponent,
     FeedbackComponent,
     AboutComponent,
-    AdminComponent,
     DataDictionaryComponent,
     DictionaryItemEditComponent,
     PromisableFieldComponent,
+    TabMenuComponent,
+    SessionsComponent,
+    PromisableAlertComponent,
+    SessionViewComponent,
+    JsonViewerComponent,
   ],
   imports: [
     BrowserModule,
@@ -388,6 +230,7 @@ const monacoConfig: NgxMonacoEditorConfig = {
     FontAwesomeModule,
     IconsModule,
     MatButtonToggleModule,
+    MatTooltipModule,
     MatSnackBarModule,
     MatBottomSheetModule,
     MatSortModule,

@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, Inject } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 import {
   faChevronDown,
   faEdit,
@@ -9,11 +10,12 @@ import {
 import { Panel } from 'src/app/models/workspace';
 
 import { GridStackNode } from 'gridstack';
-import { ChartService } from 'src/app/services/chart.service';
-import { UserDataService } from 'src/app/services/user-data.service';
 import { MatBottomSheet } from '@angular/material/bottom-sheet';
 import { EditPanelComponent } from './edit-panel/edit-panel.component';
 import { AddNewPanelComponent } from './add-new-panel/add-new-panel.component';
+import { InteractionFilterSystemService } from 'src/app/services/interaction-filter-system.service';
+import { Observable } from 'rxjs';
+import { FILTER_SYSTEM } from 'src/app/filter-system-provider';
 
 @Component({
   selector: 'app-workspace',
@@ -28,9 +30,8 @@ export class WorkspaceComponent {
   faEllipsisH = faEllipsisH;
 
   constructor(
-    public chartService: ChartService,
-    public userDataService: UserDataService,
-    private bottomSheet: MatBottomSheet
+    public readonly filterSystem: InteractionFilterSystemService,
+    private readonly bottomSheet: MatBottomSheet
   ) {}
 
   public trackByPanel(_index: number, panel: Panel): any {
@@ -38,14 +39,15 @@ export class WorkspaceComponent {
   }
 
   public deletePanel(panel: Panel): void {
-    const index = this.userDataService.currentUserData.workspace.indexOf(panel);
-    this.userDataService.currentUserData.workspace.splice(index, 1);
+    const index = this.filterSystem.sessionData.workspace.indexOf(panel);
+    this.filterSystem.sessionData.workspace.splice(index, 1);
 
-    this.userDataService.updateUserData();
+    // tslint:disable-next-line: angular-rxjs-takeuntil-before-subscribe
+    this.filterSystem.updateSessionData().subscribe();
   }
 
   public thingChanged(nodes: GridStackNode[]): void {
-    this.userDataService.currentUserData.workspace.forEach((tile) => {
+    this.filterSystem.sessionData.workspace.forEach((tile) => {
       const node = nodes.find((x) => x.id === tile.id);
 
       if (!node) {
@@ -60,7 +62,8 @@ export class WorkspaceComponent {
       });
     });
 
-    this.userDataService.updateUserData();
+    // tslint:disable-next-line: angular-rxjs-takeuntil-before-subscribe
+    this.filterSystem.updateSessionData().subscribe();
   }
 
   public editPanel(panel: Panel): void {

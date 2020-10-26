@@ -19,8 +19,9 @@
 }
 
 .scroll-area {
-  max-height: calc(
-    100vh - theme('height.10') - theme('height.12') - (theme('margin.4') * 2)
+  height: calc(
+    100vh - (theme('height.10') * 2) - theme('height.12') -
+      (theme('margin.4') * 2)
   );
 }
 

@@ -1,80 +1,68 @@
-<div class="h-full flex items-stretch group">
-  <button
-    blurOnClick
-    #filterBar
-    class="block h-full p-1 text-left md:border-l-2 border-blue-500 rounded-none"
-    [class.cursor-default]="!hasPopup"
-    (click)="dropdown?.open()"
-    [disabled]="!hasPopup"
-    [attr.data-qa]="
-      'filters.toolbar.open.' + filter.dictionary.data_field_alias
-    "
-  >
-    <div class="text-2xs leading-3 text-blue-500 font-bold">
-      {{ filter.dictionary.data_field_alias }}
-    </div>
-    <div
-      *ngIf="filter.isSpecified"
-      class="whitespace-no-wrap text-xs font-highlight font-bold"
+<button
+  blurOnClick
+  #filterBar
+  class="pt-1 px-2 border-b-2 border-transparent hover:border-blue-500 text-left"
+  [class.cursor-default]="!hasPopup"
+  (click)="dropdown?.open()"
+  [disabled]="!hasPopup"
+  [attr.data-qa]="'filters.toolbar.open.' + filter.dictionary.data_field_alias"
+>
+  <div class="text-2xs leading-3 text-blue-500 font-bold whitespace-no-wrap">
+    {{ filter.dictionary.data_field_alias }}
+  </div>
+  <div *ngIf="filter.isSpecified" class="whitespace-no-wrap text-xs font-bold">
+    <span class="text-indigo-500"> Is Specified </span>
+  </div>
+  <div *ngIf="!filter.isSpecified" class="whitespace-no-wrap text-xs font-bold">
+    <span *ngIf="filter.isSpecified === false" class="mr-2 text-indigo-500"
+      >Not Specified</span
     >
-      <span class="text-indigo-500"> Is Specified </span>
-    </div>
-    <div
-      *ngIf="!filter.isSpecified"
-      class="whitespace-no-wrap text-xs font-highlight font-bold"
+    <ng-content select="[selectedValues]"></ng-content>
+    <ng-container
+      *ngFor="
+        let value of selectedValues;
+        let i = index;
+        let first = first;
+        let last = last
+      "
     >
-      <span *ngIf="filter.isSpecified === false" class="mr-2 text-indigo-500"
-        >Not Specified</span
-      >
-      <ng-content select="[selectedValues]"></ng-content>
-      <ng-container
-        *ngFor="
-          let value of selectedValues | async;
-          let i = index;
-          let first = first;
-          let last = last
+      <span *ngIf="first && last" [innerHTML]="value"></span>
+      <span
+        *ngIf="!(first && last) && i < collapseAfterXValues"
+        [innerHTML]="
+          i < collapseAfterXValues - 1 && i !== selectedValues?.length - 1
+            ? value + ', '
+            : value
         "
       >
-        <span *ngIf="first && last" [innerHTML]="value"></span>
-        <span
-          *ngIf="!(first && last) && i < collapseAfterXValues"
-          [innerHTML]="
-            i < collapseAfterXValues - 1 &&
-            i !== (selectedValues | async)?.length - 1
-              ? value + ', '
-              : value
-          "
-        >
-        </span>
-      </ng-container>
-      <span
-        *ngIf="(selectedValues | async)?.length > collapseAfterXValues"
-        class="opacity-75 text-xs"
-      >
-        (+{{ (selectedValues | async)?.length - collapseAfterXValues }}
-        {{ (selectedValues | async)?.length === 2 ? 'other' : 'others' }})
       </span>
-      <span
-        *ngIf="
-          filter.isSpecified !== false && (selectedValues | async)?.length === 0
-        "
-        class="font-normal text-gray-500"
-      >
-        Nothing selected
-      </span>
-    </div>
-  </button>
-  <button
-    *ngIf="filter.icon"
-    class="px-2 outline-none flex items-center justify-center md:invisible md:group-hover:visible text-gray-600 md:text-gray-400 hover:text-gray-500 active:text-gray-600 text-xs"
-    (click)="removeFilter()"
-    [attr.data-qa]="
-      'filters.toolbar.remove.' + filter.dictionary.data_field_alias
-    "
-  >
-    <fa-icon [icon]="faTimes" [fixedWidth]="true"></fa-icon>
-  </button>
-</div>
+    </ng-container>
+    <span
+      *ngIf="selectedValues?.length > collapseAfterXValues"
+      class="opacity-75 text-xs"
+    >
+      (+{{ selectedValues?.length - collapseAfterXValues }}
+      {{ selectedValues?.length === 2 ? 'other' : 'others' }})
+    </span>
+    <span
+      *ngIf="filter.isSpecified !== false && selectedValues?.length === 0"
+      class="font-normal text-gray-500"
+    >
+      Nothing selected
+    </span>
+  </div>
+</button>
+
+<button
+  *ngIf="filter.icon"
+  class="px-2 outline-none flex items-center justify-center text-gray-600 md:text-gray-400 hover:text-gray-500 active:text-gray-600 text-xs"
+  (click)="removeFilter()"
+  [attr.data-qa]="
+    'filters.toolbar.remove.' + filter.dictionary.data_field_alias
+  "
+>
+  <fa-icon [icon]="faTimes" [fixedWidth]="true"></fa-icon>
+</button>
 
 <app-dropdown
   *ngIf="hasPopup"
@@ -84,7 +72,7 @@
   [placement]="'left'"
   [clickIgnoreContainers]="clickIgnoreContainers"
   (openedStream)="openedStream.emit()"
-  (closedStream)="filtersService.updateFilters(); closedStream.emit()"
+  (closedStream)="filterSystem.updateFilters(); closedStream.emit()"
 >
   <div
     class="w-screen md:w-auto mt-2 md:mx-2 p-3 relative bg-white shadow-lg md:rounded"
@@ -98,7 +86,7 @@
 
     <div *ngIf="filter.isSpecifiable" class="mb-4 flex">
       <app-icon-checkbox
-        [loadingObservable]="filtersService.filterChanges$"
+        [loadingObservable]="filterSystem.filtersUpdated$"
         [ngModel]="filter.isSpecified"
         (ngModelChange)="specify()"
         [qaId]="
@@ -108,7 +96,7 @@
       >
       <div class="flex-grow"></div>
       <app-icon-checkbox
-        [loadingObservable]="filtersService.filterChanges$"
+        [loadingObservable]="filterSystem.filtersUpdated$"
         [ngModel]="filter.isSpecified === false"
         (ngModelChange)="unspecify()"
         [qaId]="

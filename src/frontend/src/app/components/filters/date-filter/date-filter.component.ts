@@ -1,12 +1,8 @@
-import { Component, OnDestroy, ViewChild, ElementRef } from '@angular/core';
+import { Component, OnDestroy, ViewChild, ElementRef, Input, OnInit, Inject } from '@angular/core';
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 
-import { faCalendar } from '@fortawesome/free-solid-svg-icons';
-import { isValid, parseISO, formatISO, format } from 'date-fns';
-
-import { FiltersService } from 'src/app/services/filters.service';
-
-import { loadingTap } from 'src/app/map-with-loading';
+import { faArrowRight, faCalendar } from '@fortawesome/free-solid-svg-icons';
+import { isValid, parseISO, formatISO } from 'date-fns';
 
 import { Subject, ReplaySubject } from 'rxjs';
 import { map, filter, tap, debounceTime, takeUntil } from 'rxjs/operators';
@@ -16,6 +12,8 @@ import { english } from 'flatpickr/dist/l10n/default';
 import flatpickr from 'flatpickr';
 import { DateFilter, FilterComponentSpec } from 'src/app/models/filters';
 import { FilterComponent } from '../filter/filter.component';
+import { FilterSystem } from 'src/app/models/filters-system';
+import { FilterSystemProvider, FILTER_SYSTEM } from 'src/app/filter-system-provider';
 
 enum ActiveRange {
   dateRange = 'dateRange',
@@ -25,12 +23,16 @@ enum ActiveRange {
 }
 
 @Component({
+  providers: [FilterSystemProvider],
   selector: 'app-date-filter',
   templateUrl: './date-filter.component.html',
   styleUrls: ['./date-filter.component.scss'],
 })
-export class DateFilterComponent implements FilterComponentSpec<DateFilter>, OnDestroy {
+export class DateFilterComponent<Names extends string>
+  implements FilterComponentSpec<Names, DateFilter<Names>>, OnInit, OnDestroy {
   faCalendar = faCalendar;
+  faArrowRight = faArrowRight;
+
   activeRange = ActiveRange;
 
   private _picker: flatpickr.Instance;
@@ -72,26 +74,27 @@ export class DateFilterComponent implements FilterComponentSpec<DateFilter>, OnD
   @ViewChild(FilterComponent)
   public readonly filterComponent: FilterComponent;
 
-  public filter: DateFilter;
+  @Input()
+  public filter: DateFilter<Names>;
 
   constructor(
-    public filtersService: FiltersService,
+    @Inject(FILTER_SYSTEM) public readonly filterSystem: FilterSystem<Names>,
     private dateFnsConfig: DateFnsConfigurationService,
-    fb: FormBuilder
-  ) {
-    this.filter = filtersService.dateFilter;
+    private fb: FormBuilder
+  ) {}
 
-    this.dates = fb.group({
+  ngOnInit(): void {
+    this.dates = this.fb.group({
       from: [this.formatAsHtmlISODate(this.filter.from), [Validators.required]],
       to: [this.formatAsHtmlISODate(this.filter.to), [Validators.required]],
     });
 
-    this.fiscalRange = fb.group({
+    this.fiscalRange = this.fb.group({
       scale: ['', Validators.required],
       year: [this.years[0], Validators.required],
     });
 
-    this.relativeNumericRange = fb.group({
+    this.relativeNumericRange = this.fb.group({
       amount: ['', Validators.required],
       scale: [this.relativeNumericScales[0], Validators.required],
     });
@@ -99,7 +102,7 @@ export class DateFilterComponent implements FilterComponentSpec<DateFilter>, OnD
     this.dates.valueChanges
       .pipe(
         tap(() => {
-          this.updateDisplay();
+          // this.updateDisplay();
         }),
         debounceTime(500),
         map((dates) => ({
@@ -118,8 +121,8 @@ export class DateFilterComponent implements FilterComponentSpec<DateFilter>, OnD
         this.filter.from = dates.from;
         this.filter.to = dates.to;
         this.filter.dateRange = null;
-        filtersService.markChanged();
-        filtersService.updateFilters();
+        this.filterSystem.markChanged();
+        this.filterSystem.updateFilters();
       });
 
     this.fiscalRange.valueChanges.pipe(takeUntil(this.destroy$)).subscribe((fiscalRange) => {
@@ -130,8 +133,8 @@ export class DateFilterComponent implements FilterComponentSpec<DateFilter>, OnD
       this.filter.dateRange =
         `FY${fiscalRange.year}` + (fiscalRange.scale === 'FY' ? '' : ' ' + fiscalRange.scale);
 
-      filtersService.markChanged();
-      filtersService.updateFilters();
+      this.filterSystem.markChanged();
+      this.filterSystem.updateFilters();
     });
 
     this.relativeNumericRange.valueChanges
@@ -145,11 +148,11 @@ export class DateFilterComponent implements FilterComponentSpec<DateFilter>, OnD
         this.resetFiscalRange();
 
         this.filter.dateRange = `Last ${numericRange.amount} ${numericRange.scale}`;
-        filtersService.markChanged();
-        filtersService.updateFilters();
+        this.filterSystem.markChanged();
+        this.filterSystem.updateFilters();
       });
 
-    filtersService.filterChanges$.pipe(takeUntil(this.destroy$)).subscribe(() => {
+    this.filterSystem.filtersUpdated$.pipe(takeUntil(this.destroy$)).subscribe(() => {
       if (this.filter.dateRange) {
         if (this.filter.dateRange.startsWith('FY')) {
           this.activeUserRange = ActiveRange.fiscalRange;
@@ -190,16 +193,7 @@ export class DateFilterComponent implements FilterComponentSpec<DateFilter>, OnD
       };
 
       this.dates.setValue(dates, { emitEvent: false });
-
-      this.updateDisplay();
     });
-
-    filtersService.summary$
-      .pipe(
-        loadingTap(() => {}),
-        takeUntil(this.destroy$)
-      )
-      .subscribe();
   }
 
   ngOnDestroy(): void {
@@ -214,8 +208,8 @@ export class DateFilterComponent implements FilterComponentSpec<DateFilter>, OnD
     this.resetNumericRange();
 
     this.filter.dateRange = span;
-    this.filtersService.markChanged();
-    this.filtersService.updateFilters();
+    this.filterSystem.markChanged();
+    this.filterSystem.updateFilters();
   }
 
   public renderPicker(isActive: boolean): void {
@@ -251,30 +245,8 @@ export class DateFilterComponent implements FilterComponentSpec<DateFilter>, OnD
     }
   }
 
-  private updateDisplay(): void {
-    const from = this.formatAsLocale(this.parseISODateString(this.dates.value.from));
-    const to = this.formatAsLocale(this.parseISODateString(this.dates.value.to));
-
-    if (!!this.filter.dateRange) {
-      this.dateDisplay.next([
-        `<span class="text-xs text-gray-600">from ${from}</span>
-        <span class="text-xs text-gray-600">to ${to}</span>`,
-        `<span class="text-xs text-indigo-500">${this.filter.dateRange}</span>`,
-      ]);
-    } else {
-      this.dateDisplay.next([
-        `<span class="text-xs text-indigo-500">from</span> ${from}`,
-        `<span class="text-xs text-indigo-500">to</span> ${to}`,
-      ]);
-    }
-  }
-
   private formatAsHtmlISODate(date: Date): string {
     return formatISO(date, { representation: 'date' });
-  }
-
-  private formatAsLocale(date: Date): string {
-    return format(date, 'P', { locale: this.dateFnsConfig.locale() });
   }
 
   private parseISODateString(date: string): Date {

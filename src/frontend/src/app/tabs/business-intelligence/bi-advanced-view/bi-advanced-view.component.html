@@ -149,34 +149,28 @@
       >
         Load a saved chart
       </label>
-      <ng-container *ngIf="savedCharts$ | async as savedCharts">
-        <select
-          *ngIf="savedCharts.data"
-          id="yourCharts"
-          class="form-select mt-1 mb-2"
-          [formControl]="userChartsForm"
-        >
-          <option value="" selected>Pick a chart to load</option>
-          <option *ngFor="let chart of savedCharts.data" [value]="chart">
-            {{ chart }}
-          </option>
-        </select>
 
-        <app-alert
-          *ngIf="!savedCharts.loading && savedCharts.data.length === 0"
-          class="block py-2"
-          type="info"
-          small="true"
-        >
-          You have no saved charts
-        </app-alert>
+      <select
+        *ngIf="filterSystem.savedCharts"
+        id="yourCharts"
+        class="form-select mt-1 mb-2"
+        [formControl]="userChartsForm"
+      >
+        <option value="" selected>Pick a chart to load</option>
+        <option *ngFor="let chart of filterSystem.savedCharts" [value]="chart">
+          {{ chart }}
+        </option>
+      </select>
 
-        <app-alert
-          [loading]="savedCharts"
-          class="block py-2"
-          small="true"
-        ></app-alert>
-      </ng-container>
+      <app-alert
+        *ngIf="filterSystem.savedCharts?.length === 0"
+        class="block py-2"
+        type="info"
+        small="true"
+      >
+        You have no saved charts
+      </app-alert>
+
       <app-promisable-button
         [disabled]="!userChartsForm.dirty || !userChartsForm.valid"
         [observable]="data$"
@@ -213,34 +207,29 @@
           Bookmark
         </label>
 
-        <ng-container *ngIf="bookmarks$ | async as bookmarks">
-          <select
-            *ngIf="bookmarks.data"
-            id="yourBookmarks"
-            class="form-select w-full mt-1 mb-2"
-            formControlName="bookmark"
+        <select
+          *ngIf="filterSystem.bookmarks"
+          id="yourBookmarks"
+          class="form-select w-full mt-1 mb-2"
+          formControlName="bookmark"
+        >
+          <option value="" selected>Choose a bookmark (optional)</option>
+          <option
+            *ngFor="let bookmark of filterSystem.bookmarks"
+            [value]="bookmark"
           >
-            <option value="" selected>Choose a bookmark (optional)</option>
-            <option *ngFor="let bookmark of bookmarks.data" [value]="bookmark">
-              {{ bookmark }}
-            </option>
-          </select>
+            {{ bookmark }}
+          </option>
+        </select>
 
-          <app-alert
-            *ngIf="!bookmarks.loading && bookmarks.data.length === 0"
-            class="block py-2"
-            type="info"
-            small="true"
-          >
-            You have no bookmarks
-          </app-alert>
-
-          <app-alert
-            [loading]="bookmarks"
-            class="block py-2"
-            small="true"
-          ></app-alert>
-        </ng-container>
+        <app-alert
+          *ngIf="!filterSystem.bookmarks || filterSystem.bookmarks.length === 0"
+          class="block py-2"
+          type="info"
+          small="true"
+        >
+          You have no bookmarks
+        </app-alert>
       </div>
       <app-promisable-button
         [disabled]="!form.valid"

@@ -1,0 +1,39 @@
+:host {
+  @apply relative flex;
+}
+
+::ng-deep .filter-wrapper {
+  @apply flex pl-1 h-10;
+
+  & > *:not(:last-child) {
+    @apply flex items-start;
+
+    &::after {
+      @apply block h-2 mx-2 self-center bg-blue-500;
+
+      content: '';
+      width: 2px;
+    }
+  }
+}
+
+::ng-deep .filters .ng-scroll-content {
+  display: block !important;
+}
+
+.filters {
+  --scrollbar-padding: 0px;
+  --scrollbar-size: 3px;
+}
+
+.fitler-loader {
+  @apply absolute top-0 bottom-0 left-0 right-0 flex items-center justify-center;
+
+  @supports (backdrop-filter: blur(0.05rem)) {
+    backdrop-filter: blur(0.05rem);
+  }
+
+  @supports not (backdrop-filter: blur(0.05rem)) {
+    background-color: rgba(0, 0, 0, 0.2);
+  }
+}

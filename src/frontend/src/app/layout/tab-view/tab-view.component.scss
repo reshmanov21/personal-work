@@ -1,29 +1,59 @@
-.tab {
-  @apply flex items-center h-8 px-4 text-xs text-left outline-none font-bold text-gray-800 cursor-pointer
-   border-transparent rounded-none transition-colors;
-
-  &.active {
-    @apply text-white bg-blue-500;
-
-    @screen md {
-      @apply bg-transparent text-blue-500 border-blue-500;
-    }
-  }
+:host {
+  @apply flex justify-between flex-col h-full w-48;
 
   @screen md {
-    @apply pl-3 border-l-4;
+    &.collapsed {
+      @apply w-12;
 
-    &:hover,
-    &:focus {
-      @apply text-blue-600 border-blue-600;
-    }
+      .tab span {
+        @apply hidden;
+      }
 
-    &:active {
-      @apply text-blue-700 border-blue-700;
+      .tab-group {
+        .tab:not(.header) {
+          @apply hidden;
+        }
+      }
     }
+  }
+}
+
+.tab {
+  @apply flex items-center h-10 px-4 pl-3 text-xs text-left outline-none font-bold text-gray-800 cursor-pointer
+  border-l-4 border-transparent rounded-none transition-colors;
+
+  &.active {
+    @apply bg-gray-200 text-blue-700 border-blue-600;
+  }
+
+  &:hover,
+  &:focus,
+  &.menu-open {
+    @apply text-blue-500;
+  }
+
+  .indent,
+  fa-icon {
+    @apply w-4 mr-3;
   }
 
   span {
     @apply whitespace-no-wrap;
+  }
+}
+
+.tab-group {
+  @apply border-l-4 border-transparent;
+
+  &.active {
+    @apply bg-gray-100 border-blue-600;
+  }
+
+  .tab {
+    @apply border-none;
+
+    &.header.active {
+      @apply bg-gray-100;
+    }
   }
 }

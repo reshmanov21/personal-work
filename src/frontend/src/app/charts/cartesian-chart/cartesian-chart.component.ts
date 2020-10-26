@@ -1,8 +1,9 @@
-import { Component, OnInit, ElementRef, OnDestroy } from '@angular/core';
+import { Component, ElementRef, Inject, OnDestroy } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
+import { FilterSystemProvider, FILTER_SYSTEM } from 'src/app/filter-system-provider';
 import { ChartSize, ChartMetadata, Chart, ChartFormatPrefix } from 'src/app/models/chart';
-import { FiltersService } from 'src/app/services/filters.service';
+import { FilterSystem } from 'src/app/models/filters-system';
 import { groupByArray } from 'src/app/models/group-by-array';
-import { DataDictionaryService, FilterNames } from 'src/app/services/data-dictionary.service';
 
 export const ColumnChartTypeKey = 'column';
 export const BarChartTypeKey = 'bar';
@@ -14,7 +15,8 @@ interface CartesianDataPoint {
 }
 
 @Component({
-  selector: 'app-line-chart',
+  providers: [FilterSystemProvider],
+  selector: 'app-cartesian-chart',
   template: '',
   styles: [
     `
@@ -31,13 +33,12 @@ export class CartesianChartComponent implements Chart<CartesianDataPoint>, OnDes
   private metadata: ChartMetadata;
   private data: CartesianDataPoint[];
 
-  readonly availableSizes: ChartSize[];
+  public readonly availableSizes: ChartSize[];
 
   click = (_e: any) => {};
 
   constructor(
-    private filtersService: FiltersService,
-    private dictionary: DataDictionaryService,
+    @Inject(FILTER_SYSTEM) public readonly filterSystem: FilterSystem,
     private element: ElementRef
   ) {}
 
@@ -51,25 +52,25 @@ export class CartesianChartComponent implements Chart<CartesianDataPoint>, OnDes
     if (metadata.click) {
       if (metadata.group) {
         this.click = (e) => {
-          this.filtersService.setFilter(
-            metadata.click as FilterNames,
+          this.filterSystem.setFilter(
+            metadata.click,
             this.chart.getSeriesAt(e.itemIndex).meta('group'),
             true
           );
 
-          this.filtersService.updateFilters();
+          this.filterSystem.updateFilters();
         };
       } else {
         this.click = (e) => {
-          this.filtersService.setFilter(
-            metadata.click as FilterNames,
+          this.filterSystem.setFilter(
+            metadata.click,
             metadata['remap.x']
               ? this.data[e.pointIndex][metadata['remap.x']]
               : this.data[e.pointIndex].x,
             true
           );
 
-          this.filtersService.updateFilters();
+          this.filterSystem.updateFilters();
         };
       }
     }
@@ -103,14 +104,15 @@ export class CartesianChartComponent implements Chart<CartesianDataPoint>, OnDes
     if (this.metadata['display.x']) {
       this.chart
         .xAxis()
-        .title(this.dictionary.aliasOf[this.metadata['display.x']] || this.metadata['display.x']);
+        .title(this.filterSystem.aliasOf[this.metadata['display.x']] || this.metadata['display.x']);
     }
 
     if (this.metadata['display.value']) {
       this.chart
         .yAxis()
         .title(
-          this.dictionary.aliasOf[this.metadata['display.value']] || this.metadata['display.value']
+          this.filterSystem.aliasOf[this.metadata['display.value']] ||
+            this.metadata['display.value']
         );
     }
 

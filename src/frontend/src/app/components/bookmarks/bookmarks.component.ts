@@ -1,16 +1,28 @@
-import { Component, OnDestroy } from '@angular/core';
-import { BookmarksService } from 'src/app/services/bookmarks.service';
+import {
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+  Component,
+  Inject,
+  OnDestroy,
+} from '@angular/core';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
-import { Subject, ReplaySubject } from 'rxjs';
+import { Subject, Observable } from 'rxjs';
 import { faTrash } from '@fortawesome/free-solid-svg-icons';
-import { Loading } from 'src/app/models/loading';
-import { takeUntil } from 'rxjs/operators';
+import { shareReplay, tap } from 'rxjs/operators';
+import {
+  BookmarkError,
+  DeleteBookmarkResult,
+  FilterSystem,
+  SaveBookmarkResult,
+} from 'src/app/models/filters-system';
+import { FilterSystemProvider, FILTER_SYSTEM } from 'src/app/filter-system-provider';
 
 @Component({
+  providers: [FilterSystemProvider],
   selector: 'app-bookmarks',
   template: `
     <div class="p-4 bg-white shadow-lg">
-      <div class="block mt-4">
+      <div>
         <h3 class="mb-2 text-lg text-gray-700">Your bookmarks</h3>
 
         <div class="flex my-4">
@@ -19,27 +31,34 @@ import { takeUntil } from 'rxjs/operators';
           >
         </div>
 
+        <app-alert *ngIf="!filterSystem.bookmarks" class="my-2" type="info">
+          Loading your bookmarks...
+        </app-alert>
+
         <app-alert
-          *ngIf="(bookmarksService.bookmarks$ | async).data?.length === 0"
+          *ngIf="filterSystem.bookmarks && filterSystem.bookmarks.length === 0"
           class="my-2"
           type="info"
         >
           You have no bookmarks
         </app-alert>
 
-        <app-alert [loading]="bookmarksService.bookmarks$ | async" class="my-2"></app-alert>
+        <app-alert *ngIf="selectedBookmark" type="info">Loading {{ selectedBookmark }}</app-alert>
+        <app-promisable-alert #loadingAlert></app-promisable-alert>
 
         <ul class="overflow-y-auto divide-y divide-gray-300" style="max-height: 400px;">
           <li
             class="flex items-center justify-between py-1 px-2"
-            *ngFor="let bookmark of (bookmarksService.bookmarks$ | async).data"
+            *ngFor="let bookmark of filterSystem.bookmarks"
           >
-            <a tabindex="0" class="mr-2" (click)="loadBookmark(bookmark)">{{ bookmark }}</a>
+            <a tabindex="0" class="mr-2" (click)="loadingAlert.observable = loadBookmark(bookmark)">
+              {{ bookmark }}
+            </a>
 
             <app-promisable-button
+              #deleteButton
               buttonClass="py-1 px-2 danger"
-              [observable]="bookmarksService.bookmarks$"
-              (clicked)="deleteBookmark(bookmark)"
+              (clicked)="deleteButton.observable = deleteBookmark(bookmark)"
             >
               <fa-icon [icon]="faTrash"></fa-icon>
             </app-promisable-button>
@@ -51,12 +70,7 @@ import { takeUntil } from 'rxjs/operators';
 
       <h3 class="mb-2 text-lg text-gray-700">Save a new bookmark</h3>
 
-      <app-alert
-        [loading]="saveBookmark$ | async"
-        [errorsAndWarningsOnly]="true"
-        class="block my-4"
-      >
-      </app-alert>
+      <app-promisable-alert #saveAlert></app-promisable-alert>
 
       <form #f class="flex items-stretch" [formGroup]="saveBookmarkForm">
         <input
@@ -66,9 +80,9 @@ import { takeUntil } from 'rxjs/operators';
           required
         />
         <app-promisable-button
+          #saveButton
           [disabled]="!saveBookmarkForm.valid"
-          [observable]="saveBookmark$"
-          (clicked)="save()"
+          (clicked)="saveAlert.observable = saveButton.observable = save()"
         >
           Save bookmark
         </app-promisable-button>
@@ -76,6 +90,7 @@ import { takeUntil } from 'rxjs/operators';
     </div>
   `,
   styles: [],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BookmarksComponent implements OnDestroy {
   faTrash = faTrash;
@@ -84,39 +99,50 @@ export class BookmarksComponent implements OnDestroy {
 
   public copyDates = true;
   public saveBookmarkForm: FormGroup;
-  public saveBookmark$ = new ReplaySubject<Loading>(1);
+  public selectedBookmark: string;
 
-  constructor(public bookmarksService: BookmarksService, fb: FormBuilder) {
+  constructor(
+    @Inject(FILTER_SYSTEM) public readonly filterSystem: FilterSystem,
+    private cd: ChangeDetectorRef,
+    fb: FormBuilder
+  ) {
     this.saveBookmarkForm = fb.group({
       name: ['', Validators.required],
     });
+
+    // tslint:disable-next-line: angular-rxjs-takeuntil-before-subscribe
+    filterSystem.loadBookmarks().subscribe(() => cd.markForCheck());
   }
 
   ngOnDestroy(): void {
-    this.saveBookmark$.complete();
     this.destroy$.next();
     this.destroy$.complete();
   }
 
-  public loadBookmark(bookmark: string): void {
-    if (bookmark) {
+  public loadBookmark(bookmark: string): Observable<unknown> {
+    this.selectedBookmark = bookmark;
+    this.cd.markForCheck();
+
+    return this.filterSystem.loadBookmark(bookmark, this.copyDates).pipe(
+      tap(() => {
+        this.selectedBookmark = undefined;
+        this.cd.markForCheck();
+      })
+    );
+  }
+
+  public deleteBookmark(bookmark: string): Observable<DeleteBookmarkResult | BookmarkError> {
+    return this.filterSystem.deleteBookmark(bookmark).pipe(tap(() => this.cd.markForCheck()));
+  }
+
+  public save(): Observable<SaveBookmarkResult | BookmarkError> {
+    return this.filterSystem.saveBookmark(this.saveBookmarkForm.get('name').value).pipe(
+      tap(() => {
+        this.saveBookmarkForm.reset({ name: '' });
+        this.cd.markForCheck();
+      }),
       // tslint:disable-next-line: angular-rxjs-takeuntil-before-subscribe
-      this.bookmarksService.getBookmark(bookmark, this.copyDates).subscribe();
-    }
-  }
-
-  public deleteBookmark(bookmark: string): void {
-    // tslint:disable-next-line: angular-rxjs-takeuntil-before-subscribe
-    this.bookmarksService.deleteBookmark(bookmark).subscribe();
-  }
-
-  public save(): void {
-    // tslint:disable-next-line: angular-rxjs-takeuntil-before-subscribe
-    this.bookmarksService
-      .saveNewBookmark(this.saveBookmarkForm.get('name').value)
-      .pipe(takeUntil(this.destroy$))
-      .subscribe((result) => this.saveBookmark$.next(result));
-
-    this.saveBookmarkForm.reset({ name: '' });
+      shareReplay(1)
+    );
   }
 }

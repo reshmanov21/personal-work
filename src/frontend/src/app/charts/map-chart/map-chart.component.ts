@@ -1,8 +1,9 @@
-import { Component, ElementRef, OnDestroy } from '@angular/core';
-
+import { Component, ElementRef, Inject, OnDestroy } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
+import { FilterSystemProvider, FILTER_SYSTEM } from 'src/app/filter-system-provider';
 import { Chart, ChartSize, ChartMetadata } from 'src/app/models/chart';
-import { FiltersService } from 'src/app/services/filters.service';
-import { FilterNames } from 'src/app/services/data-dictionary.service';
+import { FilterSystem } from 'src/app/models/filters-system';
+import { FilterNames } from 'src/app/services/interaction-filter-system.service';
 
 export const MapTypeKey = 'map';
 
@@ -12,6 +13,7 @@ export interface MapDataPoint {
 }
 
 @Component({
+  providers: [FilterSystemProvider],
   selector: 'app-map-chart',
   template: ``,
   styles: [
@@ -33,7 +35,10 @@ export class MapChartComponent implements Chart<MapDataPoint>, OnDestroy {
 
   click = (_e: any) => {};
 
-  constructor(private filtersService: FiltersService, private element: ElementRef) {}
+  constructor(
+    @Inject(FILTER_SYSTEM) private readonly filterSystem: FilterSystem,
+    private element: ElementRef
+  ) {}
 
   updateSize(_size: ChartSize): void {
     throw new Error('Method not implemented.');
@@ -44,13 +49,13 @@ export class MapChartComponent implements Chart<MapDataPoint>, OnDestroy {
 
     if (metadata.click) {
       this.click = (e) => {
-        this.filtersService.setFilter(
+        this.filterSystem.setFilter(
           metadata.click as FilterNames,
           this.data[e.pointIndex].id,
           true
         );
 
-        this.filtersService.updateFilters();
+        this.filterSystem.updateFilters();
       };
     }
   }

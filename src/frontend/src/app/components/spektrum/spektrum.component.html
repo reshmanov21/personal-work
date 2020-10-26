@@ -44,7 +44,7 @@
               {{ filter.dictionary.data_field_alias }}
             </span>
             <span
-              class="px-3 py-1 bg-gray-200 rounded-full text-2xs font-semibold text-gray-700 mr-2"
+              class="px-3 py-1 bg-gray-200 rounded-full text-2xs text-gray-700 mr-2"
             >
               <span
                 title="Selected"
@@ -96,19 +96,12 @@
         *ngIf="!filtering && noResults()"
         class="flex flex-col items-center justify-center h-full text-gray-500"
       >
-        <app-alert
-          *ngIf="filtersService.filtersLoading$ | async"
-          class="mb-8"
-          type="warn"
-        >
-          We are still loading your filters so results may be incomplete!
-        </app-alert>
         <img class="w-32 mb-8" src="assets/undraw_empty_xct9.svg" />
         <p>No filters found</p>
       </div>
       <div class="filtering-overlay" *ngIf="filtering">Filtering...</div>
     </div>
-    <div>
+    <div *ngIf="transcriptFilter">
       <div class="my-2 md:my-4 text-sm font-bold text-gray-500 uppercase">
         Not what you are looking for?
       </div>
@@ -116,7 +109,7 @@
         <button class="group text-blue-500" (click)="addTranscriptQuery()">
           Add
           <span
-            class="mx-1 p-1 font-highlight group-hover:underline tracking-wide break-all bg-indigo-400 text-white rounded"
+            class="mx-1 p-1 group-hover:underline tracking-wide break-all bg-indigo-400 text-white rounded"
             >{{ searchValue }}</span
           >
           to transcript query

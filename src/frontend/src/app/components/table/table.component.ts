@@ -7,29 +7,33 @@ import {
   ViewChild,
   OnDestroy,
   ViewEncapsulation,
+  Inject,
 } from '@angular/core';
 import { faSort, faSortDown, faSortUp } from '@fortawesome/free-solid-svg-icons';
 import { MatTableDataSource } from '@angular/material/table';
 import { MatSort, SortDirection } from '@angular/material/sort';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
-import { DataDictionaryService } from 'src/app/services/data-dictionary.service';
+import { ActivatedRoute } from '@angular/router';
+import { FilterSystem } from 'src/app/models/filters-system';
+import { FilterSystemProvider, FILTER_SYSTEM } from 'src/app/filter-system-provider';
 
 export type Click = (cellValue: unknown, row: unknown) => void;
 
 @Component({
+  providers: [FilterSystemProvider],
   selector: 'app-table',
   template: `
     <table cdk-table matSort [dataSource]="dataSource">
       <ng-container *ngFor="let column of columns; let columnIndex = index" [cdkColumnDef]="column">
         <ng-container *ngIf="sortable">
           <th cdk-header-cell *cdkHeaderCellDef fa-sort-header>
-            {{ dictionary.singularAliasOf[column] || column }}
+            {{ filterSystem.singularAliasOf[column] || column }}
           </th>
         </ng-container>
         <ng-container *ngIf="!sortable">
           <th cdk-header-cell *cdkHeaderCellDef>
-            {{ dictionary.singularAliasOf[column] || column }}
+            {{ filterSystem.singularAliasOf[column] || column }}
           </th>
         </ng-container>
         <td cdk-cell *cdkCellDef="let element; let rowIndex = index">
@@ -107,7 +111,7 @@ export class TableComponent implements OnInit, OnDestroy {
 
   public dataSource = new MatTableDataSource<unknown>();
 
-  constructor(public dictionary: DataDictionaryService) {}
+  constructor(@Inject(FILTER_SYSTEM) public readonly filterSystem: FilterSystem) {}
 
   ngOnInit(): void {
     this.sort.sortChange.pipe(takeUntil(this.destroy$)).subscribe(() => {

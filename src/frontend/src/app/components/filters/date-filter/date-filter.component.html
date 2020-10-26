@@ -1,12 +1,24 @@
 <app-filter
-  class="mr-4"
   [filter]="filter"
   [showNameHeading]="false"
-  [selectedValues]="dateDisplay"
   [clickIgnoreContainers]="datePickerContainer"
   (openedStream)="renderPicker(true)"
   (closedStream)="renderPicker(false)"
 >
+  <div class="text-xs" selectedValues>
+    <ng-container *ngIf="!filter.dateRange">
+      {{ dates.value.from | dfnsParseISO | dfnsFormat: 'P' }}
+      <fa-icon
+        class="text-indigo-500"
+        [fixedWidth]="true"
+        [icon]="faArrowRight"
+      ></fa-icon>
+      {{ dates.value.to | dfnsParseISO | dfnsFormat: 'P' }}
+    </ng-container>
+    <ng-container *ngIf="filter.dateRange">
+      {{ filter.dateRange }}
+    </ng-container>
+  </div>
   <div class="flex flex-col md:flex-row">
     <div class="flex flex-row-reverse md:flex-col">
       <div
@@ -33,11 +45,6 @@
                 Range Picker
               </span>
             </button>
-          </div>
-          <div class="mt-1">
-            <small class="italic text-gray-500"
-              >Only valid dates are selectable</small
-            >
           </div>
           <form class="mt-4" [formGroup]="dates">
             <div class="w-full mb-4 input-with-label">
@@ -92,6 +99,7 @@
           </form>
         </fieldset>
         <fieldset
+          *ngIf="filter.supportsDateRange"
           [class.opacity-50]="activeUserRange !== activeRange.fiscalRange"
           class="mt-4 transition-opacity duration-200 hover:opacity-100"
         >
@@ -120,8 +128,16 @@
         </fieldset>
       </div>
     </div>
-    <div class="m-4 self-center text-indigo-500">&lt;&lt; or &gt;&gt;</div>
-    <div class="flex flex-row-reverse md:flex-col">
+    <div
+      *ngIf="filter.supportsDateRange"
+      class="m-4 self-center text-indigo-500"
+    >
+      &lt;&lt; or &gt;&gt;
+    </div>
+    <div
+      *ngIf="filter.supportsDateRange"
+      class="flex flex-row-reverse md:flex-col"
+    >
       <div
         class="flex items-center rotate-text md:w-full ml-4 md:ml-0 md:mb-2 text-gray-500"
       >

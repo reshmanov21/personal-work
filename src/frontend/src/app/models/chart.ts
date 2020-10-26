@@ -1,5 +1,4 @@
-import { ConfigNameValue, Overrides, ChartConfig } from '../services/chart.service';
-import { Filters } from './filters';
+import { ChartConfig, ConfigNameValue } from './filters-system';
 
 export const ChartFormatPrefix = 'format.chart';
 
@@ -18,7 +17,7 @@ export interface ChartSize {
 export interface ChartExample<DataPoint> {
   metadata: ChartMetadata;
   data?: DataPoint[];
-  overrides?: Overrides;
+  overrides?: ChartConfig & unknown;
 }
 
 export interface Chart<DataPoint> {

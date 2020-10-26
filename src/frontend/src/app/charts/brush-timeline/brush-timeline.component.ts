@@ -8,20 +8,24 @@ import {
   HostBinding,
   ChangeDetectionStrategy,
   ChangeDetectorRef,
+  Inject,
 } from '@angular/core';
 
-import { ChartService } from 'src/app/services/chart.service';
-import { FiltersService, emptyDatefilters } from 'src/app/services/filters.service';
-import { of, Subject } from 'rxjs';
+import { Subject } from 'rxjs';
 import { loadingTap } from 'src/app/map-with-loading';
 import { parseISO } from 'date-fns';
 import { takeUntil } from 'rxjs/operators';
+import { DateFilter } from 'src/app/models/filters';
+import { FilterSystem } from 'src/app/models/filters-system';
+import { emptyDatefilters } from 'src/app/services/interaction-filter-system.service';
+import { FilterSystemProvider, FILTER_SYSTEM } from 'src/app/filter-system-provider';
 import { ScaleTime, ScaleLinear, Axis } from 'd3';
 import * as d3 from 'd3';
 
 export type BrushTimelineData = { date: Date; value: number };
 
 @Component({
+  providers: [FilterSystemProvider],
   selector: 'app-brush-timeline',
   template: `
     <app-alert type="error" *ngIf="chartError">{{ chartError }}</app-alert>
@@ -51,8 +55,10 @@ export class BrushTimelineComponent implements OnInit, OnDestroy {
   private _path: d3.Selection<SVGPathElement, BrushTimelineData[], null, undefined>;
   private _brush: d3.BrushBehavior<unknown>;
 
-  public data: BrushTimelineData[] = [];
+  private dateFilter: DateFilter;
   private selectedRange: [Date, Date];
+
+  public data: BrushTimelineData[] = [];
 
   public chartLoading = true;
   public chartError?: string | unknown;
@@ -72,14 +78,17 @@ export class BrushTimelineComponent implements OnInit, OnDestroy {
   };
 
   constructor(
+    @Inject(FILTER_SYSTEM) private readonly filterSystem: FilterSystem,
     private element: ElementRef<HTMLElement>,
-    private chartService: ChartService,
-    private filterService: FiltersService,
     private cd: ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
-    this.selectedRange = [this.filterService.dateFilter.from, this.filterService.dateFilter.to];
+    this.dateFilter = this.filterSystem.filters.find(
+      (x): x is DateFilter => x instanceof DateFilter
+    );
+
+    this.selectedRange = [this.dateFilter.from, this.dateFilter.to];
 
     this._x = d3.scaleTime();
     this._y = d3.scaleLinear();
@@ -118,12 +127,12 @@ export class BrushTimelineComponent implements OnInit, OnDestroy {
       if (selection && !isNaN(selection[0]) && !isNaN(selection[1])) {
         const dateSelection: [Date, Date] = selection.map(this._x.invert);
 
-        this.filterService.dateFilter.dateRange = undefined;
-        this.filterService.dateFilter.from = dateSelection[0];
-        this.filterService.dateFilter.to = dateSelection[1];
+        this.dateFilter.dateRange = undefined;
+        this.dateFilter.from = dateSelection[0];
+        this.dateFilter.to = dateSelection[1];
 
-        this.filterService.markChanged();
-        this.filterService.updateFilters();
+        this.filterSystem.markChanged();
+        this.filterSystem.updateFilters();
       }
     });
 
@@ -147,11 +156,12 @@ export class BrushTimelineComponent implements OnInit, OnDestroy {
 
     this._observer.observe(this.element.nativeElement);
 
-    this.chartService
-      .getChartBasic<{
+    this.filterSystem
+      .getChart<{
         rowId: number;
         call_recording_date: string;
         interaction_count: string;
+        // TODO: remove as any
       }>('dynamic_bi', undefined, {
         chart_config: [
           {
@@ -166,7 +176,7 @@ export class BrushTimelineComponent implements OnInit, OnDestroy {
           { config_item: 'sort_order', config_value: ['call_recording_date'] },
         ],
         user_filters: emptyDatefilters,
-      })
+      } as any)
       .pipe(
         loadingTap((data) => {
           this.data = data.map((x) => ({
@@ -178,10 +188,7 @@ export class BrushTimelineComponent implements OnInit, OnDestroy {
             value: +x.interaction_count,
           }));
 
-          this.selectedRange = [
-            this.filterService.dateFilter.from,
-            this.filterService.dateFilter.to,
-          ];
+          this.selectedRange = [this.dateFilter.from, this.dateFilter.to];
 
           this.updateCharts();
         }),

@@ -8,8 +8,8 @@ import {
   EventEmitter,
   ChangeDetectorRef,
   ChangeDetectionStrategy,
+  Inject,
 } from '@angular/core';
-import { ChartService, PageNumbers, Overrides } from 'src/app/services/chart.service';
 import { ReplaySubject, Subject, of, Observable } from 'rxjs';
 import { switchMap, tap, map, takeUntil, filter, startWith } from 'rxjs/operators';
 import { Loading } from 'src/app/models/loading';
@@ -28,8 +28,11 @@ import {
 } from '../cartesian-chart/cartesian-chart.component';
 import { TableChartComponent, TableTypeKey } from '../table-chart/table-chart.component';
 import { PaginationResult } from 'src/app/models/api-results';
+import { FilterSystem, Pagination } from 'src/app/models/filters-system';
+import { FilterSystemProvider, FILTER_SYSTEM } from 'src/app/filter-system-provider';
 
 @Component({
+  providers: [FilterSystemProvider],
   selector: 'app-chart-portal',
   template: `
     <div
@@ -87,22 +90,25 @@ export class ChartPortalComponent implements OnInit, OnDestroy {
   }
 
   @Input()
-  public pagination: Observable<PageNumbers>;
+  public pagination: Observable<Pagination>;
 
   @Input()
-  public overrides: Observable<Overrides>;
+  public overrides: Observable<unknown>;
 
   @Output()
   public paginationData = new EventEmitter<PaginationResult>();
 
-  constructor(public chartService: ChartService, private cd: ChangeDetectorRef) {}
+  constructor(
+    @Inject(FILTER_SYSTEM) private readonly filterSystem: FilterSystem,
+    private cd: ChangeDetectorRef
+  ) {}
 
   ngOnInit(): void {
     this.chartName$
       .pipe(
         filter((name) => !!name),
         switchMap((name) =>
-          this.chartService.getChartConfig(name).pipe(
+          this.filterSystem.getChartConfig(name).pipe(
             map((x) => ({ loading: false, data: x.chart_config })),
             startWith({ loading: true }),
             loadingTap((config) => {
@@ -136,8 +142,12 @@ export class ChartPortalComponent implements OnInit, OnDestroy {
                 return of({ loading: true });
               }
 
-              return this.chartService
-                .getChart<unknown>(name, this.pagination, this.overrides)
+              return this.filterSystem
+                .getChart<unknown>(
+                  name,
+                  this.pagination?.pipe(tap(() => this.cd.markForCheck())),
+                  this.overrides?.pipe(tap(() => this.cd.markForCheck()))
+                )
                 .pipe(
                   pagniationTap((pagination) => this.paginationData.emit(pagination)),
                   switchMap((data) => {

@@ -1,7 +1,7 @@
 <div class="card">
   <div class="card-heading">
     <p class="text-base sm:text-xl">
-      {{ dictionary.aliasOf.motive }}
+      {{ filterSystem.aliasOf.motive }}
     </p>
 
     <div class="inline-flex text-xs md:text-base">
@@ -28,7 +28,7 @@
     </div>
   </div>
   <div class="card-body" [hidden]="showBreakdown">
-    <h5 class="mb-4">{{ dictionary.aliasOf.call_motive_a }}</h5>
+    <h5 class="mb-4">{{ filterSystem.aliasOf.call_motive_a }}</h5>
     <app-chart-portal
       style="height: 20rem"
       chartName="system.dashboard.motive_a_interactions"
@@ -36,7 +36,7 @@
     >
     </app-chart-portal>
     <h5 class="mt-6 mb-4">
-      {{ dictionary.aliasOf.call_motive_b }}
+      {{ filterSystem.aliasOf.call_motive_b }}
     </h5>
     <app-chart-portal
       style="height: 20rem"

@@ -21,6 +21,7 @@
             "customWebpackConfig": {
               "path": "./webpack.config.js"
             },
+            "showCircularDependencies": false,
             "outputPath": "dist/project-renaissance",
             "index": "src/index.html",
             "main": "src/main.ts",

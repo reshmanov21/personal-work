@@ -8,10 +8,12 @@ import {
   OnDestroy,
   ViewChildren,
   QueryList,
+  Input,
+  Inject,
 } from '@angular/core';
 
 import { Router, ActivatedRoute } from '@angular/router';
-import { switchMap, map, takeUntil, filter, tap } from 'rxjs/operators';
+import { switchMap, map, takeUntil, filter, tap, take } from 'rxjs/operators';
 import { forkJoin, of, Subject, fromEvent } from 'rxjs';
 
 import {
@@ -35,22 +37,21 @@ import {
 import { faCircle } from '@fortawesome/free-regular-svg-icons';
 
 import { AccordionItemComponent } from 'src/app/components/accordion-item/accordion-item.component';
-import { ChartService } from 'src/app/services/chart.service';
 import { loadingMap, loadingTap } from 'src/app/map-with-loading';
 import { S3mediaService } from 'src/app/services/s3media.service';
 
-import {
-  FiltersService,
-  FilterNameValue,
-  getEmptyUserFilters,
-} from 'src/app/services/filters.service';
 import { KnownChartData, Motive, Offer, Rcc } from 'src/app/models/interaction';
 import { ScrollDispatcher } from '@angular/cdk/overlay';
 import { Paragraph, ChatParagraph } from 'src/app/models/transcript';
 
 import { init, PeaksInstance, PeaksOptions } from 'peaks.js';
 import { DateFnsConfigurationService } from 'ngx-date-fns';
-import { FilterNames, DataDictionaryService } from 'src/app/services/data-dictionary.service';
+import {
+  FilterNames,
+  getEmptyUserFilters,
+  InteractionFilterSystemService,
+} from 'src/app/services/interaction-filter-system.service';
+import { FilterNameValue } from 'src/app/models/filters';
 
 export enum AccordionPane {
   calls = 'calls',
@@ -129,7 +130,6 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
   private readonly destroy$ = new Subject<void>();
 
   public isChat = false;
-
   public followTranscript = true;
 
   public interaction: KnownChartData;
@@ -193,19 +193,30 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
   accordianItems: QueryList<AccordionItemComponent>;
 
   constructor(
-    public dictionary: DataDictionaryService,
-    private route: ActivatedRoute,
-    private router: Router,
-    private chartService: ChartService,
-    private media: S3mediaService,
-    private zone: NgZone,
-    private filtersService: FiltersService,
-    private scroll: ScrollDispatcher,
-    private dateFnsConfig: DateFnsConfigurationService
+    public readonly filterSystem: InteractionFilterSystemService,
+    private readonly route: ActivatedRoute,
+    private readonly router: Router,
+    private readonly media: S3mediaService,
+    private readonly zone: NgZone,
+    private readonly scroll: ScrollDispatcher,
+    private readonly dateFnsConfig: DateFnsConfigurationService
   ) {}
 
   ngOnInit(): void {
     this.sentimentChart.credits().enabled(false);
+
+    this.route.snapshot.queryParamMap
+      .getAll('pane')
+      .forEach((p) => (this.selectedAccordions[p] = true));
+
+    this.route.paramMap
+      .pipe(
+        tap((params) => {
+          this.loadId(params.get('id'));
+        }),
+        takeUntil(this.destroy$)
+      )
+      .subscribe();
 
     this.scroll
       .scrolled()
@@ -232,135 +243,6 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
       .subscribe(() => {
         this.followTranscript = false;
       });
-
-    this.route.paramMap
-      .pipe(
-        map((params) => params.get('id')),
-        switchMap((id) =>
-          forkJoin([
-            this.chartService
-              .getChartBasic('interaction', undefined, {
-                chart_config: [
-                  {
-                    config_item: 'attribute_list',
-                    config_value: columns,
-                  },
-                  {
-                    config_item: 'function_list',
-                    config_value: columns,
-                  },
-                ],
-                user_filters: this.emptyFiltersForId(id),
-              })
-              .pipe(
-                loadingMap((x) => x[0]),
-                loadingTap((interaction) => {
-                  this.interaction = interaction;
-                  this.isChat = interaction.interaction_type === 'Chat';
-                }),
-                switchMap((interaction) => {
-                  // loading + no errors wrapper check
-                  if (!!interaction.data) {
-                    if (this.isChat) {
-                      return this.media
-                        .getChatTranscript(interaction.data.call_recording_id)
-                        .pipe(tap((transcript) => (this.chatTranscript = transcript)));
-                    } else {
-                      return this.media.getMediaUrls(interaction.data.call_recording_id).pipe(
-                        tap((urls) => {
-                          this.audioUrls = urls.audioUrl;
-
-                          const options: PeaksOptions = {
-                            containers: {
-                              overview: this.waveformElement.nativeElement,
-                            },
-                            mediaElement: this.audioElement.nativeElement,
-                            dataUri: {
-                              arraybuffer: urls.datUrl,
-                            },
-                          };
-
-                          this.wave = init(options, () => {
-                            // This callback loses scope
-                            // need deletage to the angular zone to set that it's loaded
-                            this.zone.run(() => {
-                              this.waveformLoaded = true;
-                            });
-                          });
-                        }),
-                        switchMap((urls) =>
-                          this.media.getTranscript(urls.transcriptUrl).pipe(
-                            tap((result) => {
-                              this.transcript = result.paragraphs;
-
-                              const mappedSentiment =
-                                this.interaction.sentiment?.map((s) => {
-                                  return [
-                                    result.paragraphs[s[0]]?.start ||
-                                      result.transcript.length / 1000,
-                                    s[1],
-                                  ];
-                                }) || [];
-
-                              this.sentimentChart
-                                .line(mappedSentiment)
-                                .normal()
-                                .stroke('2 #9ae6b4')
-                                .negativeStroke('2 #feb2b2');
-
-                              this.sentimentChart.xScale(anychart.scales.linear());
-                              (this.sentimentChart.xScale() as anychart.scales.Linear)
-                                .minimum(0)
-                                .maximum(result.transcript.length / 1000);
-                            })
-                          )
-                        )
-                      );
-                    }
-                  } else {
-                    return of({ loading: true });
-                  }
-                }),
-                takeUntil(this.destroy$)
-              ),
-            this.chartService
-              .getChartBasic<Sequence>('transfer_sequence', undefined, {
-                chart_config: [],
-                user_filters: this.emptyFiltersForId(id),
-              })
-              .pipe(
-                loadingMap((x) => (Array.isArray(x) ? x : [])),
-                loadingTap((transfer) => (this.transferSequence = transfer)),
-                takeUntil(this.destroy$)
-              ),
-            this.chartService
-              .getChartBasic<Sequence>('call_sequence', undefined, {
-                chart_config: [],
-                user_filters: this.emptyFiltersForId(id),
-              })
-              .pipe(
-                loadingMap((x) => (Array.isArray(x) ? x : [])),
-                loadingTap((call) => (this.callSequence = call)),
-                takeUntil(this.destroy$)
-              ),
-          ])
-        ),
-        takeUntil(this.destroy$)
-      )
-      .subscribe(
-        () => {},
-        (error) => {
-          console.error(error);
-          this.error = error;
-        }
-      );
-
-    this.route.queryParamMap
-      .pipe(
-        map((q) => q.getAll('pane')),
-        takeUntil(this.destroy$)
-      )
-      .subscribe((pane) => pane.forEach((p) => (this.selectedAccordions[p] = true)));
   }
 
   ngAfterViewInit(): void {
@@ -407,6 +289,116 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
     this.destroy$.complete();
   }
 
+  public loadId(id: string): void {
+    forkJoin([
+      this.filterSystem
+        .getChart('interaction', undefined, {
+          chart_config: [
+            {
+              config_item: 'attribute_list',
+              config_value: columns,
+            },
+            {
+              config_item: 'function_list',
+              config_value: columns,
+            },
+          ],
+          user_filters: this.emptyFiltersForId(id),
+        })
+        .pipe(
+          loadingMap((x) => x[0]),
+          loadingTap((interaction) => {
+            this.interaction = interaction;
+            this.isChat = interaction.interaction_type === 'Chat';
+          }),
+          switchMap((interaction) => {
+            // loading + no errors wrapper check
+            if (!!interaction.data) {
+              if (this.isChat) {
+                return this.media
+                  .getChatTranscript(interaction.data.call_recording_id)
+                  .pipe(tap((transcript) => (this.chatTranscript = transcript)));
+              } else {
+                return this.media.getMediaUrls(interaction.data.call_recording_id).pipe(
+                  tap((urls) => {
+                    this.audioUrls = urls.audioUrl;
+
+                    const options: PeaksOptions = {
+                      containers: {
+                        overview: this.waveformElement.nativeElement,
+                      },
+                      mediaElement: this.audioElement.nativeElement,
+                      dataUri: {
+                        arraybuffer: urls.datUrl,
+                      },
+                    };
+
+                    this.wave = init(options, () => {
+                      // This callback loses scope
+                      // need deletage to the angular zone to set that it's loaded
+                      this.zone.run(() => {
+                        this.waveformLoaded = true;
+                      });
+                    });
+                  }),
+                  switchMap((urls) =>
+                    this.media.getTranscript(urls.transcriptUrl).pipe(
+                      tap((result) => {
+                        this.transcript = result.paragraphs;
+
+                        const mappedSentiment =
+                          this.interaction.sentiment?.map((s) => {
+                            return [
+                              result.paragraphs[s[0]]?.start || result.transcript.length / 1000,
+                              s[1],
+                            ];
+                          }) || [];
+
+                        this.sentimentChart
+                          .line(mappedSentiment)
+                          .normal()
+                          .stroke('2 #9ae6b4')
+                          .negativeStroke('2 #feb2b2');
+
+                        this.sentimentChart.xScale(anychart.scales.linear());
+                        (this.sentimentChart.xScale() as anychart.scales.Linear)
+                          .minimum(0)
+                          .maximum(result.transcript.length / 1000);
+                      })
+                    )
+                  )
+                );
+              }
+            } else {
+              return of({ loading: true });
+            }
+          }),
+          take(1)
+        ),
+      this.filterSystem
+        .getChart<Sequence>('transfer_sequence', undefined, {
+          chart_config: [],
+          user_filters: this.emptyFiltersForId(id),
+        })
+        .pipe(
+          loadingMap((x) => (Array.isArray(x) ? x : [])),
+          loadingTap((transfer) => (this.transferSequence = transfer)),
+          take(1)
+        ),
+      this.filterSystem
+        .getChart<Sequence>('call_sequence', undefined, {
+          chart_config: [],
+          user_filters: this.emptyFiltersForId(id),
+        })
+        .pipe(
+          loadingMap((x) => (Array.isArray(x) ? x : [])),
+          loadingTap((call) => (this.callSequence = call)),
+          take(1)
+        ),
+      // tslint:disable-next-line: angular-rxjs-takeuntil-before-subscribe
+    ]).subscribe();
+  }
+
   public accordionSelected(selectedPanes: AccordionItemComponent[]): void {
     const result: string[] = selectedPanes.map((x) => x.name);
 
@@ -444,28 +436,28 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
   }
 
   public selectMotiveA(motive: Motive): void {
-    this.filtersService.setFilter(FilterNames.call_motive_a, motive.motive_a);
-    this.filtersService.updateFilters();
+    this.filterSystem.setFilter(FilterNames.call_motive_a, motive.motive_a);
+    this.filterSystem.updateFilters();
   }
 
   public selectMotiveB(motive: Motive): void {
-    this.filtersService.setFilter(FilterNames.call_motive_b, motive.motive_b);
-    this.filtersService.updateFilters();
+    this.filterSystem.setFilter(FilterNames.call_motive_b, motive.motive_b);
+    this.filterSystem.updateFilters();
   }
 
   public selectRcc(rcc: Rcc): void {
-    this.filtersService.setFilter(FilterNames.rcc_name, rcc.rcc_name);
-    this.filtersService.updateFilters();
+    this.filterSystem.setFilter(FilterNames.rcc_name, rcc.rcc_name);
+    this.filterSystem.updateFilters();
   }
 
   public selectOffer(offer: Offer): void {
-    this.filtersService.setFilter(FilterNames.speed, offer.offer_speed);
-    this.filtersService.updateFilters();
+    this.filterSystem.setFilter(FilterNames.speed, offer.offer_speed);
+    this.filterSystem.updateFilters();
   }
 
   public selectQueue(queue: string): void {
-    this.filtersService.setFilter(FilterNames.call_queue, queue);
-    this.filtersService.updateFilters();
+    this.filterSystem.setFilter(FilterNames.call_queue, queue);
+    this.filterSystem.updateFilters();
   }
 
   public selectTurn(turn?: number): void {
@@ -474,7 +466,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
     }
   }
 
-  private emptyFiltersForId(id: string): FilterNameValue[] {
+  private emptyFiltersForId(id: string): FilterNameValue<FilterNames>[] {
     const emptyConfig = getEmptyUserFilters();
     emptyConfig.find((x) => x.filter_name === 'call_recording_id').filter_value = id;
 

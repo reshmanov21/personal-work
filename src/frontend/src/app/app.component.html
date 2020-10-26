@@ -1,0 +1,171 @@
+<div *ngIf="!loggedIn || !loaded" class="splash-screen">
+  <img style="height: 14rem" src="assets/CustomerView_Vertical.png" />
+  <p style="margin-top: 2rem">
+    <span *ngIf="!loggedIn && !showSlowMessage" class="animate-fadein"
+      >Logging in</span
+    >
+    <span *ngIf="!loggedIn && showSlowMessage" class="animate-fadein">
+      Sorry it appears to be taking a while to login. <br />Sit tight. We will
+      let you know if anything is wrong.
+      <fa-icon class="splash-icon" [icon]="faSpinner" [spin]="true"></fa-icon>
+    </span>
+    <span *ngIf="loggedIn" class="animate-fadein"
+      >Creating session
+      <fa-icon
+        *ngIf="showSlowLoadedMessage"
+        class="animate-fadein splash-icon"
+        [icon]="faSpinner"
+        [spin]="true"
+      ></fa-icon>
+    </span>
+  </p>
+</div>
+
+<ng-container *ngIf="loggedIn && loaded">
+  <header>
+    <div class="logo"></div>
+    <h1 class="self-center text-lg font-bold uppercase">
+      <span class="px-1">Customer</span>
+      <span class="px-1" style="color: #5bcc01">View</span>
+    </h1>
+
+    <div class="flex-grow"></div>
+
+    <section *ngIf="filterSystem?.summary">
+      <span class="font-mono font-light">
+        {{ filterSystem.summary.filter_records | number }} /
+        {{ filterSystem.summary.total_records | number }}
+        <span class="text-gray-300">Interactions</span>
+      </span>
+      <div class="hidden md:flex items-center rounded-sm pt-1">
+        <div
+          class="flex items-center justify-center relative rounded-sm w-full h-1 bg-gray-400"
+        >
+          <div
+            class="absolute top-0 bottom-0 left-0 w-0 rounded-sm bg-blue-500 transition-all duration-500 ease-out-custom"
+            [style.width]="percent(filterSystem.summary)"
+          ></div>
+        </div>
+      </div>
+    </section>
+
+    <div class="flex-grow"></div>
+
+    <button
+      class="flex items-center justify-center px-2 mr-2 transition-colors duration-150 rounded-none outline-none"
+      [ngClass]="{
+        'hover:bg-blue-600': !helpDropper.isOpen,
+        'bg-blue-500': helpDropper.isOpen
+      }"
+      #helpButton
+      aria-controls="helpDropdown"
+      aria-label="Open help menu"
+      title="Help"
+      (click)="helpDropper.open()"
+    >
+      <span class="hidden">Help and Info</span>
+      <fa-icon class="mr-3" [icon]="faQuestionCircle"></fa-icon>
+      <fa-icon [icon]="helpDropper.isOpen ? faAngleUp : faAngleDown"></fa-icon>
+    </button>
+    <app-dropdown
+      #helpDropper
+      [connectedTo]="helpButton"
+      (closedStream)="cd.markForCheck()"
+    >
+      <div id="helpDropdown" class="menu mt-1 min-w-48" role="menu">
+        <button
+          class="menu-item"
+          role="menuitem"
+          (click)="submitFeedback(); userDropper.close()"
+        >
+          Submit feedback
+        </button>
+        <button
+          class="menu-item"
+          role="menuitem"
+          (click)="about(); userDropper.close()"
+        >
+          About
+        </button>
+      </div>
+    </app-dropdown>
+
+    <button
+      class="flex items-center justify-center px-2 hover:bg-blue-600 transition-colors duration-150 rounded-none outline-none"
+      [ngClass]="{
+        'hover:bg-blue-600': !userDropper.isOpen,
+        'bg-blue-500': userDropper.isOpen
+      }"
+      #userButton
+      aria-controls="userDropdown"
+      aria-label="Open user menu"
+      title="User Menu"
+      (click)="userDropper.open()"
+    >
+      <span class="mr-3">{{ auth.username }}</span>
+      <fa-icon [icon]="userDropper.isOpen ? faAngleUp : faAngleDown"></fa-icon>
+    </button>
+    <app-dropdown
+      #userDropper
+      [connectedTo]="userButton"
+      (closedStream)="cd.markForCheck()"
+    >
+      <div id="userDropdown" class="menu mt-1 min-w-48" role="menu">
+        <a
+          class="block py-2 px-4 hover:no-underline"
+          [href]="userAccountLink"
+          style="color: inherit"
+          role="menuitem"
+        >
+          Signed in as
+          <br />
+          <strong>{{ auth.username }}</strong>
+        </a>
+        <ng-container *ngIf="auth.isManager">
+          <div class="menu-divider"></div>
+          <a
+            class="menu-item"
+            target="_blank"
+            [href]="userManageLink"
+            role="menuitem"
+          >
+            Manage Users
+          </a>
+        </ng-container>
+        <div class="menu-divider"></div>
+        <a class="menu-item" [href]="userAccountLink" role="menuitem">
+          Settings
+        </a>
+        <button
+          id="filtersLogout"
+          class="menu-item"
+          (click)="auth.signout()"
+          role="menuitem"
+        >
+          Logout
+        </button>
+      </div>
+    </app-dropdown>
+  </header>
+
+  <app-tab-view></app-tab-view>
+
+  <app-filters
+    *ngIf="filterSystem"
+    [filterSystem]="filterSystem"
+    [class.shadow]="shadow$ | async"
+  ></app-filters>
+
+  <div class="outlet">
+    <ng-scrollbar *ngIf="!noScroll" [scrollAuditTime]="15">
+      <router-outlet></router-outlet>
+    </ng-scrollbar>
+
+    <router-outlet *ngIf="noScroll"></router-outlet>
+  </div>
+
+  <app-spektrum
+    *ngIf="filterSystem"
+    [filterSystem]="filterSystem"
+  ></app-spektrum>
+</ng-container>

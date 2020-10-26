@@ -79,7 +79,10 @@
           <button class="btn" (click)="resetColumns()">Reset</button>
         </div>
         <div
-          *ngIf="columnOrder.length === 0 && notSelectedColumns.length === 0"
+          *ngIf="
+            filterSystem.sessionData.interactionColumns.length === 0 &&
+            notSelectedColumns.length === 0
+          "
         >
           Loading...
         </div>
@@ -90,7 +93,7 @@
         >
           <li
             class="flex items-center justify-between pl-1 text-sm bg-white"
-            *ngFor="let column of columnOrder"
+            *ngFor="let column of filterSystem.sessionData.interactionColumns"
             cdkDrag
             cdkDragBoundary=".columns-drag-boundary"
             cdkDragLockAxis="y"
@@ -100,7 +103,7 @@
               [ngModel]="true"
               (ngModelChange)="setColumnState(column, $event)"
             >
-              <span>{{ dictionary.singularAliasOf[column] }}</span>
+              <span>{{ filterSystem.singularAliasOf[column] }}</span>
             </app-checkbox>
             <fa-icon
               class="py-1 px-3 text-xs hover:text-blue-300 text-gray-600 cursor-move"
@@ -186,7 +189,7 @@
       <th></th>
 
       <th
-        *ngFor="let column of columnOrder"
+        *ngFor="let column of filterSystem.sessionData.interactionColumns"
         cdkDrag
         cdkDragBoundary=".columns-drag-boundary"
         cdkDragLockAxis="x"
@@ -197,16 +200,30 @@
           type="button"
           (click)="performSort(column)"
         >
-          {{ dictionary.singularAliasOf[column] }}
+          {{ filterSystem.singularAliasOf[column] }}
 
           <span class="ml-1 sm:ml-2 text-blue-500">
             <fa-icon
-              *ngIf="sortOn !== column || sort === ''"
+              *ngIf="
+                filterSystem.sessionData.sortOn !== column ||
+                filterSystem.sessionData.sort === ''
+              "
               [icon]="faSort"
             ></fa-icon>
-            <ng-container *ngIf="sortOn === column && sort !== ''">
-              <fa-icon *ngIf="sort === 'asc'" [icon]="faSortUp"></fa-icon>
-              <fa-icon *ngIf="sort === 'desc'" [icon]="faSortDown"></fa-icon>
+            <ng-container
+              *ngIf="
+                filterSystem.sessionData.sortOn === column &&
+                filterSystem.sessionData.sort !== ''
+              "
+            >
+              <fa-icon
+                *ngIf="filterSystem.sessionData.sort === 'asc'"
+                [icon]="faSortUp"
+              ></fa-icon>
+              <fa-icon
+                *ngIf="filterSystem.sessionData.sort === 'desc'"
+                [icon]="faSortDown"
+              ></fa-icon>
             </ng-container>
           </span>
         </button>
@@ -283,7 +300,10 @@
           </fa-stack>
         </td>
 
-        <ng-container *ngFor="let column of columnOrder" [ngSwitch]="column">
+        <ng-container
+          *ngFor="let column of filterSystem.sessionData.interactionColumns"
+          [ngSwitch]="column"
+        >
           <td
             *ngSwitchCase="FilterNames.call_queue"
             class="break-words"
@@ -364,10 +384,10 @@
                     <thead>
                       <tr>
                         <th>
-                          {{ dictionary.aliasOf.call_motive_a }}
+                          {{ filterSystem.aliasOf.call_motive_a }}
                         </th>
                         <th>
-                          {{ dictionary.aliasOf.call_motive_b }}
+                          {{ filterSystem.aliasOf.call_motive_b }}
                         </th>
                         <th>Turn</th>
                       </tr>
@@ -492,14 +512,14 @@
               ></fa-icon>
               <span
                 class="mr-4"
-                [title]="dictionary.singularAliasOf.order_number"
+                [title]="filterSystem.singularAliasOf.order_number"
                 >{{ interaction.call_order[0].order_number }}</span
               >
               <fa-icon
                 class="mr-1 text-2xs text-gray-600"
                 [icon]="faFileInvoice"
               ></fa-icon>
-              <span [title]="dictionary.singularAliasOf.order_ban">{{
+              <span [title]="filterSystem.singularAliasOf.order_ban">{{
                 interaction.call_order[0].order_ban
               }}</span>
             </div>
@@ -579,7 +599,7 @@
                   <table *ngIf="interaction?.amount" class="table table-sm">
                     <thead>
                       <tr>
-                        <th>{{ dictionary.singularAliasOf.amount }}</th>
+                        <th>{{ filterSystem.singularAliasOf.amount }}</th>
                         <th>Value</th>
                       </tr>
                     </thead>

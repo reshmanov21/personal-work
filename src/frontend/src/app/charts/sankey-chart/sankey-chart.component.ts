@@ -1,7 +1,8 @@
-import { Component, OnDestroy, ElementRef } from '@angular/core';
+import { Component, OnDestroy, ElementRef, Inject } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
+import { FilterSystemProvider, FILTER_SYSTEM } from 'src/app/filter-system-provider';
 import { ChartMetadata, ChartSize, Chart } from 'src/app/models/chart';
-import { FiltersService } from 'src/app/services/filters.service';
-import { FilterNames } from 'src/app/services/data-dictionary.service';
+import { FilterSystem } from 'src/app/models/filters-system';
 
 export const SankeyTypeKey = 'sankey';
 
@@ -12,6 +13,7 @@ export interface SankeyDataPoint {
 }
 
 @Component({
+  providers: [FilterSystemProvider],
   selector: 'app-sankey-chart',
   template: '',
   styles: [
@@ -30,7 +32,10 @@ export class SankeyChartComponent implements Chart<SankeyDataPoint>, OnDestroy {
 
   public readonly availableSizes: ChartSize[];
 
-  constructor(private filtersService: FiltersService, private element: ElementRef) {}
+  constructor(
+    @Inject(FILTER_SYSTEM) public readonly filterSystem: FilterSystem,
+    private element: ElementRef
+  ) {}
 
   updateSize(_size: ChartSize): void {
     throw new Error('Method not implemented.');
@@ -42,8 +47,8 @@ export class SankeyChartComponent implements Chart<SankeyDataPoint>, OnDestroy {
         // grab the number (column index) out of `click.#=column_name`
         // and set that as the column index to use for the click handler for the table
         this.click[+meta.split('.')[1]] = (value: string) => {
-          this.filtersService.setFilter(metadata[meta] as FilterNames, value as string);
-          this.filtersService.updateFilters();
+          this.filterSystem.setFilter(metadata[meta], value as string);
+          this.filterSystem.updateFilters();
         };
       }
     });

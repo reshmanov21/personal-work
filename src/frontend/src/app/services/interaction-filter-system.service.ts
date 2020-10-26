@@ -1,0 +1,382 @@
+import { HttpClient } from '@angular/common/http';
+import { Injectable } from '@angular/core';
+import { SortDirection } from '@angular/material/sort';
+import { endOfYear, formatISO } from 'date-fns';
+import { Observable, zip } from 'rxjs';
+import { map, shareReplay, switchMap, switchMapTo, take, tap } from 'rxjs/operators';
+import {
+  BinarySwitchFilter,
+  DateFilter,
+  FilterNameValue,
+  ListFilter,
+  RangeFilter,
+  TranscriptFilter,
+  ValueListFilter,
+} from '../models/filters';
+import {
+  databaseError,
+  databaseWarning,
+  DictionaryItem,
+  FilterSystem,
+  ListNameValue,
+  NewSessionResponse,
+} from '../models/filters-system';
+import { KnownChartData } from '../models/interaction';
+import { FilterSummary } from '../models/interaction-summary';
+import { ValueListItem } from '../models/value-list-item';
+import { Panel } from '../models/workspace';
+import { DurationToTimePipe } from '../pipes/duration-to-time.pipe';
+import { AuthService } from './auth.service';
+import { ErrorService } from './error.service';
+
+export enum FilterNames {
+  agent_name = 'agent_name',
+  amount = 'amount',
+  business_line = 'business_line',
+  call_agent_first_name = 'call_agent_first_name',
+  call_agent_id = 'call_agent_id',
+  call_agent_last_name = 'call_agent_last_name',
+  call_agent_middle_name = 'call_agent_middle_name',
+  call_ani = 'call_ani',
+  call_cti_id = 'call_cti_id',
+  call_day_of_week = 'call_day_of_week',
+  call_direction = 'call_direction',
+  call_dnis = 'call_dnis',
+  call_group = 'call_group',
+  call_market = 'call_market',
+  call_metadata_prefix = 'call_metadata_prefix',
+  call_motive_a = 'call_motive_a',
+  call_motive_b = 'call_motive_b',
+  call_order = 'call_order',
+  call_queue = 'call_queue',
+  call_record_created_timestamp = 'call_record_created_timestamp',
+  call_recording_date = 'call_recording_date',
+  call_recording_duration_secs = 'call_recording_duration_secs',
+  call_recording_hour = 'call_recording_hour',
+  call_recording_id = 'call_recording_id',
+  call_recording_time = 'call_recording_time',
+  call_recording_timestamp = 'call_recording_timestamp',
+  call_releasing_party = 'call_releasing_party',
+  call_releasing_party_name = 'call_releasing_party_name',
+  call_site = 'call_site',
+  call_supervisor = 'call_supervisor',
+  call_windows_auth_login = 'call_windows_auth_login',
+  call_xucid = 'call_xucid',
+  class_of_service = 'class_of_service',
+  customer_code = 'customer_code',
+  customer_number = 'customer_number',
+  customer_region = 'customer_region',
+  customer_session_id = 'customer_session_id',
+  customer_state = 'customer_state',
+  customer_state_code = 'customer_state_code',
+  description = 'description',
+  external_id = 'external_id',
+  from_queue = 'from_queue',
+  interaction_type = 'interaction_type',
+  interaction_ban = 'interaction_ban',
+  motive = 'motive',
+  motive_sentence = 'motive_sentence',
+  offers = 'offers',
+  order_agent_userid = 'order_agent_userid',
+  order_ban = 'order_ban',
+  order_creation_date_time_cst = 'order_creation_date_time_cst',
+  order_customer_id = 'order_customer_id',
+  order_dis_fid = 'order_dis_fid',
+  order_dis_fid_actn_cd = 'order_dis_fid_actn_cd',
+  order_main_telephone_number = 'order_main_telephone_number',
+  order_number = 'order_number',
+  order_record_type = 'order_record_type',
+  order_type = 'order_type',
+  product = 'product',
+  rcc = 'rcc',
+  rcc_hit = 'rcc_hit',
+  rcc_hit_count = 'rcc_hit_count',
+  rcc_miss = 'rcc_miss',
+  rcc_miss_count = 'rcc_miss_count',
+  rcc_name = 'rcc_name',
+  rcc_present = 'rcc_present',
+  rcc_present_count = 'rcc_present_count',
+  rcc_required = 'rcc_required',
+  rcc_required_count = 'rcc_required_count',
+  rcc_speaker_turn = 'rcc_speaker_turn',
+  sentiment = 'sentiment',
+  sentiment_per_min = 'sentiment_per_min',
+  slact = 'slact',
+  slusoc = 'slusoc',
+  speed = 'speed',
+  speed_available = 'speed_available',
+  to_queue = 'to_queue',
+  total_recording_secs = 'total_recording_secs',
+  transcript_processed = 'transcript_processed',
+  transfer_count = 'transfer_count',
+  transfer_sequence = 'transfer_sequence',
+  usoc_dis_fid = 'usoc_dis_fid',
+  usoc_dis_fid_actn_cd = 'usoc_dis_fid_actn_cd',
+  date_from = 'date_from',
+  date_to = 'date_to',
+  date_range = 'date_range',
+  agent_tsvector = 'agent_tsvector',
+  caller_tsvector = 'caller_tsvector',
+  text_search_join = 'text_search_join',
+}
+
+export const emptyDatefilters: FilterNameValue<FilterNames>[] = [
+  { filter_name: FilterNames.date_from, filter_value: '1970-01-01' },
+  {
+    filter_name: FilterNames.date_to,
+    filter_value: formatISO(endOfYear(new Date()), { representation: 'date' }),
+  },
+  { filter_name: FilterNames.date_range, filter_value: null },
+];
+
+export function getEmptyUserFilters(): FilterNameValue<FilterNames>[] {
+  return Object.values(FilterNames)
+    .filter(
+      (x) =>
+        x !== FilterNames.date_from && x !== FilterNames.date_to && x !== FilterNames.date_range
+    )
+    .map((x) => ({ filter_name: x, filter_value: null }));
+}
+
+export interface SessionDataResponse {
+  user_data: Partial<SessionData>;
+}
+
+export type FnCreateSession =
+  | [NewSessionResponse, FilterSummary, UserFilters, { user_data: SessionData }]
+  | (SessionDataResponse & NewSessionResponse);
+
+export interface SessionData {
+  interactionColumns?: FilterNames[];
+  sort?: SortDirection;
+  sortOn?: FilterNames;
+  workspace?: Panel[];
+}
+
+interface UserFilters {
+  user_filters: FilterNameValue<FilterNames>[];
+}
+
+const NEW_SESSION_RESPONSE = 0;
+const INTERACTION_SUMMARY = 1;
+const USER_FILTERS = 2;
+const SESSION_DATA = 3;
+
+@Injectable({
+  providedIn: 'root',
+})
+export class InteractionFilterSystemService extends FilterSystem<
+  FilterNames,
+  SessionData,
+  KnownChartData,
+  UserFilters
+> {
+  private _timePipe = new DurationToTimePipe();
+  private _userFilers: FilterNameValue<FilterNames>[];
+
+  public interactionPage: number;
+
+  constructor(private auth: AuthService, errorService: ErrorService, http: HttpClient) {
+    super(
+      [new TranscriptFilter(() => this.markChanged())],
+      http,
+      errorService,
+      {
+        filtersEndpoints: { set: 'fn_set_user_filter' },
+        chartEndpoints: { get: 'fn_get_chart_data' },
+        chartConfigEndpoints: {
+          list: 'fn_get_chart_list',
+          get: 'fn_get_chart_config',
+          set: 'fn_set_chart_config',
+        },
+        sessionDataEndpoints: { set: 'fn_put_session_data' },
+        bookmarkEndpoints: {
+          list: 'fn_get_bookmark_list',
+          get: 'fn_get_bookmark',
+          set: 'fn_set_bookmark',
+          delete: 'fn_delete_bookmark',
+        },
+        dictionaryEndpoints: { update: 'fn_set_data_dictionary' },
+      },
+      'user_filters'
+    );
+  }
+
+  public initialiseSystem(): Observable<FilterSystem<FilterNames>> {
+    if (!this._systemInitialised$) {
+      this._filtersUpdated$.next({ loading: true });
+
+      this._systemInitialised$ = this.auth.rolesSet.pipe(
+        take(1),
+        switchMapTo(
+          this.http.get<FnCreateSession>('fn_create_session').pipe(
+            tap((session) => {
+              let error = databaseError(session);
+
+              if (error) {
+                this.errorService.setError(500, 'There was an error creating a session', {
+                  details: error,
+                });
+                return;
+              }
+
+              const summary = session[INTERACTION_SUMMARY];
+
+              error = databaseError(summary);
+
+              if (error) {
+                this.errorService.setError(500, 'There was an error creating a session', {
+                  details: error,
+                });
+                return;
+              }
+
+              const warn = databaseWarning(summary);
+
+              if (warn) {
+                this.errorService.setError(200, 'There was an error creating a session', {
+                  details: warn,
+                });
+                return;
+              }
+
+              this._summary = summary;
+              this._userFilers = session[USER_FILTERS].user_filters;
+              this._sessionData = session[SESSION_DATA].user_data;
+              this._sessionId = (session[NEW_SESSION_RESPONSE] as NewSessionResponse).new_session;
+            }),
+            switchMap(() =>
+              zip(
+                this.http
+                  .get<ListNameValue<FilterNames>[]>('fn_get_filter_lists', {
+                    params: { sessionId: this._sessionId },
+                  })
+                  .pipe(
+                    tap((filters) => {
+                      const error = databaseError(filters);
+
+                      if (error) {
+                        this.errorService.setError(
+                          500,
+                          'There was an error while grabbing the filter lists',
+                          { details: error }
+                        );
+                      }
+                    })
+                  ),
+                this.http
+                  .get<DictionaryItem<FilterNames>[]>('fn_get_data_dictionary', {
+                    params: { sessionId: this._sessionId },
+                  })
+                  .pipe(
+                    tap((result) => {
+                      result.forEach((item) => {
+                        this.aliasOf[item.data_field] = item.data_field_alias;
+                        this.singularAliasOf[item.data_field] = item.data_alias_singular;
+                      });
+
+                      this._dictionary = result;
+                    })
+                  )
+              )
+            ),
+            tap(
+              ([filters, dictionary]: [
+                ListNameValue<FilterNames>[],
+                DictionaryItem<FilterNames>[]
+              ]) => {
+                dictionary.forEach((item) => {
+                  if (item.data_field === FilterNames.call_recording_date) {
+                    this.filters.push(new DateFilter(() => this.markChanged(), item));
+                    return;
+                  }
+
+                  if (item.list_has_values === 'Y' && item.list_filter_name) {
+                    const searchFilterItems = filters
+                      .find((x) => x.list_name === item.list_filter_name)
+                      .list_values.map((filterItem) => new ValueListItem(filterItem));
+
+                    this.filters.push(
+                      new ValueListFilter(() => this.markChanged(), item, searchFilterItems)
+                    );
+                  } else if (item.min_range_filter && item.max_range_filter) {
+                    if (item.data_field === FilterNames.call_recording_duration_secs) {
+                      this.filters.push(
+                        new RangeFilter(
+                          () => this.markChanged(),
+                          item,
+                          undefined,
+                          undefined,
+                          'seconds',
+                          's',
+                          (duration) => this._timePipe.transform(duration)
+                        )
+                      );
+                      return;
+                    }
+
+                    this.filters.push(new RangeFilter(() => this.markChanged(), item));
+                  } else if (item.list_filter_name) {
+                    this.filters.push(new ListFilter(() => this.markChanged(), item, []));
+                  } else if (item.binary_filter_name) {
+                    this.filters.push(new BinarySwitchFilter(() => this.markChanged(), item));
+                  }
+                });
+
+                this.setFilters(this._userFilers);
+                this._filtersUpdated$.next({ loading: false });
+              }
+            ),
+            map(() => this),
+            shareReplay(1)
+          )
+        )
+      );
+    }
+
+    return this._systemInitialised$;
+  }
+
+  public getUserFilters(): Observable<FilterNameValue<FilterNames>[]> {
+    return this.http.get<[FilterSummary, UserFilters]>('fn_get_user_filters').pipe(
+      map((response) => {
+        const error = databaseError(response);
+        if (error) {
+          this.errorService.setError(500, 'Something went wrong while getting user filters', {
+            details: error,
+          });
+          return;
+        }
+
+        const warn = databaseWarning(response);
+        if (warn) {
+          console.warn('Warning while getting user filters', response);
+          return;
+        }
+
+        this._summary = response[0];
+        this.setFilters(response[1].user_filters);
+
+        return response[1].user_filters;
+      })
+    );
+  }
+
+  public updateFilters(): void {
+    if (this._markedForChange) {
+      this.interactionPage = undefined;
+    }
+
+    super.updateFilters();
+  }
+
+  public resetFilters(): void {
+    this.interactionPage = undefined;
+    super.resetFilters();
+  }
+
+  public reloadFilters(): void {
+    this.interactionPage = undefined;
+    super.reloadFilters();
+  }
+}

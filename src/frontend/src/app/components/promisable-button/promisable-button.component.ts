@@ -8,7 +8,7 @@ import { Loading } from 'src/app/models/loading';
   selector: 'app-promisable-button',
   template: `
     <button
-      [class]="buttonClassOverride ? buttonClassOverride : 'btn w-full h-full ' + buttonClass"
+      [class]="buttonClassOverride ? buttonClassOverride : 'btn w-full h-full whitespace-no-wrap ' + buttonClass"
       [class.error]="error"
       [class.warn]="warn"
       (click)="run()"

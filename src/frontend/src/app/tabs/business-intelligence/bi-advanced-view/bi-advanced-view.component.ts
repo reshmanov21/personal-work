@@ -8,7 +8,7 @@ import {
   QueryList,
 } from '@angular/core';
 import { FormGroup, FormControl, Validators } from '@angular/forms';
-import { Subject, of, combineLatest, EMPTY } from 'rxjs';
+import { Subject, of, combineLatest, EMPTY, zip } from 'rxjs';
 import {
   debounceTime,
   takeUntil,
@@ -18,18 +18,19 @@ import {
   switchMap,
   catchError,
 } from 'rxjs/operators';
-import { ChartService, ConfigNameValue } from 'src/app/services/chart.service';
 import { loadingTap } from 'src/app/map-with-loading';
 import { faTimes, faBookmark } from '@fortawesome/free-solid-svg-icons';
 import { groupByArray } from 'src/app/models/group-by-array';
 
 import { ApiResult } from 'src/app/models/api-results';
-import { BookmarksService } from 'src/app/services/bookmarks.service';
-import { DataDictionaryService, DictionaryItem } from 'src/app/services/data-dictionary.service';
 import { faChartBar } from '@fortawesome/free-regular-svg-icons';
 import { TagEditorComponent } from 'src/app/components/tag-editor/tag-editor.component';
 
 import Fuse from 'fuse.js';
+import { InteractionFilterSystemService } from 'src/app/services/interaction-filter-system.service';
+import { ActivatedRoute } from '@angular/router';
+import { ConfigNameValue, DictionaryItem, FilterSystem } from 'src/app/models/filters-system';
+import { FILTER_SYSTEM } from 'src/app/filter-system-provider';
 
 @Component({
   selector: 'app-bi-advanced-view',
@@ -50,8 +51,6 @@ export class BiAdvancedViewComponent implements OnInit, OnDestroy {
   public chartConfigLoadUpdates$ = new Subject<string>();
   public chartSaved$ = new Subject<void>();
 
-  public readonly savedCharts$ = this.chartService.savedCharts$;
-  public readonly bookmarks$ = this.bookmarkService.bookmarks$;
   public readonly data$ = this._data$.asObservable();
 
   public readonly chartTypes = [
@@ -129,11 +128,11 @@ export class BiAdvancedViewComponent implements OnInit, OnDestroy {
 
         // return all results
         if (!matchWord) {
-          return this.dataDictionaryService.dictionary.map(autoCompleteResult);
+          return this.filterSystem.dictionary.map(autoCompleteResult);
         }
 
         // search on results and return relevant ones
-        return new Fuse(this.dataDictionaryService.dictionary, {
+        return new Fuse(this.filterSystem.dictionary, {
           tokenize: true,
           threshold: 0.3,
           ignoreLocation: true,
@@ -164,13 +163,12 @@ export class BiAdvancedViewComponent implements OnInit, OnDestroy {
     });
   }
 
-  constructor(
-    private chartService: ChartService,
-    private bookmarkService: BookmarksService,
-    private dataDictionaryService: DataDictionaryService
-  ) {}
+  constructor(public readonly filterSystem: InteractionFilterSystemService) {}
 
   ngOnInit(): void {
+    // tslint:disable-next-line: angular-rxjs-takeuntil-before-subscribe
+    zip(this.filterSystem.loadBookmarks(), this.filterSystem.loadSavedCharts()).subscribe();
+
     this.form.valueChanges
       .pipe(
         tap(() => this._data$.next({ loading: true })),
@@ -178,7 +176,7 @@ export class BiAdvancedViewComponent implements OnInit, OnDestroy {
         switchMap(() => {
           const values = this.form.value;
 
-          return this.chartService.getChartBasic<unknown>(
+          return this.filterSystem.getChart<unknown>(
             'dynamic_bi',
             { page: values.page, pageSize: values.pageSize },
             {
@@ -346,7 +344,7 @@ export class BiAdvancedViewComponent implements OnInit, OnDestroy {
     this.chartConfigLoadUpdates$
       .pipe(
         tap(() => this.resetForm()),
-        switchMap((chart) => this.chartService.getChartConfig(chart)),
+        switchMap((chart) => this.filterSystem.getChartConfig(chart)),
         map((config) => config.chart_config),
         takeUntil(this.destroy$)
       )
@@ -468,7 +466,7 @@ export class BiAdvancedViewComponent implements OnInit, OnDestroy {
   public saveChart(): void {
     const values = this.form.value;
 
-    this.chartService
+    this.filterSystem
       .saveChartConfig(values.chartName, {
         chart_config: this.buildChartConfigFromForm(values),
       })

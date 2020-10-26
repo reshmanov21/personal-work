@@ -1,15 +1,15 @@
-import { Component, OnInit } from '@angular/core';
+import { Component } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { MatBottomSheetRef } from '@angular/material/bottom-sheet';
+import { Observable } from 'rxjs';
+import { tap } from 'rxjs/operators';
 import { guid } from 'src/app/models/guid';
 import { Panel } from 'src/app/models/workspace';
-import { ChartService } from 'src/app/services/chart.service';
-import { UserDataService } from 'src/app/services/user-data.service';
+import { InteractionFilterSystemService } from 'src/app/services/interaction-filter-system.service';
 
 @Component({
   selector: 'app-add-new-panel',
   templateUrl: './add-new-panel.component.html',
-  styles: [],
 })
 export class AddNewPanelComponent {
   public form = new FormGroup({
@@ -18,25 +18,24 @@ export class AddNewPanelComponent {
   });
 
   constructor(
-    public chartService: ChartService,
-    public userDataService: UserDataService,
-    private bottomSheetRef: MatBottomSheetRef
+    public readonly filterSystem: InteractionFilterSystemService,
+    private readonly bottomSheetRef: MatBottomSheetRef
   ) {}
 
-  public addPanel(): void {
-    this.userDataService.updateUserData({
-      workspace: [
-        ...this.userDataService.currentUserData.workspace,
-        {
-          id: guid(),
-          title: this.form.value.title,
-          chartName: this.form.value.chart,
-          width: 14,
-          height: 8,
-        } as Panel,
-      ],
-    });
-
-    this.bottomSheetRef.dismiss();
+  public addPanel(): Observable<unknown> {
+    return this.filterSystem
+      .updateSessionData({
+        workspace: [
+          ...this.filterSystem.sessionData.workspace,
+          {
+            id: guid(),
+            title: this.form.value.title,
+            chartName: this.form.value.chart,
+            width: 14,
+            height: 8,
+          } as Panel,
+        ],
+      })
+      .pipe(tap(() => this.bottomSheetRef.dismiss()));
   }
 }

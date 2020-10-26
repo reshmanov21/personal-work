@@ -6,19 +6,21 @@ import {
   Output,
   EventEmitter,
   HostListener,
+  Inject,
 } from '@angular/core';
 
-import { FiltersService } from 'src/app/services/filters.service';
 import { DropdownComponent } from 'src/app/components/dropdown/dropdown.component';
 import { faTimes } from '@fortawesome/free-solid-svg-icons';
-import { Observable } from 'rxjs';
 
-import { DataDictionaryService } from 'src/app/services/data-dictionary.service';
 import { Filter } from 'src/app/models/filters';
+import { FilterSystem } from 'src/app/models/filters-system';
+import { FilterSystemProvider, FILTER_SYSTEM } from 'src/app/filter-system-provider';
 
 @Component({
+  providers: [FilterSystemProvider],
   selector: 'app-filter',
   templateUrl: './filter.component.html',
+  styleUrls: ['./filter.component.scss'],
 })
 export class FilterComponent implements AfterViewInit {
   faTimes = faTimes;
@@ -30,13 +32,13 @@ export class FilterComponent implements AfterViewInit {
   public hasPopup = true;
 
   @Input()
-  public filter: Filter;
+  public filter: Filter<any>;
 
   @Input()
   public showNameHeading = true;
 
   @Input()
-  public selectedValues: Observable<string[]>;
+  public selectedValues: string[];
 
   @Input()
   public collapseAfterXValues = 3;
@@ -57,7 +59,7 @@ export class FilterComponent implements AfterViewInit {
     }
   }
 
-  constructor(public dictionary: DataDictionaryService, public filtersService: FiltersService) {}
+  constructor(@Inject(FILTER_SYSTEM) public readonly filterSystem: FilterSystem) {}
 
   ngAfterViewInit(): void {
     // if the specificity is not set, and it's not meant to be visible
@@ -77,7 +79,7 @@ export class FilterComponent implements AfterViewInit {
 
   public removeFilter(): void {
     this.filter.reset();
-    this.filtersService.updateFilters();
+    this.filterSystem.updateFilters();
     this.filter.destroyComponentInstance();
   }
 
@@ -88,8 +90,8 @@ export class FilterComponent implements AfterViewInit {
       this.filter.isSpecified = true;
     }
 
-    this.filtersService.markChanged();
-    this.filtersService.updateFilters();
+    this.filterSystem.markChanged();
+    this.filterSystem.updateFilters();
   }
 
   public unspecify(): void {
@@ -99,7 +101,7 @@ export class FilterComponent implements AfterViewInit {
       this.filter.isSpecified = false;
     }
 
-    this.filtersService.markChanged();
-    this.filtersService.updateFilters();
+    this.filterSystem.markChanged();
+    this.filterSystem.updateFilters();
   }
 }

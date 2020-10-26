@@ -1,101 +1,79 @@
-.wrapper {
-  @apply grid overflow-x-hidden h-screen;
+:host {
+  @apply grid h-screen w-screen;
 
   grid-template-areas:
-    'menu-btn summary account'
-    'tabs tabs'
-    'main main';
-  grid-template-columns: auto 1fr auto;
-  grid-template-rows: auto auto 1fr;
+    'header'
+    'filters'
+    'outlet';
 
-  &.open {
-    .filters {
-      @apply shadow-2xl;
-
-      transform: translateX(0);
-    }
-  }
+  grid-template-columns: 1fr;
+  grid-template-rows: theme('height.10') theme('height.10') calc(
+      100vh - (theme('height.10') * 2)
+    );
 
   @screen md {
     grid-template-areas:
-      'filters   filters'
-      'summary   main'
-      'account   main'
-      'tabs      main';
+      'header header'
+      'navbar filters'
+      'navbar outlet';
+
     grid-template-columns: auto 1fr;
-    grid-template-rows: auto auto auto 1fr;
+    grid-template-rows: theme('height.10') theme('height.10') calc(
+        100vh - (theme('height.10') * 2)
+      );
+  }
 
-    &.open {
-      .filters {
-        transform: none;
-      }
+  &:not(.filter-system) {
+    grid-template-areas:
+      'header'
+      'outlet'
+      'outlet';
 
-      .tabs,
-      .main-view {
-        transform: none;
-      }
+    @screen md {
+      grid-template-areas:
+        'header header'
+        'navbar outlet'
+        'navbar outlet';
     }
   }
 }
 
-@keyframes darken {
-  to {
-    opacity: 0.2;
+.splash-screen {
+  @apply flex flex-col items-center justify-center bg-white text-indigo-500;
+
+  grid-column: 1 / -1;
+  grid-row: 1 / -1;
+
+  .splash-icon {
+    @apply ml-4;
   }
 }
 
-.filters,
-.tabs,
-.main-view {
-  @apply transition-transform duration-300 ease-out-custom;
+header {
+  @apply z-30 flex items-stretch justify-between pl-2 pr-4 text-white;
+
+  background-color: #0079c0;
+  grid-area: header;
 }
 
-.tabs,
-.main-view {
-  @apply relative;
+.logo {
+  @apply w-10 mr-2 bg-contain bg-center bg-no-repeat;
+
+  background-image: url('../assets/logo_eye_white.svg');
 }
 
-.menu-btn {
-  grid-area: menu-btn;
+app-tab-view {
+  @apply z-20 bg-white;
+
+  grid-area: navbar;
 }
 
-.filters {
+app-filters {
+  @apply z-10;
+
   grid-area: filters;
-  box-shadow: 0 0.25rem 0.125rem 0 rgba(0, 0, 0, 0.05);
-
-  top: theme('height.10');
-  width: 100vw;
-  transform: translateX(-100vw);
-
-  @screen sm {
-    width: 80vw;
-    transform: translateX(-80vw);
-  }
-
-  @screen md {
-    @apply top-0;
-
-    width: initial;
-    transform: none;
-  }
 }
 
-.summary {
-  grid-area: summary;
-}
-
-.account {
-  grid-area: account;
-}
-
-.tabs {
-  grid-area: tabs;
-}
-
-.main-view {
-  @screen md {
-    @apply border-l border-gray-200;
-  }
-
-  grid-area: main;
+.outlet {
+  grid-area: outlet;
 }

@@ -11,9 +11,9 @@
     </div>
 
     <app-promisable-button
+      #button
       [disabled]="!savePanelForm.valid"
-      [observable]="userDataService.currentSession$"
-      (clicked)="save()"
+      (clicked)="button.observable = save()"
     >
       Update Panel
     </app-promisable-button>

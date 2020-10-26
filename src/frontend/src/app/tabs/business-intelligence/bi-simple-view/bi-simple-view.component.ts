@@ -5,16 +5,18 @@ import {
   ElementRef,
   OnDestroy,
   ViewEncapsulation,
+  Inject,
 } from '@angular/core';
 import { Subject } from 'rxjs';
-import { Overrides, ChartService } from 'src/app/services/chart.service';
 import { loadingTap, loadingIfTap } from 'src/app/map-with-loading';
 import { takeUntil, tap } from 'rxjs/operators';
-import { FiltersService } from 'src/app/services/filters.service';
 import { groupByArray } from 'src/app/models/group-by-array';
-import { ActivatedRoute, Router } from '@angular/router';
+import { ActivatedRoute, ActivatedRouteSnapshot, Router } from '@angular/router';
 import { DataPoint, DataGraph } from 'src/app/models/data-point';
 import { AxisDomain } from 'd3';
+import { ChartConfig, FilterSystem } from 'src/app/models/filters-system';
+import { FILTER_SYSTEM } from 'src/app/filter-system-provider';
+import { InteractionFilterSystemService } from 'src/app/services/interaction-filter-system.service';
 
 @Component({
   selector: 'app-bi-simple-view',
@@ -77,7 +79,7 @@ export class BiSimpleViewComponent implements OnInit, OnDestroy {
   ];
 
   private readonly destroy$ = new Subject<void>();
-  private overrideUpdates$ = new Subject<Overrides>();
+  private overrideUpdates$ = new Subject<ChartConfig>();
 
   private _selectedDimension = 'call_recording_date';
   private _selectedSecondDimension: string;
@@ -195,10 +197,9 @@ export class BiSimpleViewComponent implements OnInit, OnDestroy {
   public displayMode = 'bars';
 
   constructor(
-    public chartService: ChartService,
-    public filtersService: FiltersService,
-    private route: ActivatedRoute,
-    private router: Router
+    public readonly filterSystem: InteractionFilterSystemService,
+    private readonly route: ActivatedRoute,
+    private readonly router: Router
   ) {}
 
   ngOnInit(): void {
@@ -220,7 +221,7 @@ export class BiSimpleViewComponent implements OnInit, OnDestroy {
       )
       .subscribe(() => this.run());
 
-    this.chartService
+    this.filterSystem
       .getChart<{ row_id: number; interaction_count: number; [key: string]: unknown }>(
         'dynamic_bi',
         undefined,
@@ -344,8 +345,7 @@ export class BiSimpleViewComponent implements OnInit, OnDestroy {
           config_item: 'sort_order',
           config_value: [this.orderOn],
         },
-      ],
-      user_filters: [],
+      ]
     });
   }
 }

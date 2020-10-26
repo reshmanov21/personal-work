@@ -1,16 +1,37 @@
-import { Component, Input, ViewChild, AfterViewInit, OnDestroy, OnInit } from '@angular/core';
+import {
+  Component,
+  Input,
+  ViewChild,
+  AfterViewInit,
+  OnDestroy,
+  OnInit,
+  Inject,
+} from '@angular/core';
 import { FilterComponent } from '../filter/filter.component';
-import { FiltersService } from 'src/app/services/filters.service';
-import { map, takeUntil } from 'rxjs/operators';
+import { takeUntil } from 'rxjs/operators';
 import { FormGroup, FormControl } from '@angular/forms';
-import { Subject, merge } from 'rxjs';
-import { DataDictionaryService } from 'src/app/services/data-dictionary.service';
+import { Subject } from 'rxjs';
 import { FilterComponentSpec, RangeFilter } from 'src/app/models/filters';
+import { FilterSystem } from 'src/app/models/filters-system';
+import { FILTER_SYSTEM } from 'src/app/filter-system-provider';
+import { faArrowRight } from '@fortawesome/free-solid-svg-icons';
 
 @Component({
   selector: 'app-range-filter',
   template: `
-    <app-filter [filter]="filter" [selectedValues]="rangeDisplay">
+    <app-filter [filter]="filter">
+      <div selectedValues>
+        <ng-container *ngIf="filter.max; else any">
+          {{ filter.measurementTransform ? filter.measurementTransform(filter.min) : filter.min
+          }}{{ filter.symbol }}
+        </ng-container>
+        <fa-icon class="text-indigo-500" [fixedWidth]="true" [icon]="faArrowRight"></fa-icon>
+        <ng-container *ngIf="filter.max; else any">
+          {{ filter.measurementTransform ? filter.measurementTransform(filter.max) : filter.max
+          }}{{ filter.symbol }}
+        </ng-container>
+        <ng-template #any>any</ng-template>
+      </div>
       <div class="flex items-center justify-between mb-2">
         <div *ngIf="filter.measurement" class="text-sm">
           {{ filter.dictionary.data_field_alias }}
@@ -35,61 +56,27 @@ import { FilterComponentSpec, RangeFilter } from 'src/app/models/filters';
     </app-filter>
   `,
 })
-export class RangeFilterComponent
-  implements FilterComponentSpec<RangeFilter>, OnInit, AfterViewInit, OnDestroy {
+export class RangeFilterComponent<Names extends string>
+  implements FilterComponentSpec<Names, RangeFilter<Names>>, OnInit, AfterViewInit, OnDestroy {
+  faArrowRight = faArrowRight;
+
   private readonly destroy$ = new Subject<void>();
 
   @ViewChild(FilterComponent)
   public readonly filterComponent: FilterComponent;
 
   @Input()
-  public filter: RangeFilter;
+  public filter: RangeFilter<Names>;
 
   public rangeForm = new FormGroup({
     from: new FormControl(''),
     to: new FormControl(''),
   });
 
-  public readonly rangeDisplay = merge(
-    this.rangeForm.valueChanges,
-    this.filtersService.filterChanges$
-  ).pipe(
-    map(() => {
-      let from: string;
-      let to: string;
-
-      if (!!this.filter.min) {
-        from = this.filter.measurementTransform
-          ? this.filter.measurementTransform(this.filter.min)
-          : this.filter.min.toString();
-
-        from += this.filter.symbol ?? '';
-      } else {
-        from = 'any';
-      }
-
-      if (!!this.filter.max) {
-        to = this.filter.measurementTransform
-          ? this.filter.measurementTransform(this.filter.max)
-          : this.filter.max?.toString();
-
-        to += this.filter.symbol ?? '';
-      } else {
-        to = 'any';
-      }
-
-      return [
-        `<span class="text-xs text-indigo-500 rounded-sm">from</span> ${from}`,
-        `<span class="text-xs text-indigo-500 rounded-sm">to</span> ${to}`,
-      ];
-    }),
-    takeUntil(this.destroy$)
-  );
-
-  constructor(public dictionary: DataDictionaryService, private filtersService: FiltersService) {}
+  constructor(@Inject(FILTER_SYSTEM) private readonly filterSystem: FilterSystem<Names>) {}
 
   ngOnInit(): void {
-    this.filtersService.filterChanges$.pipe(takeUntil(this.destroy$)).subscribe(() => {
+    this.filterSystem.filtersUpdated$.pipe(takeUntil(this.destroy$)).subscribe(() => {
       this.rangeForm.setValue(
         {
           from: this.filter.min === undefined ? '' : this.filter.min,
@@ -102,7 +89,7 @@ export class RangeFilterComponent
     this.rangeForm.valueChanges.pipe(takeUntil(this.destroy$)).subscribe((value) => {
       this.filter.min = value.from === '' ? undefined : value.from;
       this.filter.max = value.to === '' ? undefined : value.to;
-      this.filtersService.markChanged();
+      this.filterSystem.markChanged();
     });
   }
 
@@ -121,8 +108,8 @@ export class RangeFilterComponent
   }
 
   public formSubmit(): void {
-    this.filtersService.markChanged();
-    this.filtersService.updateFilters();
+    this.filterSystem.markChanged();
+    this.filterSystem.updateFilters();
   }
 
   public reset(): void {
@@ -135,6 +122,6 @@ export class RangeFilterComponent
       { emitEvent: false }
     );
 
-    this.filtersService.updateFilters();
+    this.filterSystem.updateFilters();
   }
 }

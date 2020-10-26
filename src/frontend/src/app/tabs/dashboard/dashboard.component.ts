@@ -1,4 +1,5 @@
-import { Component } from '@angular/core';
+import { Component, Inject } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
 
 import {
   faCircle,
@@ -8,11 +9,13 @@ import {
   faExclamation,
   faClock,
 } from '@fortawesome/free-solid-svg-icons';
+import { FILTER_SYSTEM } from 'src/app/filter-system-provider';
 
 import { loadingMap } from 'src/app/map-with-loading';
-import { FiltersService } from 'src/app/services/filters.service';
-import { ChartService } from 'src/app/services/chart.service';
-import { DataDictionaryService, FilterNames } from 'src/app/services/data-dictionary.service';
+import {
+  FilterNames,
+  InteractionFilterSystemService,
+} from 'src/app/services/interaction-filter-system.service';
 
 interface FilterTotals {
   filter_records: number;
@@ -45,26 +48,22 @@ export class DashboardComponent {
 
   public readonly rccClick = [(rcc: string) => this.selectRcc(rcc)];
 
-  public readonly rccDisclosures$ = this.chartService
-    .getChartBasic<Rcc>('rcc_summary')
+  public readonly rccDisclosures$ = this.filterSystem
+    .getChart<Rcc>('rcc_summary')
     .pipe(
       loadingMap((results) =>
         results.map(({ rcc_hit_percent, ...rest }) => ({ ...rest, 'Hit %': rcc_hit_percent }))
       )
     );
 
-  public readonly summary$ = this.chartService
-    .getChartBasic<FilterTotals>('system.dashboard.kpi_summary')
+  public readonly summary$ = this.filterSystem
+    .getChart<FilterTotals>('system.dashboard.kpi_summary')
     .pipe(loadingMap((result) => result[0]));
 
-  constructor(
-    private chartService: ChartService,
-    public filtersService: FiltersService,
-    public dictionary: DataDictionaryService
-  ) {}
+  constructor(public readonly filterSystem: InteractionFilterSystemService) {}
 
   public selectRcc(rcc: string): void {
-    this.filtersService.setFilter(FilterNames.rcc_name, rcc);
-    this.filtersService.updateFilters();
+    this.filterSystem.setFilter(FilterNames.rcc_name, rcc);
+    this.filterSystem.updateFilters();
   }
 }

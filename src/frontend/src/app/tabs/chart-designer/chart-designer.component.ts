@@ -1,4 +1,6 @@
-import { Component, OnInit, ComponentRef, OnDestroy } from '@angular/core';
+import { Component, OnInit, ComponentRef, OnDestroy, Inject } from '@angular/core';
+import { ActivatedRoute } from '@angular/router';
+
 import { KpiChartComponent, KpiTypeKey } from 'src/app/charts/kpi-chart/kpi-chart.component';
 import { KpiDesignerComponent } from 'src/app/designers/kpi-designer/kpi-designer.component';
 import { MapChartComponent, MapTypeKey } from 'src/app/charts/map-chart/map-chart.component';
@@ -12,15 +14,14 @@ import {
   faLightbulb,
   faCertificate,
 } from '@fortawesome/free-solid-svg-icons';
-import { FiltersService } from 'src/app/services/filters.service';
 import { takeUntil, switchMap, tap } from 'rxjs/operators';
 import { Subject, forkJoin, Observable } from 'rxjs';
 import { loadingTap } from 'src/app/map-with-loading';
-import { DataDictionaryService } from 'src/app/services/data-dictionary.service';
 import { groupByArray, Group } from 'src/app/models/group-by-array';
-import { BookmarksService } from 'src/app/services/bookmarks.service';
-import { ChartService, ChartConfig } from 'src/app/services/chart.service';
 import { Loading } from 'src/app/models/loading';
+import { InteractionFilterSystemService } from 'src/app/services/interaction-filter-system.service';
+import { ChartConfig } from 'src/app/models/filters-system';
+import { FILTER_SYSTEM } from 'src/app/filter-system-provider';
 
 interface ChartDesigner {
   type: string;
@@ -145,23 +146,18 @@ export class ChartDesignerComponent implements OnInit, OnDestroy {
 
   public currentFilters: Group<{ name: string; value: string }>[] = [];
 
-  constructor(
-    public filtersService: FiltersService,
-    private dictionary: DataDictionaryService,
-    private bookmarksService: BookmarksService,
-    private chartService: ChartService
-  ) {}
+  constructor(public readonly filterSystem: InteractionFilterSystemService) {}
 
   ngOnInit(): void {
-    this.filtersService.filterChanges$
+    this.filterSystem.filtersUpdated$
       .pipe(
         loadingTap(() => {
           this.currentFilters = groupByArray(
-            this.filtersService
-              .getCurrentFiltersForBackend()
-              .user_filters.filter((x) => !!x.filter_value)
+            this.filterSystem
+              .getFilterValues()
+              .filter((x) => !!x.filter_value)
               .map((x) => ({
-                name: this.dictionary.aliasOf[x.filter_name],
+                name: this.filterSystem.aliasOf[x.filter_name],
                 value: x.filter_value,
               })),
             'name'
@@ -196,18 +192,18 @@ export class ChartDesignerComponent implements OnInit, OnDestroy {
 
   public useFixedFiltersExample(): void {
     this.exampleDownloaded = forkJoin([
-      this.chartService.getChartConfig(this.fixedChartName),
-      this.bookmarksService.getBookmark(this.fixedChartName, true),
+      this.filterSystem.getChartConfig(this.fixedChartName),
+      this.filterSystem.loadBookmark(this.fixedChartName, true),
     ]).pipe(
       tap(([chart, _bookmark]) => (this.designerChartConfig = chart)),
-      switchMap(() => this.filtersService.filterChanges$),
+      switchMap(() => this.filterSystem.filtersUpdated$),
       loadingTap(() => (this.step = 2))
     );
   }
 
   public useFlexibleFiltersExample(): void {
-    this.chartService
+    this.filterSystem
       .getChartConfig(this.flexibleChartName)
-      .pipe(switchMap(() => this.filtersService.filterChanges$));
+      .pipe(switchMap(() => this.filterSystem.filtersUpdated$));
   }
 }

@@ -1,8 +1,12 @@
-import { Component, Inject, OnInit } from '@angular/core';
+import { Component, Inject } from '@angular/core';
 import { FormControl, FormGroup } from '@angular/forms';
 import { MatBottomSheetRef, MAT_BOTTOM_SHEET_DATA } from '@angular/material/bottom-sheet';
+import { Observable } from 'rxjs';
+import { tap } from 'rxjs/operators';
+import { FILTER_SYSTEM } from 'src/app/filter-system-provider';
+import { FilterSystem } from 'src/app/models/filters-system';
 import { Panel } from 'src/app/models/workspace';
-import { UserDataService } from 'src/app/services/user-data.service';
+import { InteractionFilterSystemService } from 'src/app/services/interaction-filter-system.service';
 
 @Component({
   selector: 'app-edit-panel',
@@ -14,13 +18,13 @@ export class EditPanelComponent {
 
   constructor(
     @Inject(MAT_BOTTOM_SHEET_DATA) public data: Panel,
-    public userDataService: UserDataService,
-    private bottomSheetRef: MatBottomSheetRef
+    public readonly filterSystem: InteractionFilterSystemService,
+    private readonly bottomSheetRef: MatBottomSheetRef
   ) {}
 
-  public save(): void {
+  public save(): Observable<unknown> {
     this.data.title = this.savePanelForm.value.title;
-    this.userDataService.updateUserData();
-    this.bottomSheetRef.dismiss();
+
+    return this.filterSystem.updateSessionData().pipe(tap(() => this.bottomSheetRef.dismiss()));
   }
 }

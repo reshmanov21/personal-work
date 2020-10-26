@@ -1,8 +1,9 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, Inject, OnInit } from '@angular/core';
 import { Chart, ChartSize, ChartMetadata } from 'src/app/models/chart';
 import { Click } from 'src/app/components/table/table.component';
-import { FiltersService } from 'src/app/services/filters.service';
-import { FilterNames } from 'src/app/services/data-dictionary.service';
+import { ActivatedRoute } from '@angular/router';
+import { FilterSystem } from 'src/app/models/filters-system';
+import { FILTER_SYSTEM } from 'src/app/filter-system-provider';
 
 export const TableTypeKey = 'table';
 
@@ -25,7 +26,7 @@ export class TableChartComponent implements Chart<unknown> {
 
   availableSizes: ChartSize[];
 
-  constructor(private filtersService: FiltersService) {}
+  constructor(@Inject(FILTER_SYSTEM) private readonly filterSystem: FilterSystem) {}
 
   updateSize(_size: ChartSize): void {
     throw new Error('Method not implemented.');
@@ -37,8 +38,8 @@ export class TableChartComponent implements Chart<unknown> {
         // grab the number (column index) out of `click.#=column_name`
         // and set that as the column index to use for the click handler for the table
         this.click[+meta.split('.')[1]] = (cellValue: unknown) => {
-          this.filtersService.setFilter(metadata[meta] as FilterNames, cellValue as string);
-          this.filtersService.updateFilters();
+          this.filterSystem.setFilter(metadata[meta], cellValue as string);
+          this.filterSystem.updateFilters();
         };
       }
     });

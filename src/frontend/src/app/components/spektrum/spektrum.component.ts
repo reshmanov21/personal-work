@@ -1,4 +1,15 @@
-import { Component, OnInit, ViewChild, ElementRef, HostListener, OnDestroy } from '@angular/core';
+import {
+  Component,
+  OnInit,
+  ViewChild,
+  ElementRef,
+  HostListener,
+  OnDestroy,
+  Input,
+  OnChanges,
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
+} from '@angular/core';
 import {
   faCheck,
   faCircle,
@@ -6,23 +17,23 @@ import {
   faTimes,
   faSearch,
 } from '@fortawesome/free-solid-svg-icons';
-import { FormGroup, FormBuilder } from '@angular/forms';
-import { FiltersService } from 'src/app/services/filters.service';
-import { DataDictionaryService } from 'src/app/services/data-dictionary.service';
+import { FormGroup, FormBuilder, FormControl } from '@angular/forms';
 import { ValueListItem, stripTranscriptText } from 'src/app/models/value-list-item';
 
 import { Subject, combineLatest } from 'rxjs';
 import { tap, map, debounceTime, takeUntil } from 'rxjs/operators';
 
 import { SpektrumService } from 'src/app/services/spektrum.service';
-import { ValueListFilter } from 'src/app/models/filters';
+import { TranscriptFilter, ValueListFilter } from 'src/app/models/filters';
+import { FilterSystem } from 'src/app/models/filters-system';
 
 @Component({
   selector: 'app-spektrum',
   templateUrl: './spektrum.component.html',
   styleUrls: ['./spektrum.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class SpektrumComponent implements OnInit, OnDestroy {
+export class SpektrumComponent implements OnInit, OnChanges, OnDestroy {
   faCheck = faCheck;
   faCircle = faCircle;
   faSlidersH = faSlidersH;
@@ -31,15 +42,19 @@ export class SpektrumComponent implements OnInit, OnDestroy {
 
   private readonly destroy$ = new Subject<void>();
 
+  @Input()
+  public filterSystem: FilterSystem;
+
   @ViewChild('searchInput')
   private searchInputElement: ElementRef<HTMLInputElement>;
 
   public readonly queryAgentTypes = ['Agent', 'Caller', 'Both'];
+  public readonly globalFilterSearchForm = new FormGroup({ search: new FormControl('') });
 
+  public transcriptFilter: TranscriptFilter;
   public queryAgentType = this.queryAgentTypes[0];
 
-  public globalFilterSearchForm: FormGroup;
-  public valueListFilters: ValueListFilter[] = [];
+  public valueListFilters: ValueListFilter<any>[] = [];
 
   public spotlightMaxResultsPerCategory = 20;
   public filtering = false;
@@ -76,16 +91,7 @@ export class SpektrumComponent implements OnInit, OnDestroy {
     }
   }
 
-  constructor(
-    _formBuilder: FormBuilder,
-    public filtersService: FiltersService,
-    public dictionary: DataDictionaryService,
-    public spektrum: SpektrumService
-  ) {
-    this.globalFilterSearchForm = _formBuilder.group({
-      search: '',
-    });
-  }
+  constructor(public spektrum: SpektrumService, private cd: ChangeDetectorRef) {}
 
   ngOnInit(): void {
     this.spektrum.spektrumOpenStateChanged
@@ -98,35 +104,35 @@ export class SpektrumComponent implements OnInit, OnDestroy {
         } else {
           this.searchValue = '';
           this.queryAgentType = this.queryAgentTypes[0];
-          this.filtersService.updateFilters();
+          this.filterSystem.updateFilters();
         }
       });
 
-    combineLatest([
-      this.globalFilterSearchForm.get('search')?.valueChanges,
-      this.filtersService.filtersLoading$.pipe(
-        tap((loading) => {
-          if (!loading) {
-            this.valueListFilters = this.filtersService.filters.filter(
-              (x) => x instanceof ValueListFilter
-            ) as ValueListFilter[];
-          }
-        })
-      ),
-    ])
+    this.globalFilterSearchForm.valueChanges
       .pipe(
         tap(() => (this.filtering = true)),
-        map(([x, _]) => x),
         debounceTime(800),
+        map((value) => value.search),
         takeUntil(this.destroy$)
       )
       .subscribe((value) => {
-        for (const valueListFilter of this.valueListFilters) {
+        this.valueListFilters.forEach((valueListFilter) => {
           valueListFilter.performSpektrumSearch(value);
-        }
+        });
 
         this.filtering = false;
+        this.cd.markForCheck();
       });
+  }
+
+  ngOnChanges(): void {
+    this.transcriptFilter = this.filterSystem.filters.find(
+      (x): x is TranscriptFilter => x instanceof TranscriptFilter
+    );
+
+    this.valueListFilters = this.filterSystem.filters.filter(
+      (x) => x instanceof ValueListFilter
+    ) as ValueListFilter<any>[];
   }
 
   ngOnDestroy(): void {
@@ -136,25 +142,23 @@ export class SpektrumComponent implements OnInit, OnDestroy {
 
   public updateFilter(item: ValueListItem): void {
     item.selected = !item.selected;
-    this.filtersService.markChanged();
+    this.filterSystem.markChanged();
   }
 
   public addTranscriptQuery(): void {
     if (this.queryAgentType === 'Agent' || this.queryAgentType === 'Both') {
-      this.filtersService.transcriptFilter.agentQueries.push(stripTranscriptText(this.searchValue));
+      this.transcriptFilter.agentQueries.push(stripTranscriptText(this.searchValue));
     }
 
     if (this.queryAgentType === 'Caller' || this.queryAgentType === 'Both') {
-      this.filtersService.transcriptFilter.callerQueries.push(
-        stripTranscriptText(this.searchValue)
-      );
+      this.transcriptFilter.callerQueries.push(stripTranscriptText(this.searchValue));
     }
 
-    this.filtersService.markChanged();
+    this.filterSystem.markChanged();
     this.spektrum.closeSpektrum();
   }
 
-  public selected(filter: ValueListFilter): number {
+  public selected(filter: ValueListFilter<any>): number {
     return filter.list.filter((x) => x.selected).length;
   }
 

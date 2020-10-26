@@ -1,7 +1,6 @@
 @import 'tailwindcss/base';
 @import 'tailwindcss/components';
 
-
 $loading-bg-color: theme('backgroundColor.blue.300');
 
 .loading {
@@ -30,7 +29,6 @@ $loading-bg-color: theme('backgroundColor.blue.300');
     background-position: 0 0;
   }
 }
-
 
 .toggle-group-element {
   @apply rounded-none border-r-0 border-l border-t border-b border-gray-300;
@@ -168,11 +166,31 @@ a {
 
 .menu {
   @apply py-2 overflow-y-auto shadow-lg bg-white rounded;
+
+  &.small {
+    @apply text-sm;
+
+    .menu-group {
+      @apply pt-3 pb-1;
+    }
+
+    .menu-item {
+      @apply px-3;
+    }
+  }
+}
+
+.menu-group {
+  @apply pt-4 pb-2 whitespace-no-wrap font-bold;
 }
 
 .menu-item {
-  @apply block py-2 px-4 w-full text-left rounded-none;
+  @apply block py-2 px-4 w-full text-left rounded-none whitespace-no-wrap;
   color: inherit;
+
+  &.active {
+    @apply text-blue-600;
+  }
 
   &:hover,
   &:focus {
@@ -185,9 +203,13 @@ a {
 
     &:hover,
     &:focus {
-      @apply text-gray-500 cursor-not-allowed;
+      @apply text-gray-500 bg-transparent cursor-not-allowed;
     }
   }
+}
+
+.menu-divider {
+  @apply border-b mx-2 pb-2 mb-2 border-gray-300;
 }
 
 .input-with-label {
@@ -415,10 +437,6 @@ table.table {
       @apply scale-0 bg-blue-500;
     }
   }
-}
-
-h1 {
-  @apply mb-6 text-3xl text-center font-semibold text-blue-500 uppercase tracking-wide;
 }
 
 code {

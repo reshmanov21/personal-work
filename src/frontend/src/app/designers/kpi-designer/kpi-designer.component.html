@@ -21,7 +21,7 @@
       <div>
         <select class="form-select" formControlName="column">
           <option value="">Select a datapoint</option>
-          <option *ngFor="let column of dictionary.dictionary" [value]="column">
+          <option *ngFor="let column of filterSystem.dictionary" [value]="column">
             {{ column.data_field_alias }}
           </option>
         </select>

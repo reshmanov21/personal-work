@@ -12,7 +12,7 @@ interface FeedbackResponse {
   providedIn: 'root',
 })
 export class FeedbackService {
-  constructor(private http: HttpClient, private route: ActivatedRoute) {}
+  constructor(private http: HttpClient) {}
 
   public submitFeedback(userFeedback: string): Observable<boolean> {
     return this.http

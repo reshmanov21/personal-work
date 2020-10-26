@@ -1,10 +1,10 @@
-import { Component, ViewChild, Input, OnInit } from '@angular/core';
+import { Component, ViewChild, Input, OnInit, Inject } from '@angular/core';
 
 import { FilterComponent } from '../filter/filter.component';
 import { BinarySwitchFilter, FilterComponentSpec } from 'src/app/models/filters';
-import { DataDictionaryService } from 'src/app/services/data-dictionary.service';
-import { FiltersService } from 'src/app/services/filters.service';
 import { faToggleOff, faToggleOn } from '@fortawesome/free-solid-svg-icons';
+import { FilterSystem } from 'src/app/models/filters-system';
+import { FILTER_SYSTEM } from 'src/app/filter-system-provider';
 
 @Component({
   selector: 'app-binary-switch-filter',
@@ -22,8 +22,8 @@ import { faToggleOff, faToggleOn } from '@fortawesome/free-solid-svg-icons';
   `,
   styles: [],
 })
-export class BinarySwitchFilterComponent
-  implements FilterComponentSpec<BinarySwitchFilter>, OnInit {
+export class BinarySwitchFilterComponent<Names extends string>
+  implements FilterComponentSpec<Names, BinarySwitchFilter<Names>>, OnInit {
   faToggleOff = faToggleOff;
   faToggleOn = faToggleOn;
 
@@ -31,9 +31,9 @@ export class BinarySwitchFilterComponent
   public readonly filterComponent: FilterComponent;
 
   @Input()
-  public filter: BinarySwitchFilter;
+  public filter: BinarySwitchFilter<Names>;
 
-  constructor(public dictionary: DataDictionaryService, private filtersService: FiltersService) {}
+  constructor(@Inject(FILTER_SYSTEM) private readonly filterSystem: FilterSystem<Names>) {}
 
   ngOnInit(): void {
     this.setValue(true);
@@ -42,8 +42,8 @@ export class BinarySwitchFilterComponent
   public setValue(value: boolean): void {
     if (this.filter.value !== value) {
       this.filter.value = value;
-      this.filtersService.markChanged();
-      this.filtersService.updateFilters();
+      this.filterSystem.markChanged();
+      this.filterSystem.updateFilters();
     }
   }
 }

@@ -1,4 +1,4 @@
-import { FilterNames } from '../services/data-dictionary.service';
+import { FilterNames } from '../services/interaction-filter-system.service';
 
 export interface Motive {
   motive_a: string;

@@ -3,10 +3,7 @@
     <label for="panelTitleInput">Chart</label>
     <select class="form-select mt-1 block w-full" formControlName="chart">
       <option value="">Select a chart</option>
-      <option
-        *ngFor="let chart of (chartService.savedCharts$ | async).data"
-        [value]="chart"
-      >
+      <option *ngFor="let chart of filterSystem.savedCharts" [value]="chart">
         {{ chart }}
       </option>
     </select>
@@ -22,9 +19,9 @@
   </div>
 
   <app-promisable-button
+    #addButton
     [disabled]="!form.valid"
-    [observable]="userDataService.currentSession$"
-    (click)="addPanel()"
+    (click)="addButton.observable = addPanel()"
   >
     Add Panel
   </app-promisable-button>
