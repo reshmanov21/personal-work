@@ -236,6 +236,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
 
     fromEvent(this.audioElement.nativeElement, 'timeupdate')
       .pipe(
+        tap(() => this.cd.markForCheck()),
         filter(() => !!this.transcript),
         filter(() => this.followTranscript),
         takeUntil(this.destroy$)
