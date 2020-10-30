@@ -231,6 +231,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
       )
       .subscribe(() => {
         this.audioReady = true;
+        this.cd.markForCheck();
       });
 
     fromEvent(this.audioElement.nativeElement, 'timeupdate')
