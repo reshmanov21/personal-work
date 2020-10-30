@@ -9,6 +9,7 @@ import {
   ViewChildren,
   QueryList,
   ChangeDetectorRef,
+  ChangeDetectionStrategy,
 } from '@angular/core';
 
 import { Router, ActivatedRoute } from '@angular/router';
@@ -74,6 +75,7 @@ export interface Sequence {
   selector: 'app-interaction-view',
   templateUrl: './interaction-view.component.html',
   styleUrls: ['./interaction-view.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestroy {
   faCircle = faCircle;
@@ -215,6 +217,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
       )
       .subscribe(() => {
         this.followTranscript = false;
+        this.cd.markForCheck();
       });
   }
 
@@ -249,6 +252,8 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
 
           this.isScrollingFromTranscript = true;
         }
+
+        this.cd.markForCheck();
       });
   }
 
@@ -356,7 +361,9 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
         )
     )
       .pipe(takeUntil(this.destroy$))
-      .subscribe();
+      .subscribe(() => {
+        this.cd.markForCheck();
+      });
   }
 
   public accordionSelected(selectedPanes: AccordionItemComponent[]): void {
@@ -373,14 +380,17 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
   public setTime(seconds: number): void {
     this.audioElement.nativeElement.currentTime = seconds;
     this.audioElement.nativeElement.play();
+    this.cd.markForCheck();
   }
 
   public play(): void {
     this.audioElement.nativeElement.play();
+    this.cd.markForCheck();
   }
 
   public pause(): void {
     this.audioElement.nativeElement.pause();
+    this.cd.markForCheck();
   }
 
   public restart(): void {
@@ -393,6 +403,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
     }
 
     this.audioElement.nativeElement.currentTime = 0;
+    this.cd.markForCheck();
   }
 
   public selectMotiveA(motive: Motive): void {
@@ -424,5 +435,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
     if (turn > 0) {
       this.setTime(this.transcript[turn - 1].start);
     }
+
+    this.cd.markForCheck();
   }
 }
