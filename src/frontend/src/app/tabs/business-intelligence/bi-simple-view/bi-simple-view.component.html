@@ -6,7 +6,11 @@
         <p class="mb-2 text-sm leading-5 font-medium text-gray-700">
           Dimension
         </p>
-        <select class="form-select" [(ngModel)]="selectedDimension">
+        <select
+          class="form-select"
+          [(ngModel)]="selectedDimension"
+          data-qa="pages.bi.simple.first-dimension"
+        >
           <option
             value=""
             [ngClass]="{
@@ -32,7 +36,11 @@
         <p class="mb-2 text-sm leading-5 font-medium text-gray-700">
           Second Dimension (optional)
         </p>
-        <select class="form-select" [(ngModel)]="selectedSecondDimension">
+        <select
+          class="form-select"
+          [(ngModel)]="selectedSecondDimension"
+          data-qa="pages.bi.simple.second-dimension"
+        >
           <option
             value=""
             [ngClass]="{
