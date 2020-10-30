@@ -98,25 +98,35 @@ export class ChartExportComponent implements OnInit, OnDestroy {
             );
           }
 
-          return this.downloadService.download(result.S3PresignedUrl).pipe(
-            catchError((error) => {
-              this.bottomSheetRef.disableClose = false;
-              this.manualDownload = result.S3PresignedUrl;
-              location.href = result.S3PresignedUrl;
-              this.step = 3;
-              this.cd.markForCheck();
-              return NEVER;
-            })
-          );
+          this.bottomSheetRef.disableClose = false;
+          this.manualDownload = result.S3PresignedUrl;
+          location.href = result.S3PresignedUrl;
+          this.step = 3;
+          this.cd.markForCheck();
+
+          return NEVER;
+
+          // TODO: Get filename working using download service
+          // return this.downloadService.download(result.S3PresignedUrl).pipe(
+          //   catchError((error) => {
+          //     this.bottomSheetRef.disableClose = false;
+          //     this.manualDownload = result.S3PresignedUrl;
+          //     location.href = result.S3PresignedUrl;
+          //     this.step = 3;
+          //     this.cd.markForCheck();
+          //     return NEVER;
+          //   })
+          // );
         }),
         tap((download) => {
-          this.download = download;
+          // TODO: Get filename working using download service
+          // this.download = download;
 
-          if (download.state === 'DONE') {
-            this.bottomSheetRef.disableClose = false;
-          }
+          // if (download.state === 'DONE') {
+          //   this.bottomSheetRef.disableClose = false;
+          // }
 
-          this.cd.markForCheck();
+          // this.cd.markForCheck();
         }),
         takeUntil(this.destroy$)
       )
