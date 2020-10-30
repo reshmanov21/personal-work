@@ -132,15 +132,6 @@ export const emptyDatefilters: FilterNameValue<FilterNames>[] = [
   { filter_name: FilterNames.date_range, filter_value: null },
 ];
 
-export function getEmptyUserFilters(): FilterNameValue<FilterNames>[] {
-  return Object.values(FilterNames)
-    .filter(
-      (x) =>
-        x !== FilterNames.date_from && x !== FilterNames.date_to && x !== FilterNames.date_range
-    )
-    .map((x) => ({ filter_name: x, filter_value: null }));
-}
-
 export interface SessionDataResponse {
   user_data: Partial<SessionData>;
 }

@@ -22,7 +22,6 @@ import { InteractionFilterSystemService } from 'src/app/services/interaction-fil
   selector: 'app-bi-simple-view',
   templateUrl: './bi-simple-view.component.html',
   styleUrls: ['./bi-simple-view.component.scss'],
-  encapsulation: ViewEncapsulation.None,
 })
 export class BiSimpleViewComponent implements OnInit, OnDestroy {
   public dimensions = [

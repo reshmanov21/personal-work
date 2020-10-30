@@ -1,3 +1,7 @@
+:host {
+  @apply block mx-2 mb-2 mt-8;
+}
+
 .charts {
   @apply grid gap-4;
 
@@ -7,14 +11,5 @@
 
   &.single {
     grid-template-columns: 75vh;
-  }
-
-  .chart-bar {
-    fill: theme('backgroundColor.indigo.300');
-  }
-
-  .average-path {
-    stroke: theme('backgroundColor.indigo.700');
-    fill: none;
   }
 }

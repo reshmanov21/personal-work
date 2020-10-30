@@ -1,203 +1,196 @@
-<div class="mt-4 grid gap-4 grid-cols-1">
-  <div class="card">
-    <div class="card-heading">Settings</div>
-    <div class="card-body m-4 md:m-2 grid gap-4 grid-cols-6 items-center">
-      <div class="col-span-6 sm:col-span-3 lg:col-span-2">
-        <p class="mb-2 text-sm leading-5 font-medium text-gray-700">
-          Dimension
-        </p>
-        <select
-          class="form-select"
-          [(ngModel)]="selectedDimension"
-          data-qa="pages.bi.simple.first-dimension"
-        >
-          <option
-            value=""
-            [ngClass]="{
-              'bg-blue-200 text-blue-700': selectedDimension === undefined
-            }"
-            (click)="selectedDimension = undefined"
-          >
-            Select a dimension
-          </option>
-          <option
-            *ngFor="let dimension of dimensions"
-            [value]="dimension"
-            [ngClass]="{
-              'bg-blue-200 text-blue-700': selectedDimension === dimension
-            }"
-            (click)="selectedDimension = dimension"
-          >
-            {{ dimension | replace: '_':' ' }}
-          </option>
-        </select>
-      </div>
-      <div class="col-span-6 sm:col-span-3 lg:col-span-2">
-        <p class="mb-2 text-sm leading-5 font-medium text-gray-700">
-          Second Dimension (optional)
-        </p>
-        <select
-          class="form-select"
-          [(ngModel)]="selectedSecondDimension"
-          data-qa="pages.bi.simple.second-dimension"
-        >
-          <option
-            value=""
-            [ngClass]="{
-              'bg-blue-200 text-blue-700': selectedSecondDimension === undefined
-            }"
-            (click)="selectedSecondDimension = undefined"
-          >
-            Select a dimension (none)
-          </option>
-          <option
-            *ngFor="let dimension of secondDimensions"
-            [value]="dimension"
-            [ngClass]="{
-              'bg-blue-200 text-blue-700': selectedSecondDimension === dimension
-            }"
-            (click)="selectedSecondDimension = dimension"
-          >
-            {{ dimension | replace: '_':' ' }}
-          </option>
-        </select>
-      </div>
-
-      <div class="col-span-6 lg:col-span-2">
-        <p class="mb-2 text-sm leading-5 font-medium text-gray-700">Order</p>
-        <div class="flex flex-wrap items-center -m-1">
-          <button
-            class="m-1 px-2 py-0 bg-gray-200 text-gray-700 rounded-full text-sm outline-none"
-            [ngClass]="{
-              'bg-blue-200 text-blue-700': orderOn === 'interaction_count'
-            }"
-            (click)="orderOn = 'interaction_count'"
-          >
-            interaction count
-          </button>
-          <button
-            class="m-1 px-2 py-0 bg-gray-200 text-gray-700 rounded-full text-sm outline-none"
-            [ngClass]="{
-              'bg-blue-200 text-blue-700': orderOn === selectedDimension
-            }"
-            (click)="orderOn = selectedDimension"
-          >
-            {{ selectedDimension | replace: '_':' ' }}
-          </button>
-        </div>
-      </div>
-      <div class="col-span-6 md:col-span-3 lg:col-span-2">
-        <app-checkbox [(ngModel)]="showAxis">Show X/Y Axis</app-checkbox>
-      </div>
-      <div
-        class="col-span-6 md:col-span-3 lg:col-span-2"
-        *ngIf="selectedSecondDimension"
+<div class="card">
+  <div class="card-heading">Settings</div>
+  <div class="card-body m-4 md:m-2 grid gap-4 grid-cols-6 items-center">
+    <div class="col-span-6 sm:col-span-3 lg:col-span-2">
+      <p class="mb-2 text-sm leading-5 font-medium text-gray-700">Dimension</p>
+      <select
+        class="form-select"
+        [(ngModel)]="selectedDimension"
+        data-qa="pages.bi.simple.first-dimension"
       >
-        <app-checkbox [(ngModel)]="fillBlanks">Fill Blank Values</app-checkbox>
-      </div>
-      <div
-        class="col-span-6 md:col-span-3 lg:col-span-2"
-        *ngIf="selectedSecondDimension"
-      >
-        <app-checkbox [(ngModel)]="relativeY">Seperate Y Scale</app-checkbox>
-      </div>
-      <div class="col-span-6 md:col-span-3 lg:col-span-2">
-        <input
-          class="form-input mr-4"
-          type="number"
-          max="100"
-          min="1"
-          style="appearance: unset"
-          [(ngModel)]="rollingAverage"
-        />
-        Rolling Average
-      </div>
+        <option
+          value=""
+          [ngClass]="{
+            'bg-blue-200 text-blue-700': selectedDimension === undefined
+          }"
+          (click)="selectedDimension = undefined"
+        >
+          Select a dimension
+        </option>
+        <option
+          *ngFor="let dimension of dimensions"
+          [value]="dimension"
+          [ngClass]="{
+            'bg-blue-200 text-blue-700': selectedDimension === dimension
+          }"
+          (click)="selectedDimension = dimension"
+        >
+          {{ dimension | replace: '_':' ' }}
+        </option>
+      </select>
     </div>
-  </div>
-  <div class="card lg:col-span-2">
-    <div class="card-heading">
-      Chart
+    <div class="col-span-6 sm:col-span-3 lg:col-span-2">
+      <p class="mb-2 text-sm leading-5 font-medium text-gray-700">
+        Second Dimension (optional)
+      </p>
+      <select
+        class="form-select"
+        [(ngModel)]="selectedSecondDimension"
+        data-qa="pages.bi.simple.second-dimension"
+      >
+        <option
+          value=""
+          [ngClass]="{
+            'bg-blue-200 text-blue-700': selectedSecondDimension === undefined
+          }"
+          (click)="selectedSecondDimension = undefined"
+        >
+          Select a dimension (none)
+        </option>
+        <option
+          *ngFor="let dimension of secondDimensions"
+          [value]="dimension"
+          [ngClass]="{
+            'bg-blue-200 text-blue-700': selectedSecondDimension === dimension
+          }"
+          (click)="selectedSecondDimension = dimension"
+        >
+          {{ dimension | replace: '_':' ' }}
+        </option>
+      </select>
+    </div>
+
+    <div class="col-span-6 lg:col-span-2">
+      <p class="mb-2 text-sm leading-5 font-medium text-gray-700">Order</p>
       <div class="flex flex-wrap items-center -m-1">
         <button
           class="m-1 px-2 py-0 bg-gray-200 text-gray-700 rounded-full text-sm outline-none"
           [ngClass]="{
-            'bg-blue-200 text-blue-700': displayMode === 'bars'
+            'bg-blue-200 text-blue-700': orderOn === 'interaction_count'
           }"
-          (click)="displayMode = 'bars'"
+          (click)="orderOn = 'interaction_count'"
         >
-          bars
+          interaction count
         </button>
         <button
           class="m-1 px-2 py-0 bg-gray-200 text-gray-700 rounded-full text-sm outline-none"
           [ngClass]="{
-            'bg-blue-200 text-blue-700': displayMode === 'heatline'
+            'bg-blue-200 text-blue-700': orderOn === selectedDimension
           }"
-          (click)="displayMode = 'heatline'"
+          (click)="orderOn = selectedDimension"
         >
-          heatline
-        </button>
-        <button
-          class="m-1 px-2 py-0 bg-gray-200 text-gray-700 rounded-full text-sm outline-none"
-          *ngIf="selectedSecondDimension"
-          [ngClass]="{
-            'bg-blue-200 text-blue-700': displayMode === 'ridgeline'
-          }"
-          (click)="displayMode = 'ridgeline'"
-        >
-          ridgeline
+          {{ selectedDimension | replace: '_':' ' }}
         </button>
       </div>
     </div>
-    <div class="card-body relative chart-container">
+    <div class="col-span-6 md:col-span-3 lg:col-span-2">
+      <app-checkbox [(ngModel)]="showAxis">Show X/Y Axis</app-checkbox>
+    </div>
+    <div
+      class="col-span-6 md:col-span-3 lg:col-span-2"
+      *ngIf="selectedSecondDimension"
+    >
+      <app-checkbox [(ngModel)]="fillBlanks">Fill Blank Values</app-checkbox>
+    </div>
+    <div
+      class="col-span-6 md:col-span-3 lg:col-span-2"
+      *ngIf="selectedSecondDimension"
+    >
+      <app-checkbox [(ngModel)]="relativeY">Seperate Y Scale</app-checkbox>
+    </div>
+    <div class="col-span-6 md:col-span-3 lg:col-span-2">
+      <input
+        class="form-input mr-4"
+        type="number"
+        max="100"
+        min="1"
+        style="appearance: unset"
+        [(ngModel)]="rollingAverage"
+      />
+      Rolling Average
+    </div>
+  </div>
+</div>
+<div class="card">
+  <div class="card-heading">
+    Chart
+    <div class="flex flex-wrap items-center -m-1">
+      <button
+        class="m-1 px-2 py-0 bg-gray-200 text-gray-700 rounded-full text-sm outline-none"
+        [ngClass]="{
+          'bg-blue-200 text-blue-700': displayMode === 'bars'
+        }"
+        (click)="displayMode = 'bars'"
+      >
+        bars
+      </button>
+      <button
+        class="m-1 px-2 py-0 bg-gray-200 text-gray-700 rounded-full text-sm outline-none"
+        [ngClass]="{
+          'bg-blue-200 text-blue-700': displayMode === 'heatline'
+        }"
+        (click)="displayMode = 'heatline'"
+      >
+        heatline
+      </button>
+      <button
+        class="m-1 px-2 py-0 bg-gray-200 text-gray-700 rounded-full text-sm outline-none"
+        *ngIf="selectedSecondDimension"
+        [ngClass]="{
+          'bg-blue-200 text-blue-700': displayMode === 'ridgeline'
+        }"
+        (click)="displayMode = 'ridgeline'"
+      >
+        ridgeline
+      </button>
+    </div>
+  </div>
+  <div class="card-body relative chart-container">
+    <div
+      *ngIf="loading"
+      class="w-full h-16 flex items-center justify-center font-semibold text-2xl text-indigo-500"
+    >
+      Loading...
+    </div>
+    <app-alert type="error" *ngIf="error">{{ error }}</app-alert>
+    <app-alert type="warn" *ngIf="warn">{{ warn }}</app-alert>
+    <ng-container *ngIf="!loading && !error && !warn" [ngSwitch]="displayMode">
       <div
-        *ngIf="loading"
-        class="w-full h-16 flex items-center justify-center font-semibold text-2xl text-indigo-500"
+        class="charts"
+        *ngSwitchCase="'bars'"
+        [class.single]="!selectedSecondDimension"
       >
-        Loading...
+        <app-anychart
+          *ngFor="let chart of charts"
+          [title]="chart.key"
+          [data]="chart.data"
+          [rollingAverage]="rollingAverage"
+          [sortOnValue]="orderOn === 'interaction_count'"
+          [yDomain]="!relativeY ? [0, globalMaximum] : undefined"
+          [showAxis]="showAxis"
+        ></app-anychart>
       </div>
-      <app-alert type="error" *ngIf="error">{{ error }}</app-alert>
-      <app-alert type="warn" *ngIf="warn">{{ warn }}</app-alert>
-      <ng-container
-        *ngIf="!loading && !error && !warn"
-        [ngSwitch]="displayMode"
+      <div
+        *ngSwitchCase="'heatline'"
+        class="inline-grid grid-cols-2 items-center"
       >
-        <div
-          class="charts"
-          *ngSwitchCase="'bars'"
-          [class.single]="!selectedSecondDimension"
-        >
-          <app-anychart
-            *ngFor="let chart of charts"
-            [title]="chart.key"
+        <div>{{ selectedSecondDimension }}</div>
+        <div>{{ selectedDimension }}</div>
+        <ng-container *ngFor="let chart of charts">
+          <div class="text-indigo-700">{{ chart.key }}</div>
+          <app-heatline-chart
+            class="block"
             [data]="chart.data"
-            [rollingAverage]="rollingAverage"
-            [sortOnValue]="orderOn === 'interaction_count'"
             [yDomain]="!relativeY ? [0, globalMaximum] : undefined"
-            [showAxis]="showAxis"
-          ></app-anychart>
-        </div>
-        <div
-          *ngSwitchCase="'heatline'"
-          class="inline-grid grid-cols-2 items-center"
-        >
-          <div>{{ selectedSecondDimension }}</div>
-          <div>{{ selectedDimension }}</div>
-          <ng-container *ngFor="let chart of charts">
-            <div class="text-indigo-700">{{ chart.key }}</div>
-            <app-heatline-chart
-              class="block"
-              [data]="chart.data"
-              [yDomain]="!relativeY ? [0, globalMaximum] : undefined"
-              [showDataValues]="charts.length === 1"
-            ></app-heatline-chart>
-          </ng-container>
-        </div>
-        <app-ridgeline-chart
-          *ngSwitchCase="'ridgeline'"
-          [yDomain]="[0, globalMaximum]"
-          [data]="charts"
-        ></app-ridgeline-chart>
-      </ng-container>
-    </div>
+            [showDataValues]="charts.length === 1"
+          ></app-heatline-chart>
+        </ng-container>
+      </div>
+      <app-ridgeline-chart
+        *ngSwitchCase="'ridgeline'"
+        [yDomain]="[0, globalMaximum]"
+        [data]="charts"
+      ></app-ridgeline-chart>
+    </ng-container>
   </div>
 </div>

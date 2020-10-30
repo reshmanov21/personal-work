@@ -8,13 +8,12 @@ import {
   OnDestroy,
   ViewChildren,
   QueryList,
-  Input,
-  Inject,
+  ChangeDetectorRef,
 } from '@angular/core';
 
 import { Router, ActivatedRoute } from '@angular/router';
-import { switchMap, map, takeUntil, filter, tap, take } from 'rxjs/operators';
-import { forkJoin, of, Subject, fromEvent } from 'rxjs';
+import { switchMap, takeUntil, filter, tap } from 'rxjs/operators';
+import { of, Subject, fromEvent, zip } from 'rxjs';
 
 import {
   faHeadset,
@@ -48,10 +47,8 @@ import { init, PeaksInstance, PeaksOptions } from 'peaks.js';
 import { DateFnsConfigurationService } from 'ngx-date-fns';
 import {
   FilterNames,
-  getEmptyUserFilters,
   InteractionFilterSystemService,
 } from 'src/app/services/interaction-filter-system.service';
-import { FilterNameValue } from 'src/app/models/filters';
 
 export enum AccordionPane {
   calls = 'calls',
@@ -72,31 +69,6 @@ export interface Sequence {
   call_cti_id: string;
   call_queue: string;
 }
-
-const columns: string[] = [
-  FilterNames.interaction_type,
-  FilterNames.customer_number,
-  FilterNames.external_id,
-  FilterNames.call_agent_id,
-  FilterNames.agent_name,
-  FilterNames.call_ani,
-  FilterNames.call_recording_timestamp,
-  FilterNames.call_recording_duration_secs,
-  FilterNames.call_dnis,
-  FilterNames.call_recording_id,
-  FilterNames.call_xucid,
-  FilterNames.call_direction,
-  FilterNames.call_metadata_prefix,
-  FilterNames.call_queue,
-  FilterNames.call_releasing_party,
-  FilterNames.call_cti_id,
-  FilterNames.motive,
-  FilterNames.rcc,
-  FilterNames.offers,
-  FilterNames.sentiment,
-  FilterNames.amount,
-  FilterNames.call_order,
-];
 
 @Component({
   selector: 'app-interaction-view',
@@ -199,7 +171,8 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
     private readonly media: S3mediaService,
     private readonly zone: NgZone,
     private readonly scroll: ScrollDispatcher,
-    private readonly dateFnsConfig: DateFnsConfigurationService
+    private readonly dateFnsConfig: DateFnsConfigurationService,
+    private readonly cd: ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
@@ -290,26 +263,17 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
   }
 
   public loadId(id: string): void {
-    forkJoin([
+    zip(
       this.filterSystem
         .getChart('interaction', undefined, {
-          chart_config: [
-            {
-              config_item: 'attribute_list',
-              config_value: columns,
-            },
-            {
-              config_item: 'function_list',
-              config_value: columns,
-            },
-          ],
-          user_filters: this.emptyFiltersForId(id),
+          user_filters: [{ filter_name: FilterNames.call_recording_id, filter_value: id }],
         })
         .pipe(
           loadingMap((x) => x[0]),
           loadingTap((interaction) => {
             this.interaction = interaction;
             this.isChat = interaction.interaction_type === 'Chat';
+            this.cd.markForCheck();
           }),
           switchMap((interaction) => {
             // loading + no errors wrapper check
@@ -372,31 +336,27 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
             } else {
               return of({ loading: true });
             }
-          }),
-          take(1)
+          })
         ),
       this.filterSystem
         .getChart<Sequence>('transfer_sequence', undefined, {
-          chart_config: [],
-          user_filters: this.emptyFiltersForId(id),
+          user_filters: [{ filter_name: FilterNames.call_recording_id, filter_value: id }],
         })
         .pipe(
           loadingMap((x) => (Array.isArray(x) ? x : [])),
-          loadingTap((transfer) => (this.transferSequence = transfer)),
-          take(1)
+          loadingTap((transfer) => (this.transferSequence = transfer))
         ),
       this.filterSystem
         .getChart<Sequence>('call_sequence', undefined, {
-          chart_config: [],
-          user_filters: this.emptyFiltersForId(id),
+          user_filters: [{ filter_name: FilterNames.call_recording_id, filter_value: id }],
         })
         .pipe(
           loadingMap((x) => (Array.isArray(x) ? x : [])),
-          loadingTap((call) => (this.callSequence = call)),
-          take(1)
-        ),
-      // tslint:disable-next-line: angular-rxjs-takeuntil-before-subscribe
-    ]).subscribe();
+          loadingTap((call) => (this.callSequence = call))
+        )
+    )
+      .pipe(takeUntil(this.destroy$))
+      .subscribe();
   }
 
   public accordionSelected(selectedPanes: AccordionItemComponent[]): void {
@@ -464,12 +424,5 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
     if (turn > 0) {
       this.setTime(this.transcript[turn - 1].start);
     }
-  }
-
-  private emptyFiltersForId(id: string): FilterNameValue<FilterNames>[] {
-    const emptyConfig = getEmptyUserFilters();
-    emptyConfig.find((x) => x.filter_name === 'call_recording_id').filter_value = id;
-
-    return emptyConfig;
   }
 }

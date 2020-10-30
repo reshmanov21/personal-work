@@ -112,10 +112,6 @@ export class AppComponent implements OnInit, AfterViewInit {
 
     router.events
       .pipe(
-        tap((e) => {
-          console.log('navigation', e);
-          this.cd.markForCheck();
-        }),
         filter((e): e is ActivationEnd => e instanceof ActivationEnd),
         tap((e) => {
           this.filterSystem = e.snapshot.data.filterSystem;
