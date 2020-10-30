@@ -5,7 +5,6 @@ import {
   AfterViewInit,
   Output,
   EventEmitter,
-  HostListener,
   Inject,
 } from '@angular/core';
 
@@ -47,25 +46,18 @@ export class FilterComponent implements AfterViewInit {
   public clickIgnoreContainers: HTMLElement[];
 
   @Output()
-  public openedStream = new EventEmitter();
+  public opened = new EventEmitter();
 
   @Output()
-  public closedStream = new EventEmitter();
-
-  @HostListener('window:keydown', ['$event'])
-  keyEvent(event: KeyboardEvent): void {
-    if (this.dropdown?.isOpen && (event.key === 'Esc' || event.key === 'Escape')) {
-      this.closePopup();
-    }
-  }
+  public closed = new EventEmitter();
 
   constructor(@Inject(FILTER_SYSTEM) public readonly filterSystem: FilterSystem) {}
 
   ngAfterViewInit(): void {
-    // if the specificity is not set, and it's not meant to be visible
-    // then this filter was opened manually. Open it up.
+    // if the filter shouldn't be visible, but has been initialised,
+    // then it was opened by a user. So open it manually.
     if (!this.filter.shouldBeVisible) {
-      this.openPopup();
+      setTimeout(() => this.openPopup());
     }
   }
 

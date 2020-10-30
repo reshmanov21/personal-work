@@ -22,20 +22,14 @@ export interface MotiveB {
   selector: 'app-motives',
   templateUrl: './motives.component.html',
 })
-export class MotivesComponent implements OnInit, OnDestroy {
+export class MotivesComponent implements OnDestroy {
   private readonly destroy$ = new Subject<void>();
 
   public readonly topTenResults = of({ page: 1, pageSize: 10 });
 
   public showBreakdown = false;
-  public motivesBreakdown$: Observable<ApiResult<unknown[]>>;
-  public motiveClick = [(cell: string) => this.selectA(cell), (cell: string) => this.selectB(cell)];
 
   constructor(public readonly filterSystem: InteractionFilterSystemService) {}
-
-  ngOnInit(): void {
-    this.motivesBreakdown$ = this.filterSystem.getChart('interaction_motives');
-  }
 
   ngOnDestroy(): void {
     this.destroy$.next();
@@ -44,15 +38,5 @@ export class MotivesComponent implements OnInit, OnDestroy {
 
   public toggleBreakdown(): void {
     this.showBreakdown = !this.showBreakdown;
-  }
-
-  private selectA(a: string): void {
-    this.filterSystem.setFilter(FilterNames.call_motive_a, a);
-    this.filterSystem.updateFilters();
-  }
-
-  private selectB(b: string): void {
-    this.filterSystem.setFilter(FilterNames.call_motive_b, b);
-    this.filterSystem.updateFilters();
   }
 }

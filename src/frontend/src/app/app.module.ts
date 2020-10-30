@@ -15,7 +15,6 @@ import { DashboardComponent } from './tabs/dashboard/dashboard.component';
 
 import { InteractionsComponent } from './tabs/interactions/interactions.component';
 import { TimelinesComponent } from './tabs/timelines/timelines.component';
-import { BusinessIntelligenceComponent } from './tabs/business-intelligence/business-intelligence.component';
 import { FontAwesomeModule } from '@fortawesome/angular-fontawesome';
 import { MotivesComponent } from './tabs/dashboard/motives/motives.component';
 import { HttpClientModule, HTTP_INTERCEPTORS } from '@angular/common/http';
@@ -67,6 +66,7 @@ import { FaSortHeaderComponent } from './components/fa-sort-header/fa-sort-heade
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatBottomSheetModule } from '@angular/material/bottom-sheet';
+import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatTableModule } from '@angular/material/table';
 import { CdkTableModule } from '@angular/cdk/table';
@@ -78,7 +78,6 @@ import { TagEditorComponent } from './components/tag-editor/tag-editor.component
 import { WorkspaceComponent } from './tabs/workspace/workspace.component';
 import { MatGridListModule } from '@angular/material/grid-list';
 import { LayoutModule } from '@angular/cdk/layout';
-import { ChartPortalComponent } from './charts/chart-portal/chart-portal.component';
 import { MapChartComponent } from './charts/map-chart/map-chart.component';
 import { KpiChartComponent } from './charts/kpi-chart/kpi-chart.component';
 import { ChartDesignerComponent } from './tabs/chart-designer/chart-designer.component';
@@ -115,6 +114,14 @@ import { monacoConfig } from './monaco.config';
 import { PromisableAlertComponent } from './components/promisable-alert/promisable-alert.component';
 import { SessionViewComponent } from './tabs/admin/sessions/session-view/session-view.component';
 import { JsonViewerComponent } from './tabs/admin/sessions/json-viewer/json-viewer.component';
+import { ChartExportComponent } from './components/chart-export/chart-export.component';
+import { SAVER, getSaver } from './saver.provider';
+import { ChartComponent } from './components/chart/chart.component';
+import { ExportsComponent } from './tabs/automation/exports/exports.component';
+import { ExportEditComponent } from './components/export-edit/export-edit.component';
+import { FormInputComponent } from './components/input/form-input/form-input.component';
+import { FormSelectComponent } from './components/input/form-select/form-select.component';
+import { FormErrorsComponent } from './components/input/form-errors/form-errors.component';
 
 const appInitializerFn = (appConfig: AppConfigService) => {
   return () => {
@@ -142,7 +149,6 @@ const dateFnsConfigurationInitialiserFn = () => {
     DashboardComponent,
     InteractionsComponent,
     TimelinesComponent,
-    BusinessIntelligenceComponent,
     MotivesComponent,
     FilterComponent,
     AlertComponent,
@@ -182,7 +188,6 @@ const dateFnsConfigurationInitialiserFn = () => {
     SecondsFromTimeStringPipe,
     TagEditorComponent,
     WorkspaceComponent,
-    ChartPortalComponent,
     MapChartComponent,
     KpiChartComponent,
     ChartDesignerComponent,
@@ -215,6 +220,13 @@ const dateFnsConfigurationInitialiserFn = () => {
     PromisableAlertComponent,
     SessionViewComponent,
     JsonViewerComponent,
+    ChartExportComponent,
+    ChartComponent,
+    ExportsComponent,
+    ExportEditComponent,
+    FormInputComponent,
+    FormSelectComponent,
+    FormErrorsComponent,
   ],
   imports: [
     BrowserModule,
@@ -229,6 +241,7 @@ const dateFnsConfigurationInitialiserFn = () => {
     PortalModule,
     FontAwesomeModule,
     IconsModule,
+    MatProgressBarModule,
     MatButtonToggleModule,
     MatTooltipModule,
     MatSnackBarModule,
@@ -254,6 +267,7 @@ const dateFnsConfigurationInitialiserFn = () => {
     { provide: HTTP_INTERCEPTORS, useClass: BaseUrlInterceptor, multi: true },
     { provide: HTTP_INTERCEPTORS, useClass: AuthInterceptor, multi: true },
     { provide: DateFnsConfigurationService, useFactory: dateFnsConfigurationInitialiserFn },
+    { provide: SAVER, useFactory: getSaver },
   ],
   bootstrap: [AppComponent],
 })

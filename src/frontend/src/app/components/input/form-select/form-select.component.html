@@ -1,0 +1,27 @@
+<label>
+  <span
+    class="block uppercase tracking-wide text-gray-700 text-xs font-bold mb-2"
+    >{{ name }}</span
+  >
+  <select
+    class="w-full text-gray-700 rounded shadow-sm py-2 px-3 leading-tight"
+    [ngClass]="{
+      'form-select': !multiple,
+      'form-multiselect': multiple
+    }"
+    [multiple]="multiple"
+    [formControl]="control"
+  >
+    <option *ngIf="!multiple" value="">
+      Select a {{ name }} <span *ngIf="optional">(optional)</span>
+    </option>
+    <option *ngFor="let option of options" [value]="option">
+      {{ option }}
+    </option>
+  </select>
+  <span *ngIf="description" class="block text-sm mt-2 text-gray-600">{{
+    description
+  }}</span>
+
+  <app-form-errors class="block mt-2" [control]="control"></app-form-errors>
+</label>

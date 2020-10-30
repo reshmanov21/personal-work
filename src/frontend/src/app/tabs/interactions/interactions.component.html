@@ -30,10 +30,10 @@
       <app-brush-timeline></app-brush-timeline>
     </div>
     <div *ngIf="selectedTab === 1">
-      <app-chart-portal
+      <app-chart
         chartName="system.interactions.frequent_contacts"
         [pagination]="frequentContactsPagination"
-      ></app-chart-portal>
+      ></app-chart>
     </div>
   </div>
 </div>
@@ -54,27 +54,38 @@
     </select>
   </label>
 
-  <div #columnDropdownButton>
+  <div>
     <button
+      #columnDropdownButton
+      cdkOverlayOrigin
+      #columnTrigger="cdkOverlayOrigin"
       class="flex items-center py-1 px-3 outline-none font-bold rounded"
       [ngClass]="{
-        'bg-gray-300 hover:bg-gray-400 text-gray-800': !columnDropdown.isOpen,
-        'bg-blue-300 hover:bg-blue-400 text-blue-800': columnDropdown.isOpen
+        'bg-gray-300 hover:bg-gray-400 text-gray-800': !columnsIsOpen,
+        'bg-blue-300 hover:bg-blue-400 text-blue-800': columnsIsOpen
       }"
-      (click)="columnDropdown.open()"
+      (click)="toggleColumns()"
     >
       <span class="hidden md:inline">Columns</span>
       <fa-icon
         class="md:hidden"
         [ngClass]="{
-          'text-gray-800': !columnDropdown.isOpen,
-          'text-blue-800': columnDropdown.isOpen
+          'text-gray-800': !columnsIsOpen,
+          'text-blue-800': columnsIsOpen
         }"
         [icon]="faTh"
       ></fa-icon>
     </button>
-    <app-dropdown #columnDropdown [connectedTo]="columnDropdownButton">
-      <div class="mt-2 p-4 max-h-screen flex flex-col shadow-lg bg-white">
+    <!-- Flexible dimentions seem to only work directly using cdk intead of app-dropdown here -->
+    <ng-template
+      cdkConnectedOverlay
+      [cdkConnectedOverlayFlexibleDimensions]="true"
+      [cdkConnectedOverlayOrigin]="columnTrigger"
+      [cdkConnectedOverlayOpen]="columnsIsOpen"
+      [cdkConnectedOverlayScrollStrategy]="sso.close()"
+      (detach)="detached()"
+    >
+      <div class="mt-2 p-4 flex flex-col shadow-lg bg-white">
         <div class="self-end mb-4">
           <button class="btn" (click)="resetColumns()">Reset</button>
         </div>
@@ -134,7 +145,7 @@
           </li>
         </ul>
       </div>
-    </app-dropdown>
+    </ng-template>
   </div>
 
   <div class="flex-grow"></div>
@@ -164,6 +175,18 @@
   <button class="btn" [disabled]="page >= totalPages" (click)="nextPage()">
     <fa-icon [icon]="faChevronRight"></fa-icon>
   </button>
+
+  <app-promisable-button
+    #exportButton
+    class="ml-4"
+    (clicked)="exportButton.observable = exportData()"
+    [disabled]="
+      (filterSystem.sessionData?.interactionColumns?.length || 0) === 0
+    "
+  >
+    <fa-icon class="mr-2 text-indigo-600" [icon]="faFileExport"></fa-icon>
+    Export
+  </app-promisable-button>
 </div>
 
 <div class="mx-4 relative">
@@ -366,17 +389,13 @@
             </div>
 
             <div *ngIf="interaction.motive?.length > 1">
-              <button
-                class="text-2xs"
-                #motivesButton
-                (click)="extraMotivesDropdown.open()"
-              >
+              <button class="text-2xs" #motivesButton>
                 <span class="font-bold text-indigo-500"
                   >+{{ interaction.motive.length - 1 }}</span
                 >
                 others
               </button>
-              <app-dropdown #extraMotivesDropdown [connectedTo]="motivesButton">
+              <app-dropdown [button]="motivesButton">
                 <div
                   class="border-gray-300 border bg-white text-xs shadow-lg overflow-y-auto max-h-screen-60"
                 >
@@ -524,17 +543,13 @@
               }}</span>
             </div>
             <div *ngIf="interaction.call_order?.length > 1">
-              <button
-                class="text-2xs"
-                #ordersButton
-                (click)="ordersDropdown.open()"
-              >
+              <button class="text-2xs" #ordersButton>
                 <span class="font-bold text-indigo-500"
                   >+{{ interaction.call_order.length - 1 }}</span
                 >
                 others
               </button>
-              <app-dropdown #ordersDropdown [connectedTo]="ordersButton">
+              <app-dropdown [button]="ordersButton">
                 <div
                   class="grid items-center p-3 bg-white text-xs shadow overflow-y-auto max-h-screen-60"
                   style="grid-template-columns: auto 1fr auto 1fr"
@@ -582,17 +597,13 @@
             </div>
 
             <div *ngIf="interaction.amount?.length > 1">
-              <button
-                #amountsButton
-                class="text-2xs"
-                (click)="amountsDropdown.open()"
-              >
+              <button #amountsButton class="text-2xs">
                 <span class="font-bold text-indigo-500"
                   >+{{ interaction.amount.length - 1 }}</span
                 >
                 others
               </button>
-              <app-dropdown #amountsDropdown [connectedTo]="amountsButton">
+              <app-dropdown [button]="amountsButton">
                 <div
                   class="border-gray-300 border bg-white text-xs shadow-lg overflow-y-auto max-h-screen-60"
                 >

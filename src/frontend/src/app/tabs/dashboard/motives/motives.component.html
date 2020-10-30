@@ -28,34 +28,23 @@
     </div>
   </div>
   <div class="card-body" [hidden]="showBreakdown">
-    <h5 class="mb-4">{{ filterSystem.aliasOf.call_motive_a }}</h5>
-    <app-chart-portal
-      style="height: 20rem"
+    <app-chart
+      class="block mb-2"
+      style="height: 22rem"
+      [title]="filterSystem.aliasOf.call_motive_a"
       chartName="system.dashboard.motive_a_interactions"
       [pagination]="topTenResults"
-    >
-    </app-chart-portal>
-    <h5 class="mt-6 mb-4">
-      {{ filterSystem.aliasOf.call_motive_b }}
-    </h5>
-    <app-chart-portal
-      style="height: 20rem"
+    ></app-chart>
+
+    <app-chart
+      class="block"
+      style="height: 22rem"
+      [title]="filterSystem.aliasOf.call_motive_b"
       chartName="system.dashboard.motive_b_interactions"
       [pagination]="topTenResults"
-    >
-    </app-chart-portal>
+    ></app-chart>
   </div>
-  <div
-    class="card-body"
-    [hidden]="!showBreakdown"
-    *ngIf="motivesBreakdown$ | async as breakdown"
-  >
-    <app-alert [loading]="breakdown"></app-alert>
-    <app-table
-      *ngIf="breakdown.data"
-      [data]="breakdown.data"
-      sortOn="Count"
-      [click]="motiveClick"
-    ></app-table>
+  <div class="card-body" [hidden]="!showBreakdown">
+    <app-chart title="" chartName="system.dashboard.interaction_motives"></app-chart>
   </div>
 </div>

@@ -1,7 +1,6 @@
 import { Component, ElementRef, Inject, OnDestroy } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
 import { FilterSystemProvider, FILTER_SYSTEM } from 'src/app/filter-system-provider';
-import { ChartSize, ChartMetadata, Chart, ChartFormatPrefix } from 'src/app/models/chart';
+import { ChartMetadata, Chart, ChartFormatPrefix } from 'src/app/models/chart';
 import { FilterSystem } from 'src/app/models/filters-system';
 import { groupByArray } from 'src/app/models/group-by-array';
 
@@ -33,18 +32,12 @@ export class CartesianChartComponent implements Chart<CartesianDataPoint>, OnDes
   private metadata: ChartMetadata;
   private data: CartesianDataPoint[];
 
-  public readonly availableSizes: ChartSize[];
-
   click = (_e: any) => {};
 
   constructor(
     @Inject(FILTER_SYSTEM) public readonly filterSystem: FilterSystem,
     private element: ElementRef
   ) {}
-
-  updateSize(size: ChartSize): void {
-    throw new Error('Method not implemented.');
-  }
 
   updateMetadata(metadata: ChartMetadata): void {
     this.metadata = metadata;

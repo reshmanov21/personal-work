@@ -1,9 +1,7 @@
 <button
-  blurOnClick
   #filterBar
   class="pt-1 px-2 border-b-2 border-transparent hover:border-blue-500 text-left"
   [class.cursor-default]="!hasPopup"
-  (click)="dropdown?.open()"
   [disabled]="!hasPopup"
   [attr.data-qa]="'filters.toolbar.open.' + filter.dictionary.data_field_alias"
 >
@@ -66,13 +64,9 @@
 
 <app-dropdown
   *ngIf="hasPopup"
-  [closeOnScroll]="false"
-  [backdrop]="true"
-  [connectedTo]="filterBar"
-  [placement]="'left'"
-  [clickIgnoreContainers]="clickIgnoreContainers"
-  (openedStream)="openedStream.emit()"
-  (closedStream)="filterSystem.updateFilters(); closedStream.emit()"
+  [button]="filterBar"
+  (opened)="opened.emit()"
+  (closed)="filterSystem.updateFilters(); closed.emit()"
 >
   <div
     class="w-screen md:w-auto mt-2 md:mx-2 p-3 relative bg-white shadow-lg md:rounded"

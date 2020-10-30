@@ -19,6 +19,7 @@ import {
   faStepBackward,
   faHashtag,
   faFileInvoice,
+  faFileExport,
 } from '@fortawesome/free-solid-svg-icons';
 
 import { pagniationTap, loadingTap } from 'src/app/map-with-loading';
@@ -45,6 +46,12 @@ import {
   InteractionFilterSystemService,
 } from 'src/app/services/interaction-filter-system.service';
 import { Pagination } from 'src/app/models/filters-system';
+import { ScrollStrategyOptions } from '@angular/cdk/overlay';
+import { MatBottomSheet } from '@angular/material/bottom-sheet';
+import {
+  ChartExportBottomSheetInjectionData,
+  ChartExportComponent,
+} from 'src/app/components/chart-export/chart-export.component';
 
 type ColumnStates = { [key in FilterNames]?: ColumnState };
 type ColumnMappings = { [key in FilterNames]?: FilterNames[] };
@@ -78,12 +85,15 @@ export class InteractionsComponent implements OnInit, OnDestroy {
   faSortUp = faSortUp;
   faHashtag = faHashtag;
   faFileInvoice = faFileInvoice;
+  faFileExport = faFileExport;
 
   FilterNames = FilterNames;
 
   private readonly destroy$ = new Subject<void>();
   private readonly pagination$ = new Subject<Pagination>();
   private readonly columnChanged$ = new Subject<{ updateTable?: boolean }>();
+
+  public columnsIsOpen = false;
 
   public readonly pageSizes = [5, 10, 20, 30, 50];
   public readonly columnMappings: ColumnMappings = {};
@@ -121,6 +131,8 @@ export class InteractionsComponent implements OnInit, OnDestroy {
 
   constructor(
     public readonly filterSystem: InteractionFilterSystemService,
+    public readonly sso: ScrollStrategyOptions,
+    private readonly bottomSheet: MatBottomSheet,
     private readonly router: Router,
     private readonly cd: ChangeDetectorRef
   ) {
@@ -201,9 +213,14 @@ export class InteractionsComponent implements OnInit, OnDestroy {
               startWith({ updateTable: true }),
               filter((x) => x?.updateTable),
               map(() => {
-                const configValues = this.filterSystem.sessionData.interactionColumns
-                  .map((x) => this.columnMappings[x])
-                  .reduce((a, b) => a.concat(b))
+                const selectedColumns = this.filterSystem.sessionData.interactionColumns.map(
+                  (x) => this.columnMappings[x]
+                );
+
+                const configValues = (selectedColumns.length > 0
+                  ? selectedColumns.reduce((a, b) => a.concat(b))
+                  : []
+                )
                   // Require these fields all the time for UX
                   .concat([
                     FilterNames.call_recording_id,
@@ -268,6 +285,16 @@ export class InteractionsComponent implements OnInit, OnDestroy {
     this.columnChanged$.complete();
     this.destroy$.next();
     this.destroy$.complete();
+  }
+
+  public toggleColumns(): void {
+    this.columnsIsOpen = !this.columnsIsOpen;
+    this.cd.markForCheck();
+  }
+
+  public detached(): void {
+    this.columnsIsOpen = false;
+    this.cd.markForCheck();
   }
 
   public goToInteraction(interaction: KnownChartData): void {
@@ -339,10 +366,12 @@ export class InteractionsComponent implements OnInit, OnDestroy {
   }
 
   public performSort(column: FilterNames): void {
+    this.loading = true;
+
     if (!this.filterSystem.sessionData.sortOn) {
       this.filterSystem.sessionData.sortOn = column;
       this.filterSystem.sessionData.sort = 'asc';
-      this.columnChanged$.next();
+      this.columnChanged$.next({ updateTable: true });
       return;
     }
 
@@ -359,7 +388,43 @@ export class InteractionsComponent implements OnInit, OnDestroy {
       this.filterSystem.sessionData.sortOn = column;
     }
 
-    this.columnChanged$.next();
+    this.columnChanged$.next({ updateTable: true });
+  }
+
+  public exportData(): Observable<unknown> {
+    const selectedColumns = this.filterSystem.sessionData.interactionColumns.map(
+      (x) => this.columnMappings[x]
+    );
+
+    const exportColumns = selectedColumns.reduce((a, b) => a.concat(b));
+
+    // Require these fields all the time for default sort
+    const configValues = [FilterNames.call_recording_id, FilterNames.call_recording_timestamp]
+      .concat(exportColumns)
+      .filter((x, i, array) => array.indexOf(x) === i);
+
+    let sort: string = null;
+
+    if (this.filterSystem.sessionData.sort && this.filterSystem.sessionData.sortOn) {
+      sort = `${this.filterSystem.sessionData.sortOn} ${this.filterSystem.sessionData.sort} nulls last`;
+    }
+
+    const chartConfig = {
+      chart_config: [
+        { config_item: 'attribute_list', config_value: configValues },
+        { config_item: 'function_list', config_value: configValues },
+        { config_item: 'sort_order', config_value: sort },
+      ],
+    };
+
+    return this.bottomSheet
+      .open(ChartExportComponent, {
+        data: {
+          chartName: 'interaction_list',
+          overrides: chartConfig,
+        } as ChartExportBottomSheetInjectionData,
+      })
+      .afterDismissed();
   }
 
   private updatePagination(): void {

@@ -106,6 +106,8 @@ export class SpektrumComponent implements OnInit, OnChanges, OnDestroy {
           this.queryAgentType = this.queryAgentTypes[0];
           this.filterSystem.updateFilters();
         }
+
+        this.cd.markForCheck();
       });
 
     this.globalFilterSearchForm.valueChanges

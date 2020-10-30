@@ -1,8 +1,13 @@
-import { NgModule } from '@angular/core';
-import { Routes, RouterModule } from '@angular/router';
+import { Injectable, NgModule } from '@angular/core';
+import {
+  Routes,
+  RouterModule,
+  Resolve,
+  ActivatedRouteSnapshot,
+  RouterStateSnapshot,
+} from '@angular/router';
 import { DashboardComponent } from './tabs/dashboard/dashboard.component';
 import { InteractionsComponent } from './tabs/interactions/interactions.component';
-import { BusinessIntelligenceComponent } from './tabs/business-intelligence/business-intelligence.component';
 import { TimelinesComponent } from './tabs/timelines/timelines.component';
 import { InteractionViewComponent } from './tabs/interactions/interaction-view/interaction-view.component';
 import { WorkspaceComponent } from './tabs/workspace/workspace.component';
@@ -14,14 +19,50 @@ import { DataDictionaryComponent } from './tabs/admin/data-dictionary/data-dicti
 import { SessionsComponent } from './tabs/admin/sessions/sessions.component';
 import { AdminFilterSystemService } from './services/admin-filter-system.service';
 import { InteractionFilterSystemService } from './services/interaction-filter-system.service';
+import { ExportsComponent } from './tabs/automation/exports/exports.component';
+import {
+  faChartBar,
+  faCog,
+  faCropAlt,
+  faHome,
+  faMagic,
+  faRandom,
+  faSwatchbook,
+  faTh,
+} from '@fortawesome/free-solid-svg-icons';
+import { faComments, faLightbulb } from '@fortawesome/free-regular-svg-icons';
+import { BiSimpleViewComponent } from './tabs/business-intelligence/bi-simple-view/bi-simple-view.component';
+import { BiAdvancedViewComponent } from './tabs/business-intelligence/bi-advanced-view/bi-advanced-view.component';
+import { Observable, zip } from 'rxjs';
 
-const routes: Routes = [
+@Injectable({
+  providedIn: 'root',
+})
+export class ExportFiltersResolver implements Resolve<unknown> {
+  constructor(private filterSystem: InteractionFilterSystemService) {}
+
+  resolve(): Observable<unknown> {
+    return zip(this.filterSystem.getExportFilterLists(), this.filterSystem.loadExports());
+  }
+}
+
+export const routes: Routes = [
+  {
+    path: 'workspace',
+    component: WorkspaceComponent,
+    canActivate: [RoleGuard],
+    data: { menu_icon: faTh, role: 'flags.insiders.workspace' },
+    resolve: {
+      filterSystem: InteractionFilterSystemService,
+    },
+  },
   {
     path: 'dashboard',
     component: DashboardComponent,
     resolve: {
       filterSystem: InteractionFilterSystemService,
     },
+    data: { menu_icon: faHome },
   },
   {
     path: 'interactions',
@@ -29,6 +70,7 @@ const routes: Routes = [
     resolve: {
       filterSystem: InteractionFilterSystemService,
     },
+    data: { menu_icon: faComments },
   },
   {
     path: 'interactions/:id',
@@ -43,19 +85,26 @@ const routes: Routes = [
     resolve: {
       filterSystem: InteractionFilterSystemService,
     },
+    data: { menu_icon: faChartBar },
   },
   {
-    path: 'business-intelligence',
-    component: BusinessIntelligenceComponent,
+    path: 'bi',
+    pathMatch: 'full',
+    redirectTo: 'bi/simple',
+    data: { menu_icon: faLightbulb, menu_name: 'Business Intelligence' },
+  },
+  {
+    path: 'bi/simple',
+    component: BiSimpleViewComponent,
+    data: { menu_name: 'Basic View', menu_group: 'bi' },
     resolve: {
       filterSystem: InteractionFilterSystemService,
     },
   },
   {
-    path: 'workspace',
-    component: WorkspaceComponent,
-    canActivate: [RoleGuard],
-    data: { role: 'flags.insiders.workspace' },
+    path: 'bi/advanced',
+    component: BiAdvancedViewComponent,
+    data: { menu_name: 'Advanced View', menu_group: 'bi' },
     resolve: {
       filterSystem: InteractionFilterSystemService,
     },
@@ -66,34 +115,54 @@ const routes: Routes = [
     resolve: {
       filterSystem: InteractionFilterSystemService,
     },
-  },
-  {
-    path: 'designer',
-    component: ChartDesignerComponent,
-    canActivate: [RoleGuard],
-    data: { role: 'flags.insiders.chart_designer' },
-    resolve: {
-      filterSystem: InteractionFilterSystemService,
-    },
+    data: { menu_icon: faRandom, role: 'flags.insiders.workspace' },
   },
   {
     path: 'codeframe',
     component: CodeframeComponent,
     canActivate: [RoleGuard],
-    data: { role: 'codeframe' },
+    data: { menu_icon: faCropAlt, role: 'codeframe' },
+  },
+  {
+    path: 'designer',
+    component: ChartDesignerComponent,
+    canActivate: [RoleGuard],
+    data: {
+      menu_icon: faSwatchbook,
+      menu_name: 'Chart Designer',
+      role: 'flags.insiders.chart_designer',
+    },
+    resolve: {
+      filterSystem: InteractionFilterSystemService,
+    },
+  },
+  {
+    path: 'automation',
+    pathMatch: 'full',
+    redirectTo: 'automation/exports',
+    data: { menu_icon: faMagic },
+  },
+  {
+    path: 'automation/exports',
+    component: ExportsComponent,
+    resolve: {
+      filterSystem: InteractionFilterSystemService,
+      filterExports: ExportFiltersResolver,
+    },
+    data: { menu_name: 'Exports', menu_group: 'automation' },
   },
   {
     path: 'admin',
     pathMatch: 'full',
     redirectTo: 'admin/sessions',
     canActivate: [RoleGuard],
-    data: { role: 'admin' },
+    data: { menu_icon: faCog, role: 'admin' },
   },
   {
     path: 'admin/sessions',
     component: SessionsComponent,
     canActivate: [RoleGuard],
-    data: { no_scroll: true, role: 'admin' },
+    data: { role: 'admin', menu_name: 'Sessions', menu_group: 'admin' },
     resolve: {
       filterSystem: AdminFilterSystemService,
     },
@@ -102,9 +171,9 @@ const routes: Routes = [
     path: 'admin/data-dictionary',
     component: DataDictionaryComponent,
     canActivate: [RoleGuard],
-    data: { no_scroll: true, role: 'admin' },
+    data: { role: 'admin', menu_name: 'Data Dictionary', menu_group: 'admin' },
     resolve: {
-      filterSystem: AdminFilterSystemService,
+      filterSystem: InteractionFilterSystemService,
     },
   },
   { path: '**', redirectTo: 'dashboard' },

@@ -1,4 +1,12 @@
-import { Component, Input, OnDestroy, Output, EventEmitter } from '@angular/core';
+import {
+  Component,
+  Input,
+  OnDestroy,
+  Output,
+  EventEmitter,
+  ChangeDetectorRef,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { Observable, Subscription, of } from 'rxjs';
 import { catchError, tap } from 'rxjs/operators';
 import { faSpinner } from '@fortawesome/free-solid-svg-icons';
@@ -8,7 +16,11 @@ import { Loading } from 'src/app/models/loading';
   selector: 'app-promisable-button',
   template: `
     <button
-      [class]="buttonClassOverride ? buttonClassOverride : 'btn w-full h-full whitespace-no-wrap ' + buttonClass"
+      [class]="
+        buttonClassOverride
+          ? buttonClassOverride
+          : 'btn w-full h-full whitespace-no-wrap ' + buttonClass
+      "
       [class.error]="error"
       [class.warn]="warn"
       (click)="run()"
@@ -19,6 +31,7 @@ import { Loading } from 'src/app/models/loading';
     </button>
   `,
   styleUrls: ['./promisable-button.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class PromisableButtonComponent implements OnDestroy {
   faSpinner = faSpinner;
@@ -52,6 +65,8 @@ export class PromisableButtonComponent implements OnDestroy {
         (x) => {
           if (!x) {
             this.loading = false;
+
+            this.cd.markForCheck();
             return;
           }
 
@@ -71,9 +86,17 @@ export class PromisableButtonComponent implements OnDestroy {
           if (!('loading' in x)) {
             this.loading = false;
           }
+
+          this.cd.markForCheck();
         },
-        () => (this.error = true),
-        () => (this.loading = false)
+        () => {
+          this.error = true;
+          this.cd.markForCheck();
+        },
+        () => {
+          this.loading = false;
+          this.cd.markForCheck();
+        }
       );
   }
 
@@ -89,6 +112,8 @@ export class PromisableButtonComponent implements OnDestroy {
   @Output()
   public clicked = new EventEmitter();
 
+  constructor(private cd: ChangeDetectorRef) {}
+
   ngOnDestroy(): void {
     this._subscription?.unsubscribe();
   }
@@ -96,5 +121,6 @@ export class PromisableButtonComponent implements OnDestroy {
   public run(): void {
     this.loading = true;
     this.clicked.emit();
+    this.cd.markForCheck();
   }
 }

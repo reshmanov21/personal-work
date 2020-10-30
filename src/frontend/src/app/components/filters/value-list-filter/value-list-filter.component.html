@@ -1,7 +1,7 @@
 <app-filter
   [filter]="filter"
   [selectedValues]="selectedValues"
-  (openedStream)="viewport.checkViewportSize()"
+  (opened)="opened()"
 >
   <div class="flex items-center justify-between">
     <div
@@ -35,7 +35,9 @@
       class="absolute right-0 mr-1 mt-1 px-2 py-1 bg-gray-200 rounded-full opacity-75 text-2xs text-gray-700"
     >
       <span title="Filtered">{{
-        filter.filteredList?.length || filter.list.length
+        filter.filteredList?.length === 0
+          ? 0
+          : filter.filteredList?.length || filter.list.length
       }}</span>
       <span class="px-1 text-gray-500">of</span>
       <span title="Total in Filter">
@@ -44,36 +46,38 @@
     </span>
   </div>
 
-  <cdk-virtual-scroll-viewport
-    scrollViewport
-    #viewport
-    itemSize="24"
-    [style.height]="height + 'px'"
-  >
-    <div
-      *cdkVirtualFor="
-        let item of filter.filteredList || filter.list;
-        trackBy: filter.trackBy
-      "
-      style="height: 24px"
+  <div>
+    <cdk-virtual-scroll-viewport
+      scrollViewport
+      #viewport
+      itemSize="24"
+      [style.height.px]="height"
     >
-      <app-checkbox
-        class="whitespace-no-wrap"
-        [qaId]="
-          'filters.popup.item.' +
-          filter.dictionary.data_field_alias +
-          '.' +
-          item.name
+      <div
+        *cdkVirtualFor="
+          let item of filter.filteredList || filter.list;
+          trackBy: filter.trackBy
         "
-        [disabled]="filter.isSpecified"
-        [ngModel]="item.selected"
-        (ngModelChange)="updateFilter(item, $event)"
-        [title]="item.name"
+        style="height: 24px"
       >
-        {{ item.name }}
-      </app-checkbox>
-    </div>
-  </cdk-virtual-scroll-viewport>
+        <app-checkbox
+          class="whitespace-no-wrap"
+          [qaId]="
+            'filters.popup.item.' +
+            filter.dictionary.data_field_alias +
+            '.' +
+            item.name
+          "
+          [disabled]="filter.isSpecified"
+          [ngModel]="item.selected"
+          (ngModelChange)="updateFilter(item, $event)"
+          [title]="item.name"
+        >
+          {{ item.name }}
+        </app-checkbox>
+      </div>
+    </cdk-virtual-scroll-viewport>
+  </div>
 
   <div
     *ngIf="searchForm.value && filter.filteredList?.length === 0"

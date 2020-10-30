@@ -38,9 +38,9 @@ export class TabMenuComponent implements OnInit, OnDestroy {
   @ViewChild('menu')
   public menu: ElementRef;
 
-  public isOpened = false;
+  public isOpen = false;
 
-  constructor(private changeDetectorRef: ChangeDetectorRef) {}
+  constructor(private cd: ChangeDetectorRef) {}
 
   ngOnInit(): void {
     const cdkOverlayOriginElement = this.overlayOrigin.elementRef.nativeElement;
@@ -48,13 +48,13 @@ export class TabMenuComponent implements OnInit, OnDestroy {
     // open overlay if the user hovers over the menu
     fromEvent(cdkOverlayOriginElement, 'mouseenter')
       .pipe(
-        filter(() => !this.isOpened),
+        filter(() => !this.isOpen),
         // set to open
         tap(() => this.changeState(true)),
         // fire on all movements after opening
         switchMap(() =>
           fromEvent(document, 'mousemove').pipe(
-            takeWhile(() => this.isOpened),
+            takeWhile(() => this.isOpen),
             // only fire when mouse outside both origin and menu
             filter((event) => this.isMovedOutside(cdkOverlayOriginElement, this.menu, event))
           )
@@ -66,7 +66,7 @@ export class TabMenuComponent implements OnInit, OnDestroy {
   }
 
   ngOnDestroy(): void {
-    this.changeDetectorRef.markForCheck();
+    this.cd.markForCheck();
     this.destroy$.next();
     this.destroy$.complete();
   }
@@ -76,10 +76,10 @@ export class TabMenuComponent implements OnInit, OnDestroy {
   }
 
   private changeState(isOpened: boolean): void {
-    this.isOpened = isOpened;
+    this.isOpen = isOpened;
     isOpened ? this.opened.emit() : this.closed.emit();
     this.isOpenedChanged.emit(isOpened);
-    this.changeDetectorRef.markForCheck();
+    this.cd.markForCheck();
   }
 
   private isMovedOutside(cdkOverlayOriginElement: any, menu: ElementRef, event: Event): boolean {

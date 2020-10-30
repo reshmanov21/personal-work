@@ -2,8 +2,8 @@
   [filter]="filter"
   [showNameHeading]="false"
   [clickIgnoreContainers]="datePickerContainer"
-  (openedStream)="renderPicker(true)"
-  (closedStream)="renderPicker(false)"
+  (opened)="renderPicker(true)"
+  (closed)="renderPicker(false)"
 >
   <div class="text-xs" selectedValues>
     <ng-container *ngIf="!filter.dateRange">

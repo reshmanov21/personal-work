@@ -2,175 +2,162 @@ import {
   Component,
   Input,
   ViewChild,
-  ViewContainerRef,
-  TemplateRef,
   OnDestroy,
   Output,
   EventEmitter,
-  HostListener,
   ChangeDetectorRef,
+  OnInit,
+  TemplateRef,
+  ViewContainerRef,
+  EmbeddedViewRef,
+  HostListener,
 } from '@angular/core';
 
-import { filter, take, skip } from 'rxjs/operators';
-import { Subscription, fromEvent, merge } from 'rxjs';
-import { Overlay, OverlayRef, ScrollDispatcher } from '@angular/cdk/overlay';
+import { takeUntil } from 'rxjs/operators';
+import { fromEvent, merge, Subject } from 'rxjs';
+import {
+  ConnectedPosition,
+  Overlay,
+  OverlayConfig,
+  OverlayRef,
+  ScrollStrategy,
+  ScrollStrategyOptions,
+} from '@angular/cdk/overlay';
 import { TemplatePortal } from '@angular/cdk/portal';
 
 @Component({
   selector: 'app-dropdown',
-  template: `
-    <ng-template #menu>
-      <ng-content></ng-content>
-    </ng-template>
-  `,
+  template: `<ng-template><ng-content></ng-content></ng-template>`,
   styles: [],
 })
-export class DropdownComponent implements OnDestroy {
-  private ref: OverlayRef;
-  private _sub: Subscription;
+export class DropdownComponent implements OnInit, OnDestroy {
+  private _ref: OverlayRef;
+  private _componentRef: EmbeddedViewRef<unknown>;
 
-  ///                 above-left   above-right
-  ///  []       []    []                    []
-  ///  left  right
-  @Input()
-  public placement: 'left' | 'right' | 'above-left' | 'above-right' = 'right';
+  private destroy$ = new Subject<void>();
 
   @Input()
-  public connectedTo: HTMLElement;
+  public positions: ConnectedPosition[];
 
   @Input()
-  public closeOnScroll = true;
+  public scrollStrategy: ScrollStrategy;
 
   @Input()
-  public backdrop = false;
+  public button: HTMLElement;
 
   @Input()
-  public closeDropdownOnClick = false;
-
-  @Input()
-  public clickIgnoreContainers: HTMLElement[];
+  public backdrop: boolean | 'transparent' = true;
 
   @Output()
-  public openedStream = new EventEmitter();
+  public closed = new EventEmitter<void>();
 
   @Output()
-  public closedStream = new EventEmitter();
+  public opened = new EventEmitter<void>();
 
-  @ViewChild('menu')
-  public menu: TemplateRef<any>;
+  @Output()
+  public isOpenedChanged = new EventEmitter<boolean>();
 
-  public isOpen = false;
+  @ViewChild(TemplateRef)
+  public template: TemplateRef<unknown>;
+
+  public get isOpen(): boolean {
+    return !!this._componentRef;
+  }
 
   @HostListener('window:keydown', ['$event'])
   keyEvent(event: KeyboardEvent): void {
-    if (this.isOpen && (event.key === 'Esc' || event.key === 'Escape')) {
+    if ((event.key === 'Esc' || event.key === 'Escape') && this.isOpen) {
       this.close();
     }
   }
 
   constructor(
-    private overlay: Overlay,
-    private viewContainerRef: ViewContainerRef,
-    private scroll: ScrollDispatcher,
-    private cd: ChangeDetectorRef
+    private readonly overlay: Overlay,
+    private readonly viewContainerRef: ViewContainerRef,
+    private readonly scrollStrategyOptions: ScrollStrategyOptions,
+    private readonly cd: ChangeDetectorRef
   ) {}
 
-  public open(didStopPropagation = false): void {
-    if (!this.ref) {
-      // if the object is closed via scrolling then this sub will still be active
-      // we need to unsub otherwise it will close!
-      this._sub?.unsubscribe();
+  ngOnInit(): void {
+    const overlayConfig: OverlayConfig = {
+      hasBackdrop: !!this.backdrop,
+      backdropClass:
+        this.backdrop === 'transparent' ? 'cdk-overlay-transparent-backdrop' : undefined,
+      positionStrategy: this.overlay
+        .position()
+        .flexibleConnectedTo(this.button)
+        .withPositions(
+          this.positions || [
+            { originX: 'start', originY: 'bottom', overlayX: 'start', overlayY: 'top' },
+            { originX: 'start', originY: 'top', overlayX: 'start', overlayY: 'bottom' },
+            { originX: 'end', originY: 'bottom', overlayX: 'end', overlayY: 'top' },
+            { originX: 'end', originY: 'top', overlayX: 'end', overlayY: 'bottom' },
+          ]
+        )
+        .withGrowAfterOpen(true)
+        .withFlexibleDimensions(true),
+      scrollStrategy:
+        this.scrollStrategy ??
+        (this.backdrop && !this.scrollStrategy
+          ? this.scrollStrategyOptions.noop()
+          : this.scrollStrategyOptions.close()),
+    };
 
-      if (!this.connectedTo) {
-        throw new Error(`Dropdown doesn't have anything to connect to!`);
-      }
+    this._ref = this.overlay.create(overlayConfig);
 
-      this.ref = this.overlay.create({
-        hasBackdrop: this.backdrop,
-        positionStrategy: this.overlay
-          .position()
-          .flexibleConnectedTo(this.connectedTo)
-          .withPositions([
-            {
-              originX:
-                this.placement === 'left' || this.placement === 'above-left' ? 'start' : 'end',
-              originY: this.placement === 'left' || this.placement === 'right' ? 'bottom' : 'top',
-              overlayX:
-                this.placement === 'left' || this.placement === 'above-left' ? 'start' : 'end',
-              overlayY: this.placement === 'left' || this.placement === 'right' ? 'top' : 'bottom',
-            },
-          ])
-          .withFlexibleDimensions(true),
+    fromEvent(this.button, 'click')
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(() => {
+        this.button.blur();
+        this.toggle();
       });
 
-      this.ref.attach(new TemplatePortal(this.menu, this.viewContainerRef));
-
-      this.openedStream.emit();
-      this.isOpen = true;
-      this.cd.markForCheck();
-
-      this._sub = merge(fromEvent(document, 'click'), this.scroll.scrolled())
-        .pipe(
-          // the first click is always on the button
-          // so the click target is always going to be outside the ref :)
-          skip(didStopPropagation ? 0 : 1),
-          filter((event) => {
-            if (event instanceof MouseEvent) {
-              // always close on click (anywhere) if set
-              if (this.closeDropdownOnClick) {
-                return true;
-              }
-
-              const rect = this.ref.overlayElement.getBoundingClientRect();
-
-              // or click event inside the bounding box of the target
-              if (
-                event.clientX >= rect.left &&
-                event.clientX <= rect.right &&
-                event.clientY >= rect.top &&
-                event.clientY <= rect.bottom
-              ) {
-                return false;
-              }
-
-              const clickTarget = event.target as HTMLElement;
-
-              return !(
-                // or if clicked inside the container
-                (
-                  this.ref.overlayElement.contains(clickTarget) ||
-                  // or clicks on any of the ignored containers then
-                  // don't close the popup
-                  this.clickIgnoreContainers?.some((x) => x.contains(clickTarget))
-                )
-              );
-            } else {
-              return this.closeOnScroll;
-            }
-          }),
-          take(1)
-        )
-        // tslint:disable-next-line: angular-rxjs-takeuntil-before-subscribe
-        .subscribe(() => this.close());
-    }
-  }
-
-  public toggle(didStopPropagation = false): void {
-    this.isOpen ? this.close() : this.open(didStopPropagation);
+    merge(this._ref.backdropClick(), this._ref.detachments())
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(() => this.close());
   }
 
   ngOnDestroy(): void {
-    this._sub?.unsubscribe();
-    this.ref?.dispose();
-    this.ref = undefined;
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+
+  public open(): void {
+    this.changeState(true);
   }
 
   public close(): void {
-    this._sub?.unsubscribe();
-    this.ref?.dispose();
-    this.ref = undefined;
-    this.closedStream.emit();
-    this.isOpen = false;
+    this.changeState(false);
+  }
+
+  public toggle(): void {
+    this._componentRef ? this.close() : this.open();
+  }
+
+  public connectedOverlayDetach(): void {
+    console.log('detached');
+
+    if (this._componentRef) {
+      this.changeState(false);
+    }
+  }
+
+  private changeState(open: boolean): void {
+    if (open && !this._componentRef) {
+      this._componentRef = this._ref.attach(
+        new TemplatePortal(this.template, this.viewContainerRef)
+      );
+
+      this.opened.emit();
+      this.isOpenedChanged.emit(open);
+    } else if (!open) {
+      this._ref.detach();
+      this._componentRef = undefined;
+
+      this.closed.emit();
+      this.isOpenedChanged.emit(open);
+    }
+
     this.cd.markForCheck();
   }
 }

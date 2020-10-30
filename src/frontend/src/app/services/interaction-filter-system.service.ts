@@ -2,7 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { SortDirection } from '@angular/material/sort';
 import { endOfYear, formatISO } from 'date-fns';
-import { Observable, zip } from 'rxjs';
+import { Observable, of, zip } from 'rxjs';
 import { map, shareReplay, switchMap, switchMapTo, take, tap } from 'rxjs/operators';
 import {
   BinarySwitchFilter,
@@ -14,9 +14,12 @@ import {
   ValueListFilter,
 } from '../models/filters';
 import {
+  ChartConfig,
   databaseError,
   databaseWarning,
   DictionaryItem,
+  Export,
+  ExportChartResult,
   FilterSystem,
   ListNameValue,
   NewSessionResponse,

@@ -1,20 +1,20 @@
 import { async, ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { ChartPortalComponent } from './chart-portal.component';
+import { FormSelectComponent } from './form-select.component';
 
-describe('ChartPortalComponent', () => {
-  let component: ChartPortalComponent;
-  let fixture: ComponentFixture<ChartPortalComponent>;
+describe('FormSelectComponent', () => {
+  let component: FormSelectComponent;
+  let fixture: ComponentFixture<FormSelectComponent>;
 
   beforeEach(async(() => {
     TestBed.configureTestingModule({
-      declarations: [ ChartPortalComponent ]
+      declarations: [ FormSelectComponent ]
     })
     .compileComponents();
   }));
 
   beforeEach(() => {
-    fixture = TestBed.createComponent(ChartPortalComponent);
+    fixture = TestBed.createComponent(FormSelectComponent);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

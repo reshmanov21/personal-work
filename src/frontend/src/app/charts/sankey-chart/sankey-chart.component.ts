@@ -1,7 +1,7 @@
 import { Component, OnDestroy, ElementRef, Inject } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { FilterSystemProvider, FILTER_SYSTEM } from 'src/app/filter-system-provider';
-import { ChartMetadata, ChartSize, Chart } from 'src/app/models/chart';
+import { ChartMetadata, Chart } from 'src/app/models/chart';
 import { FilterSystem } from 'src/app/models/filters-system';
 
 export const SankeyTypeKey = 'sankey';
@@ -30,16 +30,10 @@ export class SankeyChartComponent implements Chart<SankeyDataPoint>, OnDestroy {
   private sankey: anychart.charts.Sankey;
   private click: ((value: string) => void)[] = [];
 
-  public readonly availableSizes: ChartSize[];
-
   constructor(
     @Inject(FILTER_SYSTEM) public readonly filterSystem: FilterSystem,
     private element: ElementRef
   ) {}
-
-  updateSize(_size: ChartSize): void {
-    throw new Error('Method not implemented.');
-  }
 
   updateMetadata(metadata: ChartMetadata): void {
     Object.keys(metadata).forEach((meta) => {

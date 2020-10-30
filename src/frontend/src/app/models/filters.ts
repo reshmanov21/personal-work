@@ -3,7 +3,6 @@ import { faArrowsAltH, faICursor, faTasks, faToggleOn } from '@fortawesome/free-
 import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 
 import { DictionaryItem } from './filters-system';
-import { FilterCategory } from './filter-category';
 import { FilterRange } from './filter-range';
 import { RangeFilterComponent } from '../components/filters/range-filter/range-filter.component';
 import { ListFilterComponent } from '../components/filters/list-filter/list-filter.component';
@@ -23,10 +22,6 @@ export interface FilterNameValue<Names extends string = string> {
   filter_name: Names;
   filter_value: string | null;
 }
-
-export type Filters<Names extends string> = {
-  [key in Names]?: FilterCategory;
-};
 
 export type RangeFilters<Names extends string> = {
   [key in Names]?: FilterRange;
@@ -585,7 +580,7 @@ export class TranscriptFilter<Names extends string = string> extends Filter<Name
       return true;
     }
 
-    if (filter.filter_value === 'caller_tsvector') {
+    if (filter.filter_name === 'caller_tsvector') {
       this.callerQueries.push(filter.filter_value);
       return true;
     }

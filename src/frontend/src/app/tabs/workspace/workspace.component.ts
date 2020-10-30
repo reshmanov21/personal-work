@@ -1,5 +1,4 @@
-import { Component, Inject } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { ChangeDetectorRef, Component } from '@angular/core';
 import {
   faChevronDown,
   faEdit,
@@ -14,8 +13,7 @@ import { MatBottomSheet } from '@angular/material/bottom-sheet';
 import { EditPanelComponent } from './edit-panel/edit-panel.component';
 import { AddNewPanelComponent } from './add-new-panel/add-new-panel.component';
 import { InteractionFilterSystemService } from 'src/app/services/interaction-filter-system.service';
-import { Observable } from 'rxjs';
-import { FILTER_SYSTEM } from 'src/app/filter-system-provider';
+import { take } from 'rxjs/operators';
 
 @Component({
   selector: 'app-workspace',
@@ -31,7 +29,8 @@ export class WorkspaceComponent {
 
   constructor(
     public readonly filterSystem: InteractionFilterSystemService,
-    private readonly bottomSheet: MatBottomSheet
+    private readonly bottomSheet: MatBottomSheet,
+    private readonly cd: ChangeDetectorRef
   ) {}
 
   public trackByPanel(_index: number, panel: Panel): any {
@@ -67,10 +66,24 @@ export class WorkspaceComponent {
   }
 
   public editPanel(panel: Panel): void {
-    this.bottomSheet.open(EditPanelComponent, { data: panel });
+    this.bottomSheet
+      .open(EditPanelComponent, { data: panel })
+      .afterDismissed()
+      .pipe(take(1))
+      // tslint:disable-next-line: angular-rxjs-takeuntil-before-subscribe
+      .subscribe(() => {
+        this.cd.markForCheck();
+      });
   }
 
   public addPanel(): void {
-    this.bottomSheet.open(AddNewPanelComponent);
+    this.bottomSheet
+      .open(AddNewPanelComponent)
+      .afterDismissed()
+      .pipe(take(1))
+      // tslint:disable-next-line: angular-rxjs-takeuntil-before-subscribe
+      .subscribe(() => {
+        this.cd.markForCheck();
+      });
   }
 }

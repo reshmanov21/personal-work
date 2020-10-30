@@ -11,26 +11,20 @@ export interface SnackbarData {
 @Component({
   selector: 'app-snackbar',
   template: `
-    <div>
-      <p class="break-words">{{ data.message }}</p>
-      <p class="mt-2 text-gray-600 break-all" *ngIf="details">Error: {{ details }}</p>
+    <div class="mb-4 flex justify-end">
+      <button class="mat-simple-snackbar-action" (click)="snackBarRef.dismissWithAction()">
+        {{ data.action }}
+      </button>
     </div>
 
-    <button class="ml-4 mat-simple-snackbar-action" (click)="snackBarRef.dismissWithAction()">
-      {{ data.action }}
-    </button>
+    <p class="break-words">{{ data.message }}</p>
+    <p class="mt-2 text-gray-600 break-all" *ngIf="details">
+      <ng-container *ngIf="details.length <= 150">Details: {{ details }}</ng-container>
+      <ng-container *ngIf="details.length > 150">Please see log for details</ng-container>
+    </p>
 
     <div #duration class="absolute left-0 bottom-0 h-1 bg-purple-700"></div>
   `,
-  styles: [
-    `
-      :host {
-        display: flex;
-        align-items: start;
-        justify-content: space-between;
-      }
-    `,
-  ],
 })
 export class SnackbarComponent implements AfterViewInit, OnDestroy {
   private durationTimer: number;

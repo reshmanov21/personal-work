@@ -57,7 +57,7 @@ header {
 }
 
 .logo {
-  @apply w-10 mr-2 bg-contain bg-center bg-no-repeat;
+  @apply w-10 h-10 mx-2 bg-contain bg-center bg-no-repeat;
 
   background-image: url('../assets/logo_eye_white.svg');
 }

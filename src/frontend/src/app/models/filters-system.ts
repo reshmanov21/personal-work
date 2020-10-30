@@ -113,6 +113,72 @@ export interface BookmarkError {
   Bookmark_Api_Error: string;
 }
 
+export enum ExportNames {
+  bookmark = 'bookmark',
+  format = 'format',
+  frequency = 'frequency',
+  group = 'group',
+  schedule = 'schedule',
+  timezone = 'timezone',
+  user_id = 'user_id',
+}
+
+export interface ExportSummary {
+  export_file_creation_time: string;
+  export_name: string;
+  export_last_timed_url?: string;
+}
+
+export interface ExportChartResult {
+  Result: string;
+  S3PresignedUrl: string;
+}
+
+export interface Export {
+  export: boolean;
+  export_name: string;
+  export_file_name: string;
+  user_id: string;
+  user_session: string;
+  created_timestamp: string;
+  chart_name: string;
+  request_json: unknown;
+  bookmark: string;
+  alias_field_names: string;
+  format: string;
+  frequency: string;
+  schedule: string;
+  export_s3_timeout: string;
+  relative_bookmark_dates: string;
+  export_request_date: string;
+  export_start_date: string;
+  export_last_scheduled_date: string;
+  timezone: string;
+  export_max_rows: number;
+  user_distribution_list: UserDistributionList;
+  group_distribution_list: GroupDistributionList;
+  export_last_timed_url: string;
+  export_file_creation_time: string;
+  export_last_s3_bucket: string;
+  export_rows_processed: number;
+  export_last_time_elapsed: string;
+  export_notification_published: string;
+  export_notification_id: string;
+  export_status: string;
+  export_error_code: string;
+  export_success_code: ExportChartResult;
+  export_config: ChartConfig & unknown;
+  export_filter: unknown;
+}
+
+export interface UserDistributionList {
+  user_id: string[];
+}
+
+export interface GroupDistributionList {
+  group: string[];
+}
+
 export function isChartPageData<T>(object: any): object is ChartPageData<T> {
   return 'page' in object;
 }
@@ -159,6 +225,7 @@ export abstract class FilterSystem<
   ChartOverrides = Partial<ChartConfig & ChartFilterOverrides>
 > implements Resolve<FilterSystem<Names>> {
   private _bookmarks: string[];
+  private _exports: ExportSummary[];
   private _aliasOf: DictionaryLookup<Names> = {};
   private _singularAliasOf: DictionaryLookup<Names> = {};
 
@@ -173,6 +240,8 @@ export abstract class FilterSystem<
   protected _dictionary: DictionaryItem<Names>[];
 
   protected _savedCharts: string[];
+
+  public exportFilters: Record<ExportNames, string[]>;
 
   public get markedForChange(): boolean {
     return this._markedForChange;
@@ -200,6 +269,10 @@ export abstract class FilterSystem<
 
   public get bookmarks(): string[] {
     return this._bookmarks;
+  }
+
+  public get exports(): ExportSummary[] {
+    return this._exports;
   }
 
   public get dictionary(): DictionaryItem<Names>[] {
@@ -571,6 +644,106 @@ export abstract class FilterSystem<
           );
       })
     );
+  }
+
+  public getExportFilterLists(): Observable<Record<ExportNames, string[]>> {
+    if (this.exportFilters) {
+      return of(this.exportFilters);
+    }
+
+    return this._systemInitialised$.pipe(
+      switchMapTo(
+        this.http.get<ListNameValue[]>('fn_get_export_filter_lists').pipe(
+          map((lists) => {
+            const mapped = {} as Record<ExportNames, string[]>;
+
+            lists.forEach((list) => {
+              mapped[list.list_name] = list.list_values;
+            });
+
+            return mapped;
+          }),
+          tap((exportFilters) => (this.exportFilters = exportFilters))
+        )
+      )
+    );
+  }
+
+  public loadExports(): Observable<ExportSummary[]> {
+    if (this.exports) {
+      return of(this.exports);
+    }
+
+    return this.http
+      .get<ExportSummary[]>('fn_get_export_list')
+      .pipe(tap((exports) => (this._exports = exports || [])));
+  }
+
+  public getExport(ex: string | ExportSummary): Observable<Export> {
+    const exportName = typeof ex === 'string' ? ex : ex.export_name;
+
+    return this.http
+      .get<Export>('fn_get_export', {
+        params: { name: exportName },
+      })
+      .pipe(
+        tap((result) => {
+          const existingExport = this._exports.find((x) => x.export_name === exportName);
+
+          if (existingExport) {
+            Object.assign(existingExport, result);
+          }
+        })
+      );
+  }
+
+  public newExport(
+    chartId: string,
+    pagination?: Pagination,
+    config?: ChartOverrides & { export_config?: Export }
+  ): Observable<ExportChartResult> {
+    return this.http
+      .post<ExportChartResult>(
+        this.endpoints.chartEndpoints.get,
+        Object.assign(
+          {
+            export_config: { export: true } as Export,
+          },
+          config
+        ),
+        {
+          params: {
+            chartId,
+            pageNumber: pagination?.page?.toString() || '1',
+            pageSize: pagination?.pageSize?.toString() || '0',
+          },
+        }
+      )
+      .pipe(
+        switchMap((result) => {
+          this._exports = undefined;
+          return this.loadExports().pipe(map(() => result));
+        })
+      );
+  }
+
+  public saveExport(name: string, ex: Export): Observable<ExportChartResult> {
+    return this.http
+      .put<ExportChartResult>('fn_put_export', ex, { params: { name } })
+      .pipe(
+        switchMap((result) => {
+          this._exports = undefined;
+          return this.loadExports().pipe(map(() => result));
+        })
+      );
+  }
+
+  public deleteExport(ex: Export | ExportSummary): Observable<unknown> {
+    return this.http
+      .delete<unknown>('fn_delete_export', { params: { name: ex.export_name } })
+      .pipe(
+        tap(() => (this._exports = this.exports.filter((b) => b.export_name !== ex.export_name)))
+      );
   }
 
   public getFilterValues(): FilterNameValue[] {

@@ -3,10 +3,7 @@ import { Component, ElementRef, HostBinding, Input, OnInit, Renderer2 } from '@a
 @Component({
   selector: 'app-gridstack-item',
   template: `
-    <div
-      class="grid-stack-item-content grid bg-white shadow rounded-sm"
-      style="grid-template-rows: auto 1fr"
-    >
+    <div class="grid-stack-item-content">
       <ng-content></ng-content>
     </div>
   `,

@@ -1,6 +1,6 @@
 import { Component, Inject, Input, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { ValueListItem } from 'src/app/models/value-list-item';
-import { Observable, Subject } from 'rxjs';
+import { Subject } from 'rxjs';
 import { debounceTime, map, takeUntil } from 'rxjs/operators';
 
 import { FormControl } from '@angular/forms';
@@ -9,6 +9,7 @@ import { FilterComponentSpec, ValueListFilter } from 'src/app/models/filters';
 import { FilterComponent } from '../filter/filter.component';
 import { FilterSystem } from 'src/app/models/filters-system';
 import { FilterSystemProvider, FILTER_SYSTEM } from 'src/app/filter-system-provider';
+import { CdkVirtualScrollViewport } from '@angular/cdk/scrolling';
 
 @Component({
   providers: [FilterSystemProvider],
@@ -37,6 +38,9 @@ export class ValueListFilterComponent<Names extends string>
   public height = 400;
   public selectedCount: number;
 
+  @ViewChild(CdkVirtualScrollViewport)
+  public scrollViewport: CdkVirtualScrollViewport;
+
   constructor(@Inject(FILTER_SYSTEM) private readonly filterSystem: FilterSystem) {}
 
   ngOnInit(): void {
@@ -64,6 +68,12 @@ export class ValueListFilterComponent<Names extends string>
             : this.filter.list.length) * 24
         );
       });
+  }
+
+  opened(): void {
+    setTimeout(() => {
+      this.scrollViewport.checkViewportSize();
+    });
   }
 
   ngOnDestroy(): void {

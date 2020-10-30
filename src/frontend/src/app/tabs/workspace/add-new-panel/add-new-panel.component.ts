@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { ChangeDetectorRef, Component } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
 import { MatBottomSheetRef } from '@angular/material/bottom-sheet';
 import { Observable } from 'rxjs';
@@ -17,9 +17,12 @@ export class AddNewPanelComponent {
     title: new FormControl(),
   });
 
+  public savedCharts$ = this.filterSystem.loadSavedCharts();
+
   constructor(
     public readonly filterSystem: InteractionFilterSystemService,
-    private readonly bottomSheetRef: MatBottomSheetRef
+    private readonly bottomSheetRef: MatBottomSheetRef,
+    private readonly cd: ChangeDetectorRef
   ) {}
 
   public addPanel(): Observable<unknown> {
@@ -36,6 +39,10 @@ export class AddNewPanelComponent {
           } as Panel,
         ],
       })
-      .pipe(tap(() => this.bottomSheetRef.dismiss()));
+      .pipe(
+        tap(() => {
+          this.bottomSheetRef.dismiss();
+        })
+      );
   }
 }

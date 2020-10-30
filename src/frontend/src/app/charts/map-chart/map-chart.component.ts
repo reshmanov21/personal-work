@@ -1,7 +1,7 @@
 import { Component, ElementRef, Inject, OnDestroy } from '@angular/core';
 import { ActivatedRoute } from '@angular/router';
 import { FilterSystemProvider, FILTER_SYSTEM } from 'src/app/filter-system-provider';
-import { Chart, ChartSize, ChartMetadata } from 'src/app/models/chart';
+import { Chart, ChartMetadata } from 'src/app/models/chart';
 import { FilterSystem } from 'src/app/models/filters-system';
 import { FilterNames } from 'src/app/services/interaction-filter-system.service';
 
@@ -31,18 +31,12 @@ export class MapChartComponent implements Chart<MapDataPoint>, OnDestroy {
   private metadata: ChartMetadata;
   private data: MapDataPoint[];
 
-  public readonly availableSizes: ChartSize[];
-
   click = (_e: any) => {};
 
   constructor(
     @Inject(FILTER_SYSTEM) private readonly filterSystem: FilterSystem,
     private element: ElementRef
   ) {}
-
-  updateSize(_size: ChartSize): void {
-    throw new Error('Method not implemented.');
-  }
 
   updateMetadata(metadata: ChartMetadata): void {
     this.metadata = metadata;

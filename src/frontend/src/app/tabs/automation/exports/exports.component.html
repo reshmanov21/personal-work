@@ -1,0 +1,63 @@
+<div class="wrapper" *ngIf="filterSystem.exports; else loading">
+  <div
+    class="flex items-center mb-2 px-2 h-10 font-bold border-b border-gray-400"
+  >
+    <div style="flex: 1 0 0">Name</div>
+    <div style="flex: 0 0 12rem">Last Ran</div>
+    <div style="flex: 0 0 12rem">Download Link</div>
+    <div style="flex: 0 0 4rem"></div>
+  </div>
+
+  <div class="scroll-area">
+    <div
+      *ngFor="let item of filterSystem.exports"
+      class="mb-2 pb-2 last:mb-0 px-2 flex items-center border-b last:border-b-0 border-gray-300"
+    >
+      <div class="pr-4" style="flex: 1 0 0">
+        <!-- TODO: Add advanced export functionality back -->
+        <!-- <a (click)="selectExport(item.export_name)"> -->
+        {{ item.export_name }}
+        <!-- </a> -->
+      </div>
+      <div class="pr-1" style="flex: 0 0 12rem">
+        <fa-icon class="mr-1 text-gray-500" [icon]="faClock"></fa-icon>
+        {{
+          item.export_file_creation_time
+            | parseUTC
+            | dfnsFormatDistanceToNow: { addSuffix: true }
+        }}
+      </div>
+      <div class="pr-1" style="flex: 0 0 12rem">
+        <a
+          *ngIf="item.export_last_timed_url"
+          [href]="item.export_last_timed_url"
+        >
+          Download Export
+        </a>
+        <span *ngIf="!item.export_last_timed_url" class="text-gray-600">
+          Download unavailable
+          <app-promisable-button
+            #generateButton
+            class="ml-2"
+            (clicked)="generateButton.observable = createLink(item)"
+          >
+            Generate link
+          </app-promisable-button>
+        </span>
+      </div>
+      <div class="pr-1" style="flex: 0 0 4rem">
+        <app-promisable-button
+          #deleteButton
+          buttonClass="py-1 px-1 danger"
+          (clicked)="deleteButton.observable = deleteExport(item)"
+        >
+          <fa-icon [icon]="faTrash"></fa-icon>
+        </app-promisable-button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<ng-template #loading>
+  <app-alert type="warn">Loading...</app-alert>
+</ng-template>

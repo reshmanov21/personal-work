@@ -28,7 +28,7 @@ import { trigger, transition, style, animate } from '@angular/animations';
 })
 export class CarouselSlideComponent {
   @Input()
-  title = 'Untitled';
+  title: string;
 
   @Input()
   @HostBinding('class.z-10')

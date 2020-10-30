@@ -1,7 +1,6 @@
-import { Component, Inject, OnInit } from '@angular/core';
-import { Chart, ChartSize, ChartMetadata } from 'src/app/models/chart';
+import { Component, Inject } from '@angular/core';
+import { Chart, ChartMetadata } from 'src/app/models/chart';
 import { Click } from 'src/app/components/table/table.component';
-import { ActivatedRoute } from '@angular/router';
 import { FilterSystem } from 'src/app/models/filters-system';
 import { FILTER_SYSTEM } from 'src/app/filter-system-provider';
 
@@ -24,13 +23,7 @@ export class TableChartComponent implements Chart<unknown> {
   public click: Click[] = [];
   public data: unknown[];
 
-  availableSizes: ChartSize[];
-
   constructor(@Inject(FILTER_SYSTEM) private readonly filterSystem: FilterSystem) {}
-
-  updateSize(_size: ChartSize): void {
-    throw new Error('Method not implemented.');
-  }
 
   updateMetadata(metadata: ChartMetadata): void {
     Object.keys(metadata).forEach((meta) => {

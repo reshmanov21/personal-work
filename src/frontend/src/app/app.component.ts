@@ -24,7 +24,7 @@ import { NgScrollbar } from 'ngx-scrollbar';
 import { versions } from 'src/environments/versions';
 import { CdkScrollable, ScrollDispatcher } from '@angular/cdk/scrolling';
 import { FilterSummary } from './models/interaction-summary';
-import { NEVER, Observable } from 'rxjs';
+import { EMPTY, NEVER, Observable } from 'rxjs';
 import { filter, map, switchMap, take, tap } from 'rxjs/operators';
 import { MatBottomSheet } from '@angular/material/bottom-sheet';
 import { AboutComponent } from './components/about/about.component';
@@ -55,8 +55,6 @@ export class AppComponent implements OnInit, AfterViewInit {
   public showSlowMessage = false;
   public showSlowLoadedMessage = false;
   public menuOpen = false;
-
-  public noScroll = false;
 
   public filterSystem: FilterSystem = undefined;
 
@@ -114,9 +112,12 @@ export class AppComponent implements OnInit, AfterViewInit {
 
     router.events
       .pipe(
+        tap((e) => {
+          console.log('navigation', e);
+          this.cd.markForCheck();
+        }),
         filter((e): e is ActivationEnd => e instanceof ActivationEnd),
         tap((e) => {
-          this.noScroll = e.snapshot.data.no_scroll;
           this.filterSystem = e.snapshot.data.filterSystem;
 
           if (this.filterSystem) {
@@ -124,8 +125,10 @@ export class AppComponent implements OnInit, AfterViewInit {
           } else {
             el.nativeElement.classList.remove('filter-system');
           }
+
+          this.cd.markForCheck();
         }),
-        switchMap(() => this.filterSystem?.filtersUpdated$ || NEVER)
+        switchMap(() => this.filterSystem?.filtersUpdated$ || EMPTY)
       )
       // tslint:disable-next-line: angular-rxjs-takeuntil-before-subscribe
       .subscribe();

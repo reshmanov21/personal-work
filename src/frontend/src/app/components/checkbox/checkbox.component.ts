@@ -1,4 +1,10 @@
-import { Component, Input, forwardRef } from '@angular/core';
+import {
+  Component,
+  Input,
+  forwardRef,
+  ChangeDetectorRef,
+  ChangeDetectionStrategy,
+} from '@angular/core';
 import { NG_VALUE_ACCESSOR, ControlValueAccessor } from '@angular/forms';
 import { Observable, Subscription } from 'rxjs';
 import { Loading } from 'src/app/models/loading';
@@ -32,6 +38,7 @@ import { faCheck, faCircle } from '@fortawesome/free-solid-svg-icons';
       multi: true,
     },
   ],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class CheckboxComponent implements ControlValueAccessor {
   faCheck = faCheck;
@@ -77,10 +84,13 @@ export class CheckboxComponent implements ControlValueAccessor {
       );
   }
 
+  constructor(private cd: ChangeDetectorRef) {}
+
   onChange = (_: any) => {};
 
   writeValue(checked: boolean): void {
     this.checked = checked;
+    this.cd.markForCheck();
   }
 
   registerOnChange(fn: (_: any) => {}): void {
@@ -96,5 +106,6 @@ export class CheckboxComponent implements ControlValueAccessor {
   public toggle(checked: boolean): void {
     this.checked = checked;
     this.onChange(checked);
+    this.cd.markForCheck();
   }
 }

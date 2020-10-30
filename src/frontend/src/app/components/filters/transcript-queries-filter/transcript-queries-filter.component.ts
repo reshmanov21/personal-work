@@ -14,6 +14,10 @@ import { Subject } from 'rxjs';
   template: `
     <div class="group flex h-full">
       <app-filter [filter]="filter" [showNameHeading]="false" [selectedValues]="transcriptDisplay">
+        <div class="flex justify-end mb-1">
+          <button class="text-blue-500" (click)="reset()">Reset</button>
+        </div>
+
         <div selectedValues></div>
         <h4 class="mb-2 text-gray-800 text-xs font-bold text-center">Agent Queries</h4>
 
@@ -123,6 +127,11 @@ export class TranscriptQueriesFilterComponent<Names extends string>
 
   public tagsUpdated(): void {
     this.filterSystem.markChanged();
+    this.filterSystem.updateFilters();
+  }
+
+  public reset(): void {
+    this.filter.reset();
     this.filterSystem.updateFilters();
   }
 }

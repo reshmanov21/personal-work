@@ -123,17 +123,15 @@
           }"
           type="button"
           aria-controls="searchOptionsDropdown"
-          (click)="searchFilterDropdown.open()"
         >
           <fa-icon [icon]="faSlidersH" [fixedWidth]="true"></fa-icon>
         </button>
         <app-dropdown
           #searchFilterDropdown
-          [connectedTo]="transcriptOptionsButton"
-          placement="above-right"
+          [button]="transcriptOptionsButton"
         >
           <ul id="searchOptionsDropdown" class="menu" role="menu">
-            <li class="mt-4 py-1 px-4 text-gray-600" role="heading">
+            <li class="pb-1 px-4 text-gray-600" role="heading">
               Add query to...
             </li>
             <li *ngFor="let option of queryAgentTypes" role="menuitemcheckbox">
@@ -141,7 +139,7 @@
                 blurOnClick
                 class="menu-item"
                 [class.text-blue-500]="queryAgentType === option"
-                (click)="queryAgentType = option"
+                (click)="queryAgentType = option; searchFilterDropdown.close()"
               >
                 <fa-icon
                   class="mr-2"

@@ -1,6 +1,6 @@
-<div class="card h-full">
-  <div class="card-heading">{{ title }}</div>
-  <div class="card-body overflow-hidden h-full p-0 m-8 relative">
+<div class="card h-full" [class.headerless]="!title">
+  <div *ngIf="title" class="card-heading">{{ title }}</div>
+  <div class="card-body overflow-hidden h-full p-0 mt-2 ml-6 mr-6 mb-6 relative">
     <ng-content></ng-content>
   </div>
 

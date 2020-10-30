@@ -23,16 +23,16 @@
 
 <ng-container *ngIf="loggedIn && loaded">
   <header>
-    <div class="logo"></div>
-    <h1 class="self-center text-lg font-bold uppercase">
-      <span class="px-1">Customer</span>
-      <span class="px-1" style="color: #5bcc01">View</span>
+    <h1 class="self-center flex items-center text-lg font-bold uppercase">
+      <span>Customer</span>
+      <div class="logo"></div>
+      <span style="color: #5bcc01">View</span>
     </h1>
 
     <div class="flex-grow"></div>
 
     <section *ngIf="filterSystem?.summary">
-      <span class="font-mono font-light">
+      <span class="text-sm">
         {{ filterSystem.summary.filter_records | number }} /
         {{ filterSystem.summary.total_records | number }}
         <span class="text-gray-300">Interactions</span>
@@ -61,29 +61,24 @@
       aria-controls="helpDropdown"
       aria-label="Open help menu"
       title="Help"
-      (click)="helpDropper.open()"
     >
       <span class="hidden">Help and Info</span>
       <fa-icon class="mr-3" [icon]="faQuestionCircle"></fa-icon>
       <fa-icon [icon]="helpDropper.isOpen ? faAngleUp : faAngleDown"></fa-icon>
     </button>
-    <app-dropdown
-      #helpDropper
-      [connectedTo]="helpButton"
-      (closedStream)="cd.markForCheck()"
-    >
+    <app-dropdown #helpDropper [button]="helpButton">
       <div id="helpDropdown" class="menu mt-1 min-w-48" role="menu">
         <button
           class="menu-item"
           role="menuitem"
-          (click)="submitFeedback(); userDropper.close()"
+          (click)="submitFeedback(); helpDropper.close()"
         >
           Submit feedback
         </button>
         <button
           class="menu-item"
           role="menuitem"
-          (click)="about(); userDropper.close()"
+          (click)="about(); helpDropper.close()"
         >
           About
         </button>
@@ -100,16 +95,11 @@
       aria-controls="userDropdown"
       aria-label="Open user menu"
       title="User Menu"
-      (click)="userDropper.open()"
     >
       <span class="mr-3">{{ auth.username }}</span>
       <fa-icon [icon]="userDropper.isOpen ? faAngleUp : faAngleDown"></fa-icon>
     </button>
-    <app-dropdown
-      #userDropper
-      [connectedTo]="userButton"
-      (closedStream)="cd.markForCheck()"
-    >
+    <app-dropdown #userDropper [button]="userButton">
       <div id="userDropdown" class="menu mt-1 min-w-48" role="menu">
         <a
           class="block py-2 px-4 hover:no-underline"
@@ -157,11 +147,9 @@
   ></app-filters>
 
   <div class="outlet">
-    <ng-scrollbar *ngIf="!noScroll" [scrollAuditTime]="15">
+    <ng-scrollbar [scrollAuditTime]="15">
       <router-outlet></router-outlet>
     </ng-scrollbar>
-
-    <router-outlet *ngIf="noScroll"></router-outlet>
   </div>
 
   <app-spektrum

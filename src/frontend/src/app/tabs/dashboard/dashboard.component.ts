@@ -1,5 +1,4 @@
-import { Component, Inject } from '@angular/core';
-import { ActivatedRoute } from '@angular/router';
+import { Component } from '@angular/core';
 
 import {
   faCircle,
@@ -9,7 +8,6 @@ import {
   faExclamation,
   faClock,
 } from '@fortawesome/free-solid-svg-icons';
-import { FILTER_SYSTEM } from 'src/app/filter-system-provider';
 
 import { loadingMap } from 'src/app/map-with-loading';
 import {

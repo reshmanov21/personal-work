@@ -1,83 +1,42 @@
-<div class="my-4 sm:mx-4">
-  <div class="card mb-4">
-    <div class="card-heading">Interaction Volume</div>
-    <div class="card-body chart">
-      <app-chart-portal
-        chartName="system.timelines.interaction_volume"
-        [pagination]="pagination"
-      ></app-chart-portal>
-    </div>
-  </div>
+<div class="my-4 sm:mx-4 space-y-4">
+  <app-chart
+    chartName="system.timelines.interaction_volume"
+    [pagination]="pagination"
+  ></app-chart>
 
-  <div class="card mb-4">
-    <div class="card-heading">
-      {{ filterSystem.aliasOf.rcc }}
-    </div>
-    <div class="card-body chart">
-      <app-chart-portal
-        chartName="system.timelines.rccs"
-        [pagination]="pagination"
-      ></app-chart-portal>
-    </div>
-  </div>
+  <app-chart
+    chartName="system.timelines.rccs"
+    [pagination]="pagination"
+  >
+  </app-chart>
 
-  <div class="card mb-4">
-    <div class="card-heading">
-      {{ filterSystem.aliasOf.call_motive_a }}
-    </div>
-    <div class="card-body chart">
-      <app-chart-portal
-        chartName="system.timelines.motive_a"
-        [pagination]="pagination"
-      ></app-chart-portal>
-    </div>
-  </div>
+  <app-chart
+    chartName="system.timelines.motive_a"
+    [pagination]="pagination"
+  >
+  </app-chart>
 
-  <div class="card mb-4">
-    <div class="card-heading">
-      {{ filterSystem.aliasOf.call_motive_b }}
-    </div>
-    <div class="card-body chart">
-      <app-chart-portal
-        chartName="system.timelines.motive_b"
-        [pagination]="pagination"
-      ></app-chart-portal>
-    </div>
-  </div>
+  <app-chart
+    chartName="system.timelines.motive_b"
+    [pagination]="pagination"
+  >
+  </app-chart>
 
-  <div class="card mb-4">
-    <div class="card-heading">
-      {{ filterSystem.aliasOf.slact }}
-    </div>
-    <div class="card-body chart">
-      <app-chart-portal
-        chartName="system.timelines.slact"
-        [pagination]="pagination"
-      ></app-chart-portal>
-    </div>
-  </div>
+  <app-chart
+    chartName="system.timelines.slact"
+    [pagination]="pagination"
+  >
+  </app-chart>
 
-  <div class="card mb-4">
-    <div class="card-heading">
-      {{ filterSystem.aliasOf.interaction_type }}
-    </div>
-    <div class="card-body chart">
-      <app-chart-portal
-        chartName="system.timelines.interaction_type"
-        [pagination]="pagination"
-      ></app-chart-portal>
-    </div>
-  </div>
+  <app-chart
+    chartName="system.timelines.interaction_type"
+    [pagination]="pagination"
+  >
+  </app-chart>
 
-  <div class="card mb-4">
-    <div class="card-heading">
-      {{ filterSystem.aliasOf.call_metadata_prefix }}
-    </div>
-    <div class="card-body chart">
-      <app-chart-portal
-        chartName="system.timelines.call_metadata_prefix"
-        [pagination]="pagination"
-      ></app-chart-portal>
-    </div>
-  </div>
+  <app-chart
+    chartName="system.timelines.call_metadata_prefix"
+    [pagination]="pagination"
+  >
+  </app-chart>
 </div>

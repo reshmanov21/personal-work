@@ -7,64 +7,52 @@ import {
   Output,
   EventEmitter,
   ChangeDetectorRef,
-  ChangeDetectionStrategy,
   Inject,
+  ChangeDetectionStrategy,
+  ViewChild,
 } from '@angular/core';
-import { ReplaySubject, Subject, of, Observable } from 'rxjs';
-import { switchMap, tap, map, takeUntil, filter, startWith } from 'rxjs/operators';
+import { ReplaySubject, Subject, of, Observable, combineLatest } from 'rxjs';
+import { switchMap, tap, map, takeUntil, filter, startWith, take } from 'rxjs/operators';
 import { Loading } from 'src/app/models/loading';
-import { faEdit, faRedo } from '@fortawesome/free-solid-svg-icons';
+import { faChevronDown, faEdit, faRedo } from '@fortawesome/free-solid-svg-icons';
 import { ComponentPortal, ComponentType } from '@angular/cdk/portal';
 import { MapChartComponent, MapTypeKey } from 'src/app/charts/map-chart/map-chart.component';
-import { ChartMetadata, ChartSize, parseMetadata, Chart } from 'src/app/models/chart';
+import { ChartMetadata, parseMetadata, Chart } from 'src/app/models/chart';
 import { loadingTap, pagniationTap } from 'src/app/map-with-loading';
-import { KpiChartComponent, KpiTypeKey } from '../kpi-chart/kpi-chart.component';
-import { SankeyChartComponent, SankeyTypeKey } from '../sankey-chart/sankey-chart.component';
-import {
-  CartesianChartComponent,
-  LineChartTypeKey,
-  BarChartTypeKey,
-  ColumnChartTypeKey,
-} from '../cartesian-chart/cartesian-chart.component';
-import { TableChartComponent, TableTypeKey } from '../table-chart/table-chart.component';
 import { PaginationResult } from 'src/app/models/api-results';
-import { FilterSystem, Pagination } from 'src/app/models/filters-system';
-import { FilterSystemProvider, FILTER_SYSTEM } from 'src/app/filter-system-provider';
+import { ChartConfig, Export, FilterSystem, Pagination } from 'src/app/models/filters-system';
+import { FILTER_SYSTEM } from 'src/app/filter-system-provider';
+import { MatBottomSheet } from '@angular/material/bottom-sheet';
+import {
+  BarChartTypeKey,
+  LineChartTypeKey,
+  ColumnChartTypeKey,
+  CartesianChartComponent,
+} from 'src/app/charts/cartesian-chart/cartesian-chart.component';
+import { KpiTypeKey, KpiChartComponent } from 'src/app/charts/kpi-chart/kpi-chart.component';
+import {
+  SankeyTypeKey,
+  SankeyChartComponent,
+} from 'src/app/charts/sankey-chart/sankey-chart.component';
+import {
+  TableTypeKey,
+  TableChartComponent,
+} from 'src/app/charts/table-chart/table-chart.component';
+import {
+  ChartExportComponent,
+  ChartExportBottomSheetInjectionData,
+} from '../chart-export/chart-export.component';
+import { DropdownComponent } from '../dropdown/dropdown.component';
+import { ExportEditComponent } from '../export-edit/export-edit.component';
 
 @Component({
-  providers: [FilterSystemProvider],
-  selector: 'app-chart-portal',
-  template: `
-    <div
-      class="text-sm uppercase text-center font-bold text-gray-500"
-      [class.mb-2]="showDisplayName && chartmeta && chartmeta['display.name']"
-    >
-      {{ showDisplayName ? chartmeta && chartmeta['display.name'] : '' }}
-    </div>
-    <div *ngIf="chartData" class="z-10 col-start-1 row-start-2 pointer-events-none">
-      <app-alert [loading]="chartData"></app-alert>
-    </div>
-    <div class="col-start-1 row-start-2">
-      <ng-template
-        *ngIf="!chartData.warn && !chartData.error"
-        [cdkPortalOutlet]="chartPortal"
-        (attached)="portalAttached($event)"
-      ></ng-template>
-    </div>
-  `,
-  styles: [
-    `
-      :host {
-        display: grid;
-        width: 100%;
-        height: 100%;
-        grid-template-rows: auto 1fr;
-      }
-    `,
-  ],
+  selector: 'app-chart',
+  templateUrl: './chart.component.html',
+  styleUrls: ['./chart.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
-export class ChartPortalComponent implements OnInit, OnDestroy {
+export class ChartComponent implements OnInit, OnDestroy {
+  faChevronDown = faChevronDown;
   faEdit = faEdit;
   faRedo = faRedo;
 
@@ -77,10 +65,9 @@ export class ChartPortalComponent implements OnInit, OnDestroy {
   public chartData: Loading;
 
   public chartmeta: ChartMetadata;
-  public availableSizes: ChartSize[];
 
   @Input()
-  public showDisplayName = true;
+  public title: string;
 
   @Input()
   public set chartName(v: string) {
@@ -90,16 +77,39 @@ export class ChartPortalComponent implements OnInit, OnDestroy {
   }
 
   @Input()
-  public pagination: Observable<Pagination>;
+  public pagination: Pagination | Observable<Pagination>;
 
   @Input()
-  public overrides: Observable<unknown>;
+  public overrides: Partial<ChartConfig & unknown> | Observable<Partial<ChartConfig & unknown>>;
+
+  @Input()
+  public allowExport = true;
+
+  @Input()
+  public gridstackDraggable = false;
 
   @Output()
   public paginationData = new EventEmitter<PaginationResult>();
 
+  @ViewChild(DropdownComponent)
+  public menu: DropdownComponent;
+
+  public get chartTitle(): string {
+    return (
+      this.title ||
+      (this.chartmeta &&
+        (this.filterSystem.aliasOf[this.chartmeta['display.title']] ||
+          this.chartmeta['display.title']))
+    );
+  }
+
+  public get gridTemplateRows(): string {
+    return this.chartTitle ? 'auto 1fr' : '1fr';
+  }
+
   constructor(
-    @Inject(FILTER_SYSTEM) private readonly filterSystem: FilterSystem,
+    @Inject(FILTER_SYSTEM) public readonly filterSystem: FilterSystem,
+    private bottomSheet: MatBottomSheet,
     private cd: ChangeDetectorRef
   ) {}
 
@@ -145,8 +155,12 @@ export class ChartPortalComponent implements OnInit, OnDestroy {
               return this.filterSystem
                 .getChart<unknown>(
                   name,
-                  this.pagination?.pipe(tap(() => this.cd.markForCheck())),
-                  this.overrides?.pipe(tap(() => this.cd.markForCheck()))
+                  this.pagination instanceof Observable
+                    ? this.pagination?.pipe(tap(() => this.cd.markForCheck()))
+                    : this.pagination,
+                  this.overrides instanceof Observable
+                    ? this.overrides?.pipe(tap(() => this.cd.markForCheck()))
+                    : this.overrides
                 )
                 .pipe(
                   pagniationTap((pagination) => this.paginationData.emit(pagination)),
@@ -181,9 +195,45 @@ export class ChartPortalComponent implements OnInit, OnDestroy {
   }
 
   public portalAttached(portal: ComponentRef<Chart<unknown>>): void {
-    this.availableSizes = portal.instance.availableSizes;
     portal.instance.updateMetadata(this.chartmeta);
 
     this.chartInstanceAttached$.next(portal.instance);
+  }
+
+  public closeMenu(): void {
+    this.menu.close();
+  }
+
+  public exportData(advanced: boolean): void {
+    this.menu.close();
+
+    if (!this.allowExport) {
+      return;
+    }
+
+    combineLatest([
+      this.chartName$,
+      this.pagination instanceof Observable ? this.pagination : [this.pagination],
+      this.overrides instanceof Observable ? this.overrides : [this.overrides],
+    ])
+      .pipe(take(1), takeUntil(this.destroy$))
+      .subscribe(([chartName, pagination, overrides]) => {
+        if (advanced) {
+          this.bottomSheet.open(ExportEditComponent, {
+            data: {
+              chart_name: chartName,
+              export_config: overrides,
+            },
+          });
+        } else {
+          this.bottomSheet.open(ChartExportComponent, {
+            data: {
+              chartName,
+              pagination,
+              overrides,
+            } as ChartExportBottomSheetInjectionData,
+          });
+        }
+      });
   }
 }

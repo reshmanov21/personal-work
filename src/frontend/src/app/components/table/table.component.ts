@@ -24,7 +24,7 @@ export type Click = (cellValue: unknown, row: unknown) => void;
   providers: [FilterSystemProvider],
   selector: 'app-table',
   template: `
-    <table cdk-table matSort [dataSource]="dataSource">
+    <table class="app-table" cdk-table matSort [dataSource]="dataSource">
       <ng-container *ngFor="let column of columns; let columnIndex = index" [cdkColumnDef]="column">
         <ng-container *ngIf="sortable">
           <th cdk-header-cell *cdkHeaderCellDef fa-sort-header>

@@ -9,11 +9,6 @@ export interface ChartMetadata {
   name?: string;
 }
 
-export interface ChartSize {
-  w: number;
-  h: number;
-}
-
 export interface ChartExample<DataPoint> {
   metadata: ChartMetadata;
   data?: DataPoint[];
@@ -21,9 +16,6 @@ export interface ChartExample<DataPoint> {
 }
 
 export interface Chart<DataPoint> {
-  readonly availableSizes: ChartSize[];
-
-  updateSize(size: ChartSize): void;
   updateMetadata(metadata: ChartMetadata): void;
   updateData(data: DataPoint[]): void;
 }

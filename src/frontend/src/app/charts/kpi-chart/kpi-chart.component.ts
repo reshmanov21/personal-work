@@ -1,5 +1,5 @@
 import { Component } from '@angular/core';
-import { Chart, ChartSize, ChartMetadata } from 'src/app/models/chart';
+import { Chart, ChartMetadata } from 'src/app/models/chart';
 import {
   faCaretUp,
   faCaretDown,
@@ -64,12 +64,6 @@ export class KpiChartComponent implements Chart<KpiDataPoint> {
 
   public icon: IconDefinition;
   public iconColour = '';
-
-  availableSizes: ChartSize[];
-
-  updateSize(_size: ChartSize): void {
-    throw new Error('Method not implemented.');
-  }
 
   updateMetadata(metadata: ChartMetadata): void {
     this.metadata = metadata;

@@ -1,6 +1,6 @@
 <div class="my-4 sm:mx-4">
   <ng-container *ngIf="summary$ | async as summary">
-    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 md:gap-4 lg:gap-8 mb-12">
+    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 md:gap-4 lg:gap-8 mb-4">
       <app-summary-box
         [icon]="faFilter"
         heading="Filtered Interactions"
@@ -58,15 +58,11 @@
   </ng-container>
 
   <app-carousel>
-    <app-carousel-slide title="Timelines">
-      <app-chart-portal
-        chartName="system.dashboard.interaction_volumes"
-      ></app-chart-portal>
+    <app-carousel-slide>
+      <app-chart chartName="system.dashboard.interaction_volumes"></app-chart>
     </app-carousel-slide>
-    <app-carousel-slide title="Calls Per State">
-      <app-chart-portal
-        chartName="system.dashboard.calls_per_state"
-      ></app-chart-portal>
+    <app-carousel-slide>
+      <app-chart chartName="system.dashboard.calls_per_state"></app-chart>
     </app-carousel-slide>
   </app-carousel>
 

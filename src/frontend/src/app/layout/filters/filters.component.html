@@ -21,12 +21,11 @@
     aria-label="Add a new filter"
     title="Add a new filter"
     data-qa="filters.add"
-    (click)="dropper.open()"
   >
     <span class="md:hidden mr-4">Add New Filter</span>
     <fa-icon [icon]="faPlus"></fa-icon>
   </button>
-  <app-dropdown #dropper [connectedTo]="button" [backdrop]="true">
+  <app-dropdown #dropper [button]="button">
     <div class="menu small mt-2 p-2 flex flex-col" style="width: 320px">
       <div class="relative mb-2">
         <input
@@ -70,7 +69,10 @@
                   filter.icon.iconColour
                 "
               >
-                <fa-icon [icon]="filter.icon.definition" [fixedWidth]="true"></fa-icon>
+                <fa-icon
+                  [icon]="filter.icon.definition"
+                  [fixedWidth]="true"
+                ></fa-icon>
               </div>
 
               {{ filter.dictionary.data_field_alias }}
@@ -86,50 +88,6 @@
         </ng-container>
       </ng-scrollbar>
     </div>
-    <!-- <app-accordion [wrapperClass]="'shadow-lg'">
-        <app-accordion-item
-          [selected]="true"
-          *ngFor="let filterGroup of groupedFilters$ | async; let first = first"
-          [heading]="filterGroup.key"
-        >
-          <div class="menu">
-            <ng-container *ngFor="let filter of filterGroup.values">
-              <button
-                *ngIf="filter.icon"
-                class="menu-item flex items-center"
-                role="menuitem"
-                (click)="openOrCreateFilter(filter); dropper.close()"
-                [attr.data-qa]="'filters.menu.' + filter.dictionary.data_field"
-                [ngClass]="{
-                  'font-semibold text-indigo-500': filter.ref
-                }"
-              >
-                <div
-                  [class]="
-                    'h-6 w-6 mr-2 -ml-1 flex items-center justify-center text-xs border rounded-full ' +
-                    filter.icon.backgroundColour +
-                    ' ' +
-                    filter.icon.borderColour +
-                    ' ' +
-                    filter.icon.iconColour
-                  "
-                >
-                  <fa-icon [icon]="filter.icon.definition"></fa-icon>
-                </div>
-
-                {{ filter.dictionary.data_field_alias }}
-                <span class="flex-grow"></span>
-                <span
-                  *ngIf="filter.badge"
-                  class="ml-1 px-2 py-1 opacity-75 text-2xs text-gray-700 bg-gray-200 rounded-full"
-                  [innerHTML]="filter.badge"
-                >
-                </span>
-              </button>
-            </ng-container>
-          </div>
-        </app-accordion-item>
-      </app-accordion> -->
   </app-dropdown>
 
   <button

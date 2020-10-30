@@ -6,16 +6,19 @@
     aria-controls="workspaceMenu"
     aria-label="Open workspace menu"
     title="Workspace Menu"
-    (click)="workspaceMenu.open()"
   >
     <fa-icon [icon]="faEllipsisH"></fa-icon>
     <app-dropdown
-      #workspaceMenu
+      #workspaceMenuDropper
       id="workspaceMenu"
-      [connectedTo]="workspaceMenuButton"
+      [button]="workspaceMenuButton"
     >
       <div class="menu" role="menu">
-        <button class="menu-item" role="menuitem" (click)="addPanel()">
+        <button
+          class="menu-item"
+          role="menuitem"
+          (click)="addPanel(); workspaceMenuDropper.close()"
+        >
           Add Panel
         </button>
       </div>
@@ -54,43 +57,29 @@
     [height]="panel.height"
     class="relative"
   >
-    <div
-      appGridstackDraggable
-      class="group flex items-center justify-center py-1 text-sm hover:bg-gray-400"
+    <app-chart
+      #chart
+      [gridstackDraggable]="true"
+      [title]="panel.title"
+      [chartName]="panel.chartName"
     >
-      <button
-        #panelMenuButton
-        class="flex items-center"
-        blurOnClick
-        (click)="panelMenu.open()"
-      >
-        <span class="text-gray-700">{{ panel.title }}</span>
-        <fa-icon
-          [class.hidden]="!panel.title"
-          class="group-hover:block mx-2 text-xs transition-opacity delay-200 duration-200 opacity-0 group-hover:opacity-100 text-gray-600"
-          [icon]="faChevronDown"
-        ></fa-icon>
-      </button>
-      <app-dropdown #panelMenu [connectedTo]="panelMenuButton">
-        <div class="menu" role="menu">
-          <button class="menu-item" role="menuitem" (click)="editPanel(panel)">
-            Edit Panel
-          </button>
-          <app-promisable-button
-            buttonClassOverride="menu-item hover:bg-red-700"
-            role="menuitem"
-            (click)="deletePanel(panel)"
-          >
-            Delete Panel
-          </app-promisable-button>
-        </div>
-      </app-dropdown>
-    </div>
-    <div class="px-4 pb-4 overflow-y-auto">
-      <app-chart-portal
-        [showDisplayName]="!panel.title"
-        [chartName]="panel.chartName"
-      ></app-chart-portal>
-    </div>
+      <ng-container menu-items>
+        <div class="menu-divider"></div>
+        <button
+          class="menu-item"
+          role="menuitem"
+          (click)="editPanel(panel); chart.closeMenu()"
+        >
+          Edit Panel
+        </button>
+        <app-promisable-button
+          buttonClassOverride="menu-item danger"
+          role="menuitem"
+          (click)="deletePanel(panel); chart.closeMenu()"
+        >
+          Delete Panel
+        </app-promisable-button>
+      </ng-container>
+    </app-chart>
   </app-gridstack-item>
 </app-gridstack>

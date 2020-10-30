@@ -30,18 +30,18 @@
       </label>
     </form>
     <div class="card-body" style="height: 600px">
-      <app-chart-portal
+      <app-chart
         chartName="system.transfers.transfers"
         [pagination]="transfersPagination"
         (paginationData)="totalPages = $event.totalPages"
-      ></app-chart-portal>
+      ></app-chart>
     </div>
     <div class="card-body">
-      <app-chart-portal
+      <app-chart
         chartName="system.transfers.transfers_table"
         [pagination]="transfersPagination"
         (paginationData)="totalPages = $event.totalPages"
-      ></app-chart-portal>
+      ></app-chart>
     </div>
   </div>
 </div>

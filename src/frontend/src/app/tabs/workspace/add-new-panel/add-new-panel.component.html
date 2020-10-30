@@ -3,7 +3,7 @@
     <label for="panelTitleInput">Chart</label>
     <select class="form-select mt-1 block w-full" formControlName="chart">
       <option value="">Select a chart</option>
-      <option *ngFor="let chart of filterSystem.savedCharts" [value]="chart">
+      <option *ngFor="let chart of savedCharts$ | async" [value]="chart">
         {{ chart }}
       </option>
     </select>

@@ -33,7 +33,7 @@ export class CarouselComponent implements AfterViewInit {
   slides: QueryList<CarouselSlideComponent>;
 
   public slideArray: CarouselSlideComponent[] = [];
-  public title = 'Carousel';
+  public title: string;
 
   public currentSlide = 0;
 

@@ -14,6 +14,7 @@ import { FILTER_SYSTEM } from 'src/app/filter-system-provider';
           <input
             required
             autofocus="true"
+            autocomplete="off"
             class="form-input outline-none"
             [placeholder]="filter.dictionary.data_field_alias"
             [formControl]="form"
