@@ -166,7 +166,7 @@ export class RangeFilter<Names extends string = string> extends Filter<Names> {
 
     if (this.max) {
       values.push({
-        filter_name: this.dictionary.min_range_filter,
+        filter_name: this.dictionary.max_range_filter,
         filter_value: this.max.toString(),
       });
     }
