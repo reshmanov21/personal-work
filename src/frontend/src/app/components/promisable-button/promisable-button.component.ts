@@ -25,6 +25,7 @@ import { Loading } from 'src/app/models/loading';
       [class.warn]="warn"
       (click)="run()"
       [disabled]="disabled || loading"
+      [attr.data-qa]="qaId"
     >
       <ng-content></ng-content>
       <fa-icon *ngIf="loading" class="ml-4" [icon]="faSpinner" [spin]="true"></fa-icon>
@@ -41,6 +42,9 @@ export class PromisableButtonComponent implements OnDestroy {
   public loading = false;
   public error = false;
   public warn = false;
+
+  @Input()
+  public qaId: string;
 
   @Input()
   public set observable(v: Observable<Loading | unknown>) {

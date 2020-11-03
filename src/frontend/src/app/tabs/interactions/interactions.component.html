@@ -54,123 +54,108 @@
     </select>
   </label>
 
-  <div>
+  <div class="mr-2">
     <button
       #columnDropdownButton
-      cdkOverlayOrigin
-      #columnTrigger="cdkOverlayOrigin"
-      class="flex items-center py-1 px-3 outline-none font-bold rounded"
+      class="flex items-center py-1 px-3 outline-Not specified font-bold rounded"
       [ngClass]="{
-        'bg-gray-300 hover:bg-gray-400 text-gray-800': !columnsIsOpen,
-        'bg-blue-300 hover:bg-blue-400 text-blue-800': columnsIsOpen
+        'bg-gray-300 hover:bg-gray-400 text-gray-800': !columnDropper.isOpen,
+        'bg-blue-300 hover:bg-blue-400 text-blue-800': columnDropper.isOpen
       }"
-      (click)="toggleColumns()"
     >
       <span class="hidden md:inline">Columns</span>
       <fa-icon
         class="md:hidden"
         [ngClass]="{
-          'text-gray-800': !columnsIsOpen,
-          'text-blue-800': columnsIsOpen
+          'text-gray-800': !columnDropper.isOpen,
+          'text-blue-800': columnDropper.isOpen
         }"
         [icon]="faTh"
       ></fa-icon>
     </button>
-    <!-- Flexible dimentions seem to only work directly using cdk intead of app-dropdown here -->
-    <ng-template
+
+    <app-dropdown #columnDropper [button]="columnDropdownButton">
+      <!-- Flexible dimentions seem to only work directly using cdk intead of app-dropdown here -->
+      <!-- <ng-template
       cdkConnectedOverlay
       [cdkConnectedOverlayFlexibleDimensions]="true"
       [cdkConnectedOverlayOrigin]="columnTrigger"
       [cdkConnectedOverlayOpen]="columnsIsOpen"
       [cdkConnectedOverlayScrollStrategy]="sso.close()"
       (detach)="detached()"
-    >
+    > -->
       <div class="mt-2 p-4 flex flex-col shadow-lg bg-white">
-        <div class="self-end mb-4">
-          <button class="btn" (click)="resetColumns()">Reset</button>
-        </div>
-        <div
-          *ngIf="
-            filterSystem.sessionData.interactionColumns.length === 0 &&
-            notSelectedColumns.length === 0
-          "
-        >
-          Loading...
-        </div>
+        <input
+          class="w-full form-input flex-grow mb-2 p-1"
+          placeholder="Search columns"
+          [formControl]="notSelectedColumnsRefinementControl"
+          data-qa="pages.interactions.column-select.input"
+        />
+
         <ul
-          class="clear-both list-none mb-0 columns-drag-boundary divide-y divide-gray-400"
-          cdkDropList
-          (cdkDropListDropped)="columnOrderChanges($event)"
+          class="clear-both list-Not specified mb-0 overflow-y-auto overflow-x-hidden"
         >
           <li
             class="flex items-center justify-between pl-1 text-sm bg-white"
-            *ngFor="let column of filterSystem.sessionData.interactionColumns"
-            cdkDrag
-            cdkDragBoundary=".columns-drag-boundary"
-            cdkDragLockAxis="y"
+            *ngFor="let column of filteredColumns"
           >
             <app-checkbox
-              [loading]="columnStates[column].loading"
-              [ngModel]="true"
+              [loading]="column.loading"
+              [ngModel]="column.selected"
               (ngModelChange)="setColumnState(column, $event)"
+              [qaId]="
+                'pages.interactions.column-select.menu.' +
+                column.item.data_field
+              "
             >
-              <span>{{ filterSystem.singularAliasOf[column] }}</span>
-            </app-checkbox>
-            <fa-icon
-              class="py-1 px-3 text-xs hover:text-blue-300 text-gray-600 cursor-move"
-              [icon]="faGripVertical"
-              cdkDragHandle
-            ></fa-icon>
-          </li>
-        </ul>
-        <div class="my-2">
-          <input
-            class="w-full form-input p-1"
-            placeholder="Search columns"
-            [formControl]="notSelectedColumnsRefinementControl"
-          />
-        </div>
-        <ul class="clear-both list-none mb-0 overflow-y-auto overflow-x-hidden">
-          <li
-            class="flex items-center justify-between pl-1 text-sm bg-white"
-            *ngFor="let column of filteredNotSelectedColumns"
-          >
-            <app-checkbox
-              [loading]="columnStates[column.name].loading"
-              [ngModel]="false"
-              (ngModelChange)="setColumnState(column.name, $event)"
-            >
-              <span>{{ column.alias }}</span>
+              <span>{{ column.item.data_alias_singular }}</span>
             </app-checkbox>
           </li>
         </ul>
       </div>
-    </ng-template>
+      <!-- </ng-template> -->
+    </app-dropdown>
+  </div>
+
+  <app-promisable-button
+    buttonClass="text-blue-500"
+    [observable]="updates$"
+    qaId="pages.interactions.column-select.reset"
+    (clicked)="resetColumns()"
+    title="Reset columns"
+  >
+    <fa-icon [icon]="faUndo"></fa-icon>
+  </app-promisable-button>
+
+  <div class="flex-grow"></div>
+
+  <div *ngIf="loading" class="mx-2 text-indigo-500">
+    <span class="mr-4">Loading</span>
+    <fa-icon [icon]="faSpinner" [spin]="true"></fa-icon>
   </div>
 
   <div class="flex-grow"></div>
 
   <div *ngIf="!error && !warn" class="sm:inline-block mr-4 text-gray-700">
-    <ng-container *ngIf="!loading">
-      <span class="text-indigo-500">
-        {{ (page - 1) * pageSize + 1 }}
-        <span class="text-gray-500">to</span>
-        {{ page * pageSize }}
-      </span>
-      <span class="mr-1 text-gray-600">of</span>
-      <span>{{ totalRows }}</span>
-      <span class="ml-1 text-gray-600">Rows</span>
-    </ng-container>
-    <span *ngIf="loading">loading</span>
+    <span class="text-indigo-500">
+      {{ rowStart }}
+      <span class="text-gray-500">to</span>
+      {{ rowEnd }}
+    </span>
+    <span class="mr-1 text-gray-600">of</span>
+    <span>{{ totalRows }}</span>
+    <span class="ml-1 text-gray-600">Rows</span>
   </div>
 
   <button class="mr-2 btn" *ngIf="page > 1" (click)="firstPage()">
     <fa-icon [icon]="faStepBackwards"></fa-icon>
   </button>
 
-  <button class="mr-2 btn" [disabled]="page <= 1" (click)="previousPage()">
+  <button class="mr-4 btn" [disabled]="page <= 1" (click)="previousPage()">
     <fa-icon [icon]="faChevronLeft"></fa-icon>
   </button>
+
+  <span class="mr-4">{{ page }}</span>
 
   <button class="btn" [disabled]="page >= totalPages" (click)="nextPage()">
     <fa-icon [icon]="faChevronRight"></fa-icon>
@@ -180,9 +165,7 @@
     #exportButton
     class="ml-4"
     (clicked)="exportButton.observable = exportData()"
-    [disabled]="
-      (filterSystem.sessionData?.interactionColumns?.length || 0) === 0
-    "
+    [disabled]="!selectedColumns"
   >
     <fa-icon class="mr-2 text-indigo-600" [icon]="faFileExport"></fa-icon>
     Export
@@ -190,12 +173,6 @@
 </div>
 
 <div class="mx-4 relative">
-  <div
-    class="absolute top-0 bottom-0 font-semibold flex flex-col items-center justify-center w-full text-2xl text-indigo-500"
-    *ngIf="loading"
-  >
-    <p class="m-4">Loading...</p>
-  </div>
   <app-alert type="error" *ngIf="error">{{ error }}</app-alert>
   <app-alert type="warn" *ngIf="warn">{{ warn }}</app-alert>
   <table
@@ -212,44 +189,55 @@
       <th></th>
 
       <th
-        *ngFor="let column of filterSystem.sessionData.interactionColumns"
+        *ngFor="let column of selectedColumns"
         cdkDrag
         cdkDragBoundary=".columns-drag-boundary"
         cdkDragLockAxis="x"
         class="hover:bg-gray-200 cursor-move"
       >
-        <button
-          class="flex items-center cursor-pointer"
-          type="button"
-          (click)="performSort(column)"
-        >
-          {{ filterSystem.singularAliasOf[column] }}
+        <div class="flex items-center justify-between">
+          <button
+            class="flex items-center cursor-pointer"
+            type="button"
+            (click)="performSort(column)"
+          >
+            <span class="text-xs font-bold text-gray-600 uppercase">
+              {{ column.item.data_alias_singular }}
+            </span>
 
-          <span class="ml-1 sm:ml-2 text-blue-500">
-            <fa-icon
-              *ngIf="
-                filterSystem.sessionData.sortOn !== column ||
-                filterSystem.sessionData.sort === ''
-              "
-              [icon]="faSort"
-            ></fa-icon>
-            <ng-container
-              *ngIf="
-                filterSystem.sessionData.sortOn === column &&
-                filterSystem.sessionData.sort !== ''
-              "
-            >
+            <span class="ml-1 sm:ml-2 text-blue-500">
               <fa-icon
-                *ngIf="filterSystem.sessionData.sort === 'asc'"
-                [icon]="faSortUp"
+                *ngIf="
+                  filterSystem.sessionData.sortOn !== column.item.data_field ||
+                  filterSystem.sessionData.sort === ''
+                "
+                [icon]="faSort"
               ></fa-icon>
-              <fa-icon
-                *ngIf="filterSystem.sessionData.sort === 'desc'"
-                [icon]="faSortDown"
-              ></fa-icon>
-            </ng-container>
-          </span>
-        </button>
+              <ng-container
+                *ngIf="
+                  filterSystem.sessionData.sortOn === column.item.data_field &&
+                  filterSystem.sessionData.sort !== ''
+                "
+              >
+                <fa-icon
+                  *ngIf="filterSystem.sessionData.sort === 'asc'"
+                  [icon]="faSortUp"
+                ></fa-icon>
+                <fa-icon
+                  *ngIf="filterSystem.sessionData.sort === 'desc'"
+                  [icon]="faSortDown"
+                ></fa-icon>
+              </ng-container>
+            </span>
+          </button>
+
+          <button
+            class="ml-4 px-2 outline-none flex items-center justify-center text-gray-600 md:text-gray-400 hover:text-gray-500 active:text-gray-600 text-xs"
+            (click)="setColumnState(column, false)"
+          >
+            <fa-icon [icon]="faTimes" [fixedWidth]="true"></fa-icon>
+          </button>
+        </div>
       </th>
 
       <th></th>
@@ -324,24 +312,10 @@
         </td>
 
         <ng-container
-          *ngFor="let column of filterSystem.sessionData.interactionColumns"
-          [ngSwitch]="column"
+          *ngFor="let column of selectedColumns"
+          [ngSwitch]="column.item.data_field"
         >
-          <td
-            *ngSwitchCase="FilterNames.call_queue"
-            class="break-words"
-            [class.text-gray-400]="!interaction.call_queue"
-          >
-            {{ (interaction.call_queue | replace: '_':' ') || 'Not specified' }}
-          </td>
-          <td *ngSwitchCase="FilterNames.agent_name">
-            <div class="leading-none">
-              {{ interaction.agent_name }}
-            </div>
-            <div class="text-2xs md:text-xs text-gray-400">
-              {{ interaction.call_agent_id || 'Not specified' }}
-            </div>
-          </td>
+          <!-- Timestamp -->
           <td *ngSwitchCase="FilterNames.call_recording_timestamp">
             {{
               interaction.call_recording_timestamp
@@ -349,6 +323,8 @@
                 | dfnsFormat: 'Pp'
             }}
           </td>
+
+          <!-- Duration -->
           <td
             *ngSwitchCase="FilterNames.call_recording_duration_secs"
             [title]="interaction.call_recording_duration_secs | durationToTime"
@@ -358,15 +334,19 @@
                 | durationToTime: { humanize: true, approximate: true }
             }}
           </td>
+
+          <!-- ANI -->
           <td class="break-words" *ngSwitchCase="FilterNames.call_ani">
             {{ interaction.call_ani | replace: ',':', ' }}
           </td>
+
+          <!-- Motive -->
           <td class="p-1 text-xs" *ngSwitchCase="FilterNames.motive">
             <span
               *ngIf="!interaction.motive || interaction.motive.length === 0"
               class="text-gray-400"
             >
-              None
+              Not specified
             </span>
             <div *ngIf="interaction.motive?.length > 0">
               <span
@@ -376,7 +356,7 @@
                     interaction.motive[0].motive_a,
                   'bg-gray-200 text-gray-700': !interaction.motive[0].motive_a
                 }"
-                >{{ interaction.motive[0].motive_a || 'None' }}</span
+                >{{ interaction.motive[0].motive_a || 'Not specified' }}</span
               >
               <span
                 class="px-1 rounded-r whitespace-no-wrap"
@@ -384,7 +364,7 @@
                   'bg-blue-500 text-blue-100': interaction.motive[0].motive_b,
                   'bg-gray-200 text-gray-700': !interaction.motive[0].motive_b
                 }"
-                >{{ interaction.motive[0].motive_b || 'None' }}</span
+                >{{ interaction.motive[0].motive_b || 'Not specified' }}</span
               >
             </div>
 
@@ -423,46 +403,8 @@
               </app-dropdown>
             </div>
           </td>
-          <td *ngSwitchCase="FilterNames.rcc">
-            <div class="grid grid-cols-2 col-gap-2 w-16">
-              <div
-                [class.text-gray-300]="!interaction.rcc_present_count"
-                title="Present"
-              >
-                <span [class.text-indigo-500]="interaction.rcc_present_count"
-                  >P</span
-                >
-                {{ interaction.rcc_present_count || 0 }}
-              </div>
-              <div
-                [class.text-gray-300]="!interaction.rcc_required_count"
-                title="Required"
-              >
-                <span [class.text-indigo-500]="interaction.rcc_required_count"
-                  >R</span
-                >
-                {{ interaction.rcc_required_count || 0 }}
-              </div>
-              <div
-                [class.text-gray-300]="!interaction.rcc_hit_count"
-                title="Hit"
-              >
-                <span [class.text-indigo-500]="interaction.rcc_hit_count"
-                  >H</span
-                >
-                {{ interaction.rcc_hit_count || 0 }}
-              </div>
-              <div
-                [class.text-gray-300]="!interaction.rcc_miss_count"
-                title="Miss"
-              >
-                <span [class.text-indigo-500]="interaction.rcc_miss_count"
-                  >M</span
-                >
-                {{ interaction.rcc_miss_count || 0 }}
-              </div>
-            </div>
-          </td>
+
+          <!-- Relesing Party -->
           <td
             class="break-words"
             *ngSwitchCase="FilterNames.call_releasing_party"
@@ -470,47 +412,46 @@
             {{ interaction.call_releasing_party | replace: ',':', ' }}
           </td>
 
+          <!-- Sentiment -->
           <td class="p-1" *ngSwitchCase="FilterNames.sentiment">
-            <ng-container
-              *ngIf="
-                interaction.sentiment_per_min !== undefined &&
-                interaction.sentiment_per_min !== null
-              "
-            >
-              <div class="flex mb-1 text-sm" title="Sentiment per minute">
-                Score
-                <span
-                  class="pl-2"
-                  [class.font-bold]="interaction.sentiment_per_min !== 0"
-                  [ngClass]="{
-                    'text-green-600': interaction.sentiment_per_min > 0,
-                    'text-gray-600': interaction.sentiment_per_min === 0,
-                    'text-red-600': interaction.sentiment_per_min < 0
-                  }"
-                  >{{ interaction.sentiment_per_min }}</span
-                ><span class="self-end text-xs text-gray-400">/m</span>
-              </div>
-              <div class="w-24 h-8">
-                <app-sparkline [data]="interaction.sentiment"></app-sparkline>
-              </div>
-            </ng-container>
-            <div
-              class="flex items-center text-gray-400 h-12"
-              *ngIf="
-                interaction.sentiment_per_min === undefined ||
-                interaction.sentiment_per_min === null
-              "
-            >
-              Not Available
+            <div class="w-24 h-8">
+              <app-sparkline [data]="interaction.sentiment"></app-sparkline>
             </div>
           </td>
 
+          <!-- Sentiment Per Minute -->
+          <!-- Bug on font-bold class addition in ngClass... don't know why -->
+          <td
+            class="p-1"
+            *ngSwitchCase="FilterNames.sentiment_per_min"
+            [class.font-bold]="
+              interaction.sentiment_per_min > 0 ||
+              interaction.sentiment_per_min < 0
+            "
+            [ngClass]="{
+              'text-gray-400':
+                interaction.sentiment_per_min === undefined ||
+                interaction.sentiment_per_min === null,
+              'text-green-600': interaction.sentiment_per_min > 0,
+              'text-gray-600': interaction.sentiment_per_min === 0,
+              'text-red-600': interaction.sentiment_per_min < 0
+            }"
+          >
+            {{
+              interaction.sentiment_per_min === undefined ||
+              interaction.sentiment_per_min === null
+                ? 'Not specified'
+                : interaction.sentiment_per_min
+            }}
+          </td>
+
+          <!-- Offers -->
           <td class="p-1" *ngSwitchCase="FilterNames.offers">
             <span
               *ngIf="!interaction.offers || interaction.offers.length === 0"
               class="text-gray-400"
             >
-              None
+              Not specified
             </span>
             <ng-container
               *ngFor="let offer of interaction.offers; let last = last"
@@ -520,9 +461,10 @@
             </ng-container>
           </td>
 
+          <!-- Orders -->
           <td class="p-1" *ngSwitchCase="FilterNames.call_order">
             <div *ngIf="!interaction.call_order" class="text-gray-400">
-              None
+              Not specified
             </div>
             <div class="flex items-center" *ngIf="interaction.call_order">
               <fa-icon
@@ -572,9 +514,10 @@
             </div>
           </td>
 
+          <!-- Amounts -->
           <td class="p-1" *ngSwitchCase="FilterNames.amount">
             <span *ngIf="!interaction.amount" class="text-gray-400">
-              None
+              Not specified
             </span>
             <div class="text-sm" *ngIf="interaction.amount">
               <div
@@ -592,7 +535,7 @@
                   'text-gray-600': !interaction.amount[0].amount_value
                 }"
               >
-                {{ interaction.amount[0].amount_value || 'None' }}
+                {{ interaction.amount[0].amount_value || 'Not specified' }}
               </div>
             </div>
 
@@ -630,7 +573,7 @@
                             'text-gray-600': !amount.amount_value
                           }"
                         >
-                          {{ amount.amount_value || 'None' }}
+                          {{ amount.amount_value || 'Not specified' }}
                         </td>
                       </tr>
                     </tbody>
@@ -640,8 +583,25 @@
             </div>
           </td>
 
-          <td *ngSwitchDefault>
-            {{ interaction[column] }}
+          <!-- Everything else -->
+          <td
+            *ngSwitchDefault
+            [class.text-gray-400]="!interaction[column.item.data_field]"
+          >
+            <a
+              *ngIf="isObject(interaction[column.item.data_field]); else data"
+              (click)="viewObject(interaction[column.item.data_field])"
+              >View data</a
+            >
+            <ng-template #data>
+              {{
+                interaction[column.item.data_field] === undefined ||
+                interaction[column.item.data_field] === null ||
+                interaction[column.item.data_field] === ''
+                  ? 'Not specified'
+                  : interaction[column.item.data_field]
+              }}
+            </ng-template>
           </td>
         </ng-container>
         <td

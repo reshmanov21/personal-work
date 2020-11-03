@@ -6,6 +6,8 @@ import {
   OnDestroy,
   ViewChildren,
   QueryList,
+  ChangeDetectionStrategy,
+  ChangeDetectorRef,
 } from '@angular/core';
 import { FormGroup, FormControl, Validators } from '@angular/forms';
 import { Subject, of, combineLatest, EMPTY, zip } from 'rxjs';
@@ -36,6 +38,7 @@ import { FILTER_SYSTEM } from 'src/app/filter-system-provider';
   selector: 'app-bi-advanced-view',
   templateUrl: './bi-advanced-view.component.html',
   styleUrls: ['./bi-advanced-view.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class BiAdvancedViewComponent implements OnInit, OnDestroy {
   faTimes = faTimes;
@@ -163,11 +166,16 @@ export class BiAdvancedViewComponent implements OnInit, OnDestroy {
     });
   }
 
-  constructor(public readonly filterSystem: InteractionFilterSystemService) {}
+  constructor(
+    public readonly filterSystem: InteractionFilterSystemService,
+    private cd: ChangeDetectorRef
+  ) {}
 
   ngOnInit(): void {
     // tslint:disable-next-line: angular-rxjs-takeuntil-before-subscribe
-    zip(this.filterSystem.loadBookmarks(), this.filterSystem.loadSavedCharts()).subscribe();
+    zip(this.filterSystem.loadBookmarks(), this.filterSystem.loadSavedCharts()).subscribe(() =>
+      this.cd.markForCheck()
+    );
 
     this.form.valueChanges
       .pipe(
@@ -339,7 +347,7 @@ export class BiAdvancedViewComponent implements OnInit, OnDestroy {
         }),
         takeUntil(this.destroy$)
       )
-      .subscribe();
+      .subscribe(() => this.cd.markForCheck());
 
     this.chartConfigLoadUpdates$
       .pipe(
@@ -423,6 +431,8 @@ export class BiAdvancedViewComponent implements OnInit, OnDestroy {
             );
           }
         });
+
+        this.cd.markForCheck();
       });
   }
 
@@ -471,7 +481,10 @@ export class BiAdvancedViewComponent implements OnInit, OnDestroy {
         chart_config: this.buildChartConfigFromForm(values),
       })
       // tslint:disable-next-line: angular-rxjs-takeuntil-before-subscribe
-      .subscribe(() => this.chartSaved$.next());
+      .subscribe(() => {
+        this.chartSaved$.next();
+        this.cd.markForCheck();
+      });
   }
 
   public resetForm(): void {

@@ -10,6 +10,8 @@ import { Filter, FilterNameValue, ListFilter, ValueListFilter } from './filters'
 import { FilterSummary } from './interaction-summary';
 import { Loadable, Loading } from './loading';
 
+import { merge } from 'lodash';
+
 export const RESET_FILTERS: FilterNameValue = { filter_name: 'resetSession', filter_value: 'true' };
 
 export const RESET_ALL_FILTERS: FilterNameValue = {
@@ -138,6 +140,7 @@ export interface Export {
   export: boolean;
   export_name: string;
   export_file_name: string;
+  exclude_fields: string[];
   user_id: string;
   user_session: string;
   created_timestamp: string;
@@ -397,7 +400,7 @@ export abstract class FilterSystem<
       throw new Error('This filter system does not support session data yet');
     }
 
-    const newData = Object.assign(this.sessionData, data);
+    const newData = merge(this.sessionData, data);
 
     return this.http
       .put<SessionData>(this.endpoints.sessionDataEndpoints.set, newData)
@@ -705,7 +708,7 @@ export abstract class FilterSystem<
     return this.http
       .post<ExportChartResult>(
         this.endpoints.chartEndpoints.get,
-        Object.assign(
+        merge(
           {
             export_config: { export: true } as Export,
           },

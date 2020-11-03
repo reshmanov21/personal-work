@@ -14,6 +14,7 @@ import { DateFilter, FilterComponentSpec } from 'src/app/models/filters';
 import { FilterComponent } from '../filter/filter.component';
 import { FilterSystem } from 'src/app/models/filters-system';
 import { FilterSystemProvider, FILTER_SYSTEM } from 'src/app/filter-system-provider';
+import { merge } from 'lodash';
 
 enum ActiveRange {
   dateRange = 'dateRange',
@@ -220,7 +221,7 @@ export class DateFilterComponent<Names extends string>
         mode: 'range',
         weekNumbers: true,
         defaultDate: [this.dates.value.from, this.dates.value.to],
-        locale: Object.assign(english, {
+        locale: merge(english, {
           firstDayOfWeek: this.dateFnsConfig.locale().options.weekStartsOn,
         } as flatpickr.Locale),
         onOpen: (_dates, _currentDateString, instance) => {

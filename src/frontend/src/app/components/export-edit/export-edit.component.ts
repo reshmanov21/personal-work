@@ -1,10 +1,6 @@
 import { Component, Inject, OnInit } from '@angular/core';
 import { FormControl, FormGroup, Validators } from '@angular/forms';
-import {
-  MatBottomSheet,
-  MatBottomSheetRef,
-  MAT_BOTTOM_SHEET_DATA,
-} from '@angular/material/bottom-sheet';
+import { MatBottomSheet, MAT_BOTTOM_SHEET_DATA } from '@angular/material/bottom-sheet';
 import { Observable } from 'rxjs';
 import { Export } from 'src/app/models/filters-system';
 import { InteractionFilterSystemService } from 'src/app/services/interaction-filter-system.service';
@@ -12,6 +8,8 @@ import {
   ChartExportBottomSheetInjectionData,
   ChartExportComponent,
 } from '../chart-export/chart-export.component';
+
+import { merge } from 'lodash';
 
 @Component({
   selector: 'app-export-edit',
@@ -58,7 +56,7 @@ export class ExportEditComponent implements OnInit {
         data: {
           chartName: this.exportData.chart_name,
           overrides: {
-            export_config: Object.assign(this.exportData, this.form.value),
+            export_config: merge(this.exportData, this.form.value),
           },
         } as ChartExportBottomSheetInjectionData,
       })
