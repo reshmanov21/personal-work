@@ -208,7 +208,7 @@ export class InteractionFilterSystemService extends FilterSystem<
               let error = databaseError(session);
 
               if (error) {
-                this.errorService.setError(500, 'There was an error creating a session', {
+                this.errorService.setError('There was an error creating a session', {
                   details: error,
                 });
                 return;
@@ -219,7 +219,7 @@ export class InteractionFilterSystemService extends FilterSystem<
               error = databaseError(summary);
 
               if (error) {
-                this.errorService.setError(500, 'There was an error creating a session', {
+                this.errorService.setError('There was an error creating a session', {
                   details: error,
                 });
                 return;
@@ -228,7 +228,7 @@ export class InteractionFilterSystemService extends FilterSystem<
               const warn = databaseWarning(summary);
 
               if (warn) {
-                this.errorService.setError(200, 'There was an error creating a session', {
+                this.errorService.setError('There was an error creating a session', {
                   details: warn,
                 });
                 return;
@@ -251,7 +251,6 @@ export class InteractionFilterSystemService extends FilterSystem<
 
                       if (error) {
                         this.errorService.setError(
-                          500,
                           'There was an error while grabbing the filter lists',
                           { details: error }
                         );
@@ -336,7 +335,7 @@ export class InteractionFilterSystemService extends FilterSystem<
       map((response) => {
         const error = databaseError(response);
         if (error) {
-          this.errorService.setError(500, 'Something went wrong while getting user filters', {
+          this.errorService.setError('Something went wrong while getting user filters', {
             details: error,
           });
           return;

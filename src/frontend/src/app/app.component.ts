@@ -155,7 +155,6 @@ export class AppComponent implements OnInit, AfterViewInit {
       })
       .catch((reason) => {
         this.errorService.setError(
-          401,
           'There was an issue in finding the authentication server, please let us know of this error if this persisits.',
           {
             details: reason,

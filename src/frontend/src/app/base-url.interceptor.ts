@@ -25,7 +25,7 @@ export class BaseUrlInterceptor implements HttpInterceptor {
 
     return next.handle(request).pipe(
       catchError((error, caught) => {
-        this.errorService.setError(error.status || 500, error.message, error);
+        this.errorService.setError(error.message, error);
 
         return EMPTY;
       })

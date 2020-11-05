@@ -121,11 +121,9 @@ export class ChartExportComponent implements OnInit, OnDestroy {
         tap((download) => {
           // TODO: Get filename working using download service
           // this.download = download;
-
           // if (download.state === 'DONE') {
           //   this.bottomSheetRef.disableClose = false;
           // }
-
           // this.cd.markForCheck();
         }),
         takeUntil(this.destroy$)
@@ -135,7 +133,7 @@ export class ChartExportComponent implements OnInit, OnDestroy {
         (error) => {
           this.error = this.step;
 
-          this.errorService.setError(500, 'There was an issue downloading your export', {
+          this.errorService.setError('There was an issue downloading your export', {
             duration: 5000,
             details: error,
           });

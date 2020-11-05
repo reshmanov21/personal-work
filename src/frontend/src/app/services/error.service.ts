@@ -7,8 +7,8 @@ import { SnackbarOptions, SnackbarService } from 'src/app/services/snackbar.serv
 export class ErrorService {
   constructor(private snackbarService: SnackbarService) {}
 
-  public setError(code: number, msg: string, details?: SnackbarOptions): void {
-    console.error('Error thrown', code, msg, details);
-    this.snackbarService.openSnackbar(msg, 'Close', { details });
+  public setError(msg: string, details?: SnackbarOptions): void {
+    console.error('Error thrown', msg, details);
+    this.snackbarService.openSnackbar(msg, 'Close', details);
   }
 }

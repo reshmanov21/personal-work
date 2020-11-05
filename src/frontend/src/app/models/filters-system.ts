@@ -476,7 +476,7 @@ export abstract class FilterSystem<
           const error = databaseError(response);
 
           if (error) {
-            this.errorService.setError(500, error, {
+            this.errorService.setError(error, {
               duration: 5000,
             });
 
@@ -486,7 +486,7 @@ export abstract class FilterSystem<
           const warn = databaseWarning(response);
 
           if (warn) {
-            this.errorService.setError(200, warn, {
+            this.errorService.setError(warn, {
               duration: 5000,
             });
           }
@@ -766,7 +766,7 @@ export abstract class FilterSystem<
       tap((response) => {
         const error = databaseError(response);
         if (error) {
-          this.errorService.setError(500, 'Something went wrong while setting user filters', {
+          this.errorService.setError('Something went wrong while setting user filters', {
             details: error,
           });
           return;

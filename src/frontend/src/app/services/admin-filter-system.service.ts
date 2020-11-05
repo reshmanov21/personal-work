@@ -75,7 +75,7 @@ export class AdminFilterSystemService extends FilterSystem<
               const error = databaseError(session);
 
               if (error) {
-                this.errorService.setError(500, 'There was an error creating a session', {
+                this.errorService.setError('There was an error creating a session', {
                   details: error,
                 });
                 return;
@@ -95,7 +95,6 @@ export class AdminFilterSystemService extends FilterSystem<
 
                     if (error) {
                       this.errorService.setError(
-                        500,
                         'There was an error while grabbing the filter lists',
                         { details: error }
                       );
@@ -161,7 +160,7 @@ export class AdminFilterSystemService extends FilterSystem<
       map((response) => {
         const error = databaseError(response);
         if (error) {
-          this.errorService.setError(500, 'Something went wrong while getting user filters', {
+          this.errorService.setError('Something went wrong while getting user filters', {
             details: error,
           });
           return;

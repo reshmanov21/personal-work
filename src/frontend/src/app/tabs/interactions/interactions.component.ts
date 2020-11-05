@@ -63,8 +63,13 @@ export interface ColumnState {
 }
 
 const alwaysIncludeColumns = [
+  // Required for navigation
+  FilterNames.call_recording_id,
+  // Required for default order
   FilterNames.call_recording_timestamp,
+  // Required for UX
   FilterNames.interaction_type,
+  // Required for UX
   FilterNames.call_direction,
 ];
 
