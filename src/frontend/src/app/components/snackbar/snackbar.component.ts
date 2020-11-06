@@ -11,23 +11,25 @@ export interface SnackbarData {
 @Component({
   selector: 'app-snackbar',
   template: `
-    <div class="mb-4 flex justify-end">
-      <button class="mat-simple-snackbar-action" (click)="snackBarRef.dismissWithAction()">
-        {{ data.action }}
-      </button>
+    <div (mouseenter)="pauseTimeout()" (mouseleave)="resumeTimeout()">
+      <div class="mb-4 flex justify-end">
+        <button class="mat-simple-snackbar-action" (click)="snackBarRef.dismissWithAction()">
+          {{ data.action }}
+        </button>
+      </div>
+
+      <p class="break-words">{{ data.message }}</p>
+      <p class="mt-2 text-gray-600 break-all" *ngIf="details">
+        {{ details }}
+      </p>
+
+      <div #duration class="absolute left-0 bottom-0 h-1 bg-purple-700"></div>
     </div>
-
-    <p class="break-words">{{ data.message }}</p>
-    <p class="mt-2 text-gray-600 break-all" *ngIf="details">
-      <ng-container *ngIf="details.length <= 150">Details: {{ details }}</ng-container>
-      <ng-container *ngIf="details.length > 150">Please see log for details</ng-container>
-    </p>
-
-    <div #duration class="absolute left-0 bottom-0 h-1 bg-purple-700"></div>
   `,
 })
 export class SnackbarComponent implements AfterViewInit, OnDestroy {
   private durationTimer: number;
+  private timeLeft: number;
 
   @ViewChild('duration')
   private durationElement: ElementRef<HTMLDivElement>;
@@ -47,20 +49,37 @@ export class SnackbarComponent implements AfterViewInit, OnDestroy {
 
   ngAfterViewInit(): void {
     if (this.data.duration) {
-      const startTime = new Date().getTime();
-      this.durationTimer = setInterval(() => {
-        this.durationElement.nativeElement.setAttribute(
-          'style',
-          `width: ${Math.min(
-            100,
-            ((new Date().getTime() - startTime) / this.data.duration) * 100
-          )}%`
-        );
-      }, 10);
+      this.timeLeft = this.data.duration;
+
+      this.resumeTimeout();
     }
   }
 
   ngOnDestroy(): void {
     clearInterval(this.durationTimer);
+  }
+
+  public pauseTimeout(): void {
+    clearInterval(this.durationTimer);
+  }
+
+  public resumeTimeout(): void {
+    let lastTime = new Date().getTime();
+
+    this.durationTimer = setInterval(() => {
+      this.timeLeft -= new Date().getTime() - lastTime;
+
+      this.durationElement.nativeElement.setAttribute(
+        'style',
+        `width: ${Math.min(100, (this.timeLeft / this.data.duration) * 100)}%`
+      );
+
+      if (this.timeLeft <= 0) {
+        this.snackBarRef.dismiss();
+        clearInterval(this.durationTimer);
+      }
+
+      lastTime = new Date().getTime();
+    }, 10);
   }
 }

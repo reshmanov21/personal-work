@@ -15,10 +15,16 @@ import {
   faTimesCircle,
 } from '@fortawesome/free-solid-svg-icons';
 import { NEVER, Subject, timer } from 'rxjs';
-import { catchError, switchMap, take, takeUntil, tap } from 'rxjs/operators';
+import { switchMap, take, takeUntil, tap } from 'rxjs/operators';
 import { FILTER_SYSTEM } from 'src/app/filter-system-provider';
-import { ChartConfig, Export, FilterSystem, Pagination } from 'src/app/models/filters-system';
-import { Download, DownloadService } from 'src/app/services/download.service';
+import {
+  ChartConfig,
+  databaseError,
+  Export,
+  FilterSystem,
+  Pagination,
+} from 'src/app/models/filters-system';
+import { Download } from 'src/app/services/download.service';
 import { ErrorService } from 'src/app/services/error.service';
 
 export interface ChartExportBottomSheetInjectionData {
@@ -50,7 +56,6 @@ export class ChartExportComponent implements OnInit, OnDestroy {
   constructor(
     @Inject(MAT_BOTTOM_SHEET_DATA) public readonly item: ChartExportBottomSheetInjectionData,
     @Inject(FILTER_SYSTEM) private readonly filterSystem: FilterSystem,
-    private readonly downloadService: DownloadService,
     private readonly bottomSheetRef: MatBottomSheetRef,
     private readonly errorService: ErrorService,
     private readonly cd: ChangeDetectorRef
@@ -86,6 +91,12 @@ export class ChartExportComponent implements OnInit, OnDestroy {
           this.cd.markForCheck();
         }),
         switchMap((result) => {
+          const error = databaseError(result);
+
+          if (error) {
+            throw error;
+          }
+
           if (!result.S3PresignedUrl) {
             console.error(
               'Attempted to get download url but ended up getting',
@@ -93,9 +104,8 @@ export class ChartExportComponent implements OnInit, OnDestroy {
               'looked for S3PresignedUrl but did not find it'
             );
 
-            throw new Error(
-              'Unexpected result while grabbing download url, please see log for details'
-            );
+            // tslint:disable-next-line: no-string-throw
+            throw 'Unexpected result while grabbing download url, please see log for details';
           }
 
           this.bottomSheetRef.disableClose = false;
@@ -118,7 +128,7 @@ export class ChartExportComponent implements OnInit, OnDestroy {
           //   })
           // );
         }),
-        tap((download) => {
+        tap(() => {
           // TODO: Get filename working using download service
           // this.download = download;
           // if (download.state === 'DONE') {

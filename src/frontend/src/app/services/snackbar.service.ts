@@ -23,7 +23,6 @@ export class SnackbarService {
           details: options.details,
           duration: options?.duration,
         } as SnackbarData,
-        duration: options?.duration,
         horizontalPosition: 'end',
       } as MatSnackBarConfig<SnackbarData>)
       .onAction()
