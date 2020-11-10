@@ -21,7 +21,7 @@ import { faArrowRight } from '@fortawesome/free-solid-svg-icons';
   template: `
     <app-filter [filter]="filter">
       <div selectedValues>
-        <ng-container *ngIf="filter.max; else any">
+        <ng-container *ngIf="filter.min; else any">
           {{ filter.measurementTransform ? filter.measurementTransform(filter.min) : filter.min
           }}{{ filter.symbol }}
         </ng-container>

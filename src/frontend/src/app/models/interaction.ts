@@ -53,7 +53,7 @@ export interface CallOrder {
   order_main_telephone_number: string;
 }
 
-type KnownChartDataType = {
+export type KnownChartDataType = {
   readonly [key in Exclude<
     Exclude<
       Exclude<

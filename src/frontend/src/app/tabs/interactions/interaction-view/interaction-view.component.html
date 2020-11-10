@@ -1,342 +1,272 @@
-<div class="p-2">
-  <div class="p-2 text-sm shadow-lg bg-white">
-    <div class="mb-4">
+<section
+  [class.hidden]="isChat || error"
+  class="waveform sticky flex flex-col mb-6 p-2 bg-white shadow-lg"
+  style="z-index: 1"
+>
+  <div class="flex self-stretch pb-3">
+    <div class="flex flex-col items-center justify-around pr-2">
+      <div aria-label="Customer">
+        C<span class="hidden md:inline" aria-hidden="true">ustomer</span>
+      </div>
+      <div aria-label="Agent">
+        A<span class="hidden md:inline" aria-hidden="true">gent</span>
+      </div>
+    </div>
+    <div class="relative w-full">
+      <div class="absolute top-0 bottom-0 left-0 right-0" #sentiment></div>
+      <div
+        class="flex items-center justify-center flex-grow text-xl h-24"
+        #waveform
+      >
+        <div class="mr-4 h-4">
+          <div class="bar"></div>
+          <div class="bar"></div>
+          <div class="bar"></div>
+          <div class="bar"></div>
+          <div class="bar"></div>
+        </div>
+        <div>Waveform Loading</div>
+      </div>
+    </div>
+  </div>
+  <audio class="hidden" #audioElement crossorigin="anonymous">
+    <source *ngFor="let audioUrl of audioUrls" [src]="audioUrl" />
+  </audio>
+  <div
+    class="-mb-6 self-center px-2 py-1 bg-blue-500 text-blue-100 text-sm rounded shadow-lg"
+  >
+    <div class="py-1 px-2" *ngIf="!audioReady">Loading Audio...</div>
+    <div class="flex" *ngIf="audioReady">
+      <button
+        class="sm:mr-2 py-1 px-2 hover:bg-blue-400 hover:text-white"
+        (click)="restart()"
+      >
+        <fa-icon [icon]="faUndo" fixedWidth="true"></fa-icon>
+      </button>
+      <button
+        *ngIf="isPaused"
+        class="py-1 px-2 hover:bg-blue-400 hover:text-white"
+        (click)="play()"
+      >
+        <fa-icon [icon]="faPlay" fixedWidth="true"></fa-icon>
+      </button>
+      <button
+        *ngIf="!isPaused"
+        class="py-1 px-2 hover:bg-blue-400 hover:text-white"
+        (click)="pause()"
+      >
+        <fa-icon [icon]="faPause" fixedWidth="true"></fa-icon>
+      </button>
+      <div
+        class="flex items-center justify-between mx-2 sm:mx-6 py-1 w-24 text-sm sm:text-base"
+      >
+        <span>{{ currentTimeSeconds || 0 | durationToTime }}</span>
+        <span class="mx-2">/</span>
+        <span class="text-blue-200">
+          {{ durationSeconds || 0 | durationToTime }}
+        </span>
+      </div>
+      <span class="hidden sm:inline-block">
+        <button
+          *ngIf="!muted"
+          class="h-full py-1 px-2 hover:bg-blue-400 hover:text-white"
+          (click)="muted = true"
+        >
+          <fa-icon [icon]="faVolumeUp" fixedWidth="true"></fa-icon>
+        </button>
+        <button
+          *ngIf="muted"
+          class="h-full py-1 px-2 hover:bg-blue-400 hover:text-white"
+          (click)="muted = false"
+        >
+          <fa-icon [icon]="faVolumeMute" fixedWidth="true"></fa-icon>
+        </button>
+      </span>
+      <div class="flex items-center ml-2 sm:ml-6 mr-2">
+        <app-toggle
+          [(ngModel)]="followTranscript"
+          checkedBgColour="bg-green-300"
+        ></app-toggle>
+        <label class="ml-3" (click)="followTranscript = !followTranscript">
+          Follow <span class="hidden sm:inline">Transcript</span>
+        </label>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="grid grid-cols-1 lg:grid-cols-2 gap-2">
+  <div class="px-2 shadow-lg bg-white transcript-area">
+    <div *ngIf="!transcript && !chatTranscript && !error" class="my-4 mx-2">
+      Loading Transcript...
+    </div>
+    <app-alert *ngIf="error" class="block m-4" type="error">
+      There was an error grabbing the transcript. Please try again later.
+    </app-alert>
+    <ul *ngIf="transcript || chatTranscript" class="timeline relative m-0 mt-4">
+      <ng-container *ngIf="transcript">
+        <li
+          class="relative"
+          *ngFor="let paragraph of transcript; let i = index"
+        >
+          <label
+            [id]="'paragraphTurn_' + i"
+            class="timeline-icon absolute transition-all duration-200 bg-gray-800"
+            [ngClass]="{
+              'bg-indigo-500 speaking':
+                currentTimeSeconds >= paragraph.start &&
+                currentTimeSeconds < paragraph.end
+            }"
+          ></label>
+          <div class="timeline-body relative pl-4 mb-4">
+            <button
+              class="timeline-header inline-flex items-center text-sm text-white bg-gray-800 mb-5"
+              [ngClass]="{
+                'bg-indigo-500':
+                  currentTimeSeconds >= paragraph.start &&
+                  currentTimeSeconds < paragraph.end
+              }"
+              (click)="setTime(paragraph.start)"
+            >
+              <span class="px-2 bg-gray-600">{{ i + 1 }}</span>
+              <span class="px-2 bg-gray-800"
+                >{{ paragraph.start | durationToTime }}
+              </span>
+              <span class="px-2">{{ paragraph.turn }}</span>
+            </button>
+            <p>
+              <span
+                *ngFor="let word of paragraph.words; let i = index"
+                class="cursor-pointer hover:text-blue-500"
+                (click)="setTime(word.start)"
+                [ngClass]="{
+                  'bg-indigo-500 text-white':
+                    currentTimeSeconds >= word.start &&
+                    currentTimeSeconds < word.end,
+                  'text-gray-500': currentTimeSeconds > word.end
+                }"
+              >
+                {{ word.word }}
+              </span>
+            </p>
+          </div>
+        </li>
+      </ng-container>
+      <ng-container *ngIf="chatTranscript">
+        <li
+          class="relative"
+          *ngFor="let paragraph of chatTranscript; let i = index"
+        >
+          <label
+            class="timeline-icon absolute transition-all duration-200 bg-gray-800"
+          ></label>
+          <div class="timeline-body relative pl-4 mb-4">
+            <div
+              class="timeline-header inline-flex items-center text-sm text-white bg-gray-800 mb-5"
+            >
+              <span class="px-2 bg-gray-600">{{ i + 1 }}</span>
+              <span class="px-2 bg-gray-800">
+                {{
+                  paragraph.sentence_timestamp
+                    | dfnsParseISO
+                    | dfnsFormat: 'Pp':dateFnsOptions
+                }}
+              </span>
+              <span class="px-2">{{ paragraph.speaker }}</span>
+            </div>
+            <p>
+              {{ paragraph.speaker_text }}
+            </p>
+          </div>
+        </li>
+      </ng-container>
+    </ul>
+  </div>
+
+  <div>
+    <div class="mb-2 p-2 bg-white shadow-lg">
       <a [routerLink]="['/interactions']">
         <fa-icon [icon]="faAngleLeft"></fa-icon> Back to Interactions
       </a>
     </div>
-    <div class="h-10 flex items-center" *ngIf="!interaction">
+
+    <div class="p-4 flex items-center bg-white shadow-lg" *ngIf="!interaction">
       Loading Interaction Details...
     </div>
-    <div *ngIf="interaction" class="flex items-stretch">
-      <div
-        class="flex-grow grid grid-cols-2 sm:grid-cols-3 xl:flex xl:justify-between xl:mr-4 col-gap-4 row-gap-2"
-      >
-        <div>
-          <div class="text-xs text-gray-600 uppercase">
-            {{ interaction.interaction_type }} from
-          </div>
-          <div class="text-blue-500">{{ interaction.customer_number }}</div>
-        </div>
 
-        <div>
-          <div class="text-xs text-gray-600 uppercase">
-            {{ filterSystem.singularAliasOf.agent_name }}
-          </div>
-          <div [title]="interaction.call_agent_id">
-            {{ interaction.agent_name }}
-          </div>
-        </div>
-
-        <div>
-          <div class="text-xs text-gray-600 uppercase">
-            {{ filterSystem.singularAliasOf.call_recording_timestamp }}
-          </div>
-          <div>
-            <pre>{{
-              interaction.call_recording_timestamp
-                | parseZoned: 'America/Phoenix'
-                | dfnsFormat: 'Pp'
-            }}</pre>
-          </div>
-        </div>
-        <div>
-          <div class="text-xs text-gray-600 uppercase">
-            {{ filterSystem.singularAliasOf.call_recording_duration_secs }}
-          </div>
-          <div>
-            <pre>{{
-              interaction.call_recording_duration_secs | durationToTime
-            }}</pre>
-          </div>
-        </div>
-
-        <div>
-          <div class="text-xs text-gray-600 uppercase">
-            {{ filterSystem.singularAliasOf.call_queue }}
-          </div>
-          <div>{{ interaction.call_queue }}</div>
-        </div>
-
-        <div>
-          <div class="text-xs text-gray-600 uppercase">
-            {{ filterSystem.singularAliasOf.business_line }}
-          </div>
-          <div [class.text-gray-400]="!interaction.business_line">
-            {{ interaction.business_line || 'Unknown' }}
-          </div>
-        </div>
-      </div>
-
-      <div
-        class="self-center text-blue-500"
-        (click)="showExtraInformation = !showExtraInformation"
-      >
-        <fa-stack *ngIf="showExtraInformation">
-          <fa-icon [icon]="faCircleSolid" stackItemSize="2x"></fa-icon>
-          <fa-icon
-            [icon]="faChevronUp"
-            [inverse]="true"
-            stackItemSize="1x"
-          ></fa-icon>
-        </fa-stack>
-        <fa-stack *ngIf="!showExtraInformation">
-          <fa-icon [icon]="faChevronDown" stackItemSize="1x"></fa-icon>
-        </fa-stack>
-      </div>
-    </div>
-    <div
-      *ngIf="interaction"
-      class="grid grid-cols-2 sm:grid-cols-3 xl:grid-cols-4 mt-2 pt-2 border-t border-gray-400 col-gap-4 row-gap-2"
-      [class.hidden]="!showExtraInformation"
-      [ngClass]="{
-        hidden: !showExtraInformation
-      }"
-    >
-      <div class="col-span-2 sm:col-span-3 xl:col-span-2">
-        <div class="text-xs text-gray-600 uppercase">
-          {{ filterSystem.singularAliasOf.call_recording_id }}
-        </div>
-        <div class="break-all">{{ interaction.call_recording_id }}</div>
-      </div>
-
-      <div class="col-span-2 sm:col-span-3 xl:col-span-2">
-        <div class="text-xs text-gray-600 uppercase">
-          {{ filterSystem.singularAliasOf.call_xucid }}
-        </div>
-        <div>{{ interaction.call_xucid }}</div>
-      </div>
-
-      <div>
-        <div class="text-xs text-gray-600 uppercase">
-          {{ filterSystem.singularAliasOf.call_ani }}
-        </div>
-        <div>{{ interaction.call_ani }}</div>
-      </div>
-
-      <div>
-        <div class="text-xs text-gray-600 uppercase">
-          {{ filterSystem.singularAliasOf.call_dnis }}
-        </div>
-        <div>{{ interaction.call_dnis }}</div>
-      </div>
-
-      <div>
-        <div class="text-xs text-gray-600 uppercase">
-          {{ filterSystem.singularAliasOf.call_direction }}
-        </div>
-        <div>{{ interaction.call_direction }}</div>
-      </div>
-
-      <div>
-        <div class="text-xs text-gray-600 uppercase">
-          {{ filterSystem.singularAliasOf.call_metadata_prefix }}
-        </div>
-        <div>{{ interaction.call_metadata_prefix }}</div>
-      </div>
-
-      <div>
-        <div class="text-xs text-gray-600 uppercase">
-          {{ filterSystem.singularAliasOf.call_releasing_party_name }}
-        </div>
-        <div [class.text-gray-400]="!interaction.call_releasing_party_name">
-          {{ interaction.call_releasing_party_name || 'Unknown' }}
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <section
-    [class.hidden]="isChat || error"
-    class="waveform sticky mt-2 flex flex-col mb-6 p-2 bg-white shadow-lg"
-    style="z-index: 1"
-  >
-    <div class="flex self-stretch pb-3">
-      <div class="flex flex-col items-center justify-around pr-2">
-        <div aria-label="Customer">
-          C<span class="hidden md:inline" aria-hidden="true">ustomer</span>
-        </div>
-        <div aria-label="Agent">
-          A<span class="hidden md:inline" aria-hidden="true">gent</span>
-        </div>
-      </div>
-      <div class="relative w-full">
-        <div class="absolute top-0 bottom-0 left-0 right-0" #sentiment></div>
-        <div
-          class="flex items-center justify-center flex-grow text-xl h-24"
-          #waveform
-        >
-          <div class="mr-4 h-4">
-            <div class="bar"></div>
-            <div class="bar"></div>
-            <div class="bar"></div>
-            <div class="bar"></div>
-            <div class="bar"></div>
-          </div>
-          <div>Waveform Loading</div>
-        </div>
-      </div>
-    </div>
-    <audio class="hidden" #audioElement crossorigin="anonymous">
-      <source *ngFor="let audioUrl of audioUrls" [src]="audioUrl" />
-    </audio>
-    <div
-      class="-mb-6 self-center px-2 py-1 bg-blue-500 text-blue-100 text-sm rounded shadow-lg"
-    >
-      <div class="py-1 px-2" *ngIf="!audioReady">Loading Audio...</div>
-      <div class="flex" *ngIf="audioReady">
-        <button
-          class="sm:mr-2 py-1 px-2 hover:bg-blue-400 hover:text-white"
-          (click)="restart()"
-        >
-          <fa-icon [icon]="faUndo" fixedWidth="true"></fa-icon>
-        </button>
-        <button
-          *ngIf="isPaused"
-          class="py-1 px-2 hover:bg-blue-400 hover:text-white"
-          (click)="play()"
-        >
-          <fa-icon [icon]="faPlay" fixedWidth="true"></fa-icon>
-        </button>
-        <button
-          *ngIf="!isPaused"
-          class="py-1 px-2 hover:bg-blue-400 hover:text-white"
-          (click)="pause()"
-        >
-          <fa-icon [icon]="faPause" fixedWidth="true"></fa-icon>
-        </button>
-        <div
-          class="flex items-center justify-between mx-2 sm:mx-6 py-1 w-24 text-sm sm:text-base"
-        >
-          <span>{{ currentTimeSeconds || 0 | durationToTime }}</span>
-          <span class="mx-2">/</span>
-          <span class="text-blue-200">
-            {{ durationSeconds || 0 | durationToTime }}
-          </span>
-        </div>
-        <span class="hidden sm:inline-block">
-          <button
-            *ngIf="!muted"
-            class="h-full py-1 px-2 hover:bg-blue-400 hover:text-white"
-            (click)="muted = true"
-          >
-            <fa-icon [icon]="faVolumeUp" fixedWidth="true"></fa-icon>
-          </button>
-          <button
-            *ngIf="muted"
-            class="h-full py-1 px-2 hover:bg-blue-400 hover:text-white"
-            (click)="muted = false"
-          >
-            <fa-icon [icon]="faVolumeMute" fixedWidth="true"></fa-icon>
-          </button>
-        </span>
-        <div class="flex items-center ml-2 sm:ml-6 mr-2">
-          <app-toggle
-            [(ngModel)]="followTranscript"
-            checkedBgColour="bg-green-300"
-          ></app-toggle>
-          <label class="ml-3" (click)="followTranscript = !followTranscript">
-            Follow <span class="hidden sm:inline">Transcript</span>
-          </label>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <div class="grid grid-cols-1 lg:grid-cols-2 gap-2 mt-2">
-    <div class="px-2 shadow-lg bg-white overflow-y-auto">
-      <div *ngIf="!transcript && !chatTranscript && !error" class="my-4 mx-2">
-        Loading Transcript...
-      </div>
-      <app-alert *ngIf="error" class="block m-4" type="error">
-        There was an error grabbing the transcript. Please try again later.
-      </app-alert>
-      <ul
-        *ngIf="transcript || chatTranscript"
-        class="timeline relative m-0 mt-4"
-      >
-        <ng-container *ngIf="transcript">
-          <li
-            class="relative"
-            *ngFor="let paragraph of transcript; let i = index"
-          >
-            <label
-              [id]="'paragraphTurn_' + i"
-              class="timeline-icon absolute transition-all duration-200 bg-gray-800"
-              [ngClass]="{
-                'bg-indigo-500 speaking':
-                  currentTimeSeconds >= paragraph.start &&
-                  currentTimeSeconds < paragraph.end
-              }"
-            ></label>
-            <div class="timeline-body relative pl-4 mb-4">
-              <button
-                class="timeline-header inline-flex items-center text-sm text-white bg-gray-800 mb-5"
-                [ngClass]="{
-                  'bg-indigo-500':
-                    currentTimeSeconds >= paragraph.start &&
-                    currentTimeSeconds < paragraph.end
-                }"
-                (click)="setTime(paragraph.start)"
-              >
-                <span class="px-2 bg-gray-600">{{ i + 1 }}</span>
-                <span class="px-2 bg-gray-800"
-                  >{{ paragraph.start | durationToTime }}
-                </span>
-                <span class="px-2">{{ paragraph.turn }}</span>
-              </button>
-              <p>
-                <span
-                  *ngFor="let word of paragraph.words; let i = index"
-                  class="cursor-pointer hover:text-blue-500"
-                  (click)="setTime(word.start)"
-                  [ngClass]="{
-                    'bg-indigo-500 text-white':
-                      currentTimeSeconds >= word.start &&
-                      currentTimeSeconds < word.end,
-                    'text-gray-500': currentTimeSeconds > word.end
-                  }"
-                >
-                  {{ word.word }}
-                </span>
-              </p>
-            </div>
-          </li>
-        </ng-container>
-        <ng-container *ngIf="chatTranscript">
-          <li
-            class="relative"
-            *ngFor="let paragraph of chatTranscript; let i = index"
-          >
-            <label
-              class="timeline-icon absolute transition-all duration-200 bg-gray-800"
-            ></label>
-            <div class="timeline-body relative pl-4 mb-4">
-              <div
-                class="timeline-header inline-flex items-center text-sm text-white bg-gray-800 mb-5"
-              >
-                <span class="px-2 bg-gray-600">{{ i + 1 }}</span>
-                <span class="px-2 bg-gray-800">
-                  {{
-                    paragraph.sentence_timestamp
-                      | dfnsParseISO
-                      | dfnsFormat: 'Pp':dateFnsOptions
-                  }}
-                </span>
-                <span class="px-2">{{ paragraph.speaker }}</span>
-              </div>
-              <p>
-                {{ paragraph.speaker_text }}
-              </p>
-            </div>
-          </li>
-        </ng-container>
-      </ul>
-    </div>
     <app-accordion
+      *ngIf="interaction"
       class="order-first lg:order-2"
       (itemsSelected)="accordionSelected($event)"
     >
+      <app-accordion-item
+        [name]="AccordionPane.details"
+        [(selected)]="selectedAccordions[AccordionPane.details]"
+      >
+        <span heading>
+          <span class="text-indigo-600">
+            {{ interaction.interaction_type }}
+          </span>
+          Details
+          <ng-container *ngIf="interaction.customer_number">
+            from
+            <span class="text-blue-500">{{ interaction.customer_number }}</span>
+          </ng-container>
+        </span>
+        <table class="w-full text-xs table-fixed">
+          <tbody>
+            <tr
+              *ngFor="let keyvalue of interactionDetails | keyvalue"
+              class="group"
+            >
+              <th
+                scope="row"
+                class="p-1 group-hover:bg-gray-100 text-left border-t border-b border-gray-300"
+              >
+                {{ filterSystem.singularAliasOf[keyvalue.key] }}
+              </th>
+              <td
+                class="p-1 group-hover:bg-gray-100 border-t border-b border-gray-300"
+                [class.text-gray-600]="!keyvalue.value"
+              >
+                <ng-container [ngSwitch]="keyvalue.key">
+                  <ng-container
+                    *ngSwitchCase="FilterNames.call_recording_timestamp"
+                  >
+                    {{
+                      keyvalue.value
+                        | parseZoned: 'America/Phoenix'
+                        | dfnsFormat: 'Pp'
+                    }}
+                  </ng-container>
+                  <ng-container *ngSwitchDefault>
+                    <ng-container
+                      *ngIf="
+                        keyvalue.value &&
+                          filterSystem.canSetFilter(keyvalue.key);
+                        else interactionValue
+                      "
+                    >
+                      <a
+                        tabindex="0"
+                        (click)="
+                          filterSystem.setFilter(keyvalue.key, keyvalue.value);
+                          filterSystem.updateFilters()
+                        "
+                      >
+                        {{ keyvalue.value }}
+                      </a>
+                    </ng-container>
+                    <ng-template #interactionValue>
+                      {{ keyvalue.value || 'Not Specified' }}
+                    </ng-template>
+                  </ng-container>
+                </ng-container>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </app-accordion-item>
       <app-accordion-item
         [name]="AccordionPane.calls"
         [(selected)]="selectedAccordions[AccordionPane.calls]"
@@ -368,8 +298,7 @@
                   *ngIf="
                     call.call_recording_id !== interaction?.call_recording_id
                   "
-                  [routerLink]="['/interactions', call.call_recording_id]"
-                  queryParamsHandling="merge"
+                  (click)="goToInteraction(call.call_recording_id)"
                 >
                   {{ call.call_cti_id }}
                 </a>
@@ -458,8 +387,7 @@
                   *ngIf="
                     call.call_recording_id !== interaction?.call_recording_id
                   "
-                  [routerLink]="['/interactions', call.call_recording_id]"
-                  queryParamsHandling="merge"
+                  (click)="goToInteraction(call.call_recording_id)"
                 >
                   {{ call.call_cti_id }}
                 </a>

@@ -236,6 +236,8 @@ export class InteractionsComponent implements OnInit, OnDestroy {
         }
 
         this.cd.detectChanges();
+
+        setTimeout(() => this.cd.detectChanges());
       }),
       takeUntil(this.destroy$),
       shareReplay(1)

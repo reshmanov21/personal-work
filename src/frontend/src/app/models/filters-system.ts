@@ -310,6 +310,12 @@ export abstract class FilterSystem<
     this._markedForChange = true;
   }
 
+  public canSetFilter(name: Names): boolean {
+    const filter = this.filters.find((x) => x.dictionary.data_field === name);
+
+    return filter instanceof ListFilter || filter instanceof ValueListFilter;
+  }
+
   public setFilter(name: Names, value: string, toggleSelection = false): void {
     const filter = this.filters.find((x) => x.dictionary.data_field === name);
 

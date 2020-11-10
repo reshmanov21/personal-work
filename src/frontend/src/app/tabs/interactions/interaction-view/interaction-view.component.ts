@@ -32,7 +32,6 @@ import {
   faArrowLeft,
   faAngleLeft,
   faStarOfLife,
-  faFileDownload,
   faFileAudio,
 } from '@fortawesome/free-solid-svg-icons';
 
@@ -42,7 +41,7 @@ import { AccordionItemComponent } from 'src/app/components/accordion-item/accord
 import { loadingMap, loadingTap } from 'src/app/map-with-loading';
 import { S3mediaService } from 'src/app/services/s3media.service';
 
-import { KnownChartData, Motive, Offer, Rcc } from 'src/app/models/interaction';
+import { KnownChartData, KnownChartDataType, Motive, Offer, Rcc } from 'src/app/models/interaction';
 import { ScrollDispatcher } from '@angular/cdk/overlay';
 import { Paragraph, ChatParagraph } from 'src/app/models/transcript';
 
@@ -54,6 +53,7 @@ import {
 } from 'src/app/services/interaction-filter-system.service';
 
 export enum AccordionPane {
+  details = 'details',
   calls = 'calls',
   transfers = 'transfers',
   rccs = 'rccs',
@@ -99,6 +99,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
   faFileAudio = faFileAudio;
 
   AccordionPane = AccordionPane;
+  FilterNames = FilterNames;
 
   private scrollTimeout: number;
   private isScrollingFromTranscript = false;
@@ -110,6 +111,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
   public followTranscript = true;
 
   public interaction: KnownChartData;
+  public interactionDetails: KnownChartDataType;
   public transcript: Paragraph[];
   public chatTranscript: ChatParagraph[];
   public waveformLoaded = false;
@@ -183,9 +185,9 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
   ngOnInit(): void {
     this.sentimentChart.credits().enabled(false);
 
-    this.route.snapshot.queryParamMap
-      .getAll('pane')
-      .forEach((p) => (this.selectedAccordions[p] = true));
+    ((JSON.parse(localStorage.getItem('interaction.panes')) as string[]) || []).forEach(
+      (p) => (this.selectedAccordions[p] = true)
+    );
 
     this.route.paramMap
       .pipe(
@@ -282,6 +284,15 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
           loadingMap((x) => x[0]),
           loadingTap((interaction) => {
             this.interaction = interaction;
+
+            this.interactionDetails = {};
+
+            Object.keys(this.interaction)
+              .filter((x) => typeof this.interaction[x] !== 'object')
+              .forEach((x) => {
+                this.interactionDetails[x] = this.interaction[x];
+              });
+
             this.isChat = interaction.interaction_type === 'Chat';
             this.cd.markForCheck();
           }),
@@ -367,19 +378,14 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
     )
       .pipe(takeUntil(this.destroy$))
       .subscribe(() => {
-        this.cd.markForCheck();
+        setTimeout(() => this.cd.detectChanges());
       });
   }
 
   public accordionSelected(selectedPanes: AccordionItemComponent[]): void {
     const result: string[] = selectedPanes.map((x) => x.name);
 
-    this.router.navigate([], {
-      relativeTo: this.route,
-      queryParams: { pane: result },
-      queryParamsHandling: 'merge',
-      replaceUrl: true,
-    });
+    localStorage.setItem('interaction.panes', JSON.stringify(result));
   }
 
   public setTime(seconds: number): void {
@@ -440,6 +446,19 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
     if (turn > 0) {
       this.setTime(this.transcript[turn - 1].start);
     }
+
+    this.cd.markForCheck();
+  }
+
+  public goToInteraction(call: string): void {
+    this.interaction = undefined;
+    this.interactionDetails = undefined;
+
+    this.router.navigate(['/interactions', call], {
+      relativeTo: this.route,
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
 
     this.cd.markForCheck();
   }

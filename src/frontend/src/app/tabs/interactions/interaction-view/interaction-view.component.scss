@@ -20,6 +20,18 @@ $icon-border-width: $icon-size * 0.85 / 2 + rem;
 $speaking-icon-border-width: $icon-size * 0.7 / 2 + rem;
 $header-height: $header-height-bare + rem;
 
+// .wrapper {
+//   height: calc(100vh - (theme('height.10') * 2) - (theme('margin.2') * 2));
+// }
+
+// .transcript-area {
+//   height: 100%;
+// }
+
+:host {
+  @apply p-2 block;
+}
+
 .waveform {
   top: theme('margin.2');
 }
