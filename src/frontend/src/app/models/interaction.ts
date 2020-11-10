@@ -1,3 +1,4 @@
+import { BooleanString } from '../codeframe/models/codeframe-rule';
 import { FilterNames } from '../services/interaction-filter-system.service';
 
 export interface Motive {
@@ -7,11 +8,11 @@ export interface Motive {
 }
 
 export interface Rcc {
-  rcc_hit: string;
-  rcc_miss: string;
+  rcc_hit: BooleanString;
+  rcc_miss: BooleanString;
   rcc_name: string;
-  rcc_present: string;
-  rcc_required: string;
+  rcc_present: BooleanString;
+  rcc_required: BooleanString;
   speaker_turn: string;
 }
 

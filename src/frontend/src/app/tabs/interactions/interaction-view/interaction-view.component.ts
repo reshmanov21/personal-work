@@ -32,6 +32,8 @@ import {
   faArrowLeft,
   faAngleLeft,
   faStarOfLife,
+  faFileDownload,
+  faFileAudio,
 } from '@fortawesome/free-solid-svg-icons';
 
 import { faCircle } from '@fortawesome/free-regular-svg-icons';
@@ -94,6 +96,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
   faArrowLeft = faArrowLeft;
   faAngleLeft = faAngleLeft;
   faStarOfLife = faStarOfLife;
+  faFileAudio = faFileAudio;
 
   AccordionPane = AccordionPane;
 

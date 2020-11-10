@@ -607,12 +607,12 @@
               </td>
               <td>
                 <fa-icon
-                  *ngIf="rcc.rcc_required"
+                  *ngIf="rcc.rcc_required === '1'"
                   class="text-indigo-500"
                   [icon]="faCheck"
                 ></fa-icon>
                 <fa-icon
-                  *ngIf="!rcc.rcc_required"
+                  *ngIf="rcc.rcc_required !== '1'"
                   class="text-gray-400"
                   [icon]="faTimes"
                   [transform]="'grow-1'"
@@ -620,12 +620,12 @@
               </td>
               <td>
                 <fa-icon
-                  *ngIf="rcc.rcc_present"
+                  *ngIf="rcc.rcc_present === '1'"
                   class="text-green-500"
                   [icon]="faCheck"
                 ></fa-icon>
                 <fa-icon
-                  *ngIf="!rcc.rcc_present"
+                  *ngIf="rcc.rcc_present !== '1'"
                   class="text-red-500"
                   [icon]="faTimes"
                   [transform]="'grow-1'"
