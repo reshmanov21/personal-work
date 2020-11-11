@@ -9,6 +9,7 @@ import { NavigationEnd, NavigationStart, Route, Router } from '@angular/router';
 import { of, timer } from 'rxjs';
 import { filter, switchMap, tap } from 'rxjs/operators';
 import { routes } from 'src/app/app-routing.module';
+import { UserSettingsService } from 'src/app/services/user-settings.service';
 
 @Component({
   selector: 'app-tab-view',
@@ -22,14 +23,19 @@ export class TabViewComponent {
   faAngleDoubleRight = faAngleDoubleRight;
 
   @HostBinding('class.collapsed')
-  public collapsed = false;
+  public get collapsed(): boolean {
+    return this.settings.settings.default.navbar_collapsed;
+  }
 
   public isOpen: { [menu: string]: boolean } = {};
   public loading: { [menu: string]: boolean } = {};
 
-  constructor(public auth: AuthService, private route: Router, private cd: ChangeDetectorRef) {
-    this.collapsed = localStorage.getItem('navbar.collapsed') === 'true';
-
+  constructor(
+    public readonly auth: AuthService,
+    private readonly settings: UserSettingsService,
+    private readonly route: Router,
+    private readonly cd: ChangeDetectorRef
+  ) {
     this.route.events
       .pipe(
         filter(
@@ -45,9 +51,6 @@ export class TabViewComponent {
               tap(() => {
                 const item = routes.find((x) => e.url.startsWith('/' + x.path));
                 this.loading[item.path] = true;
-
-                console.log('changed?');
-
 
                 this.cd.detectChanges();
               })
@@ -65,8 +68,11 @@ export class TabViewComponent {
   }
 
   public toggleSidebar(): void {
-    this.collapsed = !this.collapsed;
-    localStorage.setItem('navbar.collapsed', this.collapsed.toString());
+    this.settings.settings.default.navbar_collapsed = !this.settings.settings.default
+      .navbar_collapsed;
+
+    // tslint:disable-next-line: angular-rxjs-takeuntil-before-subscribe
+    this.settings.saveUserSettings().subscribe(() => this.cd.markForCheck());
   }
 
   public subMenuFor(menu: Route): Route[] {

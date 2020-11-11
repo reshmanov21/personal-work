@@ -1,0 +1,32 @@
+<div class="m-4 bg-white shadow-lg p-4">
+  <h1 class="mb-8 flex items-centertext-lg">
+    <span class="font-bold mr-4">Your Preferences</span>
+    <fa-icon
+      *ngIf="loading"
+      class="text-indigo-500"
+      [icon]="faSpinner"
+      [spin]="true"
+    ></fa-icon>
+  </h1>
+
+  <app-form-toggle
+    name="Show seconds as number"
+    description="Either show seconds as a straight number or human readable format"
+    [control]="form.controls.show_seconds"
+  ></app-form-toggle>
+
+  <app-form-toggle
+    class="block mt-8"
+    name="Navbar collpased"
+    [control]="form.controls.navbar_collapsed"
+  ></app-form-toggle>
+
+  <app-promisable-button
+    class="mt-8 block"
+    [buttonClassOverride]="'btn inline'"
+    #resetButton
+    (clicked)="resetButton.observable = reset()"
+  >
+    Reset your preferences
+  </app-promisable-button>
+</div>

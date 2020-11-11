@@ -199,10 +199,7 @@
       class="order-first lg:order-2"
       (itemsSelected)="accordionSelected($event)"
     >
-      <app-accordion-item
-        [name]="AccordionPane.details"
-        [(selected)]="selectedAccordions[AccordionPane.details]"
-      >
+      <app-accordion-item [(selected)]="selectedAccordions.details">
         <span heading>
           <span class="text-indigo-600">
             {{ interaction.interaction_type }}
@@ -267,14 +264,11 @@
           </tbody>
         </table>
       </app-accordion-item>
-      <app-accordion-item
-        [name]="AccordionPane.calls"
-        [(selected)]="selectedAccordions[AccordionPane.calls]"
-      >
+      <app-accordion-item [(selected)]="selectedAccordions.calls">
         <span
           heading
           class="w-full flex justify-between"
-          [class.text-blue-500]="selectedAccordions[AccordionPane.calls]"
+          [class.text-blue-500]="selectedAccordions.calls"
         >
           Call Sequence
           <span
@@ -356,14 +350,11 @@
           </div>
         </div>
       </app-accordion-item>
-      <app-accordion-item
-        [name]="AccordionPane.transfers"
-        [(selected)]="selectedAccordions[AccordionPane.transfers]"
-      >
+      <app-accordion-item [(selected)]="selectedAccordions.transfers">
         <span
           heading
           class="w-full flex justify-between"
-          [class.text-blue-500]="selectedAccordions[AccordionPane.transfers]"
+          [class.text-blue-500]="selectedAccordions.transfers"
         >
           Transfer Sequence
           <span
@@ -445,14 +436,11 @@
           </div>
         </div>
       </app-accordion-item>
-      <app-accordion-item
-        [name]="AccordionPane.motives"
-        [(selected)]="selectedAccordions[AccordionPane.motives]"
-      >
+      <app-accordion-item [(selected)]="selectedAccordions.motives">
         <span
           heading
           class="w-full flex justify-between"
-          [class.text-blue-500]="selectedAccordions[AccordionPane.motives]"
+          [class.text-blue-500]="selectedAccordions.motives"
         >
           {{ filterSystem.aliasOf.motive }}
           <span
@@ -499,14 +487,11 @@
           </tbody>
         </table>
       </app-accordion-item>
-      <app-accordion-item
-        [name]="AccordionPane.rccs"
-        [(selected)]="selectedAccordions[AccordionPane.rccs]"
-      >
+      <app-accordion-item [(selected)]="selectedAccordions.rccs">
         <span
           heading
           class="w-full flex justify-between"
-          [class.text-blue-500]="selectedAccordions[AccordionPane.rccs]"
+          [class.text-blue-500]="selectedAccordions.rccs"
         >
           {{ filterSystem.aliasOf.rcc_name }}
           <span
@@ -572,14 +557,11 @@
           </tbody>
         </table>
       </app-accordion-item>
-      <app-accordion-item
-        [name]="AccordionPane.offers"
-        [(selected)]="selectedAccordions[AccordionPane.offers]"
-      >
+      <app-accordion-item [(selected)]="selectedAccordions.offers">
         <span
           heading
           class="w-full flex justify-between"
-          [class.text-blue-500]="selectedAccordions[AccordionPane.offers]"
+          [class.text-blue-500]="selectedAccordions.offers"
         >
           Offers
           <span
@@ -620,14 +602,11 @@
           </tbody>
         </table>
       </app-accordion-item>
-      <app-accordion-item
-        [name]="AccordionPane.amounts"
-        [(selected)]="selectedAccordions[AccordionPane.amounts]"
-      >
+      <app-accordion-item [(selected)]="selectedAccordions.amounts">
         <span
           heading
           class="w-full flex justify-between"
-          [class.text-blue-500]="selectedAccordions[AccordionPane.amounts]"
+          [class.text-blue-500]="selectedAccordions.amounts"
         >
           {{ filterSystem.aliasOf.amount }}
           <span
@@ -680,14 +659,11 @@
           </tbody>
         </table>
       </app-accordion-item>
-      <app-accordion-item
-        [name]="AccordionPane.orders"
-        [(selected)]="selectedAccordions[AccordionPane.orders]"
-      >
+      <app-accordion-item [(selected)]="selectedAccordions.orders">
         <span
           heading
           class="w-full flex justify-between"
-          [class.text-blue-500]="selectedAccordions[AccordionPane.orders]"
+          [class.text-blue-500]="selectedAccordions.orders"
         >
           {{ filterSystem.aliasOf.call_order }}
           <span

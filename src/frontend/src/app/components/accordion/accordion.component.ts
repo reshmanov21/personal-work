@@ -17,6 +17,8 @@ import { Subscription } from 'rxjs';
   styles: [],
 })
 export class AccordionComponent implements AfterViewInit, OnDestroy {
+  private ignoreChanges = false;
+
   private destroy$: Subscription[] = [];
 
   @ContentChildren(AccordionItemComponent)
@@ -52,17 +54,17 @@ export class AccordionComponent implements AfterViewInit, OnDestroy {
   }
 
   public collapseAll(): void {
-    for (const item of this.items) {
-      item.selected = false;
-    }
+    this.ignoreChanges = true;
+    this.items.forEach((item) => item.setSelected(false));
+    this.ignoreChanges = false;
 
     this.itemsSelected.emit([]);
   }
 
   public expandAll(): void {
-    for (const item of this.items) {
-      item.selected = true;
-    }
+    this.ignoreChanges = true;
+    this.items.forEach((item) => item.setSelected(true));
+    this.ignoreChanges = false;
 
     this.itemsSelected.emit(this.items.toArray());
   }
@@ -73,10 +75,12 @@ export class AccordionComponent implements AfterViewInit, OnDestroy {
     this.destroy$ = this.items.map((item) =>
       // tslint:disable-next-line: angular-rxjs-takeuntil-before-subscribe
       item.selectedChange.subscribe(() => {
+        if (this.ignoreChanges) {
+          return;
+        }
+
         if (!this.multiple) {
-          this.items
-            .filter((x) => x !== item)
-            .forEach((otherItem) => otherItem.setSelected(false, { emitEvent: false }));
+          this.items.filter((x) => x !== item).forEach((otherItem) => otherItem.setSelected(false));
         }
 
         this.itemsSelected.emit(this.items.filter((x) => x.selected));

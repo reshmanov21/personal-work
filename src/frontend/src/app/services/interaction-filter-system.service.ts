@@ -28,6 +28,7 @@ import { Panel } from '../models/workspace';
 import { DurationToTimePipe } from '../pipes/duration-to-time.pipe';
 import { AuthService } from './auth.service';
 import { ErrorService } from './error.service';
+import { UserSettingsService } from './user-settings.service';
 
 export enum FilterNames {
   agent_name = 'agent_name',
@@ -162,12 +163,17 @@ export class InteractionFilterSystemService extends FilterSystem<
   KnownChartData,
   UserFilters
 > {
-  private _timePipe = new DurationToTimePipe();
+  private _timePipe = new DurationToTimePipe(this.settings);
   private _userFilers: FilterNameValue<FilterNames>[];
 
   public interactionPage: number;
 
-  constructor(private auth: AuthService, errorService: ErrorService, http: HttpClient) {
+  constructor(
+    private readonly auth: AuthService,
+    private readonly settings: UserSettingsService,
+    readonly errorService: ErrorService,
+    readonly http: HttpClient
+  ) {
     super(
       [new TranscriptFilter(() => this.markChanged())],
       http,
@@ -267,13 +273,15 @@ export class InteractionFilterSystemService extends FilterSystem<
 
                       this._dictionary = result;
                     })
-                  )
+                  ),
+                this.settings.loadUserSettings(undefined, this)
               )
             ),
             tap(
-              ([filters, dictionary]: [
+              ([filters, dictionary, _settings]: [
                 ListNameValue<FilterNames>[],
-                DictionaryItem<FilterNames>[]
+                DictionaryItem<FilterNames>[],
+                unknown
               ]) => {
                 dictionary.forEach((item) => {
                   if (item.data_field === FilterNames.call_recording_date) {

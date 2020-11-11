@@ -123,8 +123,16 @@
           </a>
         </ng-container>
         <div class="menu-divider"></div>
+        <a
+          class="menu-item"
+          role="menuitem"
+          [routerLink]="['/preferences']"
+          (click)="userDropper.close()"
+        >
+          Preferences
+        </a>
         <a class="menu-item" [href]="userAccountLink" role="menuitem">
-          Settings
+          Account Settings
         </a>
         <button
           id="filtersLogout"

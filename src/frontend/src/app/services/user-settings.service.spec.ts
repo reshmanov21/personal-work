@@ -1,13 +1,13 @@
 import { TestBed } from '@angular/core/testing';
 
-import { BookmarksService } from './bookmarks.service';
+import { UserSettingsService } from './user-settings.service';
 
-describe('BookmarksService', () => {
-  let service: BookmarksService;
+describe('UserSettingsService', () => {
+  let service: UserSettingsService;
 
   beforeEach(() => {
     TestBed.configureTestingModule({});
-    service = TestBed.inject(BookmarksService);
+    service = TestBed.inject(UserSettingsService);
   });
 
   it('should be created', () => {

@@ -51,17 +51,7 @@ import {
   FilterNames,
   InteractionFilterSystemService,
 } from 'src/app/services/interaction-filter-system.service';
-
-export enum AccordionPane {
-  details = 'details',
-  calls = 'calls',
-  transfers = 'transfers',
-  rccs = 'rccs',
-  motives = 'motives',
-  offers = 'offers',
-  amounts = 'amounts',
-  orders = 'orders',
-}
+import { UserSettingsService } from 'src/app/services/user-settings.service';
 
 export interface Sequence {
   row_id: number;
@@ -98,7 +88,6 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
   faStarOfLife = faStarOfLife;
   faFileAudio = faFileAudio;
 
-  AccordionPane = AccordionPane;
   FilterNames = FilterNames;
 
   private scrollTimeout: number;
@@ -123,7 +112,13 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
 
   public showExtraInformation = false;
 
-  public selectedAccordions: { [key: string]: boolean } = {};
+  public get selectedAccordions(): { [key: string]: boolean } {
+    if (!this.settings.settings.default.interaction_view_panes) {
+      this.settings.settings.default.interaction_view_panes = {};
+    }
+
+    return this.settings.settings.default.interaction_view_panes;
+  }
 
   public sentimentChart = anychart.line().padding(0, 0, 0, 0).xAxis(false).yAxis(false);
 
@@ -168,11 +163,9 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
     }
   }
 
-  @ViewChildren(AccordionItemComponent)
-  accordianItems: QueryList<AccordionItemComponent>;
-
   constructor(
     public readonly filterSystem: InteractionFilterSystemService,
+    public readonly settings: UserSettingsService,
     private readonly route: ActivatedRoute,
     private readonly router: Router,
     private readonly media: S3mediaService,
@@ -184,10 +177,6 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
 
   ngOnInit(): void {
     this.sentimentChart.credits().enabled(false);
-
-    ((JSON.parse(localStorage.getItem('interaction.panes')) as string[]) || []).forEach(
-      (p) => (this.selectedAccordions[p] = true)
-    );
 
     this.route.paramMap
       .pipe(
@@ -382,10 +371,13 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
       });
   }
 
-  public accordionSelected(selectedPanes: AccordionItemComponent[]): void {
-    const result: string[] = selectedPanes.map((x) => x.name);
+  public accordionSelected(_selectedPanes: AccordionItemComponent[]): void {
+    this.cd.markForCheck();
+    console.log(this.selectedAccordions);
+    setTimeout(() => console.log(this.selectedAccordions));
 
-    localStorage.setItem('interaction.panes', JSON.stringify(result));
+    // tslint:disable-next-line: angular-rxjs-takeuntil-before-subscribe
+    this.settings.saveUserSettings().subscribe();
   }
 
   public setTime(seconds: number): void {

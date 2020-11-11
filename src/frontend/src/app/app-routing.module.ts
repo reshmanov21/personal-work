@@ -34,6 +34,7 @@ import { faComments, faLightbulb } from '@fortawesome/free-regular-svg-icons';
 import { BiSimpleViewComponent } from './tabs/business-intelligence/bi-simple-view/bi-simple-view.component';
 import { BiAdvancedViewComponent } from './tabs/business-intelligence/bi-advanced-view/bi-advanced-view.component';
 import { Observable, zip } from 'rxjs';
+import { PreferencesComponent } from './tabs/preferences/preferences.component';
 
 @Injectable({
   providedIn: 'root',
@@ -47,6 +48,13 @@ export class ExportFiltersResolver implements Resolve<unknown> {
 }
 
 export const routes: Routes = [
+  {
+    path: 'preferences',
+    component: PreferencesComponent,
+    resolve: {
+      filterSystem: InteractionFilterSystemService,
+    },
+  },
   {
     path: 'workspace',
     component: WorkspaceComponent,

@@ -144,7 +144,6 @@ export class ChartExportComponent implements OnInit, OnDestroy {
           this.error = this.step;
 
           this.errorService.setError('There was an issue downloading your export', {
-            duration: 5000,
             details: error,
           });
 

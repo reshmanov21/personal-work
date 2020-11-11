@@ -122,6 +122,8 @@ import { ExportEditComponent } from './components/export-edit/export-edit.compon
 import { FormInputComponent } from './components/input/form-input/form-input.component';
 import { FormSelectComponent } from './components/input/form-select/form-select.component';
 import { FormErrorsComponent } from './components/input/form-errors/form-errors.component';
+import { PreferencesComponent } from './tabs/preferences/preferences.component';
+import { FormToggleComponent } from './components/input/form-toggle/form-toggle.component';
 
 const appInitializerFn = (appConfig: AppConfigService) => {
   return () => {
@@ -227,6 +229,8 @@ const dateFnsConfigurationInitialiserFn = () => {
     FormInputComponent,
     FormSelectComponent,
     FormErrorsComponent,
+    PreferencesComponent,
+    FormToggleComponent,
   ],
   imports: [
     BrowserModule,

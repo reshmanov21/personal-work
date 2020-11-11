@@ -1,5 +1,6 @@
 import { Pipe, PipeTransform } from '@angular/core';
 import { formatDuration } from 'date-fns';
+import { UserSettingsService } from '../services/user-settings.service';
 
 @Pipe({
   name: 'durationToTime',
@@ -14,10 +15,16 @@ export class DurationToTimePipe implements PipeTransform {
     return `${int}`;
   }
 
+  constructor(private readonly settings: UserSettingsService) {}
+
   transform(
     value: string | number,
-    options?: { humanize?: boolean; approximate?: boolean }
+    options?: { humanize?: boolean; approximate?: boolean; overriseUserSettings?: boolean }
   ): string {
+    if (this.settings.settings.default.show_seconds && !options?.overriseUserSettings) {
+      return value as string;
+    }
+
     value = +value;
 
     const hours = Math.floor(value / 3600);

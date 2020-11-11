@@ -56,7 +56,6 @@ export class ToggleComponent implements ControlValueAccessor {
 
   writeValue(checked: boolean): void {
     this.checked = checked;
-    this.onChange(checked);
   }
 
   registerOnChange(fn: (_: any) => {}): void {

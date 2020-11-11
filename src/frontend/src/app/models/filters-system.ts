@@ -482,9 +482,7 @@ export abstract class FilterSystem<
           const error = databaseError(response);
 
           if (error) {
-            this.errorService.setError(error, {
-              duration: 5000,
-            });
+            this.errorService.setError(error);
 
             return;
           }
@@ -492,9 +490,7 @@ export abstract class FilterSystem<
           const warn = databaseWarning(response);
 
           if (warn) {
-            this.errorService.setError(warn, {
-              duration: 5000,
-            });
+            this.errorService.setError(warn);
           }
         }),
         switchMap(() => this.getUserFilters()),
