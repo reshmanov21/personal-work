@@ -48,6 +48,9 @@ export class DropdownComponent implements OnInit, OnDestroy {
   @Input()
   public backdrop: boolean | 'transparent' = true;
 
+  @Input()
+  public maxHeight: number;
+
   @Output()
   public closed = new EventEmitter<void>();
 
@@ -101,6 +104,7 @@ export class DropdownComponent implements OnInit, OnDestroy {
         (this.backdrop && !this.scrollStrategy
           ? this.scrollStrategyOptions.noop()
           : this.scrollStrategyOptions.close()),
+      maxHeight: this.maxHeight,
     };
 
     this._ref = this.overlay.create(overlayConfig);

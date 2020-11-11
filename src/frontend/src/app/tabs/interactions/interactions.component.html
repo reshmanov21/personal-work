@@ -74,16 +74,11 @@
       ></fa-icon>
     </button>
 
-    <app-dropdown #columnDropper [button]="columnDropdownButton">
-      <!-- Flexible dimentions seem to only work directly using cdk intead of app-dropdown here -->
-      <!-- <ng-template
-      cdkConnectedOverlay
-      [cdkConnectedOverlayFlexibleDimensions]="true"
-      [cdkConnectedOverlayOrigin]="columnTrigger"
-      [cdkConnectedOverlayOpen]="columnsIsOpen"
-      [cdkConnectedOverlayScrollStrategy]="sso.close()"
-      (detach)="detached()"
-    > -->
+    <app-dropdown
+      #columnDropper
+      [button]="columnDropdownButton"
+      [maxHeight]="500"
+    >
       <div class="mt-2 p-4 flex flex-col shadow-lg bg-white">
         <input
           class="w-full form-input flex-grow mb-2 p-1"
@@ -95,6 +90,25 @@
         <ul
           class="clear-both list-Not specified mb-0 overflow-y-auto overflow-x-hidden"
         >
+          <li
+            class="flex items-center justify-between pl-1 text-sm bg-white"
+            *ngFor="let column of selectedColumns"
+          >
+            <app-checkbox
+              [loading]="column.loading"
+              [ngModel]="column.selected"
+              (ngModelChange)="setColumnState(column, $event)"
+              [qaId]="
+                'pages.interactions.column-select.menu.' +
+                column.item.data_field
+              "
+            >
+              <span>{{ column.item.data_alias_singular }}</span>
+            </app-checkbox>
+          </li>
+
+          <li class="mb-4"></li>
+
           <li
             class="flex items-center justify-between pl-1 text-sm bg-white"
             *ngFor="let column of filteredColumns"
