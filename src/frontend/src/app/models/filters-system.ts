@@ -41,6 +41,7 @@ export interface DictionaryItem<Names extends string = string> {
   data_alias_singular: string;
   list_filter_name: Names;
   list_has_values: 'Y' | null;
+  hidden: boolean;
   max_range_filter: Names;
   min_range_filter: Names;
   binary_filter_name: Names;
@@ -419,7 +420,11 @@ export abstract class FilterSystem<
     }
 
     return this.http
-      .post<DictionaryResponse>(this.endpoints.dictionaryEndpoints.update, items)
+      .post<DictionaryResponse>(
+        this.endpoints.dictionaryEndpoints.update,
+        // hidden is stored as string, parse this back to a string
+        items.map((i) => ({ ...i, hidden: i.hidden.toString() }))
+      )
       .pipe(
         map((response) => {
           const error = databaseError(response);

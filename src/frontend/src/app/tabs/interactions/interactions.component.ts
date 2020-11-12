@@ -155,23 +155,24 @@ export class InteractionsComponent implements OnInit, OnDestroy {
 
   ngOnInit(): void {
     this.columns = this.filterSystem.dictionary
+      .filter((x) => !x.hidden)
       .map((x) => ({ loading: false, item: x, selected: false }))
       .sort((a, b) => a.item.data_alias_singular.localeCompare(b.item.data_alias_singular));
 
     this.updates$ = this.filterSystem.getChartConfig('interaction_list').pipe(
       tap((config) => (this.chartConfig = config)),
       tap((config) => {
-        let columns = this.filterSystem.sessionData.interactionColumns;
+        let sessionColumns: FilterNames[] = this.filterSystem.sessionData.interactionColumns;
 
-        if (!Array.isArray(columns) || columns.length === 0) {
-          columns = config.chart_config
+        if (!Array.isArray(sessionColumns) || sessionColumns.length === 0) {
+          sessionColumns = config.chart_config
             .filter((x) => x.config_item === 'function_list')
             .map((x) => x.config_value as FilterNames);
         }
 
-        this.selectedColumns = columns.map((x) =>
-          this.columns.find((c) => c.item.data_field === x)
-        );
+        this.selectedColumns = sessionColumns
+          .filter((x) => this.columns.find((c) => c.item.data_field === x))
+          .map((x) => this.columns.find((c) => c.item.data_field === x));
 
         this.selectedColumns.forEach((x) => (x.selected = true));
       }),

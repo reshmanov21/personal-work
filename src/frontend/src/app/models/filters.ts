@@ -68,7 +68,11 @@ export abstract class Filter<Names extends string = string> {
   protected createInternal(
     outlet: PortalOutlet,
     type: ComponentType<FilterComponentSpec<Names>>
-  ): FilterComponentSpec<Names> {
+  ): FilterComponentSpec<Names> | null {
+    if (this.dictionary.hidden) {
+      return null;
+    }
+
     const portal = new ComponentPortal(type);
     this.ref = portal.attach(outlet);
     this.ref.instance.filter = this;
@@ -76,7 +80,7 @@ export abstract class Filter<Names extends string = string> {
     return this.ref.instance;
   }
 
-  abstract createComponentInstance(outlet: PortalOutlet): FilterComponentSpec<Names>;
+  abstract createComponentInstance(outlet: PortalOutlet): FilterComponentSpec<Names> | null;
   abstract update(): void;
 
   abstract matchesFilterName(name: string): boolean;
@@ -190,7 +194,7 @@ export class RangeFilter<Names extends string = string> extends Filter<Names> {
     }
   }
 
-  createComponentInstance(outlet: PortalOutlet): FilterComponentSpec<Names, RangeFilter<Names>> {
+  createComponentInstance(outlet: PortalOutlet): FilterComponentSpec<Names> | null {
     return super.createInternal(outlet, RangeFilterComponent);
   }
 
@@ -250,7 +254,7 @@ export class ListFilter<Names extends string = string> extends Filter<Names> {
     return true;
   }
 
-  createComponentInstance(outlet: PortalOutlet): FilterComponentSpec<Names> {
+  createComponentInstance(outlet: PortalOutlet): FilterComponentSpec<Names> | null {
     return super.createInternal(outlet, ListFilterComponent);
   }
 
@@ -357,7 +361,7 @@ export class ValueListFilter<Names extends string = string> extends Filter<Names
     }
   }
 
-  createComponentInstance(outlet: PortalOutlet): FilterComponentSpec<Names> {
+  createComponentInstance(outlet: PortalOutlet): FilterComponentSpec<Names> | null {
     return super.createInternal(outlet, ValueListFilterComponent);
   }
 
@@ -427,7 +431,7 @@ export class BinarySwitchFilter<Names extends string = string> extends Filter<Na
     return true;
   }
 
-  createComponentInstance(outlet: PortalOutlet): FilterComponentSpec<Names> {
+  createComponentInstance(outlet: PortalOutlet): FilterComponentSpec<Names> | null {
     return super.createInternal(outlet, BinarySwitchFilterComponent);
   }
 
@@ -513,7 +517,7 @@ export class DateFilter<Names extends string = string> extends Filter<Names> {
     }
   }
 
-  createComponentInstance(outlet: PortalOutlet): FilterComponentSpec<Names> {
+  createComponentInstance(outlet: PortalOutlet): FilterComponentSpec<Names> | null {
     return super.createInternal(outlet, DateFilterComponent);
   }
 
@@ -591,7 +595,7 @@ export class TranscriptFilter<Names extends string = string> extends Filter<Name
     }
   }
 
-  createComponentInstance(outlet: PortalOutlet): FilterComponentSpec<Names> {
+  createComponentInstance(outlet: PortalOutlet): FilterComponentSpec<Names> | null {
     return super.createInternal(outlet, TranscriptQueriesFilterComponent);
   }
 

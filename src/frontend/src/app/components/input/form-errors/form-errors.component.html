@@ -1,4 +1,7 @@
-<ul *ngIf="control.dirty" class="flex flex-col space-y-3 text-red-500 text-sm">
+<ul
+  *ngIf="control.errors && control.dirty"
+  class="flex flex-col space-y-3 text-red-500 text-sm"
+>
   <li *ngIf="control.hasError('required')">This field is required</li>
   <li *ngIf="control.hasError('minlength')">
     This field must be at least

@@ -50,7 +50,7 @@
           </div>
           <ng-container *ngFor="let filter of filterGroup.values">
             <button
-              *ngIf="filter.icon"
+              *ngIf="!filter.dictionary.hidden && filter.icon"
               class="menu-item flex items-center"
               role="menuitem"
               (click)="openOrCreateFilter(filter); dropper.close()"

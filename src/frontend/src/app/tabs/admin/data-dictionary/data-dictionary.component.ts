@@ -1,6 +1,7 @@
 import { CdkDragDrop, moveItemInArray, transferArrayItem } from '@angular/cdk/drag-drop';
-import { Component, Inject, OnDestroy, OnInit, ViewChild } from '@angular/core';
+import { ChangeDetectorRef, Component, Inject, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { MatBottomSheet } from '@angular/material/bottom-sheet';
+import { faEyeSlash } from '@fortawesome/free-regular-svg-icons';
 import { faEdit, faGripVertical, faPlus, faTrashAlt } from '@fortawesome/free-solid-svg-icons';
 import { NgScrollbar } from 'ngx-scrollbar';
 import { Observable, Subject } from 'rxjs';
@@ -23,6 +24,7 @@ export class DataDictionaryComponent implements OnInit, OnDestroy {
   faEdit = faEdit;
   faTrashAlt = faTrashAlt;
   faPlus = faPlus;
+  faEyeSlash = faEyeSlash;
 
   private destroy$ = new Subject<void>();
 
@@ -36,7 +38,8 @@ export class DataDictionaryComponent implements OnInit, OnDestroy {
 
   constructor(
     @Inject(FILTER_SYSTEM) public readonly filterSystem: FilterSystem,
-    public bottomsheet: MatBottomSheet
+    private readonly bottomsheet: MatBottomSheet,
+    private readonly cd: ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
@@ -114,7 +117,11 @@ export class DataDictionaryComponent implements OnInit, OnDestroy {
   }
 
   public editItem(item: DictionaryItem): void {
-    this.bottomsheet.open(DictionaryItemEditComponent, { data: item });
+    this.bottomsheet
+      .open(DictionaryItemEditComponent, { data: item })
+      .afterDismissed()
+      // tslint:disable-next-line: angular-rxjs-takeuntil-before-subscribe
+      .subscribe(() => this.cd.markForCheck());
   }
 
   private sendMoveUpdates(afterUpdate?: () => void): void {

@@ -267,6 +267,8 @@ export class InteractionFilterSystemService extends FilterSystem<
                   .pipe(
                     tap((result) => {
                       result.forEach((item) => {
+                        // hidden is stored as a string, parse this out to a boolean for work in client
+                        item.hidden = ((item.hidden as unknown) as string) === 'true';
                         this.aliasOf[item.data_field] = item.data_field_alias;
                         this.singularAliasOf[item.data_field] = item.data_alias_singular;
                       });

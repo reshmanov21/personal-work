@@ -1,4 +1,4 @@
-import { Component, Input } from '@angular/core';
+import { Component, EventEmitter, Input, Output } from '@angular/core';
 import { FormControl } from '@angular/forms';
 
 @Component({
@@ -27,4 +27,8 @@ export class FormInputComponent {
 
   @Input()
   public control: FormControl;
+
+  // tslint:disable-next-line: no-output-native
+  @Output()
+  public blur = new EventEmitter();
 }

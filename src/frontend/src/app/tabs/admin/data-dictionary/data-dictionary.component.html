@@ -74,12 +74,22 @@
               class="flex-grow self-center text-xs font-bold text-indigo-600"
               [title]="item.data_field"
             >
-              {{ item.data_field_alias }}
+              <div
+                class="flex items-center"
+                [title]="item.hidden ? 'Hidden' : ''"
+              >
+                {{ item.data_field_alias }}
+                <fa-icon
+                  *ngIf="item.hidden"
+                  class="ml-2 text-gray-500"
+                  [icon]="faEyeSlash"
+                ></fa-icon>
+              </div>
               <pre class="font-normal text-gray-600">{{ item.data_field }}</pre>
             </div>
 
             <button
-              class="py-1 px-3 text-xs text-blue-500"
+              class="py-1 px-2 text-xs text-blue-500"
               style="align-self: flex-start"
               [ngClass]="{
                 'hover:text-blue-700': !lockMovement
@@ -91,7 +101,7 @@
             </button>
 
             <fa-icon
-              class="py-1 px-3 text-xs hover:text-blue-300 text-gray-600 cursor-move"
+              class="py-1 px-2 text-xs hover:text-blue-300 text-gray-600 cursor-move"
               style="justify-self: end"
               [icon]="faGripVertical"
               cdkDragHandle
