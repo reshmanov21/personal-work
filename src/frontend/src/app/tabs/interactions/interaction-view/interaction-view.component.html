@@ -103,6 +103,22 @@
     <app-alert *ngIf="error" class="block m-4" type="error">
       There was an error grabbing the transcript. Please try again later.
     </app-alert>
+    <div *ngIf="transcript || chatTranscript" class="flex justify-end my-2">
+      <a
+        *ngIf="!isChat"
+        class="mr-2 btn text-black hover:no-underline"
+        [href]="audioUrls[0]"
+        target="_blank"
+      >
+        <fa-icon class="text-indigo-500 mr-1" [icon]="faFileAudio"></fa-icon>
+        Download Audio
+      </a>
+      <button class="btn" (click)="downloadTranscript()">
+        <fa-icon class="text-indigo-500 mr-1" [icon]="faFileDownload"></fa-icon>
+        Download Transcript
+      </button>
+    </div>
+
     <ul *ngIf="transcript || chatTranscript" class="timeline relative m-0 mt-4">
       <ng-container *ngIf="transcript">
         <li

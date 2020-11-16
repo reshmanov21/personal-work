@@ -2,6 +2,7 @@ import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { SortDirection } from '@angular/material/sort';
 import { endOfYear, formatISO } from 'date-fns';
+import { merge } from 'lodash';
 import { Observable, zip } from 'rxjs';
 import { map, shareReplay, switchMap, switchMapTo, take, tap } from 'rxjs/operators';
 import {
@@ -17,12 +18,15 @@ import {
   databaseError,
   databaseWarning,
   DictionaryItem,
+  Export,
+  ExportResult,
   FilterSystem,
   ListNameValue,
   NewSessionResponse,
 } from '../models/filters-system';
 import { KnownChartData } from '../models/interaction';
 import { FilterSummary } from '../models/interaction-summary';
+import { ChatParagraph } from '../models/transcript';
 import { ValueListItem } from '../models/value-list-item';
 import { Panel } from '../models/workspace';
 import { DurationToTimePipe } from '../pipes/duration-to-time.pipe';

@@ -11,6 +11,7 @@ import { FilterSummary } from './interaction-summary';
 import { Loadable, Loading } from './loading';
 
 import { merge } from 'lodash';
+import { ChatParagraph } from './transcript';
 
 export const RESET_FILTERS: FilterNameValue = { filter_name: 'resetSession', filter_value: 'true' };
 
@@ -132,7 +133,7 @@ export interface ExportSummary {
   export_last_timed_url?: string;
 }
 
-export interface ExportChartResult {
+export interface ExportResult {
   Result: string;
   S3PresignedUrl: string;
 }
@@ -170,7 +171,7 @@ export interface Export {
   export_notification_id: string;
   export_status: string;
   export_error_code: string;
-  export_success_code: ExportChartResult;
+  export_success_code: ExportResult;
   export_config: ChartConfig & unknown;
   export_filter: unknown;
 }
@@ -711,9 +712,9 @@ export abstract class FilterSystem<
     chartId: string,
     pagination?: Pagination,
     config?: ChartOverrides & { export_config?: Export }
-  ): Observable<ExportChartResult> {
+  ): Observable<ExportResult> {
     return this.http
-      .post<ExportChartResult>(
+      .post<ExportResult>(
         this.endpoints.chartEndpoints.get,
         merge(
           {
@@ -737,9 +738,9 @@ export abstract class FilterSystem<
       );
   }
 
-  public saveExport(name: string, ex: Export): Observable<ExportChartResult> {
+  public saveExport(name: string, ex: Export): Observable<ExportResult> {
     return this.http
-      .put<ExportChartResult>('fn_put_export', ex, { params: { name } })
+      .put<ExportResult>('fn_put_export', ex, { params: { name } })
       .pipe(
         switchMap((result) => {
           this._exports = undefined;
@@ -754,6 +755,32 @@ export abstract class FilterSystem<
       .pipe(
         tap(() => (this._exports = this.exports.filter((b) => b.export_name !== ex.export_name)))
       );
+  }
+
+  public getTranscript(callRecordingId: string): Observable<ChatParagraph[]> {
+    return this.http.post<ChatParagraph[]>(
+      'fn_get_transcript',
+      {},
+      {
+        params: { callRecordingId },
+      }
+    );
+  }
+
+  public exportTranscript(
+    callRecordingId: string,
+    config?: { export_config: Export }
+  ): Observable<ExportResult> {
+    return this.http.post<ExportResult>(
+      'fn_get_transcript',
+      merge(
+        {
+          export_config: { export: true } as Export,
+        },
+        config
+      ),
+      { params: { callRecordingId } }
+    );
   }
 
   public getFilterValues(): FilterNameValue[] {

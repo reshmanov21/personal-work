@@ -77,8 +77,4 @@ export class S3mediaService {
       })
     );
   }
-
-  public getChatTranscript(callRecordingId: string): Observable<ChatParagraph[]> {
-    return this.http.get<ChatParagraph[]>('fn_get_transcript', { params: { callRecordingId } });
-  }
 }

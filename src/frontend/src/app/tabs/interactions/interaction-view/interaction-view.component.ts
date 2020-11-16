@@ -33,6 +33,7 @@ import {
   faAngleLeft,
   faStarOfLife,
   faFileAudio,
+  faFileDownload,
 } from '@fortawesome/free-solid-svg-icons';
 
 import { faCircle } from '@fortawesome/free-regular-svg-icons';
@@ -52,6 +53,11 @@ import {
   InteractionFilterSystemService,
 } from 'src/app/services/interaction-filter-system.service';
 import { UserSettingsService } from 'src/app/services/user-settings.service';
+import { MatBottomSheet } from '@angular/material/bottom-sheet';
+import {
+  ChartExportBottomSheetInjectionData,
+  ChartExportComponent,
+} from 'src/app/components/chart-export/chart-export.component';
 
 export interface Sequence {
   row_id: number;
@@ -87,6 +93,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
   faAngleLeft = faAngleLeft;
   faStarOfLife = faStarOfLife;
   faFileAudio = faFileAudio;
+  faFileDownload = faFileDownload;
 
   FilterNames = FilterNames;
 
@@ -172,6 +179,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
     private readonly zone: NgZone,
     private readonly scroll: ScrollDispatcher,
     private readonly dateFnsConfig: DateFnsConfigurationService,
+    private readonly bottomSheet: MatBottomSheet,
     private readonly cd: ChangeDetectorRef
   ) {}
 
@@ -289,8 +297,8 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
             // loading + no errors wrapper check
             if (!!interaction.data) {
               if (this.isChat) {
-                return this.media
-                  .getChatTranscript(interaction.data.call_recording_id)
+                return this.filterSystem
+                  .getTranscript(interaction.data.call_recording_id)
                   .pipe(tap((transcript) => (this.chatTranscript = transcript)));
               } else {
                 return this.media.getMediaUrls(interaction.data.call_recording_id).pipe(
@@ -453,5 +461,13 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
     });
 
     this.cd.markForCheck();
+  }
+
+  public downloadTranscript(): void {
+    this.bottomSheet.open(ChartExportComponent, {
+      data: {
+        callRecordingId: this.interaction.call_recording_id,
+      } as ChartExportBottomSheetInjectionData,
+    });
   }
 }

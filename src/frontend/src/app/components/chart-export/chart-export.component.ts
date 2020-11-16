@@ -28,6 +28,7 @@ import { Download } from 'src/app/services/download.service';
 import { ErrorService } from 'src/app/services/error.service';
 
 export interface ChartExportBottomSheetInjectionData {
+  callRecordingId: string;
   chartName: string;
   pagination: Pagination;
   overrides: Partial<ChartConfig & unknown> & { export_config?: Export };
@@ -54,7 +55,8 @@ export class ChartExportComponent implements OnInit, OnDestroy {
   public error: number;
 
   constructor(
-    @Inject(MAT_BOTTOM_SHEET_DATA) public readonly item: ChartExportBottomSheetInjectionData,
+    @Inject(MAT_BOTTOM_SHEET_DATA)
+    public readonly item: Partial<ChartExportBottomSheetInjectionData>,
     @Inject(FILTER_SYSTEM) private readonly filterSystem: FilterSystem,
     private readonly bottomSheetRef: MatBottomSheetRef,
     private readonly errorService: ErrorService,
@@ -72,8 +74,10 @@ export class ChartExportComponent implements OnInit, OnDestroy {
           this.cd.markForCheck();
         }),
         switchMap(() => {
-          // existing item, put update.
-          if (this.item.overrides?.export_config?.user_id) {
+          if (this.item.callRecordingId) {
+            return this.filterSystem.exportTranscript(this.item.callRecordingId);
+          } else if (this.item.overrides?.export_config?.user_id) {
+            // existing item, put update.
             return this.filterSystem.saveExport(
               this.item.overrides.export_config.export_name,
               this.item.overrides.export_config
