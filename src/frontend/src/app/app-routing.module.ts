@@ -123,7 +123,7 @@ export const routes: Routes = [
     resolve: {
       filterSystem: InteractionFilterSystemService,
     },
-    data: { menu_icon: faRandom, role: 'flags.insiders.workspace' },
+    data: { menu_icon: faRandom },
   },
   {
     path: 'codeframe',
