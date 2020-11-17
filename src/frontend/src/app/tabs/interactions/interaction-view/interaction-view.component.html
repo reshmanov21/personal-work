@@ -109,11 +109,16 @@
         class="mr-2 btn text-black hover:no-underline"
         [href]="audioUrls[0]"
         target="_blank"
+        data-qa="pages.interactions.view.download-audio"
       >
         <fa-icon class="text-indigo-500 mr-1" [icon]="faFileAudio"></fa-icon>
         Download Audio
       </a>
-      <button class="btn" (click)="downloadTranscript()">
+      <button
+        class="btn"
+        (click)="downloadTranscript()"
+        data-qa="pages.interactions.view.download-transcript"
+      >
         <fa-icon class="text-indigo-500 mr-1" [icon]="faFileDownload"></fa-icon>
         Download Transcript
       </button>
