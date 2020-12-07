@@ -13,13 +13,13 @@ import {
 
 import { Subject } from 'rxjs';
 import { loadingTap } from 'src/app/map-with-loading';
-import { parseISO } from 'date-fns';
 import { takeUntil } from 'rxjs/operators';
 import { DateFilter } from 'src/app/models/filters';
 import { FilterSystem } from 'src/app/models/filters-system';
 import { emptyDatefilters } from 'src/app/services/interaction-filter-system.service';
 import { FilterSystemProvider, FILTER_SYSTEM } from 'src/app/filter-system-provider';
 import { ScaleTime, ScaleLinear, Axis } from 'd3';
+import { databaseTimestamp } from 'src/app/models/utils';
 import * as d3 from 'd3';
 
 export type BrushTimelineData = { date: Date; value: number };
@@ -79,8 +79,8 @@ export class BrushTimelineComponent implements OnInit, OnDestroy {
 
   constructor(
     @Inject(FILTER_SYSTEM) private readonly filterSystem: FilterSystem,
-    private element: ElementRef<HTMLElement>,
-    private cd: ChangeDetectorRef
+    private readonly element: ElementRef<HTMLElement>,
+    private readonly cd: ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
@@ -180,11 +180,7 @@ export class BrushTimelineComponent implements OnInit, OnDestroy {
       .pipe(
         loadingTap((data) => {
           this.data = data.map((x) => ({
-            date: parseISO(
-              x.call_recording_date.endsWith('Z')
-                ? x.call_recording_date
-                : x.call_recording_date + 'Z'
-            ),
+            date: databaseTimestamp(x.call_recording_date),
             value: +x.interaction_count,
           }));
 

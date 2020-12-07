@@ -35,6 +35,7 @@ import { BiSimpleViewComponent } from './tabs/business-intelligence/bi-simple-vi
 import { BiAdvancedViewComponent } from './tabs/business-intelligence/bi-advanced-view/bi-advanced-view.component';
 import { Observable, zip } from 'rxjs';
 import { PreferencesComponent } from './tabs/preferences/preferences.component';
+import { IngestionComponent } from './tabs/admin/ingestion/ingestion.component';
 
 @Injectable({
   providedIn: 'root',
@@ -182,6 +183,15 @@ export const routes: Routes = [
     data: { role: 'admin', menu_name: 'Data Dictionary', menu_group: 'admin' },
     resolve: {
       filterSystem: InteractionFilterSystemService,
+    },
+  },
+  {
+    path: 'admin/ingestion',
+    component: IngestionComponent,
+    canActivate: [RoleGuard],
+    data: { role: 'admin', menu_name: 'Ingestion', menu_group: 'admin' },
+    resolve: {
+      filterSystem: AdminFilterSystemService,
     },
   },
   { path: '**', redirectTo: 'dashboard' },

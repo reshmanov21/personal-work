@@ -69,7 +69,7 @@
                 <fa-icon class="mr-1 text-gray-500" [icon]="faClock"></fa-icon>
                 {{
                   item.session_start
-                    | parseUTC
+                    | parseTimestamp
                     | dfnsFormatDistanceToNow: { addSuffix: true }
                 }}
                 <span class="mx-2">—</span>
@@ -110,10 +110,15 @@
               </div>
             </div>
             <div
-              class="pr-1 grid grid-cols-3 grid-rows-2 row-gap-2 items-center"
+              class="pr-1 grid grid-rows-4 row-gap-1 md:grid-cols-3 md:grid-rows-2 md:row-gap-2 items-center"
               style="flex: 0 0 10rem; justify-items: left"
             >
-              <div class="col-span-3">
+              <div class="md:col-span-3">
+                <fa-icon
+                  class="mr-1 md:hidden"
+                  [icon]="faFilter"
+                  [fixedWidth]="true"
+                ></fa-icon>
                 <span
                   class="mr-1"
                   [ngClass]="{
@@ -122,7 +127,7 @@
                 >
                   {{ item.total_log_entries }}
                 </span>
-                <span>
+                <span class="hidden md:inline">
                   {{ item.total_log_entries > 1 ? 'Entries' : 'Entry' }}
                 </span>
               </div>

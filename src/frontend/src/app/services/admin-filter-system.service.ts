@@ -1,19 +1,19 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
-import { Observable } from 'rxjs';
+import { Observable, zip } from 'rxjs';
 import { map, shareReplay, switchMap, switchMapTo, take, tap } from 'rxjs/operators';
 import { DateFilter, FilterNameValue, ListFilter, ValueListFilter } from '../models/filters';
 import {
-  databaseError,
-  databaseWarning,
   DictionaryItem,
   FilterSystem,
   ListNameValue,
   NewSessionResponse,
 } from '../models/filters-system';
+import { databaseError, databaseWarning } from '../models/utils';
 import { ValueListItem } from '../models/value-list-item';
 import { AuthService } from './auth.service';
 import { ErrorService } from './error.service';
+import { UserSettingsService } from './user-settings.service';
 
 export enum FilterNames {
   api_function_call = 'api_function_call',
@@ -42,7 +42,12 @@ export class AdminFilterSystemService extends FilterSystem<
 > {
   private _adminFilters: FilterNameValue<FilterNames>[];
 
-  constructor(private auth: AuthService, http: HttpClient, errorService: ErrorService) {
+  constructor(
+    private readonly auth: AuthService,
+    private readonly settings: UserSettingsService,
+    http: HttpClient,
+    errorService: ErrorService
+  ) {
     super(
       [
         new ListFilter<FilterNames>(() => this.markChanged(), {
@@ -85,24 +90,27 @@ export class AdminFilterSystemService extends FilterSystem<
               this._adminFilters = session[this.filterOverridePropertyKey];
             }),
             switchMap(() =>
-              this.http
-                .get<ListNameValue[]>('fn_get_admin_filter_lists', {
-                  params: { sessionId: this._sessionId },
-                })
-                .pipe(
-                  tap((filters) => {
-                    const error = databaseError(filters);
-
-                    if (error) {
-                      this.errorService.setError(
-                        'There was an error while grabbing the filter lists',
-                        { details: error }
-                      );
-                    }
+              zip(
+                this.http
+                  .get<ListNameValue[]>('fn_get_admin_filter_lists', {
+                    params: { sessionId: this._sessionId },
                   })
-                )
+                  .pipe(
+                    tap((filters) => {
+                      const error = databaseError(filters);
+
+                      if (error) {
+                        this.errorService.setError(
+                          'There was an error while grabbing the filter lists',
+                          { details: error }
+                        );
+                      }
+                    })
+                  ),
+                this.settings.loadUserSettings(undefined, this)
+              )
             ),
-            tap((filters) => {
+            tap(([filters, _]) => {
               const dateDictionaryItem = {
                 data_field_alias: 'date',
                 data_alias_singular: 'date',

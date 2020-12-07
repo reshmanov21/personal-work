@@ -1,4 +1,11 @@
-import { ChangeDetectorRef, Component, HostBinding } from '@angular/core';
+import {
+  ChangeDetectorRef,
+  Component,
+  EventEmitter,
+  HostBinding,
+  Input,
+  Output,
+} from '@angular/core';
 import {
   faAngleDoubleLeft,
   faAngleDoubleRight,
@@ -21,6 +28,13 @@ export class TabViewComponent {
   faSpinner = faSpinner;
   faAngleDoubleLeft = faAngleDoubleLeft;
   faAngleDoubleRight = faAngleDoubleRight;
+
+  @HostBinding('class.open')
+  @Input()
+  public open: boolean;
+
+  @Output()
+  public openChange = new EventEmitter<boolean>();
 
   @HostBinding('class.collapsed')
   public get collapsed(): boolean {
@@ -77,5 +91,11 @@ export class TabViewComponent {
 
   public subMenuFor(menu: Route): Route[] {
     return routes.filter((x) => x.data?.menu_group === menu.path);
+  }
+
+  public closeMenu(): void {
+    this.open = false;
+    this.openChange.emit(false);
+    this.cd.markForCheck();
   }
 }

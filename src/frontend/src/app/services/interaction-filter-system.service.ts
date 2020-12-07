@@ -1,7 +1,6 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { SortDirection } from '@angular/material/sort';
-import { endOfYear, formatISO } from 'date-fns';
 import { Observable, zip } from 'rxjs';
 import { map, shareReplay, switchMap, switchMapTo, take, tap } from 'rxjs/operators';
 import {
@@ -14,13 +13,12 @@ import {
   ValueListFilter,
 } from '../models/filters';
 import {
-  databaseError,
-  databaseWarning,
   DictionaryItem,
   FilterSystem,
   ListNameValue,
   NewSessionResponse,
 } from '../models/filters-system';
+import { databaseError, databaseWarning, toISODateString } from '../models/utils';
 import { KnownChartData } from '../models/interaction';
 import { FilterSummary } from '../models/interaction-summary';
 import { ValueListItem } from '../models/value-list-item';
@@ -125,7 +123,7 @@ export const emptyDatefilters: FilterNameValue<FilterNames>[] = [
   { filter_name: FilterNames.date_from, filter_value: '1970-01-01' },
   {
     filter_name: FilterNames.date_to,
-    filter_value: formatISO(endOfYear(new Date()), { representation: 'date' }),
+    filter_value: toISODateString(new Date()),
   },
   { filter_name: FilterNames.date_range, filter_value: null },
 ];

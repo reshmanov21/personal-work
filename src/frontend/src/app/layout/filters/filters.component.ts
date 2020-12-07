@@ -25,6 +25,9 @@ import {
   faSpinner,
   faBookmark,
   faCircle,
+  faEllipsisH,
+  faCaretLeft,
+  faCaretRight,
 } from '@fortawesome/free-solid-svg-icons';
 import { Observable, Subject } from 'rxjs';
 import { takeUntil, map, tap, switchMapTo, startWith } from 'rxjs/operators';
@@ -54,6 +57,8 @@ export class FiltersComponent implements AfterViewInit, OnChanges, OnDestroy {
   faSearch = faSearch;
   faCircle = faCircle;
   faBookmark = faBookmark;
+  faCaretLeft = faCaretLeft;
+  faCaretRight = faCaretRight;
 
   private viewInitialised = false;
   private fuse: Fuse<Filter, Fuse.IFuseOptions<Filter>>;
@@ -67,6 +72,7 @@ export class FiltersComponent implements AfterViewInit, OnChanges, OnDestroy {
 
   public filterSearchControl = new FormControl('');
   public groupedFilters$: Observable<Group<Filter<any>>[]>;
+  public filterOptionsMenuOpen = false;
 
   constructor(
     public auth: AuthService,

@@ -1,3 +1,13 @@
+nav {
+  @apply z-50 fixed w-screen bottom-0 overflow-auto transform -translate-x-full bg-white;
+
+  top: theme('height.10');
+
+  @screen md {
+    @apply relative w-full top-0 transform-none;
+  }
+}
+
 :host {
   @apply flex justify-between flex-col h-full w-48;
 
@@ -5,7 +15,7 @@
     &.collapsed {
       @apply w-12;
 
-      .tab span {
+      .tab .indent {
         @apply hidden;
       }
 
@@ -14,6 +24,12 @@
           @apply hidden;
         }
       }
+    }
+  }
+
+  &.open {
+    nav {
+      @apply translate-x-0;
     }
   }
 }
@@ -55,5 +71,13 @@
     &.header.active {
       @apply bg-gray-100;
     }
+  }
+}
+
+.collapse-button {
+  @apply hidden;
+
+  @screen md {
+    @apply block;
   }
 }

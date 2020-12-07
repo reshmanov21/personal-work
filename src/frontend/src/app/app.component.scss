@@ -65,7 +65,11 @@ header {
 app-tab-view {
   @apply z-20 bg-white;
 
-  grid-area: navbar;
+  grid-area: header;
+
+  @screen md {
+    grid-area: navbar;
+  }
 }
 
 app-filters {

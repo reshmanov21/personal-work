@@ -19,11 +19,11 @@ import { switchMap, take, takeUntil, tap } from 'rxjs/operators';
 import { FILTER_SYSTEM } from 'src/app/filter-system-provider';
 import {
   ChartConfig,
-  databaseError,
   Export,
   FilterSystem,
   Pagination,
 } from 'src/app/models/filters-system';
+import { databaseError } from 'src/app/models/utils';
 import { Download } from 'src/app/services/download.service';
 import { ErrorService } from 'src/app/services/error.service';
 

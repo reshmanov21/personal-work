@@ -187,11 +187,7 @@
             >
               <span class="px-2 bg-gray-600">{{ i + 1 }}</span>
               <span class="px-2 bg-gray-800">
-                {{
-                  paragraph.sentence_timestamp
-                    | dfnsParseISO
-                    | dfnsFormat: 'Pp':dateFnsOptions
-                }}
+                {{ paragraph.sentence_timestamp | formatDate }}
               </span>
               <span class="px-2">{{ paragraph.speaker }}</span>
             </div>
@@ -231,31 +227,21 @@
             <span class="text-blue-500">{{ interaction.customer_number }}</span>
           </ng-container>
         </span>
-        <table class="w-full text-xs table-fixed">
+        <table class="details-table text-xs">
           <tbody>
             <tr
               *ngFor="let keyvalue of interactionDetails | keyvalue"
               class="group"
             >
-              <th
-                scope="row"
-                class="p-1 group-hover:bg-gray-100 text-left border-t border-b border-gray-300"
-              >
+              <th scope="row">
                 {{ filterSystem.singularAliasOf[keyvalue.key] }}
               </th>
-              <td
-                class="p-1 group-hover:bg-gray-100 border-t border-b border-gray-300"
-                [class.text-gray-600]="!keyvalue.value"
-              >
+              <td [class.text-gray-600]="!keyvalue.value">
                 <ng-container [ngSwitch]="keyvalue.key">
                   <ng-container
                     *ngSwitchCase="FilterNames.call_recording_timestamp"
                   >
-                    {{
-                      keyvalue.value
-                        | parseZoned: 'America/Phoenix'
-                        | dfnsFormat: 'Pp'
-                    }}
+                    {{ keyvalue.value | formatDate }}
                   </ng-container>
                   <ng-container *ngSwitchDefault>
                     <ng-container
@@ -360,9 +346,7 @@
                   </td>
                   <td>
                     <pre>{{
-                      call.call_recording_timestamp
-                        | parseZoned: 'America/Phoenix'
-                        | dfnsFormat: 'Pp'
+                      call.call_recording_timestamp | formatDate
                     }}</pre>
                   </td>
                 </tr>
@@ -446,9 +430,7 @@
                   </td>
                   <td>
                     <pre>{{
-                      call.call_recording_timestamp
-                        | parseZoned: 'America/Phoenix'
-                        | dfnsFormat: 'Pp'
+                      call.call_recording_timestamp | formatDate
                     }}</pre>
                   </td>
                 </tr>

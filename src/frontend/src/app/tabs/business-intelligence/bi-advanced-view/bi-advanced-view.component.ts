@@ -102,7 +102,7 @@ export class BiAdvancedViewComponent implements OnInit, OnDestroy {
     group: new FormControl('none'),
     stack: new FormControl(this.stackModes[0]),
     type: new FormControl(this.chartTypes[0]),
-    ledgend: new FormControl(false),
+    legend: new FormControl(false),
     layout: new FormControl(this.legendLayouts[0]),
     position: new FormControl(this.legendPositions[0]),
     alignment: new FormControl(this.legendAlignments[0]),
@@ -318,7 +318,7 @@ export class BiAdvancedViewComponent implements OnInit, OnDestroy {
               if (chartType !== 'treemap') {
                 const chart = this.chart as anychart.charts.Cartesian;
 
-                if (form.ledgend) {
+                if (form.legend) {
                   chart
                     .legend()
                     .itemsLayout(form.layout)

@@ -102,3 +102,7 @@ $custom-typography: mat-typography-config(
 .mat-tooltip {
   background: rgba(0, 0, 0, 0.75);
 }
+
+.mat-active {
+  @apply bg-blue-500 text-white;
+}

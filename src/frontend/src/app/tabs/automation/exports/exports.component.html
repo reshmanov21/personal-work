@@ -23,7 +23,7 @@
         <fa-icon class="mr-1 text-gray-500" [icon]="faClock"></fa-icon>
         {{
           item.export_file_creation_time
-            | parseUTC
+            | parseTimestamp
             | dfnsFormatDistanceToNow: { addSuffix: true }
         }}
       </div>

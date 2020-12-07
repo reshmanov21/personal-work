@@ -1,4 +1,4 @@
-<nav class="flex w-screen md:w-full overflow-x-auto md:block">
+<nav>
   <ng-container *ngFor="let menuItem of routes">
     <div
       *ngIf="
@@ -16,15 +16,20 @@
         cdkOverlayOrigin
         #menuItemOrigin="cdkOverlayOrigin"
         #menuItemActive="routerLinkActive"
+        (click)="closeMenu()"
       >
         <fa-icon
           [fixedWidth]="true"
           [icon]="loading[menuItem.path] ? faSpinner : menuItem.data.menu_icon"
           [spin]="loading[menuItem.path]"
         ></fa-icon>
-        <span [class.capitalize]="!menuItem.data.menu_name">{{
-          menuItem.data.menu_name || menuItem.data.menu_path || menuItem.path
-        }}</span>
+        <span
+          [class.hidden]="collapsed"
+          [class.capitalize]="!menuItem.data.menu_name"
+          >{{
+            menuItem.data.menu_name || menuItem.data.menu_path || menuItem.path
+          }}</span
+        >
       </a>
 
       <ng-container *ngIf="menuItemActive.isActive">
@@ -40,6 +45,7 @@
               '/' + (subMenuItem.data.menu_path || subMenuItem.path)
             "
             routerLinkActive="active"
+            (click)="closeMenu()"
           >
             <span class="indent"></span>
             {{
@@ -65,6 +71,7 @@
             [class.capitalize]="!menuItem.data.menu_name"
             [routerLink]="menuItem.data.menu_path || menuItem.path"
             routerLinkActive="active"
+            (click)="closeMenu()"
           >
             {{
               menuItem.data.menu_name ||
@@ -89,6 +96,7 @@
               '/' + (subMenuItem.data.menu_path || subMenuItem.path)
             "
             routerLinkActive="active"
+            (click)="closeMenu()"
           >
             {{
               subMenuItem.data.menu_name ||
@@ -102,7 +110,7 @@
   </ng-container>
 </nav>
 
-<button blurOnClick class="tab" (click)="toggleSidebar()">
+<button blurOnClick class="collapse-button tab" (click)="toggleSidebar()">
   <fa-icon *ngIf="!collapsed" [icon]="faAngleDoubleLeft"></fa-icon>
   <fa-icon *ngIf="collapsed" [icon]="faAngleDoubleRight"></fa-icon>
   <ng-container *ngIf="!collapsed">Collapse navbar</ng-container>

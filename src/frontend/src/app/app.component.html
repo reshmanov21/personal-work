@@ -23,15 +23,25 @@
 
 <ng-container *ngIf="loggedIn && loaded">
   <header>
-    <h1 class="self-center flex items-center text-lg font-bold uppercase">
-      <span>Customer</span>
+    <button class="md:hidden -ml-2 mr-1 px-2" (click)="menuOpen = !menuOpen">
+      <fa-icon
+        [icon]="menuOpen ? faTimes : faBars"
+        [fixedWidth]="true"
+      ></fa-icon>
+    </button>
+
+    <h1
+      class="self-center flex items-center text-lg font-bold uppercase"
+      routerLink="/"
+    >
+      <span class="hidden md:block">Customer</span>
       <div class="logo"></div>
-      <span style="color: #5bcc01">View</span>
+      <span class="hidden md:block" style="color: #5bcc01">View</span>
     </h1>
 
     <div class="flex-grow"></div>
 
-    <section *ngIf="filterSystem?.summary">
+    <section class="hidden md:block" *ngIf="filterSystem?.summary">
       <span class="text-sm">
         {{ filterSystem.summary.filter_records | number }} /
         {{ filterSystem.summary.total_records | number }}
@@ -146,7 +156,7 @@
     </app-dropdown>
   </header>
 
-  <app-tab-view></app-tab-view>
+  <app-tab-view [(open)]="menuOpen"></app-tab-view>
 
   <app-filters
     *ngIf="filterSystem"

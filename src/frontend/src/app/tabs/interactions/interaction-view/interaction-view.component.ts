@@ -47,7 +47,6 @@ import { ScrollDispatcher } from '@angular/cdk/overlay';
 import { Paragraph, ChatParagraph } from 'src/app/models/transcript';
 
 import { init, PeaksInstance, PeaksOptions } from 'peaks.js';
-import { DateFnsConfigurationService } from 'ngx-date-fns';
 import {
   FilterNames,
   InteractionFilterSystemService,
@@ -131,8 +130,6 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
 
   public audioUrls: string[];
 
-  public dateFnsOptions = { locale: this.dateFnsConfig.locale() };
-
   public get currentTimeSeconds(): number {
     return this.audioElement?.nativeElement?.currentTime;
   }
@@ -178,7 +175,6 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
     private readonly media: S3mediaService,
     private readonly zone: NgZone,
     private readonly scroll: ScrollDispatcher,
-    private readonly dateFnsConfig: DateFnsConfigurationService,
     private readonly bottomSheet: MatBottomSheet,
     private readonly cd: ChangeDetectorRef
   ) {}

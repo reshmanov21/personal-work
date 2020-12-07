@@ -1,8 +1,7 @@
 import { Component, OnInit, Input, ElementRef } from '@angular/core';
 import { DataPoint } from 'src/app/models/data-point';
-import { isDate, format } from 'date-fns';
-import { DateFnsConfigurationService } from 'ngx-date-fns';
-
+import { isDate } from 'date-fns';
+import { LocaleService } from 'src/app/services/locale.service';
 import { AxisDomain } from 'd3';
 import * as d3 from 'd3';
 
@@ -44,8 +43,8 @@ export class HeatlineChartComponent implements OnInit {
   };
 
   constructor(
-    private element: ElementRef<HTMLElement>,
-    private dateFnsConfig: DateFnsConfigurationService
+    private readonly element: ElementRef<HTMLElement>,
+    private readonly localeService: LocaleService
   ) {}
 
   ngOnInit(): void {
@@ -184,7 +183,7 @@ export class HeatlineChartComponent implements OnInit {
 
   private format(value: AxisDomain): string {
     return isDate(value)
-      ? format(value as Date, 'P', { locale: this.dateFnsConfig.locale() })
+      ? this.localeService.format(value as Date, { type: 'date' })
       : (value as any);
   }
 }

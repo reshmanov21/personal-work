@@ -1,5 +1,5 @@
 :host {
-  @apply relative flex;
+  @apply relative flex overflow-x-hidden;
 }
 
 ::ng-deep .filter-wrapper {

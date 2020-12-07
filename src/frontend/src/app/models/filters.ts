@@ -2,6 +2,7 @@ import { ComponentPortal, ComponentType, PortalOutlet } from '@angular/cdk/porta
 import { faArrowsAltH, faICursor, faTasks, faToggleOn } from '@fortawesome/free-solid-svg-icons';
 import { IconDefinition } from '@fortawesome/fontawesome-svg-core';
 
+import { databaseTimestamp } from '../models/utils';
 import { DictionaryItem } from './filters-system';
 import { FilterRange } from './filter-range';
 import { RangeFilterComponent } from '../components/filters/range-filter/range-filter.component';
@@ -10,7 +11,6 @@ import { ValueListItem } from './value-list-item';
 import { ValueListFilterComponent } from '../components/filters/value-list-filter/value-list-filter.component';
 import { ComponentRef } from '@angular/core';
 import { FilterComponent } from '../components/filters/filter/filter.component';
-import { endOfYear, formatISO, parseISO, startOfYear } from 'date-fns';
 import { DateFilterComponent } from '../components/filters/date-filter/date-filter.component';
 import { BinarySwitchFilterComponent } from '../components/filters/binary-switch-filter/binary-switch-filter.component';
 import { TranscriptQueriesFilterComponent } from '../components/filters/transcript-queries-filter/transcript-queries-filter.component';
@@ -451,8 +451,8 @@ export class BinarySwitchFilter<Names extends string = string> extends Filter<Na
 
 export class DateFilter<Names extends string = string> extends Filter<Names> {
   public dictionary: DictionaryItem<Names>;
-  public from: Date = startOfYear(new Date());
-  public to: Date = endOfYear(new Date());
+  public from: Date = new Date();
+  public to: Date = new Date();
   public dateRange: string;
 
   constructor(
@@ -478,11 +478,11 @@ export class DateFilter<Names extends string = string> extends Filter<Names> {
     const values = super.getFilterValues().concat(
       {
         filter_name: this.dictionary.min_range_filter,
-        filter_value: formatISO(this.from, { representation: 'date' }),
+        filter_value: this.from.toISOString(),
       },
       {
         filter_name: this.dictionary.max_range_filter,
-        filter_value: formatISO(this.to, { representation: 'date' }),
+        filter_value: this.to.toISOString(),
       }
     );
 
@@ -502,12 +502,12 @@ export class DateFilter<Names extends string = string> extends Filter<Names> {
     }
 
     if (filter.filter_name === 'date_from') {
-      this.from = parseISO(filter.filter_value);
+      this.from = databaseTimestamp(filter.filter_value);
       return true;
     }
 
     if (filter.filter_name === 'date_to') {
-      this.to = parseISO(filter.filter_value);
+      this.to = databaseTimestamp(filter.filter_value);
       return true;
     }
 

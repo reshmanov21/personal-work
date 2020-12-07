@@ -12,6 +12,7 @@ import { Loadable, Loading } from './loading';
 
 import { merge } from 'lodash';
 import { ChatParagraph } from './transcript';
+import { databaseError, databaseWarning } from './utils';
 
 export const RESET_FILTERS: FilterNameValue = { filter_name: 'resetSession', filter_value: 'true' };
 
@@ -186,14 +187,6 @@ export interface GroupDistributionList {
 
 export function isChartPageData<T>(object: any): object is ChartPageData<T> {
   return 'page' in object;
-}
-
-export function databaseError(response: any): string {
-  return response[Object.keys(response).find((key) => key.match(/_Error/))];
-}
-
-export function databaseWarning(response: any): string {
-  return response[Object.keys(response).find((key) => key.match(/_Warning/))];
 }
 
 export interface Endpoints {

@@ -56,7 +56,7 @@ export class SpektrumComponent implements OnInit, OnChanges, OnDestroy {
 
   public valueListFilters: ValueListFilter<any>[] = [];
 
-  public spotlightMaxResultsPerCategory = 20;
+  public spektrumMaxResultsPerCategory = 20;
   public filtering = false;
 
   public get searchHasValue(): boolean {

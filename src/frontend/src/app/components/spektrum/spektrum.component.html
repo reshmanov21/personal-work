@@ -5,7 +5,7 @@
   data-qa="spektrum.overlay"
 ></div>
 <div
-  class="spotlight z-50 absolute md:fixed top-0 left-0 right-0 flex flex-col p-2 md:p-4 opacity-0 bg-transparent"
+  class="spektrum z-50 absolute md:fixed top-0 left-0 right-0 flex flex-col p-2 md:p-4 opacity-0 bg-transparent"
   [class.show-results]="searchHasValue"
   *ngIf="spektrum.spektrumOpen"
 >
@@ -65,7 +65,7 @@
             class="pl-4"
             *ngFor="let item of filter.spektrumFilteredList; let i = index"
           >
-            <ng-container *ngIf="i < spotlightMaxResultsPerCategory">
+            <ng-container *ngIf="i < spektrumMaxResultsPerCategory">
               <app-checkbox
                 [ngModel]="item.selected"
                 (ngModelChange)="updateFilter(item)"
@@ -81,12 +81,12 @@
             </ng-container>
           </div>
           <div
-            *ngIf="filter.list.length > spotlightMaxResultsPerCategory"
+            *ngIf="filter.list.length > spektrumMaxResultsPerCategory"
             class="mt-2 ml-4 text-2xs text-gray-500 uppercase"
           >
             ...
             <span class="text-indigo-500">
-              {{ filter.list.length - spotlightMaxResultsPerCategory }}
+              {{ filter.list.length - spektrumMaxResultsPerCategory }}
             </span>
             more results. refine query to show more
           </div>

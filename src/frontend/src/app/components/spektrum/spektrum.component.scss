@@ -1,7 +1,7 @@
-$spotlight-width: 60vh;
+$spektrum-width: 60vh;
 $ease: cubic-bezier(0.215, 0.61, 0.355, 1);
 
-@keyframes show-spotlight {
+@keyframes show-spektrum {
   to {
     @apply opacity-100;
 
@@ -16,7 +16,8 @@ $ease: cubic-bezier(0.215, 0.61, 0.355, 1);
   }
 }
 
-.spotlight {
+.spektrum {
+  top: theme('height.10');
   height: calc(100% - theme('height.10'));
 
   @screen md {
@@ -24,12 +25,12 @@ $ease: cubic-bezier(0.215, 0.61, 0.355, 1);
 
     top: 10vh;
     bottom: 10vh;
-    left: calc(50vw - #{$spotlight-width / 2});
-    width: $spotlight-width;
+    left: calc(50vw - #{$spektrum-width / 2});
+    width: $spektrum-width;
   }
 
   transform: translateY(-8px);
-  animation: show-spotlight 0.1s theme('transitionTimingFunction.out-custom')
+  animation: show-spektrum 0.1s theme('transitionTimingFunction.out-custom')
     forwards;
 
   @supports (backdrop-filter: blur(1.5rem)) {

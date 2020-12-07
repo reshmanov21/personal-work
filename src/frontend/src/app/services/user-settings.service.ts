@@ -3,13 +3,27 @@ import { Injectable, Injector } from '@angular/core';
 import { Observable, Subject } from 'rxjs';
 import { tap } from 'rxjs/operators';
 import { FILTER_SYSTEM } from '../filter-system-provider';
-import { databaseError, FilterSystem } from '../models/filters-system';
+import { FilterSystem } from '../models/filters-system';
+import { databaseError } from '../models/utils';
 import { ErrorService } from './error.service';
 
 export interface DefaultUserSettings {
   show_seconds: number;
   navbar_collapsed: boolean;
   interaction_view_panes: { [pane: string]: boolean };
+  timezone: string;
+  locale: string;
+}
+
+export interface TimeZone {
+  tz_name: string;
+  utc_offset: string;
+  sort_order: number;
+}
+
+export interface SettingsLists {
+  [list: string]: unknown;
+  timezone: TimeZone[];
 }
 
 @Injectable({
@@ -17,6 +31,8 @@ export interface DefaultUserSettings {
 })
 export class UserSettingsService {
   private changed$ = new Subject<void>();
+
+  public settingLists: SettingsLists;
 
   public settings: { [context: string]: unknown; default: Partial<DefaultUserSettings> } = {
     default: {},
@@ -30,7 +46,15 @@ export class UserSettingsService {
     private readonly errorService: ErrorService
   ) {}
 
-  public loadUserSettings<T>(
+  public loadSettingsLists(filterSystem?: FilterSystem): Observable<SettingsLists> {
+    filterSystem = filterSystem ?? this.injector.get<FilterSystem>(FILTER_SYSTEM);
+
+    return this.http
+      .get<SettingsLists>('fn_get_setting_lists')
+      .pipe(tap((result) => (this.settingLists = result)));
+  }
+
+  public loadUserSettings<T = DefaultUserSettings>(
     context: string = 'default',
     filterSystem?: FilterSystem
   ): Observable<T> {

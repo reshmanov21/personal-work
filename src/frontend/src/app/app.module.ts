@@ -55,13 +55,10 @@ import { AppConfigService } from './services/app-config.service';
 import { PromisableButtonComponent } from './components/promisable-button/promisable-button.component';
 import { BookmarksComponent } from './components/bookmarks/bookmarks.component';
 
-import { DateFnsModule } from 'ngx-date-fns';
 import { OAuthModule } from 'angular-oauth2-oidc';
-import { ParseUtcPipe } from './pipes/parse-utc';
+import { ParseTimestampPipe } from './pipes/parse-timestamp.pipe';
 import { NgScrollbarModule } from 'ngx-scrollbar';
 
-import { DateFnsConfigurationService } from 'ngx-date-fns';
-import { enUS, enAU } from 'date-fns/locale';
 import { FaSortHeaderComponent } from './components/fa-sort-header/fa-sort-header.component';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatSnackBarModule } from '@angular/material/snack-bar';
@@ -69,10 +66,10 @@ import { MatBottomSheetModule } from '@angular/material/bottom-sheet';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatTableModule } from '@angular/material/table';
+import { MatAutocompleteModule } from '@angular/material/autocomplete';
 import { CdkTableModule } from '@angular/cdk/table';
 import { MatSortModule } from '@angular/material/sort';
 import { BrushTimelineComponent } from './charts/brush-timeline/brush-timeline.component';
-import { DfnsParseISOPipe } from './pipes/dfns-parse-iso.pipe';
 import { SecondsFromTimeStringPipe } from './pipes/seconds-from-time-string.pipe';
 import { TagEditorComponent } from './components/tag-editor/tag-editor.component';
 import { WorkspaceComponent } from './tabs/workspace/workspace.component';
@@ -90,12 +87,11 @@ import { CarouselComponent } from './components/carousel/carousel.component';
 import { CarouselSlideComponent } from './components/carousel-slide/carousel-slide.component';
 import { SpektrumComponent } from './components/spektrum/spektrum.component';
 import { SnackbarComponent } from './components/snackbar/snackbar.component';
-import { ParseZonedPipe } from './pipes/parse-zoned.pipe';
 import { CodeframeListComponent } from './codeframe/codeframe-list/codeframe-list.component';
 import { CodeframeEditorComponent } from './codeframe/codeframe-editor/codeframe-editor.component';
 import { CheatSheetComponent } from './codeframe/cheat-sheet/cheat-sheet.component';
 
-import { MonacoEditorModule, NgxMonacoEditorConfig } from 'ngx-monaco-editor';
+import { MonacoEditorModule } from 'ngx-monaco-editor';
 import { CodeframeComponent } from './codeframe/codeframe.component';
 import { GridstackComponent } from './components/gridstack/gridstack/gridstack.component';
 import { GridstackItemComponent } from './components/gridstack/gridstack-item/gridstack-item.component';
@@ -124,23 +120,15 @@ import { FormSelectComponent } from './components/input/form-select/form-select.
 import { FormErrorsComponent } from './components/input/form-errors/form-errors.component';
 import { PreferencesComponent } from './tabs/preferences/preferences.component';
 import { FormToggleComponent } from './components/input/form-toggle/form-toggle.component';
+import { IngestionComponent } from './tabs/admin/ingestion/ingestion.component';
+import { PrefixHistogramComponent } from './tabs/admin/ingestion/prefix-histogram/prefix-histogram.component';
+import { FormatDatePipe } from './pipes/format-date.pipe';
+import { DfnsFormatDistanceToNowPipe } from './pipes/dfns-format-distance-to-now.pipe';
 
 const appInitializerFn = (appConfig: AppConfigService) => {
   return () => {
     return appConfig.loadAppConfig();
   };
-};
-
-const dateFnsConfigurationInitialiserFn = () => {
-  const config = new DateFnsConfigurationService();
-
-  if (navigator.language.toLowerCase() === 'en-au') {
-    config.setLocale(enAU);
-  } else {
-    config.setLocale(enUS);
-  }
-
-  return config;
 };
 
 @NgModule({
@@ -183,10 +171,9 @@ const dateFnsConfigurationInitialiserFn = () => {
     AnychartComponent,
     PromisableButtonComponent,
     BookmarksComponent,
-    ParseUtcPipe,
+    ParseTimestampPipe,
     FaSortHeaderComponent,
     BrushTimelineComponent,
-    DfnsParseISOPipe,
     SecondsFromTimeStringPipe,
     TagEditorComponent,
     WorkspaceComponent,
@@ -202,7 +189,6 @@ const dateFnsConfigurationInitialiserFn = () => {
     CarouselSlideComponent,
     SpektrumComponent,
     SnackbarComponent,
-    ParseZonedPipe,
     CodeframeComponent,
     CodeframeListComponent,
     CodeframeEditorComponent,
@@ -231,6 +217,10 @@ const dateFnsConfigurationInitialiserFn = () => {
     FormErrorsComponent,
     PreferencesComponent,
     FormToggleComponent,
+    IngestionComponent,
+    PrefixHistogramComponent,
+    FormatDatePipe,
+    DfnsFormatDistanceToNowPipe,
   ],
   imports: [
     BrowserModule,
@@ -252,13 +242,13 @@ const dateFnsConfigurationInitialiserFn = () => {
     MatBottomSheetModule,
     MatSortModule,
     MatPaginatorModule,
+    MatAutocompleteModule,
     CdkTableModule,
     MatTableModule,
     MatGridListModule,
     LayoutModule,
     NgScrollbarModule,
     MonacoEditorModule.forRoot(monacoConfig), // use forRoot() in main app module only
-    DateFnsModule.forRoot(),
     OAuthModule.forRoot(),
   ],
   providers: [
@@ -270,7 +260,6 @@ const dateFnsConfigurationInitialiserFn = () => {
     },
     { provide: HTTP_INTERCEPTORS, useClass: BaseUrlInterceptor, multi: true },
     { provide: HTTP_INTERCEPTORS, useClass: AuthInterceptor, multi: true },
-    { provide: DateFnsConfigurationService, useFactory: dateFnsConfigurationInitialiserFn },
     { provide: SAVER, useFactory: getSaver },
   ],
   bootstrap: [AppComponent],

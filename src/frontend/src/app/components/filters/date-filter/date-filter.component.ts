@@ -2,19 +2,19 @@ import { Component, OnDestroy, ViewChild, ElementRef, Input, OnInit, Inject } fr
 import { FormGroup, FormBuilder, Validators } from '@angular/forms';
 
 import { faArrowRight, faCalendar } from '@fortawesome/free-solid-svg-icons';
-import { isValid, parseISO, formatISO } from 'date-fns';
 
 import { Subject, ReplaySubject } from 'rxjs';
-import { map, filter, tap, debounceTime, takeUntil } from 'rxjs/operators';
-import { DateFnsConfigurationService } from 'ngx-date-fns';
+import { map, filter, debounceTime, takeUntil } from 'rxjs/operators';
 
 import { english } from 'flatpickr/dist/l10n/default';
 import flatpickr from 'flatpickr';
+import { LocaleService } from 'src/app/services/locale.service';
 import { DateFilter, FilterComponentSpec } from 'src/app/models/filters';
 import { FilterComponent } from '../filter/filter.component';
 import { FilterSystem } from 'src/app/models/filters-system';
 import { FilterSystemProvider, FILTER_SYSTEM } from 'src/app/filter-system-provider';
 import { merge } from 'lodash';
+import { toISODateString } from 'src/app/models/utils';
 
 enum ActiveRange {
   dateRange = 'dateRange',
@@ -80,14 +80,14 @@ export class DateFilterComponent<Names extends string>
 
   constructor(
     @Inject(FILTER_SYSTEM) public readonly filterSystem: FilterSystem<Names>,
-    private dateFnsConfig: DateFnsConfigurationService,
-    private fb: FormBuilder
+    private readonly localeService: LocaleService,
+    private readonly fb: FormBuilder
   ) {}
 
   ngOnInit(): void {
     this.dates = this.fb.group({
-      from: [this.formatAsHtmlISODate(this.filter.from), [Validators.required]],
-      to: [this.formatAsHtmlISODate(this.filter.to), [Validators.required]],
+      from: [this.filter.from, [Validators.required]],
+      to: [this.filter.to, [Validators.required]],
     });
 
     this.fiscalRange = this.fb.group({
@@ -102,15 +102,12 @@ export class DateFilterComponent<Names extends string>
 
     this.dates.valueChanges
       .pipe(
-        tap(() => {
-          // this.updateDisplay();
-        }),
         debounceTime(500),
         map((dates) => ({
-          from: this.parseISODateString(dates.from),
-          to: this.parseISODateString(dates.to),
+          from: new Date(dates.from),
+          to: new Date(dates.to),
         })),
-        filter((dates) => isValid(dates.from) && isValid(dates.to)),
+        filter((dates) => !isNaN(dates.from as any) && !isNaN(dates.to as any)),
         takeUntil(this.destroy$)
       )
       .subscribe((dates) => {
@@ -189,8 +186,8 @@ export class DateFilterComponent<Names extends string>
       }
 
       const dates = {
-        from: this.formatAsHtmlISODate(this.filter.from),
-        to: this.formatAsHtmlISODate(this.filter.to),
+        from: toISODateString(this.filter.from),
+        to: toISODateString(this.filter.to),
       };
 
       this.dates.setValue(dates, { emitEvent: false });
@@ -222,7 +219,7 @@ export class DateFilterComponent<Names extends string>
         weekNumbers: true,
         defaultDate: [this.dates.value.from, this.dates.value.to],
         locale: merge(english, {
-          firstDayOfWeek: this.dateFnsConfig.locale().options.weekStartsOn,
+          firstDayOfWeek: this.localeService.weekStartsOn,
         } as flatpickr.Locale),
         onOpen: (_dates, _currentDateString, instance) => {
           this.datePickerContainer = [instance.calendarContainer];
@@ -233,8 +230,8 @@ export class DateFilterComponent<Names extends string>
         onChange: (selectedDates) => {
           if (selectedDates[1]) {
             this.dates.setValue({
-              from: formatISO(selectedDates[0], { representation: 'date' }),
-              to: formatISO(selectedDates[1], { representation: 'date' }),
+              from: toISODateString(selectedDates[0]),
+              to: toISODateString(selectedDates[1]),
             });
           }
         },
@@ -244,14 +241,6 @@ export class DateFilterComponent<Names extends string>
       this._picker.destroy();
       this._picker = undefined;
     }
-  }
-
-  private formatAsHtmlISODate(date: Date): string {
-    return formatISO(date, { representation: 'date' });
-  }
-
-  private parseISODateString(date: string): Date {
-    return parseISO(date);
   }
 
   private resetNumericRange(): void {

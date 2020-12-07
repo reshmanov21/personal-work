@@ -375,6 +375,31 @@ table.table {
   }
 }
 
+table.details-table {
+  @apply w-full table-fixed;
+
+  &.layout-auto {
+    @apply table-auto;
+  }
+
+  tbody {
+    th {
+      @apply p-1 text-left border-t border-b border-gray-300;
+    }
+
+    td {
+      @apply p-1 border-t border-b border-gray-300;
+    }
+
+    tr:hover {
+      th,
+      td {
+        @apply bg-gray-100;
+      }
+    }
+  }
+}
+
 .card {
   @apply flex flex-col mt-6 bg-white shadow;
 

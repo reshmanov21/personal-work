@@ -334,11 +334,7 @@
           >
             <!-- Timestamp -->
             <td *ngSwitchCase="FilterNames.call_recording_timestamp">
-              {{
-                interaction.call_recording_timestamp
-                  | parseZoned: 'America/Phoenix'
-                  | dfnsFormat: 'Pp'
-              }}
+              {{ interaction.call_recording_timestamp | formatDate }}
             </td>
 
             <!-- Duration -->

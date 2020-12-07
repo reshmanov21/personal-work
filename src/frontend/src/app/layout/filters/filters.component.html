@@ -13,115 +13,129 @@
   <fa-icon class="text-indigo-500" [icon]="faSpinner" [spin]="true"></fa-icon>
 </div>
 
-<div class="flex md:ml-auto text-xs md:text-base">
-  <button
-    #button
-    type="button"
-    class="flex items-center justify-center relative w-full md:w-10 outline-none text-white bg-blue-500 hover:bg-blue-600 focus:bg-blue-600 rounded-none cursor-pointer"
-    aria-label="Add a new filter"
-    title="Add a new filter"
-    data-qa="filters.add"
+<div class="relative flex">
+  <div
+    class="absolute h-full flex transform right-0 md:relative md:transform-none"
+    [ngClass]="{
+      '-translate-x-10': filterOptionsMenuOpen,
+      'translate-x-40': !filterOptionsMenuOpen
+    }"
   >
-    <span class="md:hidden mr-4">Add New Filter</span>
-    <fa-icon [icon]="faPlus"></fa-icon>
-  </button>
-  <app-dropdown #dropper [button]="button">
-    <div class="menu small mt-2 p-2 flex flex-col" style="width: 320px">
-      <div class="relative mb-2">
-        <input
-          class="form-input w-full pl-3 pr-5 py-1"
-          [formControl]="filterSearchControl"
-          placeholder="Search for filters"
-        />
-        <button
-          class="absolute top-0 right-0 text-gray-400 p-2"
-          (click)="filterSearchControl.setValue('')"
-        >
-          <fa-icon
-            [icon]="filterSearchControl.value ? faTimes : faSearch"
-            [fixedWidth]="true"
-          ></fa-icon>
-        </button>
-      </div>
-      <ng-scrollbar>
-        <ng-container *ngFor="let filterGroup of groupedFilters$ | async">
-          <div class="menu-group first:pt-0">
-            {{ filterGroup.key }}
-          </div>
-          <ng-container *ngFor="let filter of filterGroup.values">
-            <button
-              *ngIf="!filter.dictionary.hidden && filter.icon"
-              class="menu-item flex items-center"
-              role="menuitem"
-              (click)="openOrCreateFilter(filter); dropper.close()"
-              [attr.data-qa]="'filters.menu.' + filter.dictionary.data_field"
-              [ngClass]="{
-                'font-semibold text-indigo-500': filter.ref
-              }"
-            >
-              <div
-                [class]="
-                  'h-5 w-5 mr-3 -ml-1 flex items-center justify-center text-2xs border rounded-full ' +
-                  filter.icon.backgroundColour +
-                  ' ' +
-                  filter.icon.borderColour +
-                  ' ' +
-                  filter.icon.iconColour
-                "
+    <button
+      #button
+      type="button"
+      class="flex items-center justify-center relative w-10 outline-none text-white bg-blue-500 hover:bg-blue-600 focus:bg-blue-600 rounded-none cursor-pointer"
+      aria-label="Add a new filter"
+      title="Add a new filter"
+      data-qa="filters.add"
+    >
+      <fa-icon [icon]="faPlus"></fa-icon>
+    </button>
+    <app-dropdown #dropper [button]="button">
+      <div class="menu small mt-2 p-2 flex flex-col" style="width: 320px">
+        <div class="relative mb-2">
+          <input
+            class="form-input w-full pl-3 pr-5 py-1"
+            [formControl]="filterSearchControl"
+            placeholder="Search for filters"
+          />
+          <button
+            class="absolute top-0 right-0 text-gray-400 p-2"
+            (click)="filterSearchControl.setValue('')"
+          >
+            <fa-icon
+              [icon]="filterSearchControl.value ? faTimes : faSearch"
+              [fixedWidth]="true"
+            ></fa-icon>
+          </button>
+        </div>
+        <ng-scrollbar>
+          <ng-container *ngFor="let filterGroup of groupedFilters$ | async">
+            <div class="menu-group first:pt-0">
+              {{ filterGroup.key }}
+            </div>
+            <ng-container *ngFor="let filter of filterGroup.values">
+              <button
+                *ngIf="!filter.dictionary.hidden && filter.icon"
+                class="menu-item flex items-center"
+                role="menuitem"
+                (click)="openOrCreateFilter(filter); dropper.close()"
+                [attr.data-qa]="'filters.menu.' + filter.dictionary.data_field"
+                [ngClass]="{
+                  'font-semibold text-indigo-500': filter.ref
+                }"
               >
-                <fa-icon
-                  [icon]="filter.icon.definition"
-                  [fixedWidth]="true"
-                ></fa-icon>
-              </div>
+                <div
+                  [class]="
+                    'h-5 w-5 mr-3 -ml-1 flex items-center justify-center text-2xs border rounded-full ' +
+                    filter.icon.backgroundColour +
+                    ' ' +
+                    filter.icon.borderColour +
+                    ' ' +
+                    filter.icon.iconColour
+                  "
+                >
+                  <fa-icon
+                    [icon]="filter.icon.definition"
+                    [fixedWidth]="true"
+                  ></fa-icon>
+                </div>
 
-              {{ filter.dictionary.data_field_alias }}
-              <span class="flex-grow"></span>
-              <span
-                *ngIf="filter.badge"
-                class="ml-1 px-2 py-1 opacity-75 text-2xs text-gray-700 bg-gray-200 rounded-full"
-                [innerHTML]="filter.badge"
-              >
-              </span>
-            </button>
+                {{ filter.dictionary.data_field_alias }}
+                <span class="flex-grow"></span>
+                <span
+                  *ngIf="filter.badge"
+                  class="ml-1 px-2 py-1 opacity-75 text-2xs text-gray-700 bg-gray-200 rounded-full"
+                  [innerHTML]="filter.badge"
+                >
+                </span>
+              </button>
+            </ng-container>
           </ng-container>
-        </ng-container>
-      </ng-scrollbar>
-    </div>
-  </app-dropdown>
+        </ng-scrollbar>
+      </div>
+    </app-dropdown>
+
+    <button
+      blurOnClick
+      type="button"
+      class="flex items-center justify-center relative w-10 outline-none text-white bg-blue-500 hover:bg-blue-600 focus:bg-blue-600 rounded-none cursor-pointer"
+      data-qa="filters.clear-all"
+      title="Clear all filters"
+      aria-label="Clear all filters"
+      (click)="filterSystem.resetFilters()"
+    >
+      <fa-icon [icon]="faEraser"></fa-icon>
+    </button>
+
+    <button
+      *ngIf="filterSystem.supportsBookmarks"
+      class="flex items-center justify-center relative w-10 outline-none text-white bg-blue-500 hover:bg-blue-600 focus:bg-blue-600 rounded-none cursor-pointer"
+      title="Bookmarks"
+      data-qa="filters.bookmarks"
+      blurOnClick
+      (click)="openBookmarks()"
+    >
+      <fa-icon [icon]="faBookmark"></fa-icon>
+    </button>
+
+    <button
+      class="flex items-center justify-center relative w-10 outline-none text-white bg-blue-500 hover:bg-blue-600 focus:bg-blue-600 rounded-none cursor-pointer"
+      (click)="spektrum.toggleSpektrum()"
+      title="Open Spektrum"
+      data-qa="spektrum.toolbar.toggle"
+    >
+      <fa-icon [icon]="spektrum.spektrumOpen ? faTimes : faSearch"></fa-icon>
+    </button>
+  </div>
 
   <button
-    blurOnClick
-    type="button"
-    class="flex items-center justify-center relative h-8 md:h-10 w-full md:w-10 outline-none text-white bg-blue-500 hover:bg-blue-600 focus:bg-blue-600 rounded-none cursor-pointer"
-    data-qa="filters.clear-all"
-    title="Clear all filters"
-    aria-label="Clear all filters"
-    (click)="filterSystem.resetFilters()"
+    class="flex md:hidden items-center justify-center relative w-10 outline-none text-white bg-blue-500 hover:bg-blue-600 focus:bg-blue-600 rounded-none cursor-pointer"
+    (click)="filterOptionsMenuOpen = !filterOptionsMenuOpen"
   >
-    <span class="md:hidden mr-4">Clear all Filters</span>
-    <fa-icon [icon]="faEraser"></fa-icon>
-  </button>
-
-  <button
-    *ngIf="filterSystem.supportsBookmarks"
-    class="flex items-center justify-center relative h-8 md:h-10 w-full md:w-10 outline-none text-white bg-blue-500 hover:bg-blue-600 focus:bg-blue-600 rounded-none cursor-pointer"
-    title="Bookmarks"
-    data-qa="filters.bookmarks"
-    blurOnClick
-    (click)="openBookmarks()"
-  >
-    <span class="md:hidden mr-4">Bookmarks</span>
-    <fa-icon [icon]="faBookmark"></fa-icon>
-  </button>
-
-  <button
-    class="flex items-center justify-center relative h-8 md:h-10 w-full md:w-10 outline-none text-white bg-blue-500 hover:bg-blue-600 focus:bg-blue-600 rounded-none cursor-pointer"
-    (click)="spektrum.toggleSpektrum()"
-    title="Open Spektrum"
-    data-qa="spektrum.toolbar.toggle"
-  >
-    <span class="md:hidden mr-4">Search Filters</span>
-    <fa-icon [icon]="spektrum.spektrumOpen ? faTimes : faSearch"></fa-icon>
+    <fa-icon
+      [icon]="filterOptionsMenuOpen ? faCaretRight : faCaretLeft"
+      [fixedWidth]="true"
+    ></fa-icon>
   </button>
 </div>

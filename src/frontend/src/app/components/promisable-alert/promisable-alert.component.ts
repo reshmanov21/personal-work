@@ -1,34 +1,25 @@
-import {
-  ChangeDetectionStrategy,
-  ChangeDetectorRef,
-  Component,
-  Input,
-  OnInit,
-} from '@angular/core';
+import { ChangeDetectionStrategy, ChangeDetectorRef, Component, Input } from '@angular/core';
 import { Observable, of, Subscription } from 'rxjs';
 import { tap, catchError } from 'rxjs/operators';
 import { Loading } from 'src/app/models/loading';
-
-interface AlertDetails {
-  error: string;
-  warn: string;
-}
+import { databaseError, databaseWarning } from 'src/app/models/utils';
 
 @Component({
   selector: 'app-promisable-alert',
   template: `
     <div
-      *ngIf="error || warn"
+      *ngIf="error || warn || (loading && !errorsAndWarningsOnly)"
       class="border-l-4 shadow-md text-sm"
       role="alert"
       [ngClass]="{
         'p-4': !small,
         'p-2': small,
         'bg-red-100 border-red-500 text-red-900': error,
-        'bg-yellow-100 border-yellow-500 text-yellow-900': warn
+        'bg-yellow-100 border-yellow-500 text-yellow-900':
+          warn || (loading && !errorsAndWarningsOnly)
       }"
     >
-      {{ error || warn }}
+      {{ error || warn || (loading && 'Loading') }}
     </div>
   `,
   changeDetection: ChangeDetectionStrategy.OnPush,
@@ -38,9 +29,13 @@ export class PromisableAlertComponent {
 
   public error: any;
   public warn: any;
+  public loading: boolean;
 
   @Input()
   public small = false;
+
+  @Input()
+  public errorsAndWarningsOnly = false;
 
   @Input()
   public set observable(v: Observable<Loading | unknown>) {
@@ -52,10 +47,12 @@ export class PromisableAlertComponent {
     this._subscription = v
       .pipe(
         tap(() => {
+          this.loading = undefined;
           this.error = undefined;
           this.warn = undefined;
         }),
         catchError(() => {
+          this.loading = undefined;
           this.error = true;
           return of(undefined);
         })
@@ -64,6 +61,7 @@ export class PromisableAlertComponent {
       .subscribe(
         (x) => {
           if (!x) {
+            this.cd.markForCheck();
             return;
           }
 
@@ -77,21 +75,28 @@ export class PromisableAlertComponent {
             return;
           }
 
-          const errorKey = Object.keys(x).find((key) => key.match(/Error/));
+          const error = databaseError(x);
 
-          if (errorKey) {
-            this.error = x[errorKey];
+          if (error) {
+            this.error = error;
             return;
           }
 
-          const warnKey = Object.keys(x).find((key) => key.match(/Warn|Warning/));
+          const warning = databaseWarning(x);
 
-          if (warnKey) {
-            this.warn = x[warnKey];
+          if (warning) {
+            this.warn = warning;
             return;
           }
+
+          this.loading = x.loading;
+          this.cd.markForCheck();
         },
-        (error) => (this.error = error)
+        (error) => {
+          this.loading = undefined;
+          this.error = error;
+          this.cd.markForCheck();
+        }
       );
   }
 

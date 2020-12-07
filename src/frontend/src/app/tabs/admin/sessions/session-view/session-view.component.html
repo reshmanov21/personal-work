@@ -44,18 +44,13 @@
         <h2 class="mb-2 text-base">
           <span>{{ group.key }}</span>
         </h2>
-        <table class="w-full text-2xs table-fixed">
+        <table class="details-table text-2xs">
           <tbody>
             <tr *ngFor="let value of group.values" class="group">
-              <th
-                scope="row"
-                class="p-1 group-hover:bg-gray-100 text-left border-t border-b border-gray-300"
-              >
+              <th scope="row">
                 {{ value.key }}
               </th>
-              <td
-                class="p-1 group-hover:bg-gray-100 border-t border-b border-gray-300"
-              >
+              <td>
                 <a
                   *ngIf="value.isObject && !value.isEmpty"
                   (click)="viewItem(value.data)"
