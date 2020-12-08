@@ -44,6 +44,7 @@ import {
 } from '../chart-export/chart-export.component';
 import { DropdownComponent } from '../dropdown/dropdown.component';
 import { ExportEditComponent } from '../export-edit/export-edit.component';
+import { ErrorService } from 'src/app/services/error.service';
 
 @Component({
   selector: 'app-chart',
@@ -109,8 +110,9 @@ export class ChartComponent implements OnInit, OnDestroy {
 
   constructor(
     @Inject(FILTER_SYSTEM) public readonly filterSystem: FilterSystem,
-    private bottomSheet: MatBottomSheet,
-    private cd: ChangeDetectorRef
+    private readonly errorService: ErrorService,
+    private readonly bottomSheet: MatBottomSheet,
+    private readonly cd: ChangeDetectorRef
   ) {}
 
   ngOnInit(): void {
@@ -119,7 +121,16 @@ export class ChartComponent implements OnInit, OnDestroy {
         filter((name) => !!name),
         switchMap((name) =>
           this.filterSystem.getChartConfig(name).pipe(
-            map((x) => ({ loading: false, data: x.chart_config })),
+            map((x) => {
+              if (!x) {
+                const error = `Failed to get config for chart '${name}'`;
+                this.errorService.setError(error);
+
+                return { loading: false, error };
+              } else {
+                return { loading: false, data: x.chart_config };
+              }
+            }),
             startWith({ loading: true }),
             loadingTap((config) => {
               this.chartmeta = parseMetadata(config);
@@ -148,8 +159,8 @@ export class ChartComponent implements OnInit, OnDestroy {
               }
             }),
             switchMap((result) => {
-              if (result.loading) {
-                return of({ loading: true });
+              if (!result.data) {
+                return of(result);
               }
 
               return this.filterSystem

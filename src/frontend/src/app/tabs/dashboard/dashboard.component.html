@@ -67,18 +67,8 @@
   </app-carousel>
 
   <div class="flex flex-col xl:flex-row xl:items-start mt-4">
-    <div class="card xl:w-1/2 xl:mr-4 mb-4 xl:mb-0">
-      <div class="card-heading">{{ filterSystem.aliasOf.rcc }}</div>
-
-      <div *ngIf="rccDisclosures$ | async as disclosures" class="card-body">
-        <app-alert [loading]="disclosures"></app-alert>
-        <app-table
-          *ngIf="disclosures.data"
-          [data]="disclosures.data"
-          sortOn="Required"
-          [click]="rccClick"
-        ></app-table>
-      </div>
+    <div class="xl:w-1/2 xl:mr-4 mb-4 xl:mb-0">
+      <app-chart chartName="system.dashboard.left_column"></app-chart>
     </div>
 
     <div class="xl:flex-1">

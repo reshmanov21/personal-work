@@ -1,50 +1,46 @@
-<div class="card">
-  <div class="card-heading">
-    <p class="text-base sm:text-xl">
-      {{ filterSystem.aliasOf.motive }}
-    </p>
+<div class="mb-2 p-2 flex justify-end bg-white rounded-sm shadow text-xs">
+  <button
+    class="py-1 px-3 border border-r-0 border-gray-400 outline-none rounded-none rounded-l"
+    [ngClass]="{
+      'hover:bg-gray-400 text-gray-700': showBreakdown,
+      'bg-blue-300 hover:bg-blue-400 text-blue-800': !showBreakdown
+    }"
+    (click)="toggleBreakdown()"
+  >
+    Chart
+  </button>
+  <button
+    class="py-1 px-3 border border-l-0 border-gray-400 outline-none rounded-none rounded-r"
+    [ngClass]="{
+      'hover:bg-gray-400 text-gray-700': !showBreakdown,
+      'bg-blue-300 hover:bg-blue-400 text-blue-800': showBreakdown
+    }"
+    (click)="toggleBreakdown()"
+  >
+    Table
+  </button>
+</div>
 
-    <div class="inline-flex text-xs md:text-base">
-      <button
-        class="py-1 px-3 border border-r-0 border-gray-400 outline-none rounded-none rounded-l"
-        [ngClass]="{
-          'hover:bg-gray-400 text-gray-700': showBreakdown,
-          'bg-blue-300 hover:bg-blue-400 text-blue-800': !showBreakdown
-        }"
-        (click)="toggleBreakdown()"
-      >
-        Chart
-      </button>
-      <button
-        class="py-1 px-3 border border-l-0 border-gray-400 outline-none rounded-none rounded-r"
-        [ngClass]="{
-          'hover:bg-gray-400 text-gray-700': !showBreakdown,
-          'bg-blue-300 hover:bg-blue-400 text-blue-800': showBreakdown
-        }"
-        (click)="toggleBreakdown()"
-      >
-        Table
-      </button>
-    </div>
-  </div>
-  <div class="card-body" [hidden]="showBreakdown">
-    <app-chart
-      class="block mb-2"
-      style="height: 22rem"
-      [title]="filterSystem.aliasOf.call_motive_a"
-      chartName="system.dashboard.motive_a_interactions"
-      [pagination]="topTenResults"
-    ></app-chart>
+<div [hidden]="showBreakdown">
+  <app-chart
+    class="block mb-2"
+    style="height: 22rem"
+    [title]="filterSystem.aliasOf.call_motive_a"
+    chartName="system.dashboard.motive_a_interactions"
+    [pagination]="topTenResults"
+  ></app-chart>
 
-    <app-chart
-      class="block"
-      style="height: 22rem"
-      [title]="filterSystem.aliasOf.call_motive_b"
-      chartName="system.dashboard.motive_b_interactions"
-      [pagination]="topTenResults"
-    ></app-chart>
-  </div>
-  <div class="card-body" [hidden]="!showBreakdown">
-    <app-chart title="" chartName="system.dashboard.interaction_motives"></app-chart>
-  </div>
+  <app-chart
+    class="block"
+    style="height: 22rem"
+    [title]="filterSystem.aliasOf.call_motive_b"
+    chartName="system.dashboard.motive_b_interactions"
+    [pagination]="topTenResults"
+  ></app-chart>
+</div>
+<div [hidden]="!showBreakdown">
+  <app-chart
+    title=""
+    chartName="system.dashboard.interaction_motives"
+  ></app-chart>
 </div>
