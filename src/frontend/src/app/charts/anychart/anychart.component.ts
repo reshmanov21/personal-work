@@ -1,6 +1,5 @@
 import { Component, Input, ElementRef, OnChanges, SimpleChanges, OnDestroy } from '@angular/core';
 import { DataPoint } from 'src/app/models/data-point';
-import { movingAverage } from 'src/app/models/moving-average';
 
 import { AxisDomain } from 'd3';
 import * as d3 from 'd3';
@@ -29,9 +28,6 @@ export class AnychartComponent implements OnChanges, OnDestroy {
   public sortOnValue = false;
 
   @Input()
-  public rollingAverage: number;
-
-  @Input()
   public yStartsAt0 = true;
 
   @Input()
@@ -45,16 +41,13 @@ export class AnychartComponent implements OnChanges, OnDestroy {
 
   private chart: anychart.charts.Cartesian;
   private dataSet: anychart.data.Set;
-  private averageSet: anychart.data.Set;
 
   constructor(private element: ElementRef<HTMLElement>) {
-    this.chart = anychart.column().container(this.element.nativeElement).animation(true);
+    this.chart = anychart.column().container(this.element.nativeElement);
     this.chart.credits().enabled(false);
     this.dataSet = anychart.data.set();
-    this.averageSet = anychart.data.set();
 
     this.chart.column(this.dataSet);
-    this.chart.line(this.averageSet);
   }
 
   ngOnChanges(changes: SimpleChanges): void {
@@ -78,7 +71,6 @@ export class AnychartComponent implements OnChanges, OnDestroy {
       });
 
       this.dataSet.data(this._data);
-      this.averageSet.data(movingAverage(this._data, this.rollingAverage));
     }
 
     if (changes.yDomain?.currentValue) {
