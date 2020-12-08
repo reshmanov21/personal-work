@@ -502,12 +502,12 @@ export class DateFilter<Names extends string = string> extends Filter<Names> {
     }
 
     if (filter.filter_name === 'date_from') {
-      this.from = databaseTimestamp(filter.filter_value);
+      this.from = new Date(filter.filter_value);
       return true;
     }
 
     if (filter.filter_name === 'date_to') {
-      this.to = databaseTimestamp(filter.filter_value);
+      this.to = new Date(filter.filter_value);
       return true;
     }
 

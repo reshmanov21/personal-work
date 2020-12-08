@@ -345,9 +345,7 @@
                     }}</pre>
                   </td>
                   <td>
-                    <pre>{{
-                      call.call_recording_timestamp | formatDate
-                    }}</pre>
+                    <pre>{{ call.call_recording_timestamp | formatDate }}</pre>
                   </td>
                 </tr>
               </tbody>
@@ -355,7 +353,10 @@
           </div>
         </div>
       </app-accordion-item>
-      <app-accordion-item [(selected)]="selectedAccordions.transfers">
+      <app-accordion-item
+        *ngIf="transferSequence"
+        [(selected)]="selectedAccordions.transfers"
+      >
         <span
           heading
           class="w-full flex justify-between"
@@ -365,11 +366,10 @@
           <span
             class="px-3 py-1 bg-gray-200 rounded-full text-xs font-semibold text-gray-700 mr-2"
           >
-            {{ transferSequence?.length || 0 }}
+            {{ transferSequence.length || 0 }}
           </span>
         </span>
-        <div *ngIf="!transferSequence">Loading...</div>
-        <div *ngIf="transferSequence?.length === 0">
+        <div *ngIf="transferSequence.length === 0">
           <app-alert type="info">No Results</app-alert>
         </div>
 
@@ -429,9 +429,7 @@
                     }}</pre>
                   </td>
                   <td>
-                    <pre>{{
-                      call.call_recording_timestamp | formatDate
-                    }}</pre>
+                    <pre>{{ call.call_recording_timestamp | formatDate }}</pre>
                   </td>
                 </tr>
               </tbody>
@@ -439,7 +437,10 @@
           </div>
         </div>
       </app-accordion-item>
-      <app-accordion-item [(selected)]="selectedAccordions.motives">
+      <app-accordion-item
+        *ngIf="interaction?.motive"
+        [(selected)]="selectedAccordions.motives"
+      >
         <span
           heading
           class="w-full flex justify-between"
@@ -449,14 +450,13 @@
           <span
             class="px-3 py-1 bg-gray-200 rounded-full text-xs font-semibold text-gray-700 mr-2"
           >
-            {{ interaction?.motive?.length || 0 }}
+            {{ interaction.motive.length || 0 }}
           </span>
         </span>
-        <div *ngIf="!interaction">Loading...</div>
-        <div *ngIf="!interaction?.motive">
+        <div *ngIf="interaction.motive.length === 0">
           <app-alert type="info">No Results</app-alert>
         </div>
-        <table *ngIf="interaction?.motive" class="table responsive">
+        <table class="table responsive">
           <thead>
             <tr *ngFor="let _ of interaction.motive">
               <th>{{ filterSystem.aliasOf.call_motive_a }}</th>
@@ -490,7 +490,10 @@
           </tbody>
         </table>
       </app-accordion-item>
-      <app-accordion-item [(selected)]="selectedAccordions.rccs">
+      <app-accordion-item
+        *ngIf="interaction?.rcc"
+        [(selected)]="selectedAccordions.rccs"
+      >
         <span
           heading
           class="w-full flex justify-between"
@@ -500,14 +503,13 @@
           <span
             class="px-3 py-1 bg-gray-200 rounded-full text-xs font-semibold text-gray-700 mr-2"
           >
-            {{ interaction?.rcc?.length || 0 }}
+            {{ interaction.rcc.length || 0 }}
           </span>
         </span>
-        <div *ngIf="!interaction">Loading...</div>
-        <div *ngIf="!interaction?.rcc">
+        <div *ngIf="interaction.rcc.length === 0">
           <app-alert type="info">No Results</app-alert>
         </div>
-        <table *ngIf="interaction?.rcc" class="table responsive">
+        <table class="table responsive">
           <thead>
             <tr *ngFor="let _ of interaction.rcc">
               <th>{{ filterSystem.singularAliasOf.rcc_name }}</th>
@@ -560,7 +562,10 @@
           </tbody>
         </table>
       </app-accordion-item>
-      <app-accordion-item [(selected)]="selectedAccordions.offers">
+      <app-accordion-item
+        *ngIf="interaction?.offers"
+        [(selected)]="selectedAccordions.offers"
+      >
         <span
           heading
           class="w-full flex justify-between"
@@ -570,14 +575,13 @@
           <span
             class="px-3 py-1 bg-gray-200 rounded-full text-xs font-semibold text-gray-700 mr-2"
           >
-            {{ interaction?.offers?.length || 0 }}
+            {{ interaction.offers.length || 0 }}
           </span>
         </span>
-        <div *ngIf="!interaction">Loading...</div>
-        <div *ngIf="!interaction?.offers">
+        <div *ngIf="interaction.offers.length === 0">
           <app-alert type="info">No Results</app-alert>
         </div>
-        <table *ngIf="interaction?.offers" class="table responsive">
+        <table class="table responsive">
           <thead>
             <tr *ngFor="let _ of interaction.offers">
               <th>Offer</th>
@@ -605,7 +609,10 @@
           </tbody>
         </table>
       </app-accordion-item>
-      <app-accordion-item [(selected)]="selectedAccordions.amounts">
+      <app-accordion-item
+        *ngIf="interaction?.amount"
+        [(selected)]="selectedAccordions.amounts"
+      >
         <span
           heading
           class="w-full flex justify-between"
@@ -615,14 +622,13 @@
           <span
             class="px-3 py-1 bg-gray-200 rounded-full text-xs font-semibold text-gray-700 mr-2"
           >
-            {{ interaction?.amount?.length || 0 }}
+            {{ interaction.amount.length || 0 }}
           </span>
         </span>
-        <div *ngIf="!interaction">Loading...</div>
-        <div *ngIf="!interaction?.amount">
+        <div *ngIf="interaction.amount.length === 0">
           <app-alert type="info">No Results</app-alert>
         </div>
-        <table *ngIf="interaction?.amount" class="table responsive">
+        <table class="table responsive">
           <thead>
             <tr *ngFor="let _ of interaction.amount">
               <th>{{ filterSystem.singularAliasOf.amount }}</th>
@@ -662,7 +668,10 @@
           </tbody>
         </table>
       </app-accordion-item>
-      <app-accordion-item [(selected)]="selectedAccordions.orders">
+      <app-accordion-item
+        *ngIf="interaction?.call_order"
+        [(selected)]="selectedAccordions.orders"
+      >
         <span
           heading
           class="w-full flex justify-between"
@@ -672,11 +681,10 @@
           <span
             class="px-3 py-1 bg-gray-200 rounded-full text-xs font-semibold text-gray-700 mr-2"
           >
-            {{ interaction?.call_order?.length || 0 }}
+            {{ interaction.call_order.length || 0 }}
           </span>
         </span>
-        <div *ngIf="!interaction">Loading...</div>
-        <div *ngIf="!interaction?.call_order">
+        <div *ngIf="interaction.call_order.length === 0">
           <app-alert type="info">No Results</app-alert>
         </div>
 

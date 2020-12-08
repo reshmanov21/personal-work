@@ -32,7 +32,11 @@ export class LocaleService {
 
   public format(date: Date | string, options?: FormattingOptions): string {
     if (typeof date === 'string') {
-      date = databaseTimestamp(date);
+      if (/T/.test(date)) {
+        date = databaseTimestamp(date);
+      } else {
+        date = new Date(date);
+      }
     }
 
     const format = Object.assign({ timeZone: this.timezone }, options?.format);

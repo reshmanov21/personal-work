@@ -611,6 +611,8 @@ export abstract class FilterSystem<
               const error = databaseError(x);
 
               if (error) {
+                this.errorService.setError(error, { details: chartId });
+
                 return of({
                   loading: false,
                   error,
