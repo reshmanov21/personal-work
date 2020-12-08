@@ -27,7 +27,7 @@
 </div>
 
 <app-alert
-  *ngIf="filterSystem.sessionData?.workspace.length === 0"
+  *ngIf="(filterSystem.sessionData?.workspace?.length || 0) === 0"
   type="info"
   class="mt-48 flex items-center justify-center"
 >
@@ -42,7 +42,7 @@
 >
 
 <app-gridstack
-  *ngIf="filterSystem.sessionData?.workspace.length > 0"
+  *ngIf="(filterSystem.sessionData?.workspace?.length || 0) > 0"
   (gridChanged)="thingChanged($event)"
 >
   <app-gridstack-item
