@@ -439,6 +439,14 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
   }
 
   public selectTurn(turn?: number): void {
+    if (this.isChat) {
+      document
+        .getElementById(`paragraphTurn_${turn}`)
+        .scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
+
+      return;
+    }
+
     if (turn > 0) {
       this.setTime(this.transcript[turn - 1].start);
     }

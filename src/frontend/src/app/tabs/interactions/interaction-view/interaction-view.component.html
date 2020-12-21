@@ -179,6 +179,7 @@
           *ngFor="let paragraph of chatTranscript; let i = index"
         >
           <label
+            [id]="'paragraphTurn_' + i"
             class="timeline-icon absolute transition-all duration-200 bg-gray-800"
           ></label>
           <div class="timeline-body relative pl-4 mb-4">
