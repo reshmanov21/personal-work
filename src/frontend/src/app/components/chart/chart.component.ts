@@ -45,6 +45,10 @@ import {
 import { DropdownComponent } from '../dropdown/dropdown.component';
 import { ExportEditComponent } from '../export-edit/export-edit.component';
 import { ErrorService } from 'src/app/services/error.service';
+import {
+  TagCloudTypeKey,
+  TagCloudChartComponent,
+} from 'src/app/charts/tag-cloud-chart/tag-cloud-chart.component';
 
 @Component({
   selector: 'app-chart',
@@ -151,6 +155,8 @@ export class ChartComponent implements OnInit, OnDestroy {
                 type = SankeyChartComponent;
               } else if (this.chartmeta.type === TableTypeKey) {
                 type = TableChartComponent;
+              } else if (this.chartmeta.type === TagCloudTypeKey) {
+                type = TagCloudChartComponent;
               }
 
               if (type) {
@@ -161,6 +167,21 @@ export class ChartComponent implements OnInit, OnDestroy {
             switchMap((result) => {
               if (!result.data) {
                 return of(result);
+              }
+
+              if (
+                !this.pagination &&
+                (this.chartmeta['pagination.page'] || this.chartmeta['pagination.pageSize'])
+              ) {
+                this.pagination = {} as Pagination;
+
+                if (this.chartmeta['pagination.pageSize']) {
+                  this.pagination.pageSize = +this.chartmeta['pagination.pageSize'];
+                }
+
+                if (this.chartmeta['pagination.page']) {
+                  this.pagination.page = +this.chartmeta['pagination.page'];
+                }
               }
 
               return this.filterSystem

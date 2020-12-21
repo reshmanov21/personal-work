@@ -47,6 +47,7 @@
               "src/vendor/anychart-8.8.0/js/anychart-treemap.min.js",
               "src/vendor/anychart-8.8.0/js/anychart-sankey.min.js",
               "src/vendor/anychart-8.8.0/js/anychart-exports.min.js",
+              "src/vendor/anychart-8.8.0/js/anychart-tag-cloud.min.js",
               "src/vendor/anychart-8.8.0/js/anychart-ui.min.js",
               "src/vendor/anychart-8.8.0/js/anychart-map.min.js",
               "src/vendor/anychart-8.8.0/geodata/countries/united_states_of_america/united_states_of_america.js"
@@ -125,6 +126,7 @@
               "src/vendor/anychart-8.8.0/js/anychart-treemap.min.js",
               "src/vendor/anychart-8.8.0/js/anychart-sankey.min.js",
               "src/vendor/anychart-8.8.0/js/anychart-exports.min.js",
+              "src/vendor/anychart-8.8.0/js/anychart-tag-cloud.min.js",
               "src/vendor/anychart-8.8.0/js/anychart-ui.min.js",
               "src/vendor/anychart-8.8.0/js/anychart-map.min.js",
               "src/vendor/anychart-8.8.0/geodata/countries/united_states_of_america/united_states_of_america.js"

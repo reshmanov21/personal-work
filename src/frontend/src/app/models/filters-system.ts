@@ -601,8 +601,8 @@ export abstract class FilterSystem<
             {
               params: {
                 chartId,
-                pageNumber: pageData?.page?.toString() || '0',
-                pageSize: pageData?.pageSize?.toString() || '0',
+                pageNumber: pageData?.page?.toString() || (pageData?.pageSize ? '1' : '0'),
+                pageSize: pageData?.pageSize?.toString() || (pageData?.page ? '25' : '0'),
               },
             }
           )
