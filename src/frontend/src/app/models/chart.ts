@@ -34,8 +34,14 @@ export function parseMetadata(config: ConfigNameValue[]): ChartMetadata {
     .filter((x) => x.config_item === 'chart_type')
     .forEach((meta) => {
       if (typeof meta.config_value === 'string') {
-        const split = meta.config_value.split('=');
-        chartmeta[split[0]] = split[1];
+        // base64 encoded strings use *= instead of =
+        if (/\*=/.test(meta.config_value)) {
+          const split = meta.config_value.split('*=');
+          chartmeta[split[0]] = atob(split[1]);
+        } else {
+          const split = meta.config_value.split('=');
+          chartmeta[split[0]] = split[1];
+        }
       }
     });
 

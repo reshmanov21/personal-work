@@ -14,11 +14,10 @@ import { MatTableDataSource } from '@angular/material/table';
 import { MatSort, SortDirection } from '@angular/material/sort';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
-import { ActivatedRoute } from '@angular/router';
 import { FilterSystem } from 'src/app/models/filters-system';
 import { FilterSystemProvider, FILTER_SYSTEM } from 'src/app/filter-system-provider';
 
-export type Click = (cellValue: unknown, row: unknown) => void;
+type Click = (cellValue: string) => void;
 
 @Component({
   providers: [FilterSystemProvider],
@@ -37,12 +36,12 @@ export type Click = (cellValue: unknown, row: unknown) => void;
           </th>
         </ng-container>
         <td cdk-cell *cdkCellDef="let element; let rowIndex = index">
-          <ng-container *ngIf="click[columnIndex]">
-            <a tabindex="0" (click)="clickElement(element[column], columnIndex, rowIndex)">{{
+          <ng-container *ngIf="click[column]">
+            <a tabindex="0" (click)="click[column].call(this, element[column])">{{
               element[column]
             }}</a>
           </ng-container>
-          <ng-container *ngIf="!click[columnIndex]">
+          <ng-container *ngIf="!click[column]">
             {{ element[column] }}
           </ng-container>
         </td>
@@ -95,18 +94,29 @@ export class TableComponent implements OnInit, OnDestroy {
   public postfix: unknown = {};
 
   @Input()
-  public click: Click[] = [];
-
-  @Input()
   public set data(v: unknown[]) {
     if (v && v[0]) {
       this.columns = Object.keys(v[0]);
       this.dataSource.data = v;
+
+      this.columns.forEach((c) => {
+        const filter = this.filterSystem.filters
+          .filter((x) => !x.dictionary.binary_filter_name)
+          .find((x) => x.dictionary.data_field === c);
+
+        if (filter) {
+          this.click[c] = (cellValue: string) => {
+            this.filterSystem.setFilter(c, cellValue, true);
+            this.filterSystem.updateFilters();
+          };
+        }
+      });
     }
   }
 
   @ViewChild(MatSort, { static: true }) sort: MatSort;
 
+  public click: Click[] = [];
   public columns: string[] = [];
 
   public dataSource = new MatTableDataSource<unknown>();
@@ -132,9 +142,5 @@ export class TableComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
-  }
-
-  public clickElement(element: unknown, column: number, row: number): void {
-    this.click[column](element, row);
   }
 }

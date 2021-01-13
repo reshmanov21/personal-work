@@ -1,20 +1,21 @@
 <div
   class="group relative grid h-full bg-white shadow rounded-sm"
   [ngStyle]="{
-    'grid-template-rows': gridTemplateRows
+    'grid-template-rows': gridTemplateRows$ | async
   }"
 >
   <div
     class="flex items-center justify-center py-1 text-sm hover:bg-gray-400"
     [ngClass]="{
       'grid-stack-item-draggable-heading cursor-move': gridstackDraggable,
-      'absolute z-20 top-0 right-0': !chartTitle,
+      'absolute z-20 top-0 right-0':
+        (chartTitle$ | async) === (false || null || undefined),
       'bg-gray-400': panelMenu.isOpen
     }"
   >
     <button #panelMenuButton class="flex items-center">
       <span class="text-sm uppercase text-center text-gray-700">
-        {{ chartTitle }}
+        {{ chartTitle$ | async }}
       </span>
       <fa-icon
         class="mx-2 text-xs transition-opacity delay-200 duration-200 opacity-0 group-hover:opacity-100 text-gray-600"
@@ -54,17 +55,21 @@
     style="grid-template-rows: auto 1fr"
   >
     <div
-      *ngIf="chartData"
+      *ngIf="!(chartData$ | async)?.data"
       class="z-10 col-start-1 row-start-2 pointer-events-none"
     >
-      <app-alert [loading]="chartData"></app-alert>
+      <app-alert [loading]="chartData$ | async"></app-alert>
     </div>
     <div class="col-start-1 row-start-2">
-      <ng-template
-        *ngIf="!chartData.warn && !chartData.error"
-        [cdkPortalOutlet]="chartPortal"
-        (attached)="portalAttached($event)"
-      ></ng-template>
+      <div
+        #chartContainer
+        *ngIf="(chartConfig$ | async)?.metadata?.type !== 'table'"
+        class="h-full w-full"
+      ></div>
+      <app-table
+        *ngIf="(chartConfig$ | async)?.metadata?.type === 'table'"
+        [data]="(chartData$ | async)?.data"
+      ></app-table>
     </div>
   </div>
 </div>

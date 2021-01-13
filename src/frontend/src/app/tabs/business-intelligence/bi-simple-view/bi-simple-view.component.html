@@ -119,13 +119,13 @@
   <app-alert type="warn" *ngIf="warn">{{ warn }}</app-alert>
   <ng-container *ngIf="!loading && !error && !warn" [ngSwitch]="displayMode">
     <ng-container *ngSwitchCase="'bars'">
-      <app-alert class="block mb-2" type="warn" *ngIf="charts.length > 20">
-        More than 20 results exist. Please filter results before viewing them
+      <app-alert class="block mb-2" type="warn" *ngIf="charts.length > 40">
+        More than 40 results exist. Please filter results before viewing them
         all.
       </app-alert>
       <div class="charts" [class.single]="!form.value.secondDimension">
         <app-anychart
-          *ngFor="let chart of charts | slice: 0:20"
+          *ngFor="let chart of charts | slice: 0:40"
           [title]="chart.key"
           [data]="chart.data"
           [sortOnValue]="form.value.orderOn === 'interaction_count'"

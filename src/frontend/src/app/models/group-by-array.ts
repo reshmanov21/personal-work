@@ -5,7 +5,7 @@ export interface Group<T> {
 
 export function groupByArray<T>(
   xs: T[] | undefined,
-  key: keyof T | number | ((key: T) => string)
+  key: keyof T | string | number | ((key: T) => string)
 ): Group<T>[] {
   if (!xs) {
     return [];

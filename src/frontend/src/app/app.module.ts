@@ -42,7 +42,6 @@ import { IconCheckboxComponent } from './components/icon-checkbox/icon-checkbox.
 import { BiSimpleViewComponent } from './tabs/business-intelligence/bi-simple-view/bi-simple-view.component';
 import { BiAdvancedViewComponent } from './tabs/business-intelligence/bi-advanced-view/bi-advanced-view.component';
 import { SparklineComponent } from './components/sparkline/sparkline.component';
-import { CartesianChartComponent } from './charts/cartesian-chart/cartesian-chart.component';
 import { RidgelineChartComponent } from './charts/ridgeline-chart/ridgeline-chart.component';
 import { HeatlineChartComponent } from './charts/heatline-chart/heatline-chart.component';
 import { ValueListFilterComponent } from './components/filters/value-list-filter/value-list-filter.component';
@@ -75,14 +74,11 @@ import { TagEditorComponent } from './components/tag-editor/tag-editor.component
 import { WorkspaceComponent } from './tabs/workspace/workspace.component';
 import { MatGridListModule } from '@angular/material/grid-list';
 import { LayoutModule } from '@angular/cdk/layout';
-import { MapChartComponent } from './charts/map-chart/map-chart.component';
 import { KpiChartComponent } from './charts/kpi-chart/kpi-chart.component';
 import { ChartDesignerComponent } from './tabs/chart-designer/chart-designer.component';
 import { KpiDesignerComponent } from './designers/kpi-designer/kpi-designer.component';
 import { MapDesignerComponent } from './designers/map-designer/map-designer.component';
 import { TransfersComponent } from './tabs/transfers/transfers.component';
-import { SankeyChartComponent } from './charts/sankey-chart/sankey-chart.component';
-import { TableChartComponent } from './charts/table-chart/table-chart.component';
 import { CarouselComponent } from './components/carousel/carousel.component';
 import { CarouselSlideComponent } from './components/carousel-slide/carousel-slide.component';
 import { SpektrumComponent } from './components/spektrum/spektrum.component';
@@ -161,7 +157,6 @@ const appInitializerFn = (appConfig: AppConfigService) => {
     BiSimpleViewComponent,
     BiAdvancedViewComponent,
     SparklineComponent,
-    CartesianChartComponent,
     RidgelineChartComponent,
     HeatlineChartComponent,
     ValueListFilterComponent,
@@ -178,14 +173,11 @@ const appInitializerFn = (appConfig: AppConfigService) => {
     SecondsFromTimeStringPipe,
     TagEditorComponent,
     WorkspaceComponent,
-    MapChartComponent,
     KpiChartComponent,
     ChartDesignerComponent,
     KpiDesignerComponent,
     MapDesignerComponent,
     TransfersComponent,
-    SankeyChartComponent,
-    TableChartComponent,
     CarouselComponent,
     CarouselSlideComponent,
     SpektrumComponent,

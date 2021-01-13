@@ -6,7 +6,14 @@ import { setCurrentSystem } from '../filter-system-provider';
 import { ErrorService } from '../services/error.service';
 import { ApiResult } from './api-results';
 
-import { Filter, FilterNameValue, ListFilter, ValueListFilter } from './filters';
+import {
+  BinarySwitchFilter,
+  DateFilter,
+  Filter,
+  FilterNameValue,
+  ListFilter,
+  ValueListFilter,
+} from './filters';
 import { FilterSummary } from './interaction-summary';
 import { Loadable, Loading } from './loading';
 
@@ -314,6 +321,14 @@ export abstract class FilterSystem<
   public setFilter(name: Names, value: string, toggleSelection = false): void {
     const filter = this.filters.find((x) => x.dictionary.data_field === name);
 
+    if (filter instanceof DateFilter) {
+      filter.from = new Date(value);
+      filter.to = new Date(value);
+      filter.dateRange = undefined;
+      this.markChanged();
+      return;
+    }
+
     if (filter instanceof ListFilter) {
       filter.list.push(value);
       this.markChanged();
@@ -335,7 +350,20 @@ export abstract class FilterSystem<
       }
     }
 
-    throw new Error(`Tried to set a filter '${name}' to value '${value}' that isn't known`);
+    if (filter instanceof BinarySwitchFilter) {
+      if (toggleSelection) {
+        filter.value = !filter.value;
+      } else {
+        filter.value = !!value;
+      }
+
+      this.markChanged();
+      return;
+    }
+
+    throw new Error(
+      `Tried to set a filter '${name}' to value '${value}' but I don't know how to set that filter type.`
+    );
   }
 
   /** Pushes an update to the users filters to the server with what the user currently has set */
