@@ -5,7 +5,7 @@
   [disabled]="!hasPopup"
   [attr.data-qa]="'filters.toolbar.open.' + filter.dictionary.data_field_alias"
 >
-  <div class="text-2xs leading-3 text-blue-500 font-bold whitespace-no-wrap">
+  <div class="text-xs leading-3 text-gray-500 whitespace-no-wrap">
     {{ filter.dictionary.data_field_alias }}
   </div>
   <div *ngIf="filter.isSpecified" class="whitespace-no-wrap text-xs font-bold">
@@ -44,7 +44,7 @@
     </span>
     <span
       *ngIf="filter.isSpecified !== false && selectedValues?.length === 0"
-      class="font-normal text-gray-500"
+      class="font-normal text-gray-700"
     >
       Nothing selected
     </span>

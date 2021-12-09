@@ -4,8 +4,9 @@
       <app-summary-box
         [icon]="faFilter"
         heading="Filtered Interactions"
-        colour="bg-blue-500"
-        textColour="text-blue-200"
+        colour="bg-white"
+        textColour="text-blue-500"
+        borderColour="border-blue-500"
         [value]="
           (summary.data?.filter_records | number) ||
           summary.error ||
@@ -17,8 +18,9 @@
       <app-summary-box
         [icon]="faExclamation"
         heading="With Disclosures"
-        colour=" bg-green-500"
-        textColour="text-green-200"
+        colour=" bg-white"
+        textColour="text-green-500"
+        borderColour="border-green-500"
         [value]="
           (summary.data?.calls_with_rcc | number) ||
           summary.error ||
@@ -30,8 +32,9 @@
       <app-summary-box
         [icon]="faPercent"
         heading="% With Disclosures"
-        colour="bg-orange-500"
-        textColour="text-orange-200"
+        colour="bg-white"
+        textColour="text-orange-500"
+        borderColour="border-orange-500"
         [value]="
           (summary.data?.percent_with_rcc | number) ||
           summary.error ||
@@ -43,8 +46,9 @@
       <app-summary-box
         [icon]="faClock"
         heading="Average Duration"
-        colour="bg-purple-500"
-        textColour="text-purple-200"
+        colour="bg-white"
+        textColour="text-purple-500"
+        borderColour="border-purple-500"
         [title]="summary.data?.average_call_duration | durationToTime"
         [value]="
           (summary.data &&

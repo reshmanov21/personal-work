@@ -147,6 +147,9 @@ export class ChartComponent implements OnChanges, OnDestroy {
   public chartName: string;
 
   @Input()
+  public showShadow = true;
+
+  @Input()
   public pagination: Pagination | Observable<Pagination>;
 
   @Input()
