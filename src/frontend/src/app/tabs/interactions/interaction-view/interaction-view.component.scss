@@ -13,10 +13,10 @@
 
 $left: 1rem;
 $timeline-line-width: 2px;
-$header-height-bare: 1.5;
+$header-height-bare: 1.75;
 $icon-size: $header-height-bare * 1.5;
-$top: ($icon-size - $header-height-bare) / 2 + rem;
-$icon-border-width: $icon-size * 0.85 / 2 + rem;
+$top: ($icon-size - $header-height-bare) / 2;
+$icon-border-width: $icon-size * 0.85 / 4 + rem;
 $speaking-icon-border-width: $icon-size * 0.7 / 2 + rem;
 $header-height: $header-height-bare + rem;
 
@@ -29,7 +29,7 @@ $header-height: $header-height-bare + rem;
 // }
 
 :host {
-  @apply p-2 block;
+  @apply p-4 block;
 }
 
 .waveform {
@@ -40,7 +40,7 @@ $header-height: $header-height-bare + rem;
   @apply text-xs;
 
   &::before {
-    @apply absolute -ml-px top-0 h-full bg-black;
+    @apply absolute -ml-px top-0 h-full bg-gray-400;
 
     content: '';
     left: $left;
@@ -58,11 +58,14 @@ $header-height: $header-height-bare + rem;
 }
 
 .timeline-icon {
+  @apply block bg-blue-500 text-white text-center;
   border: #{$icon-border-width} solid white;
-  top: -$top;
+  top: -$top + rem;
   left: $left - ($icon-size / 2);
   width: $icon-size + rem;
   height: $icon-size + rem;
+  line-height: ($icon-size / 2 * 1.05) + rem;
+  border-radius: $icon-size + rem;
 
   &.speaking {
     border-width: $speaking-icon-border-width;

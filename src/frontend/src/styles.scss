@@ -240,11 +240,27 @@ table.table {
   @apply leading-normal;
 
   thead {
+    @apply h-16;
+
     th {
-      @apply p-1 border-b-2 border-gray-200 bg-gray-100 text-gray-600 uppercase;
+      @apply p-1 border border-gray-200 bg-white text-blue-700;
 
       @screen md {
         @apply p-2;
+      }
+
+      &:first-child {
+        @apply border-r-0;
+      }
+      &:nth-child(2) {
+        @apply border-l-0;
+      }
+
+      &:last-child {
+        @apply border-l-0;
+      }
+      &:nth-last-child(2) {
+        @apply border-r-0;
       }
     }
 
@@ -260,8 +276,9 @@ table.table {
 
   tbody {
     tr {
+      @apply bg-white;
       td {
-        @apply p-1 border-b border-gray-200 bg-white text-2xs;
+        @apply p-1 border border-gray-200 text-2xs;
 
         @screen sm {
           @apply text-xs;
@@ -270,6 +287,10 @@ table.table {
         @screen md {
           @apply p-2 text-sm;
         }
+      }
+
+      &:nth-child(odd) {
+        @apply bg-gray-100;
       }
 
       &:last-child {

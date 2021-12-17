@@ -1,6 +1,6 @@
 <section
   [class.hidden]="isChat || error"
-  class="waveform sticky flex flex-col mb-6 p-2 bg-white shadow-lg"
+  class="waveform sticky flex flex-col mb-6 p-2 bg-white shadow"
   style="z-index: 1"
 >
   <div class="flex self-stretch pb-3">
@@ -33,7 +33,7 @@
     <source *ngFor="let audioUrl of audioUrls" [src]="audioUrl" />
   </audio>
   <div
-    class="-mb-6 self-center px-2 py-1 bg-blue-500 text-blue-100 text-sm rounded shadow-lg"
+    class="-mb-6 self-center px-2 py-1 bg-blue-500 text-blue-100 text-sm rounded shadow"
   >
     <div class="py-1 px-2" *ngIf="!audioReady">Loading Audio...</div>
     <div class="flex" *ngIf="audioReady">
@@ -95,34 +95,43 @@
   </div>
 </section>
 
+<div *ngIf="transcript || chatTranscript" class="flex content-center justify-between my-2 bg-white rounded shadow h-10">
+    <a
+    class=" flex items-center justify-center no-underline hover:no-underline btn border-0 text-blue-700 hover:bg-white hover:text-blue-500 font-base"
+    style="font-weight: 600;"
+    [routerLink]="['/interactions']">
+      <fa-icon class="mr-2" [icon]="faAngleLeft"></fa-icon> Back to Interactions
+    </a>
+
+    <a
+    *ngIf="!isChat"
+    class="mr-2 btn text-black hover:no-underline"
+    [href]="audioUrls[0]"
+    target="_blank"
+    data-qa="pages.interactions.view.download-audio"
+  >
+    <fa-icon class="text-indigo-500 mr-1" [icon]="faFileAudio"></fa-icon>
+    Download Audio
+  </a>
+  <button
+    class="btn border-0 text-blue-700 hover:bg-white hover:text-blue-500 font-base"
+    style="font-weight: 600;"
+    (click)="downloadTranscript()"
+    data-qa="pages.interactions.view.download-transcript"
+  >
+    <fa-icon class="mr-1" [icon]="faFileDownload"></fa-icon>
+    Download Transcript
+  </button>
+</div>
+
 <div class="grid grid-cols-1 lg:grid-cols-2 gap-2">
-  <div class="px-2 shadow-lg bg-white transcript-area">
+  <div class="px-2 shadow bg-white transcript-area">
     <div *ngIf="!transcript && !chatTranscript && !error" class="my-4 mx-2">
       Loading Transcript...
     </div>
     <app-alert *ngIf="error" class="block m-4" type="error">
       There was an error grabbing the transcript. Please try again later.
     </app-alert>
-    <div *ngIf="transcript || chatTranscript" class="flex justify-end my-2">
-      <a
-        *ngIf="!isChat"
-        class="mr-2 btn text-black hover:no-underline"
-        [href]="audioUrls[0]"
-        target="_blank"
-        data-qa="pages.interactions.view.download-audio"
-      >
-        <fa-icon class="text-indigo-500 mr-1" [icon]="faFileAudio"></fa-icon>
-        Download Audio
-      </a>
-      <button
-        class="btn"
-        (click)="downloadTranscript()"
-        data-qa="pages.interactions.view.download-transcript"
-      >
-        <fa-icon class="text-indigo-500 mr-1" [icon]="faFileDownload"></fa-icon>
-        Download Transcript
-      </button>
-    </div>
 
     <ul *ngIf="transcript || chatTranscript" class="timeline relative m-0 mt-4">
       <ng-container *ngIf="transcript">
@@ -180,17 +189,17 @@
         >
           <label
             [id]="'paragraphTurn_' + i"
-            class="timeline-icon absolute transition-all duration-200 bg-gray-800"
-          ></label>
+            class="timeline-icon absolute transition-all duration-200 text-xs"
+          >{{ i + 1 }}</label>
           <div class="timeline-body relative pl-4 mb-4">
             <div
-              class="timeline-header inline-flex items-center text-sm text-white bg-gray-800 mb-5"
+              class="timeline-header inline-flex items-center text-sm text-gray-500 mb-3"
             >
-              <span class="px-2 bg-gray-600">{{ i + 1 }}</span>
-              <span class="px-2 bg-gray-800">
+              <span class="pr-2 text-blue-800 font-bold font-lg">{{ paragraph.speaker }}</span>
+              <span class="px-2">|</span>
+              <span class="px-2">
                 {{ paragraph.sentence_timestamp | formatDate }}
               </span>
-              <span class="px-2">{{ paragraph.speaker }}</span>
             </div>
             <p>
               {{ paragraph.speaker_text }}
@@ -202,13 +211,7 @@
   </div>
 
   <div>
-    <div class="mb-2 p-2 bg-white shadow-lg">
-      <a [routerLink]="['/interactions']">
-        <fa-icon [icon]="faAngleLeft"></fa-icon> Back to Interactions
-      </a>
-    </div>
-
-    <div class="p-4 flex items-center bg-white shadow-lg" *ngIf="!interaction">
+    <div class="p-4 flex items-center bg-white shadow" *ngIf="!interaction">
       Loading Interaction Details...
     </div>
 

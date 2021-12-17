@@ -28,7 +28,7 @@ export class AccordionComponent implements AfterViewInit, OnDestroy {
   public multiple = true;
 
   @Input()
-  public wrapperClass = 'shadow-lg';
+  public wrapperClass = 'shadow';
 
   @Output()
   public itemsSelected = new EventEmitter<AccordionItemComponent[]>();

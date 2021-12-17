@@ -28,11 +28,13 @@
     grid-template-areas:
       'header'
       'outlet'
+      'outlet'
       'outlet';
 
     @screen md {
       grid-template-areas:
         'header header'
+        'navbar outlet'
         'navbar outlet'
         'navbar outlet';
     }
@@ -94,11 +96,11 @@ header {
 }
 
 .sideBorders {
-  border-left: 1px solid transparent; 
+  border-left: 1px solid transparent;
   border-right: 1px solid transparent;
 
   &:hover {
-    border-left: 1px solid rgb(201, 221, 247); 
+    border-left: 1px solid rgb(201, 221, 247);
     border-right: 1px solid rgb(201, 221, 247);
     .goOrange {
       @apply stroke-current text-orange-500;

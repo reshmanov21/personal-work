@@ -50,7 +50,7 @@ nav {
   &:hover,
   &:focus,
   &.menu-open {
-    @apply text-blue-500;
+    @apply text-blue-500 no-underline;
   }
 
   .indent,
