@@ -3,16 +3,16 @@
 }
 
 ::ng-deep .filter-wrapper {
-  @apply flex pl-1 h-10;
+  @apply flex pl-4 h-16;
 
   & > *:not(:last-child) {
     @apply flex items-start;
 
     &::after {
-      @apply block h-2 mx-2 self-center bg-blue-500;
+      @apply block h-8 mx-2 self-center bg-gray-500;
 
       content: '';
-      width: 2px;
+      width: 1px;
     }
   }
 }

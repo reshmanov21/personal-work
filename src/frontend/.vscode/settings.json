@@ -2,5 +2,8 @@
   "css.validate": false,
   "less.validate": false,
   "scss.validate": false,
-  "stylelint.enable": true
+  "stylelint.enable": true,
+  "workbench.colorCustomizations": {
+    "tree.indentGuidesStroke": "#008070"
+  }
 }

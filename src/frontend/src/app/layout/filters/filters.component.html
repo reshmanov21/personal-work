@@ -15,7 +15,7 @@
 
 <div class="relative flex">
   <div
-    class="absolute h-full flex transform right-0 md:relative md:transform-none"
+    class="absolute h-12 flex transform right-0 mt-2 mb-2 mr-4 md:relative md:transform-none"
     [ngClass]="{
       '-translate-x-10': filterOptionsMenuOpen,
       'translate-x-40': !filterOptionsMenuOpen
@@ -24,7 +24,7 @@
     <button
       #button
       type="button"
-      class="flex items-center justify-center relative w-10 outline-none text-white bg-blue-500 hover:bg-blue-600 focus:bg-blue-600 rounded-none cursor-pointer"
+      class="flex items-center justify-center relative w-12 outline-none bg-gray-100 text-blue-800 stroke-current hover:bg-gray-200 focus:bg-gray-200 rounded-none cursor-pointer"
       aria-label="Add a new filter"
       title="Add a new filter"
       data-qa="filters.add"
@@ -99,7 +99,7 @@
     <button
       blurOnClick
       type="button"
-      class="flex items-center justify-center relative w-10 outline-none text-white bg-blue-500 hover:bg-blue-600 focus:bg-blue-600 rounded-none cursor-pointer"
+      class="flex items-center justify-center relative w-12 outline-none bg-gray-100 text-blue-800 stroke-current hover:bg-gray-200 focus:bg-gray-200 rounded-none cursor-pointer"
       data-qa="filters.clear-all"
       title="Clear all filters"
       aria-label="Clear all filters"
@@ -110,7 +110,7 @@
 
     <button
       *ngIf="filterSystem.supportsBookmarks"
-      class="flex items-center justify-center relative w-10 outline-none text-white bg-blue-500 hover:bg-blue-600 focus:bg-blue-600 rounded-none cursor-pointer"
+      class="flex items-center justify-center relative w-12 outline-none bg-gray-100 text-blue-800 stroke-current hover:bg-gray-200 focus:bg-gray-200 rounded-none cursor-pointer"
       title="Bookmarks"
       data-qa="filters.bookmarks"
       blurOnClick
@@ -120,7 +120,7 @@
     </button>
 
     <button
-      class="flex items-center justify-center relative w-10 outline-none text-white bg-blue-500 hover:bg-blue-600 focus:bg-blue-600 rounded-none cursor-pointer"
+      class="flex items-center justify-center relative w-12 outline-none bg-gray-100 text-blue-800 stroke-current hover:bg-gray-200 focus:bg-gray-200 rounded-none cursor-pointer"
       (click)="spektrum.toggleSpektrum()"
       title="Open Spektrum"
       data-qa="spektrum.toolbar.toggle"
@@ -130,7 +130,7 @@
   </div>
 
   <button
-    class="flex md:hidden items-center justify-center relative w-10 outline-none text-white bg-blue-500 hover:bg-blue-600 focus:bg-blue-600 rounded-none cursor-pointer"
+    class="flex md:hidden items-center justify-center relative w-12 mt-2 mb-2 outline-none text-white bg-blue-700 hover:bg-blue-800 focus:bg-blue-800 rounded-none cursor-pointer"
     (click)="filterOptionsMenuOpen = !filterOptionsMenuOpen"
   >
     <fa-icon

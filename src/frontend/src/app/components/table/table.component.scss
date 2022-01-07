@@ -3,10 +3,14 @@
 
   thead {
     th {
-      @apply p-1 border-b-2 border-gray-200 bg-gray-100 text-gray-600 uppercase;
+      @apply p-1 border border-gray-200 bg-white text-blue-700 uppercase;
 
       @screen md {
         @apply p-2;
+      }
+
+      &:last-child {
+        @apply border-r-0;
       }
     }
 
@@ -23,7 +27,7 @@
   tbody {
     tr {
       td {
-        @apply p-1 border-b border-gray-200 bg-white text-2xs;
+        @apply p-1 border-b border-r border-gray-200 text-2xs;
 
         @screen sm {
           @apply text-xs;
@@ -32,6 +36,14 @@
         @screen md {
           @apply p-2 text-sm;
         }
+
+        &:last-child {
+          @apply border-r-0;
+        }
+      }
+
+      &:nth-child(odd) {
+          @apply bg-gray-100;
       }
 
       &:last-child {
@@ -39,6 +51,7 @@
           @apply border-b-0;
         }
       }
+
     }
   }
 
@@ -55,6 +68,8 @@
       @screen sm {
         @apply table-row mb-0;
       }
+
+
 
       &:last-child {
         @apply mb-0;
@@ -106,6 +121,8 @@
         }
 
         @screen sm {
+
+
           &:last-child {
             td {
               @apply border-b-0;

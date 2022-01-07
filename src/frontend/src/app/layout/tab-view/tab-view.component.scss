@@ -9,11 +9,16 @@ nav {
 }
 
 :host {
-  @apply flex justify-between flex-col h-full w-48;
+  @apply flex justify-between flex-col h-full;
+
+  width: 24rem;
+
+  box-shadow: 2px 0px 10px rgba(76, 88, 107, 0.1);
+
 
   @screen md {
     &.collapsed {
-      @apply w-12;
+      @apply w-16;
 
       .tab .indent {
         @apply hidden;
@@ -35,22 +40,22 @@ nav {
 }
 
 .tab {
-  @apply flex items-center h-10 px-4 pl-3 text-xs text-left outline-none font-bold text-gray-800 cursor-pointer
+  @apply flex items-center h-16 px-4 pl-5 text-sm text-left outline-none font-bold text-gray-500 cursor-pointer
   border-l-4 border-transparent rounded-none transition-colors;
 
   &.active {
-    @apply bg-gray-200 text-blue-700 border-blue-600;
+    @apply bg-gray-200 text-blue-800 border-blue-600;
   }
 
   &:hover,
   &:focus,
   &.menu-open {
-    @apply text-blue-500;
+    @apply text-blue-500 no-underline;
   }
 
   .indent,
   fa-icon {
-    @apply w-4 mr-3;
+    @apply w-4 mr-5;
   }
 
   span {
@@ -59,10 +64,13 @@ nav {
 }
 
 .tab-group {
-  @apply border-l-4 border-transparent;
+  @apply border-l-4 border-b border-gray-200;
+
+  border-left-color: transparent;
 
   &.active {
-    @apply bg-gray-100 border-blue-600;
+    @apply bg-gray-100;
+    border-left-color: rgba(30, 64, 175, 1);
   }
 
   .tab {

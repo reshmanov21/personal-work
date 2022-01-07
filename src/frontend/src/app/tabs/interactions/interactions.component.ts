@@ -1,6 +1,8 @@
 import { Component, OnInit, OnDestroy, ChangeDetectionStrategy } from '@angular/core';
 
 import {
+  faAngleDown,
+  faAngleUp,
   faCircle,
   faHeadset,
   faComment,
@@ -86,6 +88,8 @@ interface Column {
   changeDetection: ChangeDetectionStrategy.OnPush,
 })
 export class InteractionsComponent implements OnInit, OnDestroy {
+  faAngleDown = faAngleDown;
+  faAngleUp = faAngleUp;
   faCircle = faCircle;
   faHeadset = faHeadset;
   faComment = faComment;

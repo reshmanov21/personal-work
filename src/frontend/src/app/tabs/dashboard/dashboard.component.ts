@@ -12,6 +12,8 @@ import {
 import { loadingMap } from 'src/app/map-with-loading';
 import { InteractionFilterSystemService } from 'src/app/services/interaction-filter-system.service';
 
+import { of } from 'rxjs';
+
 interface FilterTotals {
   filter_records: number;
   average_call_duration: number;
@@ -30,6 +32,8 @@ export class DashboardComponent {
   faPercent = faPercent;
   faCheck = faCheck;
   faExclamation = faExclamation;
+
+  //public readonly topTenResults = of({ page: 1, pageSize: 18 });
 
   public readonly summary$ = this.filterSystem
     .getChart<FilterTotals>('system.dashboard.kpi_summary')
