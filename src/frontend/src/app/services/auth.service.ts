@@ -61,7 +61,7 @@ export class AuthService {
         // The first four are defined by OIDC.
         // Important: Request offline_access to get a refresh token
         // The api scope is a usecase specific one
-        scope: 'offline_access',
+        scope: 'openid offline_access profile email groups',
 
         showDebugInformation: true,
 
@@ -123,7 +123,7 @@ export class AuthService {
 
     this._rolesSet.next();
 
-    this.isManager = roles.some((x) => x === 'manager');
+    this.isManager = roles.some((x) => x === 'acme::account:acme::product:cca::role:admin');
 
     this.username =
       (this.oauthService.getIdentityClaims() as any)?.preferred_username ?? 'Logged out';
