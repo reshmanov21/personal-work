@@ -113,7 +113,7 @@ export class AuthService {
   private updateTokenData(): void {
     // grab the roles: [] array on the root of the access token.
     const roles: string[] =
-      JSON.parse(atob(this.oauthService.getAccessToken().split('.')[1])).roles ?? [];
+      JSON.parse(atob(this.oauthService.getAccessToken().split('.')[1])).groups ?? [];
 
     this.roles = {};
 
