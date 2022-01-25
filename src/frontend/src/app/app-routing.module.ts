@@ -130,7 +130,7 @@ export const routes: Routes = [
     path: 'codeframe',
     component: CodeframeComponent,
     canActivate: [RoleGuard],
-    data: { menu_icon: faCropAlt, role: 'acme::account:acme::product:cca::role:admin' },
+    data: { menu_icon: faCropAlt, role: 'codeframe' },
   },
   {
     path: 'designer',
