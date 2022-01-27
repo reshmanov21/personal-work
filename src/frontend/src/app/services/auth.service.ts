@@ -3,6 +3,11 @@ import { AppConfigService } from './app-config.service';
 import { OAuthService, AuthConfig } from 'angular-oauth2-oidc';
 import { Router } from '@angular/router';
 import { Subject, ReplaySubject } from 'rxjs';
+import { Permissions,
+  ClientsEntity,
+  AccountsEntity,
+  ComponentsEntity,
+  RolesEntity } from '../models/permissions';
 
 @Injectable({
   providedIn: 'root',
@@ -12,6 +17,7 @@ export class AuthService {
 
   public readonly rolesSet = this._rolesSet.asObservable();
   public roles: { [role: string]: true } = {};
+  public permissions: Permissions = <Permissions>({clients: []});
 
   public username: string;
   public isManager = false;
@@ -117,15 +123,57 @@ export class AuthService {
 
     this.roles = {};
 
-    roles.forEach((role) => {
+    roles.filter((role) => role.includes("product:cca")).forEach((role) => {
+      // REMOVE PLEASE REMOVE PLEASE ONCE OKTA IS UPDATED==================================================
+      if (role == "acme::account:acme::product:cca::role:viewer"){
+        role = "client:acme::account:acme::product:cca::role:viewer"
+      }
+      if (role == "acme::account:acme::product:cca::role:admin"){
+        role = "client:acme::account:acme::product:cca::role:admin"
+      }
+      //END SECTION TO BE REMOVED
       this.roles[role] = true;
     });
 
-    this._rolesSet.next();
 
+    //Populate clients
+    Object.keys(this.roles).forEach((role) => {
+      if (/^client:.*?::account:.*?:product:.*?(::component:.*?)?::role:.*?$/.test(role)) {
+        let clientId = /^client:(.*?):/.exec(role)[1];
+        let accountId = /::account:(.*?):/.exec(role)[1];
+        let productId = /::product:(.*?):/.exec(role)[1];
+        let componentRegex = /::component:(.*?):/.exec(role)
+        let componentId = componentRegex ? componentRegex[1] : null;
+        let roleId = /::role:(.*?$)/.exec(role)[1];
+
+        if (!(this.permissions.clients.find(c => c.clientId == clientId))){
+          this.permissions.clients.push(<ClientsEntity>({clientId: clientId, accounts: []}))
+        }
+        let client = this.permissions.clients.find(c => c.clientId == clientId)
+        if (!(client.accounts.find(a => a.accountId == accountId))){
+          client.accounts.push(<AccountsEntity>({accountId: accountId, roles: {}, components: []}))
+        }
+        let account = client.accounts.find(a => a.accountId == accountId);
+        if (!componentId){
+          account.roles = <RolesEntity>({...account.roles, [roleId]: true})
+        } else {
+          if (!(account.components.find(c => c.componentId == componentId))){
+            account.components.push(<ComponentsEntity>({componentId: componentId, roles: <RolesEntity>({[roleId]: true})}))
+          }
+          let component = account.components.find(c => (c.componentId == componentId));
+          component.roles = <RolesEntity>({...component.roles, [roleId]: true})
+        }
+      }
+      // console.log("perm:", this.permissions)
+    })
+
+    console.log("Just finished getting Perms")
+    // console.log(this.permissions.clients[])
     this.isManager = roles.some((x) => x === 'acme::account:acme::product:cca::role:admin');
 
     this.username =
-      (this.oauthService.getIdentityClaims() as any)?.preferred_username ?? 'Logged out';
+    (this.oauthService.getIdentityClaims() as any)?.preferred_username ?? 'Logged out';
+
+    this._rolesSet.next();
   }
 }
