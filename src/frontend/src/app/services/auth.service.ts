@@ -164,11 +164,8 @@ export class AuthService {
           component.roles = <RolesEntity>({...component.roles, [roleId]: true})
         }
       }
-      // console.log("perm:", this.permissions)
     })
 
-    console.log("Just finished getting Perms")
-    // console.log(this.permissions.clients[])
     this.isManager = roles.some((x) => x === 'acme::account:acme::product:cca::role:admin');
 
     this.username =
