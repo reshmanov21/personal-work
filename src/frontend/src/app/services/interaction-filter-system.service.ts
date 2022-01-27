@@ -27,7 +27,6 @@ import { DurationToTimePipe } from '../pipes/duration-to-time.pipe';
 import { AuthService } from './auth.service';
 import { ErrorService } from './error.service';
 import { UserSettingsService } from './user-settings.service';
-import { ClientsEntity, AccountsEntity } from '../models/permissions';
 
 export enum FilterNames {
   agent_name = 'agent_name',
@@ -166,8 +165,6 @@ export class InteractionFilterSystemService extends FilterSystem<
   private _userFilers: FilterNameValue<FilterNames>[];
 
   public interactionPage: number;
-  public pickedClient: ClientsEntity;
-  public pickedAccount: AccountsEntity;
 
   constructor(
     private readonly auth: AuthService,
@@ -206,16 +203,6 @@ export class InteractionFilterSystemService extends FilterSystem<
 
       this._systemInitialised$ = this.auth.rolesSet.pipe(
         take(1),
-        tap(() => {
-          // console.log("Auth:", this.auth.permissions)
-          if (!this.pickedClient) {
-            this.pickedClient = this.auth.permissions.clients[0]
-          }
-          if (!this.pickedAccount) {
-            this.pickedAccount= this.pickedClient.accounts[0]
-          }
-          // console.log(this.pickedClient, this.pickedAccount)
-        }),
         switchMapTo(
           this.http.get<FnCreateSession>('fn_create_session').pipe(
             tap((session) => {

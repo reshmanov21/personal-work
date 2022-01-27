@@ -15,8 +15,11 @@ import { Permissions,
 export class AuthService {
   private readonly _rolesSet = new ReplaySubject<void>(1);
 
+  private _pickedClientId: string;
+  private _pickedAccountId: string;
+
   public readonly rolesSet = this._rolesSet.asObservable();
-  public roles: { [role: string]: true } = {};
+  public _roles: { [role: string]: true } = {}; //Deprecated
   public permissions: Permissions = <Permissions>({clients: []});
 
   public username: string;
@@ -27,6 +30,27 @@ export class AuthService {
     private oauthService: OAuthService,
     private router: Router
   ) {}
+
+  public get pickedClientId() {
+    return this._pickedClientId;
+  }
+  public get pickedAccountId() {
+    return this._pickedAccountId;
+  }
+  public set pickedClientId(id: string) {
+    if (this.permissions.clients.find(c => c.clientId == id)) {
+      this._pickedClientId = id;
+    }
+  }
+  public set pickedAccountId(id: string) {
+    if (this._pickedClientId){
+      if (this.permissions.clients
+        .find(c => c.clientId == this._pickedClientId).accounts
+        .find(a => a.accountId == id)) {
+        this._pickedAccountId = id;
+      }
+    }
+  }
 
   public startup(): Promise<void> {
     return new Promise((res, rej) => {
@@ -121,7 +145,7 @@ export class AuthService {
     const roles: string[] =
       JSON.parse(atob(this.oauthService.getAccessToken().split('.')[1])).groups ?? [];
 
-    this.roles = {};
+    this._roles = {};
 
     roles.filter((role) => role.includes("product:cca")).forEach((role) => {
       // REMOVE PLEASE REMOVE PLEASE ONCE OKTA IS UPDATED==================================================
@@ -132,12 +156,12 @@ export class AuthService {
         role = "client:acme::account:acme::product:cca::role:admin"
       }
       //END SECTION TO BE REMOVED
-      this.roles[role] = true;
+      this._roles[role] = true;
     });
 
 
     //Populate clients
-    Object.keys(this.roles).forEach((role) => {
+    Object.keys(this._roles).forEach((role) => {
       if (/^client:.*?::account:.*?:product:.*?(::component:.*?)?::role:.*?$/.test(role)) {
         let clientId = /^client:(.*?):/.exec(role)[1];
         let accountId = /::account:(.*?):/.exec(role)[1];
@@ -166,11 +190,21 @@ export class AuthService {
       }
     })
 
+    if (!this.pickedClientId) { this.pickedClientId = this.permissions.clients[0].clientId };
+    if (!this.pickedAccountId) { this.pickedAccountId = this.permissions.clients[0].accounts[0].accountId };
+
     this.isManager = roles.some((x) => x === 'acme::account:acme::product:cca::role:admin');
 
     this.username =
     (this.oauthService.getIdentityClaims() as any)?.preferred_username ?? 'Logged out';
 
     this._rolesSet.next();
+  }
+
+  public get roles(): RolesEntity {
+
+    return (this.permissions.clients
+      .find(c => c.clientId == this.pickedClientId).accounts
+      .find(a => a.accountId == this.pickedAccountId).roles)
   }
 }

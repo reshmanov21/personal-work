@@ -60,7 +60,7 @@ export const routes: Routes = [
     path: 'workspace',
     component: WorkspaceComponent,
     canActivate: [RoleGuard],
-    data: { menu_icon: faTh, role: 'acme::account:acme::product:cca::role:admin' },
+    data: { menu_icon: faTh, role: 'admin' },
     resolve: {
       filterSystem: InteractionFilterSystemService,
     },
@@ -139,7 +139,7 @@ export const routes: Routes = [
     data: {
       menu_icon: faSwatchbook,
       menu_name: 'Chart Designer',
-      role: 'acme::account:acme::product:cca::role:admin',
+      role: 'admin',
     },
     resolve: {
       filterSystem: InteractionFilterSystemService,
@@ -165,13 +165,13 @@ export const routes: Routes = [
     pathMatch: 'full',
     redirectTo: 'admin/sessions',
     canActivate: [RoleGuard],
-    data: { menu_icon: faCog, role: 'acme::account:acme::product:cca::role:admin' },
+    data: { menu_icon: faCog, role: 'admin' },
   },
   {
     path: 'admin/sessions',
     component: SessionsComponent,
     canActivate: [RoleGuard],
-    data: { role: 'acme::account:acme::product:cca::role:admin', menu_name: 'Sessions', menu_group: 'admin' },
+    data: { role: 'admin', menu_name: 'Sessions', menu_group: 'admin' },
     resolve: {
       filterSystem: AdminFilterSystemService,
     },
@@ -180,7 +180,7 @@ export const routes: Routes = [
     path: 'admin/data-dictionary',
     component: DataDictionaryComponent,
     canActivate: [RoleGuard],
-    data: { role: 'acme::account:acme::product:cca::role:admin', menu_name: 'Data Dictionary', menu_group: 'admin' },
+    data: { role: 'admin', menu_name: 'Data Dictionary', menu_group: 'admin' },
     resolve: {
       filterSystem: InteractionFilterSystemService,
     },
@@ -189,7 +189,7 @@ export const routes: Routes = [
     path: 'admin/ingestion',
     component: IngestionComponent,
     canActivate: [RoleGuard],
-    data: { role: 'acme::account:acme::product:cca::role:admin', menu_name: 'Ingestion', menu_group: 'admin' },
+    data: { role: 'admin', menu_name: 'Ingestion', menu_group: 'admin' },
     resolve: {
       filterSystem: AdminFilterSystemService,
     },
