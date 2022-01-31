@@ -8,10 +8,10 @@ import { versions } from 'src/environments/versions';
       <img
         class="mx-auto object-contain"
         style="height: 10rem"
-        src="assets/CustomerView_Vertical.png"
+        src="assets/247ai-logo-color.svg"
       />
 
-      <h2 class="my-4 text-2xl">About Customer View</h2>
+      <h2 class="my-4 text-2xl">About Conversation Insights</h2>
       <small class="text-gray-600">Version: {{ versions.version }}</small>
     </div>
   `,

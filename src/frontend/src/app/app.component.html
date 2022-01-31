@@ -1,5 +1,5 @@
 <div *ngIf="!loggedIn || !loaded" class="splash-screen">
-  <img style="height: 14rem" src="assets/CustomerView_Vertical.png" />
+  <img style="width: 20rem" src="assets/247ai-logo-color.svg" />
   <p style="margin-top: 2rem">
     <span *ngIf="!loggedIn && !showSlowMessage" class="animate-fadein"
       >Logging in</span
@@ -29,7 +29,7 @@
         [fixedWidth]="true"
       ></fa-icon>
     </button>
-    
+
     <div class="logo"></div>
 
     <div class="navDivider">
@@ -42,7 +42,7 @@
       class="self-center flex items-center text-lg font-bold uppercase"
       routerLink="/"
     >
-      <span class="hidden md:block">CustomerView</span>
+      <span class="hidden md:block">Conversation Insights</span>
     </h1>
 
     <!-- <div class="navDivider">
