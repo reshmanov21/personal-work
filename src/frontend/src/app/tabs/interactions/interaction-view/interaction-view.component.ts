@@ -42,7 +42,7 @@ import { AccordionItemComponent } from 'src/app/components/accordion-item/accord
 import { loadingMap, loadingTap } from 'src/app/map-with-loading';
 import { S3mediaService } from 'src/app/services/s3media.service';
 
-import { KnownChartData, KnownChartDataType, Motive, Offer, Rcc } from 'src/app/models/interaction';
+import { Escalation, KnownChartData, KnownChartDataType, Motive, Offer, Profanity, Rcc } from 'src/app/models/interaction';
 import { ScrollDispatcher } from '@angular/cdk/overlay';
 import { Paragraph, ChatParagraph } from 'src/app/models/transcript';
 
@@ -274,6 +274,10 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
           user_filters: [{ filter_name: FilterNames.call_recording_id, filter_value: id }],
         })
         .pipe(
+          //  tap((e)=>{
+          //   console.log("interaction",e);
+          // console.log("aliasOf",this.filterSystem.aliasOf);
+          // console.log("singularAliasOf",this.filterSystem.singularAliasOf);}),
           loadingMap((x) => x[0]),
           loadingTap((interaction) => {
             this.interaction = interaction;
@@ -377,8 +381,8 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
 
   public accordionSelected(_selectedPanes: AccordionItemComponent[]): void {
     this.cd.markForCheck();
-    console.log(this.selectedAccordions);
-    setTimeout(() => console.log(this.selectedAccordions));
+    // console.log(this.selectedAccordions);
+    // setTimeout(() => console.log(this.selectedAccordions));
 
     // tslint:disable-next-line: angular-rxjs-takeuntil-before-subscribe
     this.settings.saveUserSettings().subscribe();
@@ -424,7 +428,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
   }
 
   public selectRcc(rcc: Rcc): void {
-    this.filterSystem.setFilter(FilterNames.rcc_name, rcc.rcc_name);
+    this.filterSystem.setFilter(FilterNames.rcc_name, rcc.rcc_item);
     this.filterSystem.updateFilters();
   }
 
@@ -435,6 +439,31 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
 
   public selectQueue(queue: string): void {
     this.filterSystem.setFilter(FilterNames.call_queue, queue);
+    this.filterSystem.updateFilters();
+  }
+
+  public selectProfanity(profanity: Profanity): void {
+    this.filterSystem.setFilter(FilterNames.profanity_type, profanity.Profanity);
+    this.filterSystem.updateFilters();
+  }
+
+  public selectEscalation(escalation: Escalation): void {
+    this.filterSystem.setFilter(FilterNames.escalation_type, escalation.Escalation);
+    this.filterSystem.updateFilters();
+  }
+
+  public selectExtract(extract_entity: any): void {
+    this.filterSystem.setFilter(FilterNames.extract_class, extract_entity["Extract Class"]);
+    this.filterSystem.updateFilters();
+  }
+
+  public selectCallProcedureName(call_procedure: any): void {
+    this.filterSystem.setFilter(FilterNames.procedure_name, call_procedure["Procedure Name"]);
+    this.filterSystem.updateFilters();
+  }
+
+  public selectCallProcedureClass(call_procedure: any): void {
+    this.filterSystem.setFilter(FilterNames.procedure_class, call_procedure["Procedure Class"]);
     this.filterSystem.updateFilters();
   }
 

@@ -28,6 +28,7 @@ import { AuthService } from './auth.service';
 import { ErrorService } from './error.service';
 import { UserSettingsService } from './user-settings.service';
 
+
 export enum FilterNames {
   agent_name = 'agent_name',
   amount = 'amount',
@@ -92,12 +93,12 @@ export enum FilterNames {
   rcc_hit_count = 'rcc_hit_count',
   rcc_miss = 'rcc_miss',
   rcc_miss_count = 'rcc_miss_count',
-  rcc_name = 'rcc_name',
-  rcc_present = 'rcc_present',
+  rcc_name = 'rcc_item',
+  rcc_present = 'rcc_used',
   rcc_present_count = 'rcc_present_count',
   rcc_required = 'rcc_required',
   rcc_required_count = 'rcc_required_count',
-  rcc_speaker_turn = 'rcc_speaker_turn',
+  rcc_speaker_turn = 'rcc_sentence',
   sentiment = 'sentiment',
   sentiment_per_min = 'sentiment_per_min',
   slact = 'slact',
@@ -117,6 +118,19 @@ export enum FilterNames {
   agent_tsvector = 'agent_tsvector',
   caller_tsvector = 'caller_tsvector',
   text_search_join = 'text_search_join',
+  profanity_type = "profanity_type",
+  profanity_sentence = "profanity_sentence",
+  profanity = "profanity",
+  extract_entity = "extract_entity",
+  extract_class = "extract_class",
+  extract_sentence = "extract_sentence",
+  escalation = "escalation",
+  escalation_type = "escalation_type",
+  escalation_sentence = "escalation_sentence",
+  call_procedure = "call_procedure",
+  procedure_name = "procedure_name",
+  procedure_class = "procedure_class",
+  procedure_sentence = "procedure_sentence",
 }
 
 export const emptyDatefilters: FilterNameValue<FilterNames>[] = [

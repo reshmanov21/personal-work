@@ -87,7 +87,7 @@ export class UserSettingsService {
           if (error) {
             this.errorService.setError('Failed to save user settings', { details: error });
           } else {
-            console.log(settings);
+            // console.log(settings);
 
             this.settings[context] = settings;
             this.changed$.next();

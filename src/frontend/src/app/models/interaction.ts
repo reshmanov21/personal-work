@@ -8,12 +8,15 @@ export interface Motive {
 }
 
 export interface Rcc {
-  rcc_hit: BooleanString;
-  rcc_miss: BooleanString;
-  rcc_name: string;
-  rcc_present: BooleanString;
+  // rcc_hit: BooleanString;
+  // rcc_miss: BooleanString;
+  // rcc_name: string;
+  rcc_item: string;
+  // rcc_present: BooleanString;
+  rcc_used: BooleanString;
   rcc_required: BooleanString;
-  speaker_turn: string;
+  // speaker_turn: string;
+  rcc_sentence: string;
 }
 
 export interface Sentiment {
@@ -29,6 +32,30 @@ export interface Amount {
 }
 
 export interface Offer {
+  offer_speed: string;
+  offer_sentence: string;
+}
+
+
+export interface Profanity {
+  Profanity: string;
+  profanity_sentence: string;
+}
+
+
+export interface Extract_Entity {
+  extract_class: string;
+  extract_sentence: string;
+}
+
+
+export interface Escalation {
+  Escalation: string;
+  escalation_sentence: string;
+}
+
+
+export interface Call_Procedure {
   offer_speed: string;
   offer_sentence: string;
 }
@@ -57,7 +84,7 @@ export type KnownChartDataType = {
   readonly [key in Exclude<
     Exclude<
       Exclude<
-        Exclude<Exclude<Exclude<Exclude<FilterNames, 'motive'>, 'rcc'>, 'sentiment'>, 'amount'>,
+        Exclude<Exclude<Exclude<Exclude<Exclude<Exclude<Exclude<Exclude<FilterNames, 'motive'>, 'rcc'>, 'sentiment'>, 'amount'>, 'profanity'>, 'extract_entity'>, 'escalation'>, 'call_procedure'>,
         'offers'
       >,
       'call_order'
@@ -74,4 +101,8 @@ export interface KnownChartData extends KnownChartDataType {
   readonly amount?: Amount[];
   readonly offers?: Offer[];
   readonly call_order?: CallOrder[];
+  readonly profanity?: Profanity[];
+  readonly extract_entity?: Extract_Entity[];
+  readonly escalation?: Escalation[];
+  readonly call_procedure?: Call_Procedure[];
 }
