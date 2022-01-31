@@ -274,6 +274,10 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
           user_filters: [{ filter_name: FilterNames.call_recording_id, filter_value: id }],
         })
         .pipe(
+          // tap((e)=>{
+          //   console.log("interaction",e);
+          // console.log("aliasOf",this.filterSystem.aliasOf);
+          // console.log("singularAliasOf",this.filterSystem.singularAliasOf);}),
           loadingMap((x) => x[0]),
           loadingTap((interaction) => {
             this.interaction = interaction;
@@ -359,6 +363,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
         .pipe(
           loadingMap((x) => (Array.isArray(x) ? x : [])),
           loadingTap((transfer) => (this.transferSequence = transfer))
+          // tap(()=>{console.log("transferSequence",this.transferSequence)})
         ),
       this.filterSystem
         .getChart<Sequence>('call_sequence', undefined, {
@@ -367,6 +372,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
         .pipe(
           loadingMap((x) => (Array.isArray(x) ? x : [])),
           loadingTap((call) => (this.callSequence = call))
+          // tap(()=>{console.log("callSequence",this.callSequence)})
         )
     )
       .pipe(takeUntil(this.destroy$))
@@ -377,8 +383,8 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
 
   public accordionSelected(_selectedPanes: AccordionItemComponent[]): void {
     this.cd.markForCheck();
-    console.log(this.selectedAccordions);
-    setTimeout(() => console.log(this.selectedAccordions));
+    // console.log(this.selectedAccordions);
+    // setTimeout(() => console.log(this.selectedAccordions));
 
     // tslint:disable-next-line: angular-rxjs-takeuntil-before-subscribe
     this.settings.saveUserSettings().subscribe();
@@ -424,7 +430,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
   }
 
   public selectRcc(rcc: Rcc): void {
-    this.filterSystem.setFilter(FilterNames.rcc_name, rcc.rcc_name);
+    this.filterSystem.setFilter(FilterNames.rcc_name, rcc.rcc_item);
     this.filterSystem.updateFilters();
   }
 

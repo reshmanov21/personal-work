@@ -8,12 +8,15 @@ export interface Motive {
 }
 
 export interface Rcc {
-  rcc_hit: BooleanString;
-  rcc_miss: BooleanString;
-  rcc_name: string;
-  rcc_present: BooleanString;
+  // rcc_hit: BooleanString;
+  // rcc_miss: BooleanString;
+  // rcc_name: string;
+  rcc_item: string;
+  // rcc_present: BooleanString;
+  rcc_used: BooleanString;
   rcc_required: BooleanString;
-  speaker_turn: string;
+  // speaker_turn: string;
+  rcc_sentence: string;
 }
 
 export interface Sentiment {

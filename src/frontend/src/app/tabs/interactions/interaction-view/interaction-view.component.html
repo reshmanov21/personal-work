@@ -503,7 +503,7 @@
           class="w-full flex justify-between"
           [class.text-blue-500]="selectedAccordions.rccs"
         >
-          {{ filterSystem.aliasOf.rcc_name }}
+          {{ filterSystem.aliasOf.rcc_item }}
           <span
             class="px-3 py-1 bg-gray-200 rounded-full text-xs font-semibold text-gray-700 mr-2"
           >
@@ -516,7 +516,7 @@
         <table class="table responsive">
           <thead>
             <tr *ngFor="let _ of interaction.rcc">
-              <th>{{ filterSystem.singularAliasOf.rcc_name }}</th>
+              <th>{{ filterSystem.singularAliasOf.rcc_item }}</th>
               <th>Requred</th>
               <th>Present</th>
               <th>Turn</th>
@@ -525,7 +525,7 @@
           <tbody>
             <tr *ngFor="let rcc of interaction.rcc">
               <td>
-                <a tabindex="0" (click)="selectRcc(rcc)">{{ rcc.rcc_name }}</a>
+                <a tabindex="0" (click)="selectRcc(rcc)">{{ rcc.rcc_item }}</a>
               </td>
               <td>
                 <fa-icon
@@ -542,12 +542,12 @@
               </td>
               <td>
                 <fa-icon
-                  *ngIf="rcc.rcc_present === '1'"
+                  *ngIf="rcc.rcc_used === '1'"
                   class="text-green-500"
                   [icon]="faCheck"
                 ></fa-icon>
                 <fa-icon
-                  *ngIf="rcc.rcc_present !== '1'"
+                  *ngIf="rcc.rcc_used !== '1'"
                   class="text-red-500"
                   [icon]="faTimes"
                   [transform]="'grow-1'"
@@ -555,11 +555,11 @@
               </td>
               <td>
                 <a
-                  *ngIf="+rcc.speaker_turn > 0"
+                  *ngIf="+rcc.rcc_sentence > 0"
                   tabindex="0"
-                  (click)="selectTurn(rcc.speaker_turn)"
+                  (click)="selectTurn(rcc.rcc_sentence)"
                 >
-                  {{ rcc.speaker_turn }}
+                  {{ rcc.rcc_sentence }}
                 </a>
               </td>
             </tr>
