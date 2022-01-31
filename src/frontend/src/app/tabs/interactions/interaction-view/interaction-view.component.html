@@ -752,6 +752,190 @@
           </div>
         </div>
       </app-accordion-item>
+      <app-accordion-item
+        *ngIf="interaction?.profanity"
+        [(selected)]="selectedAccordions.profanity"
+      >
+        <span
+          heading
+          class="w-full flex justify-between"
+          [class.text-blue-500]="selectedAccordions.profanity"
+        >
+          {{ filterSystem.aliasOf.profanity }}
+          <span
+            class="px-3 py-1 bg-gray-200 rounded-full text-xs font-semibold text-gray-700 mr-2"
+          >
+            {{ interaction.profanity.length || 0 }}
+          </span>
+        </span>
+        <div *ngIf="interaction.profanity.length === 0">
+          <app-alert type="info">No Results</app-alert>
+        </div>
+        <table class="table responsive">
+          <thead>
+            <tr *ngFor="let _ of interaction.profanity">
+              <th>{{ filterSystem.singularAliasOf.profanity_type }}</th>
+              <th>Turn</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let profanity of interaction.profanity">
+              <td>
+                <a tabindex="0" (click)="selectProfanity(profanity)">{{ profanity.Profanity }}</a>
+              </td>
+              <td>
+                <a
+                  *ngIf="+profanity.profanity_sentence > 0"
+                  tabindex="0"
+                  (click)="selectTurn(profanity.profanity_sentence)"
+                >
+                  {{ profanity.profanity_sentence }}
+                </a>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </app-accordion-item>
+      <app-accordion-item
+        *ngIf="interaction?.escalation"
+        [(selected)]="selectedAccordions.escalation"
+      >
+        <span
+          heading
+          class="w-full flex justify-between"
+          [class.text-blue-500]="selectedAccordions.escalation"
+        >
+          {{ filterSystem.aliasOf.escalation }}
+          <span
+            class="px-3 py-1 bg-gray-200 rounded-full text-xs font-semibold text-gray-700 mr-2"
+          >
+            {{ interaction.escalation.length || 0 }}
+          </span>
+        </span>
+        <div *ngIf="interaction.escalation.length === 0">
+          <app-alert type="info">No Results</app-alert>
+        </div>
+        <table class="table responsive">
+          <thead>
+            <tr *ngFor="let _ of interaction.escalation">
+              <th>{{ filterSystem.singularAliasOf.escalation_type }}</th>
+              <th>Turn</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let escalation of interaction.escalation">
+              <td>
+                <a tabindex="0" (click)="selectEscalation(escalation)">{{ escalation.Escalation }}</a>
+              </td>
+              <td>
+                <a
+                  *ngIf="+escalation.escalation_sentence > 0"
+                  tabindex="0"
+                  (click)="selectTurn(escalation.escalation_sentence)"
+                >
+                  {{ escalation.escalation_sentence }}
+                </a>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </app-accordion-item>
+      <app-accordion-item
+        *ngIf="interaction?.extract_entity"
+        [(selected)]="selectedAccordions.extract_entity"
+      >
+        <span
+          heading
+          class="w-full flex justify-between"
+          [class.text-blue-500]="selectedAccordions.extract_entity"
+        >
+          {{ filterSystem.aliasOf.extract_entity }}
+          <span
+            class="px-3 py-1 bg-gray-200 rounded-full text-xs font-semibold text-gray-700 mr-2"
+          >
+            {{ interaction.extract_entity.length || 0 }}
+          </span>
+        </span>
+        <div *ngIf="interaction.extract_entity.length === 0">
+          <app-alert type="info">No Results</app-alert>
+        </div>
+        <table class="table responsive">
+          <thead>
+            <tr *ngFor="let _ of interaction.extract_entity">
+              <th>{{ filterSystem.singularAliasOf.extract_entity }}</th>
+              <th>{{ filterSystem.singularAliasOf.extract_class }}</th>
+              <th>Turn</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let extract_entity of interaction.extract_entity">
+              <td>
+                <span>{{ extract_entity["Extract Item"] }}</span>
+              </td>
+              <td>
+                <a tabindex="0" (click)="selectExtract(extract_entity)">{{ extract_entity["Extract Class"] }}</a>
+              </td>
+              <td>
+                <a
+                  *ngIf="+extract_entity.extract_sentence > 0"
+                  tabindex="0"
+                  (click)="selectTurn(extract_entity.extract_sentence)"
+                >
+                  {{ extract_entity.extract_sentence }}
+                </a>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </app-accordion-item>
+      <app-accordion-item
+        *ngIf="interaction?.call_procedure"
+        [(selected)]="selectedAccordions.call_procedure"
+      >
+        <span
+          heading
+          class="w-full flex justify-between"
+          [class.text-blue-500]="selectedAccordions.call_procedure"
+        >
+          {{ filterSystem.aliasOf.call_procedure }}
+          <span
+            class="px-3 py-1 bg-gray-200 rounded-full text-xs font-semibold text-gray-700 mr-2"
+          >
+            {{ interaction.call_procedure.length || 0 }}
+          </span>
+        </span>
+        <div *ngIf="interaction.call_procedure.length === 0">
+          <app-alert type="info">No Results</app-alert>
+        </div>
+        <table class="table responsive">
+          <thead>
+            <tr *ngFor="let _ of interaction.call_procedure">
+              <th>{{ filterSystem.singularAliasOf.procedure_name }}</th>
+              <th>{{ filterSystem.singularAliasOf.procedure_class }}</th>
+              <th>Turn</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let call_procedure of interaction.call_procedure">
+              <td>
+                <a tabindex="0" (click)="selectCallProcedureName(call_procedure)">{{ call_procedure["Procedure Name"] }}</a>
+              </td>
+              <td>
+                <a tabindex="0" (click)="selectCallProcedureClass(call_procedure)">{{ call_procedure["Procedure Class"] }}</a>
+              </td>
+              <td>
+                <a
+                  *ngIf="+call_procedure.procedure_sentence > 0"
+                  tabindex="0"
+                  (click)="selectTurn(call_procedure.procedure_sentence)"
+                >
+                  {{ call_procedure.procedure_sentence }}
+                </a>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </app-accordion-item>
     </app-accordion>
   </div>
 </div>

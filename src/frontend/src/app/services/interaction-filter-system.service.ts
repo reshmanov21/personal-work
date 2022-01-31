@@ -28,6 +28,7 @@ import { AuthService } from './auth.service';
 import { ErrorService } from './error.service';
 import { UserSettingsService } from './user-settings.service';
 
+
 export enum FilterNames {
   agent_name = 'agent_name',
   amount = 'amount',
@@ -117,6 +118,19 @@ export enum FilterNames {
   agent_tsvector = 'agent_tsvector',
   caller_tsvector = 'caller_tsvector',
   text_search_join = 'text_search_join',
+  profanity_type = "profanity_type",
+  profanity_sentence = "profanity_sentence",
+  profanity = "profanity",
+  extract_entity = "extract_entity",
+  extract_class = "extract_class",
+  extract_sentence = "extract_sentence",
+  escalation = "escalation",
+  escalation_type = "escalation_type",
+  escalation_sentence = "escalation_sentence",
+  call_procedure = "call_procedure",
+  procedure_name = "procedure_name",
+  procedure_class = "procedure_class",
+  procedure_sentence = "procedure_sentence",
 }
 
 export const emptyDatefilters: FilterNameValue<FilterNames>[] = [
