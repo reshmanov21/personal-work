@@ -517,9 +517,9 @@
           <thead>
             <tr *ngFor="let _ of interaction.rcc">
               <th>{{ filterSystem.singularAliasOf.rcc_item }}</th>
-              <th>Requred</th>
-              <th>Present</th>
-              <th>Turn</th>
+              <th>{{ filterSystem.singularAliasOf.rcc_required }}</th>
+              <th>{{ filterSystem.singularAliasOf.rcc_used }}</th>
+              <th>{{ filterSystem.singularAliasOf.rcc_sentence }}</th>
             </tr>
           </thead>
           <tbody>
