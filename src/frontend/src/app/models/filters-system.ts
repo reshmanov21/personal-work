@@ -18,7 +18,7 @@ import { FilterSummary } from './interaction-summary';
 import { Loadable, Loading } from './loading';
 
 import { merge } from 'lodash';
-import { ChatParagraph } from './transcript';
+import { Turn } from './transcript';
 import { databaseError, databaseWarning } from './utils';
 
 export const RESET_FILTERS: FilterNameValue = { filter_name: 'resetSession', filter_value: 'true' };
@@ -780,8 +780,8 @@ export abstract class FilterSystem<
       );
   }
 
-  public getTranscript(callRecordingId: string): Observable<ChatParagraph[]> {
-    return this.http.post<ChatParagraph[]>(
+  public getTranscript(callRecordingId: string): Observable<Turn[]> {
+    return this.http.post<Turn[]>(
       'fn_get_transcript',
       {},
       {

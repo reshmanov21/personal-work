@@ -148,14 +148,6 @@ export class AuthService {
     this._roles = {};
 
     roles.filter((role) => role.includes("product:cca")).forEach((role) => {
-      // REMOVE PLEASE REMOVE PLEASE ONCE OKTA IS UPDATED==================================================
-      if (role == "acme::account:acme::product:cca::role:viewer"){
-        role = "client:acme::account:acme::product:cca::role:viewer"
-      }
-      if (role == "acme::account:acme::product:cca::role:admin"){
-        role = "client:acme::account:acme::product:cca::role:admin"
-      }
-      //END SECTION TO BE REMOVED
       this._roles[role] = true;
     });
 
@@ -193,7 +185,7 @@ export class AuthService {
     if (!this.pickedClientId) { this.pickedClientId = this.permissions.clients[0].clientId };
     if (!this.pickedAccountId) { this.pickedAccountId = this.permissions.clients[0].accounts[0].accountId };
 
-    this.isManager = roles.some((x) => x === 'acme::account:acme::product:cca::role:admin');
+    this.isManager = roles.some((x) => x === 'client:acme::account:acme::product:cca::role:admin');
 
     this.username =
     (this.oauthService.getIdentityClaims() as any)?.preferred_username ?? 'Logged out';
