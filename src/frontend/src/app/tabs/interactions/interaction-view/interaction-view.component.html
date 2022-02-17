@@ -95,7 +95,7 @@
   </div>
 </section>
 
-<div *ngIf="transcript || chatTranscript" class="flex content-center justify-between my-2 bg-white rounded shadow h-10">
+<div *ngIf="turns || chatTurns" class="flex content-center justify-between my-2 bg-white rounded shadow h-10">
     <a
     class=" flex items-center justify-center no-underline hover:no-underline btn border-0 text-blue-700 hover:bg-white hover:text-blue-500 font-base"
     style="font-weight: 600;"
@@ -126,26 +126,26 @@
 
 <div class="grid grid-cols-1 lg:grid-cols-2 gap-2">
   <div class="px-2 shadow bg-white transcript-area">
-    <div *ngIf="!transcript && !chatTranscript && !error" class="my-4 mx-2">
+    <div *ngIf="!turns && !chatTurns && !error" class="my-4 mx-2">
       Loading Transcript...
     </div>
     <app-alert *ngIf="error" class="block m-4" type="error">
       There was an error grabbing the transcript. Please try again later.
     </app-alert>
 
-    <ul *ngIf="transcript || chatTranscript" class="timeline relative m-0 mt-4">
-      <ng-container *ngIf="transcript">
+    <ul *ngIf="turns || chatTurns" class="timeline relative m-0 mt-4">
+      <ng-container *ngIf="turns">
         <li
           class="relative"
-          *ngFor="let paragraph of transcript; let i = index"
+          *ngFor="let turn of turns; let i = index"
         >
           <label
-            [id]="'paragraphTurn_' + i"
+            [id]="'turn_' + i"
             class="timeline-icon absolute transition-all duration-200 bg-gray-800"
             [ngClass]="{
               'bg-indigo-500 speaking':
-                currentTimeSeconds >= paragraph.start &&
-                currentTimeSeconds < paragraph.end
+                currentTimeSeconds >= turn.start &&
+                currentTimeSeconds < turn.end
             }"
           ></label>
           <div class="timeline-body relative pl-4 mb-4">
@@ -153,20 +153,20 @@
               class="timeline-header inline-flex items-center text-sm text-white bg-gray-800 mb-5"
               [ngClass]="{
                 'bg-indigo-500':
-                  currentTimeSeconds >= paragraph.start &&
-                  currentTimeSeconds < paragraph.end
+                  currentTimeSeconds >= turn.start &&
+                  currentTimeSeconds < turn.end
               }"
-              (click)="setTime(paragraph.start)"
+              (click)="setTime(turn.start)"
             >
               <span class="px-2 bg-gray-600">{{ i + 1 }}</span>
               <span class="px-2 bg-gray-800"
-                >{{ paragraph.start | durationToTime }}
+                >{{ turn.start | durationToTime }}
               </span>
-              <span class="px-2">{{ paragraph.turn }}</span>
+              <span class="px-2">{{ turn.source }}</span>
             </button>
             <p>
               <span
-                *ngFor="let word of paragraph.words; let i = index"
+                *ngFor="let word of turn.words; let i = index"
                 class="cursor-pointer hover:text-blue-500"
                 (click)="setTime(word.start)"
                 [ngClass]="{
@@ -182,27 +182,27 @@
           </div>
         </li>
       </ng-container>
-      <ng-container *ngIf="chatTranscript">
+      <ng-container *ngIf="chatTurns">
         <li
           class="relative"
-          *ngFor="let paragraph of chatTranscript; let i = index"
+          *ngFor="let turn of chatTurns; let i = index"
         >
           <label
-            [id]="'paragraphTurn_' + i"
+            [id]="'turn_' + i"
             class="timeline-icon absolute transition-all duration-200 text-xs"
           >{{ i + 1 }}</label>
           <div class="timeline-body relative pl-4 mb-4">
             <div
               class="timeline-header inline-flex items-center text-sm text-gray-500 mb-3"
             >
-              <span class="pr-2 text-blue-800 font-bold font-lg">{{ paragraph.speaker }}</span>
+              <span class="pr-2 text-blue-800 font-bold font-lg">{{ turn.speaker }}</span>
               <span class="px-2">|</span>
               <span class="px-2">
-                {{ paragraph.sentence_timestamp | formatDate }}
+                {{ turn.sentence_timestamp | formatDate }}
               </span>
             </div>
             <p>
-              {{ paragraph.speaker_text }}
+              {{ turn.speaker_text }}
             </p>
           </div>
         </li>

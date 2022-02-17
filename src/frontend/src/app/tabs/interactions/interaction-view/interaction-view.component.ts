@@ -44,7 +44,7 @@ import { S3mediaService } from 'src/app/services/s3media.service';
 
 import { Escalation, KnownChartData, KnownChartDataType, Motive, Offer, Profanity, Rcc } from 'src/app/models/interaction';
 import { ScrollDispatcher } from '@angular/cdk/overlay';
-import { Paragraph, ChatParagraph } from 'src/app/models/transcript';
+import { InteractionTranscript, Turn, Word } from 'src/app/models/transcript';
 
 import { init, PeaksInstance, PeaksOptions } from 'peaks.js';
 import {
@@ -107,8 +107,8 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
 
   public interaction: KnownChartData;
   public interactionDetails: KnownChartDataType;
-  public transcript: Paragraph[];
-  public chatTranscript: ChatParagraph[];
+  public turns: Turn[];
+  public chatTurns: Turn[];
   public waveformLoaded = false;
   public audioReady = false;
   public error: any;
@@ -235,13 +235,13 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
     fromEvent(this.audioElement.nativeElement, 'timeupdate')
       .pipe(
         tap(() => this.cd.markForCheck()),
-        filter(() => !!this.transcript),
+        filter(() => !!this.turns),
         filter(() => this.followTranscript),
         takeUntil(this.destroy$)
       )
       .subscribe(() => {
         const seconds = this.audioElement.nativeElement.currentTime;
-        const index = this.transcript.findIndex((x) => seconds >= x.start && seconds < x.end);
+        const index = this.turns.findIndex((x) => seconds >= x.start_time && seconds < x.end_time);
 
         if (index >= 0 && index !== lastParagraphIndex) {
           lastParagraphIndex = index;
@@ -299,7 +299,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
               if (this.isChat) {
                 return this.filterSystem
                   .getTranscript(interaction.data.call_recording_id)
-                  .pipe(tap((transcript) => (this.chatTranscript = transcript)));
+                  .pipe(tap((transcript) => {this.chatTurns = transcript; console.log('chatTurns:',this.chatTurns)}));
               } else {
                 return this.media.getMediaUrls(interaction.data.call_recording_id).pipe(
                   tap((urls) => {
@@ -326,12 +326,12 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
                   switchMap((urls) =>
                     this.media.getTranscript(urls.transcriptUrl).pipe(
                       tap((result) => {
-                        this.transcript = result.paragraphs;
+                        this.turns = result.transcript.turns_array;
 
                         const mappedSentiment =
                           this.interaction.sentiment?.map((s) => {
                             return [
-                              result.paragraphs[s[0]]?.start || result.transcript.length / 1000,
+                              result.transcript.turns_array[s[0]]?.start_time || result.transcript.metadata.duration / 1000,
                               s[1],
                             ];
                           }) || [];
@@ -345,7 +345,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
                         this.sentimentChart.xScale(anychart.scales.linear());
                         (this.sentimentChart.xScale() as anychart.scales.Linear)
                           .minimum(0)
-                          .maximum(result.transcript.length / 1000);
+                          .maximum(result.transcript.metadata.duration / 1000);
                       })
                     )
                   )
@@ -477,7 +477,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
     }
 
     if (turn > 0) {
-      this.setTime(this.transcript[turn - 1].start);
+      this.setTime(this.turns[turn - 1]?.start_time);
     }
 
     this.cd.markForCheck();
