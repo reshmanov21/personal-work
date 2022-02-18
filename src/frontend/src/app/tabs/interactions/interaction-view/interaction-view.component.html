@@ -144,8 +144,8 @@
             class="timeline-icon absolute transition-all duration-200 bg-gray-800"
             [ngClass]="{
               'bg-indigo-500 speaking':
-                currentTimeSeconds >= turn.start &&
-                currentTimeSeconds < turn.end
+                currentTimeSeconds >= turn.start_time &&
+                currentTimeSeconds < turn.end_time
             }"
           ></label>
           <div class="timeline-body relative pl-4 mb-4">
@@ -153,30 +153,30 @@
               class="timeline-header inline-flex items-center text-sm text-white bg-gray-800 mb-5"
               [ngClass]="{
                 'bg-indigo-500':
-                  currentTimeSeconds >= turn.start &&
-                  currentTimeSeconds < turn.end
+                  currentTimeSeconds >= turn.start_time &&
+                  currentTimeSeconds < turn.end_time
               }"
-              (click)="setTime(turn.start)"
+              (click)="setTime(turn.start_time)"
             >
               <span class="px-2 bg-gray-600">{{ i + 1 }}</span>
               <span class="px-2 bg-gray-800"
-                >{{ turn.start | durationToTime }}
+                >{{ turn.start_time | durationToTime }}
               </span>
               <span class="px-2">{{ turn.source }}</span>
             </button>
             <p>
               <span
-                *ngFor="let word of turn.words; let i = index"
+                *ngFor="let word of turn.words_array; let i = index"
                 class="cursor-pointer hover:text-blue-500"
-                (click)="setTime(word.start)"
+                (click)="setTime(word.start_time)"
                 [ngClass]="{
                   'bg-indigo-500 text-white':
-                    currentTimeSeconds >= word.start &&
-                    currentTimeSeconds < word.end,
-                  'text-gray-500': currentTimeSeconds > word.end
+                    currentTimeSeconds >= word.start_time &&
+                    currentTimeSeconds < word.end_time,
+                  'text-gray-500': currentTimeSeconds > word.end_time
                 }"
               >
-                {{ word.word }}
+                {{ word.word_text }}
               </span>
             </p>
           </div>

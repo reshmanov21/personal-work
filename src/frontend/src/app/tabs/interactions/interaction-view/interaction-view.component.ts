@@ -299,10 +299,11 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
               if (this.isChat) {
                 return this.filterSystem
                   .getTranscript(interaction.data.call_recording_id)
-                  .pipe(tap((transcript) => {this.chatTurns = transcript; console.log('chatTurns:',this.chatTurns)}));
+                  .pipe(tap((transcript) => {this.chatTurns = transcript;}));
               } else {
                 return this.media.getMediaUrls(interaction.data.call_recording_id).pipe(
                   tap((urls) => {
+                    // console.log("urls:", urls)
                     this.audioUrls = urls.audioUrl;
 
                     const options: PeaksOptions = {
@@ -322,16 +323,18 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
                         this.waveformLoaded = true;
                       });
                     });
+                  // console.log("after waveform load")
                   }),
                   switchMap((urls) =>
                     this.media.getTranscript(urls.transcriptUrl).pipe(
-                      tap((result) => {
-                        this.turns = result.transcript.turns_array;
+                      tap((transcript) => {
+                        // console.log("transcript:", transcript)
+                        this.turns = transcript.turns_array;
 
                         const mappedSentiment =
                           this.interaction.sentiment?.map((s) => {
                             return [
-                              result.transcript.turns_array[s[0]]?.start_time || result.transcript.metadata.duration / 1000,
+                              transcript.turns_array[s[0]]?.start_time || transcript.metadata.duration / 1000,
                               s[1],
                             ];
                           }) || [];
@@ -345,7 +348,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
                         this.sentimentChart.xScale(anychart.scales.linear());
                         (this.sentimentChart.xScale() as anychart.scales.Linear)
                           .minimum(0)
-                          .maximum(result.transcript.metadata.duration / 1000);
+                          .maximum(transcript.metadata.duration / 1000);
                       })
                     )
                   )

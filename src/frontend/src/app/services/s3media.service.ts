@@ -2,15 +2,10 @@ import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 
 import {
-  InteractionTranscript,
-  Metadata,
-  Account,
-  Media,
-  Turn,
-  Word
+  InteractionTranscript
 } from '../models/transcript';
 
-import { map } from 'rxjs/operators';
+// import { map } from 'rxjs/operators';
 import { Observable } from 'rxjs';
 
 export interface MediaUrls {
@@ -26,21 +21,29 @@ export class S3mediaService {
   constructor(private http: HttpClient) {}
 
   public getMediaUrls(callRecordingId: string): Observable<MediaUrls> {
+    // console.log("getMediaUrls");
     return this.http.get<MediaUrls>('media/urls', {
       params: { callRecordingId },
     });
+    //  console.log("getMediaUrls_Observable", httpCall);
+    // const temp = httpCall.pipe(tap((u)=>{console.log("getMediaUrls_Observable_contents", u) }))
+    // return httpCall;
   }
 
-  public getTranscript(
-    url: string
-  ): Observable<{ transcript: InteractionTranscript }> {
-    const httpCall = this.http.get<InteractionTranscript>(url);
+  public getTranscript( url: string ): Observable<InteractionTranscript> {
+    //  console.log("transcript url", url)
 
-    return httpCall.pipe(
-      map((x) => {
-        return {transcript: x}
-      })
-    )
+    return this.http.get<InteractionTranscript>(url);
+    // console.log("getTranscript_Observable", httpCall)
+    // httpCall.pipe(tap((t)=>{console.log("t:",t.turns_array)}))
+    // console.log("returning T")
+    // return httpCall;
+    // return httpCall.pipe(
+    //   map((x) => {
+    //     console.log("getTranscript_transcript:", x)
+    //     return x
+    //   })
+    // )
     // return httpCall.pipe(
     //   map((x) => {
     //     const words = x.transcript.words;
