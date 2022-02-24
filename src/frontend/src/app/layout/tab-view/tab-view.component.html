@@ -12,6 +12,7 @@
         class="tab header"
         [class.menu-open]="isOpen[menuItem.path]"
         [routerLink]="'/' + (menuItem.data.menu_path || menuItem.path)"
+        [queryParams]="queryParams"
         routerLinkActive="active"
         cdkOverlayOrigin
         #menuItemOrigin="cdkOverlayOrigin"
@@ -44,6 +45,7 @@
             [routerLink]="
               '/' + (subMenuItem.data.menu_path || subMenuItem.path)
             "
+            [queryParams]="queryParams"
             routerLinkActive="active"
             (click)="closeMenu()"
           >
@@ -70,6 +72,7 @@
             class="menu-item text-sm font-bold text-gray-800"
             [class.capitalize]="!menuItem.data.menu_name"
             [routerLink]="menuItem.data.menu_path || menuItem.path"
+            [queryParams]="queryParams"
             routerLinkActive="active"
             (click)="closeMenu()"
           >
@@ -95,6 +98,7 @@
             [routerLink]="
               '/' + (subMenuItem.data.menu_path || subMenuItem.path)
             "
+            [queryParams]="queryParams"
             routerLinkActive="active"
             (click)="closeMenu()"
           >

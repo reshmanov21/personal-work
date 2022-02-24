@@ -1,7 +1,7 @@
 import { Injectable } from '@angular/core';
 import { AppConfigService } from './app-config.service';
 import { OAuthService, AuthConfig } from 'angular-oauth2-oidc';
-import { Router } from '@angular/router';
+import { Router, ActivatedRoute } from '@angular/router';
 import { Subject, ReplaySubject } from 'rxjs';
 import { Permissions,
   ClientsEntity,
@@ -15,12 +15,14 @@ import { Permissions,
 export class AuthService {
   private readonly _rolesSet = new ReplaySubject<void>(1);
 
-  private _pickedClientId: string;
-  private _pickedAccountId: string;
+  private _selectedClientId: string;
+  private _selectedAccountId: string;
 
   public readonly rolesSet = this._rolesSet.asObservable();
   public _roles: { [role: string]: true } = {}; //Deprecated
-  public permissions: Permissions = <Permissions>({clients: []});
+  public _permissions: Permissions = <Permissions>({clients: []});
+  private _isLoggedIn = false;
+  private _isAuthorized = false;
 
   public username: string;
   public isManager = false;
@@ -31,28 +33,66 @@ export class AuthService {
     private router: Router
   ) {}
 
-  public get pickedClientId() {
-    return this._pickedClientId;
+  public get isLoggedIn() {
+    return this._isLoggedIn;
   }
-  public get pickedAccountId() {
-    return this._pickedAccountId;
+  public get isAuthorized() {
+    return this._isAuthorized;
   }
-  public set pickedClientId(id: string) {
-    if (this.permissions.clients.find(c => c.clientId == id)) {
-      this._pickedClientId = id;
-    }
+  public get permissions() {
+    return this._permissions;
   }
-  public set pickedAccountId(id: string) {
-    if (this._pickedClientId){
-      if (this.permissions.clients
-        .find(c => c.clientId == this._pickedClientId).accounts
-        .find(a => a.accountId == id)) {
-        this._pickedAccountId = id;
-      }
-    }
+  public get selectedClient() {
+    return this._permissions.clients.find(c => c.clientId == this.selectedClientId);
+  }
+  public get selectedAccount() {
+    return this.selectedClient.accounts.find(a => a.accountId == this.selectedAccountId);
+  }
+  public get selectedClientId() {
+    return this._selectedClientId;
+  }
+  public get selectedAccountId() {
+    return this._selectedAccountId;
+  }
+  public get roles(): RolesEntity {
+
+    return (this.permissions.clients
+      .find(c => c.clientId == this.selectedClientId).accounts
+      .find(a => a.accountId == this.selectedAccountId).roles)
+  }
+  public hasClientId(id: string): Boolean {
+    return this.permissions.clients.find(c => c.clientId == id) ? true : false;
+  }
+  public hasAccountId(id: string): Boolean {
+    return this.selectedClient?.accounts.find(a => a.accountId == id) ? true : false;
   }
 
+  public set selectedClientId(id: string) {
+    // console.log('setting client id to', id)
+    if (this.permissions.clients.find(c => c.clientId == id)) {
+      this._selectedClientId = id;
+      // console.log('selectedClient set to', this.selectedClientId)
+    }
+    if (!this.selectedAccount || !this.selectedClient.accounts.includes(this.selectedAccount)){
+      this.selectedAccountId = this.selectedClient.accounts[0].accountId
+    }
+    this.updateAuthorization();
+  }
+  public set selectedAccountId(id: string) {
+    if (this._selectedClientId){
+      if (this.permissions.clients
+        .find(c => c.clientId == this._selectedClientId).accounts
+        .find(a => a.accountId == id)) {
+        this._selectedAccountId = id;
+        // console.log('selectedAccount set to', this.selectedAccountId)
+      }
+    }
+    this.updateAuthorization();
+  }
+
+
   public startup(): Promise<void> {
+    // console.log("url test", window.location.href)
     return new Promise((res, rej) => {
       if (this.config.config.ignore_auth) {
         res();
@@ -73,6 +113,7 @@ export class AuthService {
 
         // URL of the SPA to redirect the user to after login
         redirectUri: window.location.origin + '/',
+        // redirectUri: window.location.href,
 
         requireHttps: this.config.config.require_https,
 
@@ -140,6 +181,11 @@ export class AuthService {
     this.oauthService.logOut();
   }
 
+  public updateAuthorization(): void {
+    this._isAuthorized = this.roles['viewer'] ? true : false;
+    // console.log("isAuthorized:", this._isAuthorized)
+  }
+
   private updateTokenData(): void {
     // grab the roles: [] array on the root of the access token.
     const roles: string[] =
@@ -147,20 +193,15 @@ export class AuthService {
 
     this._roles = {};
 
-    roles.filter((role) => role.includes("product:cca")).forEach((role) => {
+    roles.forEach((role) => {
       this._roles[role] = true;
     });
 
-
+    const re = new RegExp(`^\\s*client\\s*:\\s*(?<clientId>.*?)\\s*::\\s*account\\s*:\\s*(?<accountId>.*?)\\s*::\\s*product\\s*:\\s*(?<productId>${this.config.config.product})(\\s*::\\s*component\\s*:\\s*(?<componentId>.*?))?\\s*::\\s*role\\s*:\\s*(?<roleId>.*?)\\s*$`)
     //Populate clients
     Object.keys(this._roles).forEach((role) => {
-      if (/^client:.*?::account:.*?:product:.*?(::component:.*?)?::role:.*?$/.test(role)) {
-        let clientId = /^client:(.*?):/.exec(role)[1];
-        let accountId = /::account:(.*?):/.exec(role)[1];
-        let productId = /::product:(.*?):/.exec(role)[1];
-        let componentRegex = /::component:(.*?):/.exec(role)
-        let componentId = componentRegex ? componentRegex[1] : null;
-        let roleId = /::role:(.*?$)/.exec(role)[1];
+      if (re.test(role)) {
+        let {groups: {clientId, accountId, productId, componentId, roleId}} = re.exec(role);
 
         if (!(this.permissions.clients.find(c => c.clientId == clientId))){
           this.permissions.clients.push(<ClientsEntity>({clientId: clientId, accounts: []}))
@@ -182,21 +223,21 @@ export class AuthService {
       }
     })
 
-    if (!this.pickedClientId) { this.pickedClientId = this.permissions.clients[0].clientId };
-    if (!this.pickedAccountId) { this.pickedAccountId = this.permissions.clients[0].accounts[0].accountId };
+    // console.log("perms", this.permissions)
 
-    this.isManager = roles.some((x) => x === 'client:acme::account:acme::product:cca::role:admin');
+
+    if (!this.selectedClientId) { this.selectedClientId = this.permissions.clients[0].clientId };
+    //if (!this.selectedAccountId) { this.selectedAccountId = this.permissions.clients[0].accounts[0].accountId };
+    // console.log("default", this.selectedClientId, this.selectedAccountId)
+
+    // this.isManager = roles.some((x) => x === 'client:acme::account:acme::product:cca::role:admin');
 
     this.username =
     (this.oauthService.getIdentityClaims() as any)?.preferred_username ?? 'Logged out';
 
+    this._isLoggedIn = true;
+    this.updateAuthorization();
+
     this._rolesSet.next();
-  }
-
-  public get roles(): RolesEntity {
-
-    return (this.permissions.clients
-      .find(c => c.clientId == this.pickedClientId).accounts
-      .find(a => a.accountId == this.pickedAccountId).roles)
   }
 }

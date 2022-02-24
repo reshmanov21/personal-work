@@ -45,7 +45,7 @@ import { ChangeDetectorRef } from '@angular/core';
 
 import Fuse from 'fuse.js';
 import { KnownChartData } from 'src/app/models/interaction';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
 import {
   FilterNames,
   InteractionFilterSystemService,
@@ -149,15 +149,23 @@ export class InteractionsComponent implements OnInit, OnDestroy {
   public totalRows = 0;
   public selectedTab = 0;
 
+  public queryParams;
+
   constructor(
     public readonly filterSystem: InteractionFilterSystemService,
     public readonly sso: ScrollStrategyOptions,
     private readonly bottomSheet: MatBottomSheet,
     private readonly router: Router,
-    private readonly cd: ChangeDetectorRef
+    private readonly cd: ChangeDetectorRef,
+    private route: ActivatedRoute
   ) {}
 
   ngOnInit(): void {
+    this.route.queryParamMap.subscribe((params) => {
+      this.queryParams = { clientid: params.get('clientid'), accountid: params.get('accountid') };
+      // console.log("tab-view params:", this.queryParams)
+    })
+
     this.columns = this.filterSystem.dictionary
       .filter((x) => !x.hidden)
       .map((x) => ({ loading: false, item: x, selected: false }))
@@ -286,7 +294,7 @@ export class InteractionsComponent implements OnInit, OnDestroy {
 
   public goToInteraction(interaction: KnownChartData): void {
     this.filterSystem.interactionPage = this.page;
-    this.router.navigate(['/interactions', interaction.call_recording_id]);
+    this.router.navigate(['/interactions', interaction.call_recording_id], {queryParams: this.queryParams});
   }
 
   public firstPage(): void {

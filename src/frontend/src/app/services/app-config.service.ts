@@ -6,6 +6,7 @@ export interface AppConfig {
   require_https: boolean;
   api_endpoint: string;
   ignore_auth?: boolean;
+  product: string;
 }
 
 @Injectable({

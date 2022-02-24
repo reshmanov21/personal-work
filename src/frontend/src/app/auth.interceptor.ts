@@ -27,7 +27,11 @@ export class AuthInterceptor implements HttpInterceptor {
       const system = getCurrentSystem();
 
       if (system?.sessionId) {
-        setParams = { sessionId: system.sessionId };
+        setParams = {
+          sessionId: system.sessionId,
+          clientId: this.auth.selectedClientId,
+          accountId: this.auth.selectedAccountId
+         };
       }
     }
 

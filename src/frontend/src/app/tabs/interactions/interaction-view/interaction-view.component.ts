@@ -96,6 +96,8 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
 
   FilterNames = FilterNames;
 
+  public queryParams;
+
   private scrollTimeout: number;
   private isScrollingFromTranscript = false;
 
@@ -182,6 +184,11 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
   ngOnInit(): void {
     this.sentimentChart.credits().enabled(false);
 
+    this.route.queryParamMap.subscribe((params) => {
+      this.queryParams = { clientid: params.get('clientid'), accountid: params.get('accountid') };
+      // console.log("tab-view params:", this.queryParams)
+    })
+
     this.route.paramMap
       .pipe(
         tap((params) => {
@@ -247,7 +254,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
           lastParagraphIndex = index;
 
           document
-            .getElementById('paragraphTurn_' + index)
+            .getElementById('turn_' + index)
             .scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
 
           this.isScrollingFromTranscript = true;

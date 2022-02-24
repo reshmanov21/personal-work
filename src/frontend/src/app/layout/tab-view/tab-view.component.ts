@@ -12,7 +12,7 @@ import {
   faSpinner,
 } from '@fortawesome/free-solid-svg-icons';
 import { AuthService } from 'src/app/services/auth.service';
-import { NavigationEnd, NavigationStart, Route, Router } from '@angular/router';
+import { ActivatedRoute, NavigationEnd, NavigationStart, Route, Router } from '@angular/router';
 import { of, timer } from 'rxjs';
 import { filter, switchMap, tap } from 'rxjs/operators';
 import { routes } from 'src/app/app-routing.module';
@@ -43,13 +43,21 @@ export class TabViewComponent {
 
   public isOpen: { [menu: string]: boolean } = {};
   public loading: { [menu: string]: boolean } = {};
+  public queryParams = {};
 
   constructor(
     public readonly auth: AuthService,
     private readonly settings: UserSettingsService,
     private readonly route: Router,
-    private readonly cd: ChangeDetectorRef
+    private readonly cd: ChangeDetectorRef,
+    private activatedRoute: ActivatedRoute
   ) {
+
+    this.activatedRoute.queryParamMap.subscribe((params) => {
+      this.queryParams = { clientid: params.get('clientid'), accountid: params.get('accountid') };
+      // console.log("tab-view params:", this.queryParams)
+    })
+
     this.route.events
       .pipe(
         filter(
