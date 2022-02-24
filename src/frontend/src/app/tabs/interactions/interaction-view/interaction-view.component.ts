@@ -417,7 +417,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
   public restart(): void {
     if (this.followTranscript) {
       document
-        .getElementById('paragraphTurn_0')
+        .getElementById('turn_0')
         .scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
 
       this.isScrollingFromTranscript = true;
@@ -480,7 +480,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
   public selectTurn(turn?: number): void {
     if (this.isChat) {
       document
-        .getElementById(`paragraphTurn_${turn}`)
+        .getElementById(`turn_${turn}`)
         .scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
 
       return;
