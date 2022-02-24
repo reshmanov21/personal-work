@@ -106,14 +106,16 @@
 
     <a
     *ngIf="!isChat"
-    class="mr-2 btn text-black hover:no-underline"
+    class="flex items-center justify-center btn no-underline hover:no-underline text-blue-700 border-0 hover:bg-white hover:text-blue-500 font-base"
+    style="font-weight: 600;"
     [href]="audioUrls[0]"
     target="_blank"
     data-qa="pages.interactions.view.download-audio"
   >
-    <fa-icon class="text-indigo-500 mr-1" [icon]="faFileAudio"></fa-icon>
+    <fa-icon class="mr-1" [icon]="faFileAudio"></fa-icon>
     Download Audio
   </a>
+
   <button
     class="btn border-0 text-blue-700 hover:bg-white hover:text-blue-500 font-base"
     style="font-weight: 600;"
@@ -142,28 +144,31 @@
         >
           <label
             [id]="'turn_' + i"
-            class="timeline-icon absolute transition-all duration-200 bg-gray-800"
+            class="timeline-icon absolute transition-all duration-200 text-xs"
             [ngClass]="{
-              'bg-indigo-500 speaking':
+              'speaking':
                 currentTimeSeconds >= turn.start_time &&
                 currentTimeSeconds < turn.end_time
             }"
-          ></label>
+          >{{ i + 1 }}</label>
           <div class="timeline-body relative pl-4 mb-4">
             <button
-              class="timeline-header inline-flex items-center text-sm text-white bg-gray-800 mb-5"
+              class="timeline-header inline-flex items-center text-sm text-gray-500 mb-5"
               [ngClass]="{
-                'bg-indigo-500':
+                'text-indigo-500':
                   currentTimeSeconds >= turn.start_time &&
                   currentTimeSeconds < turn.end_time
               }"
               (click)="setTime(turn.start_time)"
             >
-              <span class="px-2 bg-gray-600">{{ i + 1 }}</span>
-              <span class="px-2 bg-gray-800"
-                >{{ turn.start_time | durationToTime }}
-              </span>
-              <span class="px-2">{{ turn.source }}</span>
+              <span class="pr-2 text-blue-800 font-bold font-lg"
+              [ngClass]="{
+                'text-indigo-500':
+                  currentTimeSeconds >= turn.start_time &&
+                  currentTimeSeconds < turn.end_time
+              }">{{ turn.source }}</span>
+              <span class="px-2">|</span>
+              <span class="px-2">{{ turn.start_time | durationToTime }}</span>
             </button>
             <p>
               <span
@@ -198,9 +203,7 @@
             >
               <span class="pr-2 text-blue-800 font-bold font-lg">{{ turn.speaker }}</span>
               <span class="px-2">|</span>
-              <span class="px-2">
-                {{ turn.sentence_timestamp | formatDate }}
-              </span>
+              <span class="px-2">{{ turn.sentence_timestamp | formatDate }}</span>
             </div>
             <p>
               {{ turn.speaker_text }}

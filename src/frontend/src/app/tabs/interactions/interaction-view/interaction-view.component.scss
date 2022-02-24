@@ -68,7 +68,8 @@ $header-height: $header-height-bare + rem;
   border-radius: $icon-size + rem;
 
   &.speaking {
-    border-width: $speaking-icon-border-width;
+    @apply bg-indigo-500;
+    // border-width: $speaking-icon-border-width;
   }
 }
 
