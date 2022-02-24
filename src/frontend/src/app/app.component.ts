@@ -30,7 +30,7 @@ import { MatBottomSheet } from '@angular/material/bottom-sheet';
 import { AboutComponent } from './components/about/about.component';
 import { FeedbackComponent } from './components/feedback/feedback.component';
 import { AppConfigService } from './services/app-config.service';
-import { ActivationEnd, NavigationEnd, Router } from '@angular/router';
+import { ActivatedRoute, ActivationEnd, NavigationEnd, ParamMap, Router } from '@angular/router';
 import { FilterSystem } from './models/filters-system';
 
 @Component({
@@ -51,10 +51,12 @@ export class AppComponent implements OnInit, AfterViewInit {
   private fakeScrollable: any;
 
   public loggedIn = false;
+  public authorized = false;
   public loaded = false;
   public showSlowMessage = false;
   public showSlowLoadedMessage = false;
   public menuOpen = false;
+  public queryParams = {};
 
   public filterSystem: FilterSystem = undefined;
 
@@ -96,9 +98,18 @@ export class AppComponent implements OnInit, AfterViewInit {
     private bottomSheet: MatBottomSheet,
     private scroll: ScrollDispatcher,
     private config: AppConfigService,
-    router: Router,
-    el: ElementRef<HTMLElement>
+    public router: Router,
+    el: ElementRef<HTMLElement>,
+    private activatedRoute: ActivatedRoute
+
   ) {
+
+    this.activatedRoute.queryParamMap.subscribe((params) => {
+      this.queryParams = { clientid: params.get('clientid'), accountid: params.get('accountid') };
+      // console.log("app sub params:", params, this.queryParams);
+      this.updateQueryParams();
+    });
+
     router.events
       .pipe(
         filter((e) => e instanceof NavigationEnd),
@@ -145,7 +156,8 @@ export class AppComponent implements OnInit, AfterViewInit {
     this.auth
       .startup()
       .then(() => {
-        this.loggedIn = true;
+        this.loggedIn = this.auth.isLoggedIn;
+        this.authorized = this.auth.isAuthorized;
         this.cd.markForCheck();
 
         setTimeout(() => {
@@ -177,5 +189,46 @@ export class AppComponent implements OnInit, AfterViewInit {
 
   public about(): void {
     this.bottomSheet.open(AboutComponent);
+  }
+
+  public updateQueryParams(): void {
+    // console.log("0:", this.queryParams)
+    let newParams = {}
+      // let newParams = new URLSearchParams(window.location.search)
+    if ((this.queryParams['clientid']  && this.queryParams['clientid'] != this.auth.selectedClientId)
+      || ( this.queryParams['clientid'] && !this.queryParams['accountid'])
+      || (this.queryParams['accountid'] && this.queryParams['accountid'] != this.auth.selectedAccountId)) {
+        // console.log('1')
+        if (this.auth.hasClientId(this.queryParams['clientid'])){
+          // console.log('2')
+          this.auth.selectedClientId = this.queryParams['clientid'];
+          // this.filterSystem.reloadFilters();
+        }
+        else {
+          // console.log('3')
+          newParams['clientid'] = this.auth.selectedClientId;
+          // newParams.set('clientid', this.auth.selectedClientId);
+        }
+        if (this.auth.hasAccountId(this.queryParams['accountid'])){
+          // console.log('4')
+          this.auth.selectedAccountId = this.queryParams['accountid'];
+          // this.filterSystem.reloadFilters();
+        }
+        else {
+          // console.log('5')
+          newParams['accountid'] = this.auth.selectedAccountId;
+          // newParams.set('accountid', this.auth.selectedAccountId);
+        }
+        // if (newParams.toString() != window.location.search){
+        if (newParams.hasOwnProperty('clientid') || newParams.hasOwnProperty('accountid') ){
+            // console.log("6 navigating", this.queryParams, newParams)
+          this.router.navigate(['.'], { queryParams: newParams, queryParamsHandling: 'merge'});
+          // history.replaceState(null, null, "?"+newParams.toString());
+          // if (this.filterSystem) {
+          //   console.log('updating filtersystems params')
+          //   // this.filterSystem.queryParams = { 'clientid': newParams.get('clientid'), 'accountid': newParams.get('accountid') }
+          // }
+        }
+    }
   }
 }
