@@ -1,12 +1,14 @@
 import { Injectable, isDevMode } from '@angular/core';
+import { StringNullableChain } from 'lodash';
 
 export interface AppConfig {
   iam_endpoint: string;
   client_id: string;
   require_https: boolean;
   api_endpoint: string;
-  ignore_auth?: boolean;
   product: string;
+  ignore_auth?: boolean;
+  default_client?: string;
 }
 
 @Injectable({

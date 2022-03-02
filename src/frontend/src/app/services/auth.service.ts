@@ -225,8 +225,13 @@ export class AuthService {
 
     // console.log("perms", this.permissions)
 
-
-    if (!this.selectedClientId) { this.selectedClientId = this.permissions.clients[0].clientId };
+    if (!this.selectedClientId) {
+      if (this.config.config.default_client && this.hasClientId(this.config.config.default_client)) {
+        this.selectedClientId = this.config.config.default_client
+      } else {
+        this.selectedClientId = this.permissions.clients[0].clientId
+      }
+    };
     //if (!this.selectedAccountId) { this.selectedAccountId = this.permissions.clients[0].accounts[0].accountId };
     // console.log("default", this.selectedClientId, this.selectedAccountId)
 
