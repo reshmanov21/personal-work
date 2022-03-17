@@ -23,7 +23,7 @@ export interface Turn {
   turn_index: number;
   turn_text: string;
   source: string;
-  timestamp: string;
+  timestamp?: string;
   start_time?: number;
   end_time?: number;
   words_array?: (Word)[] | null;
