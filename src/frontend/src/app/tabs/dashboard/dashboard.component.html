@@ -1,14 +1,15 @@
 <div class="my-4 sm:mx-4">
-  <ng-container *ngIf="summary$ | async as summary">
-    <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 md:gap-4 lg:gap-8 mb-4">
+  <ng-container *ngIf="summary_conf$ | async as summary_conf">
+    <ng-container *ngIf="summary$ | async as summary">
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 md:gap-4 lg:gap-8 mb-4">
       <app-summary-box
         [icon]="faFilter"
-        heading="Filtered Interactions"
+        [heading]="summary_conf.kpi_1_title || 'KPI 1'"
         colour="bg-white"
         textColour="text-blue-500"
         borderColour="border-blue-500"
         [value]="
-          (summary.data?.filter_records | number) ||
+          (summary.data?.kpi_1 | number) ||
           summary.error ||
           summary.warn ||
           'Loading...'
@@ -17,12 +18,12 @@
 
       <app-summary-box
         [icon]="faExclamation"
-        heading="With Surveys"
+        [heading]="summary_conf.kpi_2_title || 'KPI 2'"
         colour=" bg-white"
         textColour="text-green-500"
         borderColour="border-green-500"
         [value]="
-          (summary.data?.calls_with_rcc | number) ||
+          (summary.data?.kpi_2 | number) ||
           summary.error ||
           summary.warn ||
           'Loading...'
@@ -31,12 +32,12 @@
 
       <app-summary-box
         [icon]="faPercent"
-        heading="% With Surveys"
+        [heading]="summary_conf.kpi_3_title || 'KPI 3'"
         colour="bg-white"
         textColour="text-orange-500"
         borderColour="border-orange-500"
         [value]="
-          (summary.data?.percent_with_rcc | number) ||
+          (summary.data?.kpi_3 | number) ||
           summary.error ||
           summary.warn ||
           'Loading...'
@@ -45,14 +46,14 @@
 
       <app-summary-box
         [icon]="faClock"
-        heading="Average Duration"
+        [heading]="summary_conf.kpi_4_title || 'KPI 4'"
         colour="bg-white"
         textColour="text-purple-500"
         borderColour="border-purple-500"
         [title]="summary.data?.average_call_duration | durationToTime"
         [value]="
           (summary.data &&
-            (summary.data?.average_call_duration | durationToTime)) ||
+            (summary.data?.kpi_4 | durationToTime)) ||
           summary.error ||
           summary.warn ||
           'Loading...'
@@ -60,6 +61,7 @@
       ></app-summary-box>
     </div>
   </ng-container>
+</ng-container>
 
   <app-carousel>
     <app-carousel-slide>
