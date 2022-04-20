@@ -1,5 +1,5 @@
 export interface InteractionTranscript {
-  metadata: Metadata;
+  metadata?: Metadata;
   metrics?: unknown;
   turns_array?: (Turn)[] | null;
 }
