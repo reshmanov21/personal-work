@@ -1,60 +1,72 @@
 <div class="my-4 sm:mx-4">
-  <ng-container *ngIf="summary$ | async as summary">
+  <ng-container *ngIf="{
+    box1: {
+      conf: kpi_1_conf$ | async,
+      data: kpi_1_data$ | async},
+    box2: {
+      conf: kpi_2_conf$ | async,
+      data: kpi_2_data$ | async},
+    box3: {
+      conf: kpi_3_conf$ | async,
+      data: kpi_3_data$ | async},
+    box4: {
+      conf: kpi_4_conf$ | async,
+      data: kpi_4_data$ | async}
+    } as kpi">
     <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 md:gap-4 lg:gap-8 mb-4">
       <app-summary-box
         [icon]="faFilter"
-        heading="Filtered Interactions"
-        colour="bg-white"
+        [heading]="kpi.box1.conf && kpi.box1.conf['display.title'] || 'KPI 1'"
+        [colour]="kpi.box1.conf?.custom_bg_color || 'bg-white'"
         textColour="text-blue-500"
         borderColour="border-blue-500"
         [value]="
-          (summary.data?.filter_records | number) ||
-          summary.error ||
-          summary.warn ||
+          (kpi.box1.data && kpi.box1.data | number) ||
+          kpi.box1.error ||
+          kpi.box1.warn ||
           'Loading...'
         "
       ></app-summary-box>
 
       <app-summary-box
         [icon]="faExclamation"
-        heading="With Surveys"
-        colour=" bg-white"
+        [heading]="kpi.box2.conf && kpi.box2.conf['display.title'] || 'KPI 2'"
+        [colour]="kpi.box2.conf?.custom_bg_color || 'bg-white'"
         textColour="text-green-500"
         borderColour="border-green-500"
         [value]="
-          (summary.data?.calls_with_rcc | number) ||
-          summary.error ||
-          summary.warn ||
+          (kpi.box2.data && kpi.box2.data | number) ||
+          kpi.box2.error ||
+          kpi.box2.warn ||
           'Loading...'
         "
       ></app-summary-box>
 
       <app-summary-box
         [icon]="faPercent"
-        heading="% With Surveys"
-        colour="bg-white"
+        [heading]="kpi.box3.conf && kpi.box3.conf['display.title'] || 'KPI 3'"
+        [colour]="kpi.box3.conf?.custom_bg_color || 'bg-white'"
         textColour="text-orange-500"
         borderColour="border-orange-500"
         [value]="
-          (summary.data?.percent_with_rcc | number) ||
-          summary.error ||
-          summary.warn ||
+          (kpi.box3.data && kpi.box3.data | number) ||
+          kpi.box3.error ||
+          kpi.box3.warn ||
           'Loading...'
         "
       ></app-summary-box>
 
       <app-summary-box
         [icon]="faClock"
-        heading="Average Duration"
-        colour="bg-white"
+        [heading]="kpi.box4.conf && kpi.box4.conf['display.title'] || 'KPI 4'"
+        [colour]="kpi.box4.conf?.custom_bg_color || 'bg-white'"
         textColour="text-purple-500"
         borderColour="border-purple-500"
-        [title]="summary.data?.average_call_duration | durationToTime"
+        [title]="kpi.box4.data | durationToTime"
         [value]="
-          (summary.data &&
-            (summary.data?.average_call_duration | durationToTime)) ||
-          summary.error ||
-          summary.warn ||
+          (kpi.box4.data && kpi.box4.data | durationToTime) ||
+            kpi.box4.error ||
+            kpi.box4.warn ||
           'Loading...'
         "
       ></app-summary-box>
