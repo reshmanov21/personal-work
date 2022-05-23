@@ -8,8 +8,7 @@ import { trigger, transition, style, animate } from '@angular/animations';
       <ng-content></ng-content>
     </div>
   `,
-  styles: [
-    `
+  styles: [`
       :host {
         position: absolute;
         width: 100%;
@@ -17,8 +16,7 @@ import { trigger, transition, style, animate } from '@angular/animations';
         left: 0;
         top: 0;
       }
-    `,
-  ],
+    `],
   animations: [
     trigger('carouselAnimation', [
       transition('void => *', [style({ opacity: 0 }), animate('300ms', style({ opacity: 1 }))]),

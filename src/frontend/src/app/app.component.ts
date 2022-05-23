@@ -67,7 +67,7 @@ export class AppComponent implements OnInit, AfterViewInit {
     this.scroll.deregister(this.fakeScrollable);
 
     if (v) {
-      this.shadow$ = v.scrolled.pipe(map((e) => e.target.scrollTop > 0));
+      this.shadow$ = v.scrolled.pipe(map((e) => (e.target instanceof Element) && (e.target as Element).scrollTop > 0));
 
       this.fakeScrollable = {
         elementScrolled: () => v.scrolled,

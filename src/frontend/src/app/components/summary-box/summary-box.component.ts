@@ -7,7 +7,7 @@ import { IconDefinition } from '@fortawesome/free-solid-svg-icons';
     <div [class]="'py-2 px-4 shadow-md border-2 rounded-md ' + colour + ' ' + borderColour">
       <div class="flex justify-between items-center">
         <div [class]="textColour">
-          <p class="mb-1 whitespace-no-wrap text-xs lg:text-sm">
+          <p class="mb-1 whitespace-nowrap text-xs lg:text-sm">
             {{ heading }}
           </p>
             <p class="lg:text-2xl">

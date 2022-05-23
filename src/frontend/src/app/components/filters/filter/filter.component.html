@@ -5,13 +5,13 @@
   [disabled]="!hasPopup"
   [attr.data-qa]="'filters.toolbar.open.' + filter.dictionary.data_field_alias"
 >
-  <div class="text-xs leading-3 text-gray-500 whitespace-no-wrap">
+  <div class="text-xs leading-3 text-gray-500 whitespace-nowrap">
     {{ filter.dictionary.data_field_alias }}
   </div>
-  <div *ngIf="filter.isSpecified" class="whitespace-no-wrap text-xs font-bold">
+  <div *ngIf="filter.isSpecified" class="whitespace-nowrap text-xs font-bold">
     <span class="text-indigo-500"> Is Specified </span>
   </div>
-  <div *ngIf="!filter.isSpecified" class="whitespace-no-wrap text-xs font-bold">
+  <div *ngIf="!filter.isSpecified" class="whitespace-nowrap text-xs font-bold">
     <span *ngIf="filter.isSpecified === false" class="mr-2 text-indigo-500"
       >Not Specified</span
     >

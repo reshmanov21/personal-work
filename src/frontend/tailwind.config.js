@@ -1,5 +1,5 @@
 module.exports = {
-  purge: ['./src/**/*.html', './src/**/*.scss', './src/**/*.ts'],
+  content: ['./src/**/*.html', './src/**/*.scss', './src/**/*.ts'],
   theme: {
     fontFamily: {
       // sans: `Poppins, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"`,
@@ -46,5 +46,5 @@ module.exports = {
     opacity: ['responsive', 'hover', 'group-hover'],
     animation: ['responsive', 'hover', 'focus'],
   },
-  plugins: [require('@tailwindcss/custom-forms')],
+  plugins: [require('@tailwindcss/forms')],
 };

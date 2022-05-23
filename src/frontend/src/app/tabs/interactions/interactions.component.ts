@@ -164,7 +164,7 @@ export class InteractionsComponent implements OnInit, OnDestroy {
     this.route.queryParamMap.subscribe((params) => {
       this.queryParams = { clientid: params.get('clientid'), accountid: params.get('accountid') };
       // console.log("tab-view params:", this.queryParams)
-    })
+    });
 
     this.columns = this.filterSystem.dictionary
       .filter((x) => !x.hidden)
@@ -352,7 +352,7 @@ export class InteractionsComponent implements OnInit, OnDestroy {
       (x) => x.item.data_field
     );
 
-    this.columnChanged$.next();
+    this.columnChanged$.next({ updateTable: false });
   }
 
   public resetColumns(): void {

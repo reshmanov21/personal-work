@@ -1,0 +1,164 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="ChangeListManager">
+    <list default="true" id="ff857a00-9dc4-421c-ab37-c6cf8109d3fd" name="Changes" comment="">
+      <change beforePath="$PROJECT_DIR$/.browserslistrc" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.editorconfig" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.gitignore" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.stylelintrc.json" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.vscode/launch.json" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.vscode/settings.json" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/.vscode/tasks.json" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/angular.json" beforeDir="false" afterPath="$PROJECT_DIR$/angular.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/package-lock.json" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/package.json" beforeDir="false" afterPath="$PROJECT_DIR$/package.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/app-routing.module.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/app-routing.module.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/app.component.html" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/app.component.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/app.component.scss" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/app.component.scss" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/app.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/app.component.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/app.module.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/app.module.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/auth.interceptor.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/auth.interceptor.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/charts/anychart/anychart.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/charts/anychart/anychart.component.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/charts/brush-timeline/brush-timeline.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/charts/brush-timeline/brush-timeline.component.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/charts/heatline-chart/heatline-chart.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/charts/heatline-chart/heatline-chart.component.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/charts/kpi-chart/kpi-chart.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/charts/kpi-chart/kpi-chart.component.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/charts/ridgeline-chart/ridgeline-chart.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/charts/ridgeline-chart/ridgeline-chart.component.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/charts/tag-cloud-chart/tag-cloud-chart.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/charts/tag-cloud-chart/tag-cloud-chart.component.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/codeframe/codeframe-editor/codeframe-editor.component.html" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/codeframe/codeframe-editor/codeframe-editor.component.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/codeframe/codeframe-editor/codeframe-editor.component.scss" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/codeframe/codeframe-editor/codeframe-editor.component.scss" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/codeframe/codeframe.component.html" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/codeframe/codeframe.component.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/components/about/about.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/components/about/about.component.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/components/accordion/accordion.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/components/accordion/accordion.component.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/components/carousel-slide/carousel-slide.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/components/carousel-slide/carousel-slide.component.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/components/chart/chart.component.html" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/components/chart/chart.component.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/components/chart/chart.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/components/chart/chart.component.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/components/fa-sort-header/fa-sort-header.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/components/fa-sort-header/fa-sort-header.component.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/components/filters/filter/filter.component.html" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/components/filters/filter/filter.component.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/components/filters/value-list-filter/value-list-filter.component.html" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/components/filters/value-list-filter/value-list-filter.component.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/components/gridstack/gridstack/gridstack.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/components/gridstack/gridstack/gridstack.component.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/components/input/form-input/form-input.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/components/input/form-input/form-input.component.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/components/input/form-select/form-select.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/components/input/form-select/form-select.component.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/components/pagination/pagination.component.html" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/components/pagination/pagination.component.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/components/pagination/pagination.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/components/pagination/pagination.component.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/components/promisable-button/promisable-button.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/components/promisable-button/promisable-button.component.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/components/sparkline/sparkline.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/components/sparkline/sparkline.component.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/components/spektrum/spektrum.component.scss" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/components/spektrum/spektrum.component.scss" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/components/summary-box/summary-box.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/components/summary-box/summary-box.component.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/components/tab-menu/tab-menu.component.scss" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/components/tab-menu/tab-menu.component.scss" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/components/table/table.component.scss" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/components/table/table.component.scss" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/icons/icons.module.ts" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/layout/filters/filters.component.html" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/layout/filters/filters.component.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/layout/filters/filters.component.scss" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/layout/filters/filters.component.scss" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/layout/tab-view/tab-view.component.html" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/layout/tab-view/tab-view.component.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/layout/tab-view/tab-view.component.scss" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/layout/tab-view/tab-view.component.scss" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/layout/tab-view/tab-view.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/layout/tab-view/tab-view.component.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/models/filters-system.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/models/filters-system.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/models/interaction.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/models/interaction.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/models/transcript.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/models/transcript.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/monaco.config.ts" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/services/app-config.service.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/services/app-config.service.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/services/auth.service.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/services/auth.service.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/services/interaction-filter-system.service.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/services/interaction-filter-system.service.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/services/s3media.service.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/services/s3media.service.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/services/user-settings.service.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/services/user-settings.service.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/tabs/admin/sessions/sessions.component.html" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/tabs/admin/sessions/sessions.component.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/tabs/dashboard/dashboard.component.html" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/tabs/dashboard/dashboard.component.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/tabs/dashboard/dashboard.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/tabs/dashboard/dashboard.component.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/tabs/dashboard/motives/motives.component.html" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/tabs/dashboard/motives/motives.component.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/tabs/interactions/interaction-view/interaction-view.component.html" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/tabs/interactions/interaction-view/interaction-view.component.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/tabs/interactions/interaction-view/interaction-view.component.scss" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/tabs/interactions/interaction-view/interaction-view.component.scss" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/tabs/interactions/interaction-view/interaction-view.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/tabs/interactions/interaction-view/interaction-view.component.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/tabs/interactions/interactions.component.html" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/tabs/interactions/interactions.component.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/tabs/interactions/interactions.component.scss" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/tabs/interactions/interactions.component.scss" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/tabs/interactions/interactions.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/tabs/interactions/interactions.component.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/tabs/transfers/transfers.component.html" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/tabs/transfers/transfers.component.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/tabs/workspace/workspace.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/tabs/workspace/workspace.component.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/appsettings.development.json" beforeDir="false" afterPath="$PROJECT_DIR$/src/appsettings.development.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/appsettings.json" beforeDir="false" afterPath="$PROJECT_DIR$/src/appsettings.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/base.scss" beforeDir="false" afterPath="$PROJECT_DIR$/src/base.scss" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/environments/versions.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/environments/versions.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/index.html" beforeDir="false" afterPath="$PROJECT_DIR$/src/index.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/styles.scss" beforeDir="false" afterPath="$PROJECT_DIR$/src/styles.scss" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/typings/ResizeObserver.d.ts" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/tailwind.config.js" beforeDir="false" afterPath="$PROJECT_DIR$/tailwind.config.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/webpack.config.js" beforeDir="false" afterPath="$PROJECT_DIR$/webpack.config.js" afterDir="false" />
+    </list>
+    <option name="SHOW_DIALOG" value="false" />
+    <option name="HIGHLIGHT_CONFLICTS" value="true" />
+    <option name="HIGHLIGHT_NON_ACTIVE_CHANGELIST" value="false" />
+    <option name="LAST_RESOLUTION" value="IGNORE" />
+  </component>
+  <component name="Git.Settings">
+    <option name="RECENT_GIT_ROOT_PATH" value="$PROJECT_DIR$/../.." />
+  </component>
+  <component name="MarkdownSettingsMigration">
+    <option name="stateVersion" value="1" />
+  </component>
+  <component name="ProjectId" id="29YGTrJ0OcJP4qQtTxFbi2Grz0A" />
+  <component name="ProjectLevelVcsManager" settingsEditedManually="true" />
+  <component name="ProjectViewState">
+    <option name="hideEmptyMiddlePackages" value="true" />
+    <option name="showLibraryContents" value="true" />
+  </component>
+  <component name="PropertiesComponent"><![CDATA[{
+  "keyToString": {
+    "Git.Branch.Popup.ShowAllRemotes": "true",
+    "RunOnceActivity.OpenProjectViewOnStart": "true",
+    "RunOnceActivity.ShowReadmeOnStart": "true",
+    "WebServerToolWindowFactoryState": "false",
+    "last_opened_file_path": "C:/Users/vasu.rangarajan/Documents/Code",
+    "node.js.detected.package.tslint": "true",
+    "node.js.selected.package.tslint": "(autodetect)",
+    "nodejs_package_manager_path": "npm",
+    "vue.rearranger.settings.migration": "true"
+  }
+}]]></component>
+  <component name="RunManager" selected="npm.Angular CLI Server">
+    <configuration name="Tests (project-renaissance)" type="JavaScriptTestRunnerKarma">
+      <config-file value="$PROJECT_DIR$/karma.conf.js" />
+      <working-directory value="$PROJECT_DIR$" />
+      <node-interpreter value="project" />
+      <envs />
+      <method v="2" />
+    </configuration>
+    <configuration name="Angular Application" type="JavascriptDebugType" uri="http://localhost:4200">
+      <method v="2" />
+    </configuration>
+    <configuration name="Angular CLI Server" type="js.build_tools.npm">
+      <package-json value="$PROJECT_DIR$/package.json" />
+      <command value="run" />
+      <scripts>
+        <script value="start" />
+      </scripts>
+      <node-interpreter value="project" />
+      <envs />
+      <method v="2" />
+    </configuration>
+  </component>
+  <component name="SpellCheckerSettings" RuntimeDictionaries="0" Folders="0" CustomDictionaries="0" DefaultDictionary="application-level" UseSingleDictionary="true" transferred="true" />
+  <component name="TaskManager">
+    <task active="true" id="Default" summary="Default task">
+      <changelist id="ff857a00-9dc4-421c-ab37-c6cf8109d3fd" name="Changes" comment="" />
+      <created>1653282620414</created>
+      <option name="number" value="Default" />
+      <option name="presentableId" value="Default" />
+      <updated>1653282620414</updated>
+      <workItem from="1653282622513" duration="57000" />
+    </task>
+    <servers />
+  </component>
+  <component name="TypeScriptGeneratedFilesManager">
+    <option name="version" value="3" />
+  </component>
+  <component name="Vcs.Log.Tabs.Properties">
+    <option name="TAB_STATES">
+      <map>
+        <entry key="MAIN">
+          <value>
+            <State />
+          </value>
+        </entry>
+      </map>
+    </option>
+  </component>
+</project>

@@ -187,7 +187,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
     this.route.queryParamMap.subscribe((params) => {
       this.queryParams = { clientid: params.get('clientid'), accountid: params.get('accountid') };
       // console.log("tab-view params:", this.queryParams)
-    })
+    });
 
     this.route.paramMap
       .pipe(
@@ -306,7 +306,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
               if (this.isChat) {
                 return this.filterSystem
                   .getTranscript(interaction.data.call_recording_id)
-                  .pipe(tap((transcript) => {this.chatTurns = transcript;}));
+                  .pipe(tap((transcript) => { this.chatTurns = transcript; }));
               } else {
                 return this.media.getMediaUrls(interaction.data.call_recording_id).pipe(
                   tap((urls) => {

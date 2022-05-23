@@ -1,6 +1,6 @@
 <div class="flex items-center m-2 px-2 h-10 bg-white rounded-sm shadow">
   <label class="mr-3 flex items-center text-sm">
-    <span class="mr-2 whitespace-no-wrap">Page Size</span>
+    <span class="mr-2 whitespace-nowrap">Page Size</span>
     <select
       class="form-select p-1 pl-2 pr-8 block w-full"
       [ngModel]="pageSize"
@@ -243,7 +243,7 @@
                   </span>
                   {{ item.count_api === 1 ? 'api' : 'apis' }} called
                 </dt>
-                <dd class="space-x-1 whitespace-no-wrap overflow-hidden">
+                <dd class="space-x-1 whitespace-nowrap overflow-hidden">
                   <code *ngFor="let call of item.api_calls">{{ call }}</code>
                   <span
                     *ngIf="(item.api_calls || 0) === 0"
@@ -259,7 +259,7 @@
                   </span>
                   {{ item.count_chart === 1 ? 'chart' : 'charts' }} called
                 </dt>
-                <dd class="space-x-1 whitespace-no-wrap overflow-hidden">
+                <dd class="space-x-1 whitespace-nowrap overflow-hidden">
                   <code *ngFor="let call of item.chart_names">{{ call }}</code>
                   <span
                     *ngIf="(item.count_chart || 0) === 0"
@@ -275,7 +275,7 @@
                   </span>
                   {{ item.count_filter === 1 ? 'filter' : 'filters' }} used
                 </dt>
-                <dd class="space-x-1 whitespace-no-wrap overflow-hidden">
+                <dd class="space-x-1 whitespace-nowrap overflow-hidden">
                   <code *ngFor="let call of item.filter_list">{{ call }}</code>
                   <span
                     *ngIf="(item.count_filter || 0) === 0"

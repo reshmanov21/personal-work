@@ -33,7 +33,7 @@ export interface KpiDataPoint {
         <small *ngIf="valueDisplay" class="ml-2 text-base">{{ valueDisplay }}</small>
       </p>
     </div>
-    <p *ngIf="id" class="mt-1 whitespace-no-wrap text-lg">
+    <p *ngIf="id" class="mt-1 whitespace-nowrap text-lg">
       {{ id }}
     </p>
   `,

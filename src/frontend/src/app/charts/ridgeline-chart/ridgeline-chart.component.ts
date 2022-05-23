@@ -6,7 +6,7 @@ import * as d3 from 'd3';
 
 @Component({
   selector: 'app-ridgeline-chart',
-  template: '',
+  template: ``,
   styles: [],
 })
 export class RidgelineChartComponent implements OnInit {

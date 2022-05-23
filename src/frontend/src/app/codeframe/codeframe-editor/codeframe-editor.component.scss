@@ -101,7 +101,7 @@ code {
 }
 
 .line {
-  @apply flex items-center flex-no-wrap;
+  @apply flex items-center flex-nowrap;
 
   &:before,
   &:after {

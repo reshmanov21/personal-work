@@ -12,7 +12,7 @@ import {
   Output,
   QueryList,
 } from '@angular/core';
-import { GridStack, GridStackNode, GridstackOptions } from 'gridstack';
+import { GridStack, GridStackNode, GridStackOptions } from 'gridstack';
 import { Subject } from 'rxjs';
 import { takeUntil } from 'rxjs/operators';
 import { GridstackItemComponent } from '../gridstack-item/gridstack-item.component';
@@ -20,18 +20,16 @@ import { GridstackItemComponent } from '../gridstack-item/gridstack-item.compone
 @Component({
   selector: 'app-gridstack',
   template: `<ng-content></ng-content>`,
-  styles: [
-    `
-      :host {
-        display: block;
-        width: 100%;
-        height: 100%;
+  styles: [`
+    :host {
+      display: block;
+      width: 100%;
+      height: 100%;
       }
-    `,
-  ],
+  `],
 })
 export class GridstackComponent implements OnInit, AfterViewInit, OnDestroy {
-  private readonly destroy$ = new Subject();
+  private readonly destroy$ = new Subject<void>();
   private grid: GridStack;
 
   private previousItems: GridstackItemComponent[] = [];
@@ -42,7 +40,7 @@ export class GridstackComponent implements OnInit, AfterViewInit, OnDestroy {
   @ContentChildren(GridstackItemComponent)
   public gridstackItems: QueryList<GridstackItemComponent>;
 
-  @Input() public options: GridstackOptions;
+  @Input() public options: GridStackOptions;
   @Input() public animate: boolean | string;
 
   @Input()
@@ -183,13 +181,12 @@ export class GridstackComponent implements OnInit, AfterViewInit, OnDestroy {
   private addItem(item: GridstackItemComponent): void {
     this.zone.runOutsideAngular(() => {
       if (
-        this.grid.willItFit(
-          +item.x,
-          +item.y,
-          +item.width,
-          +item.height,
-          item.autoPosition === 'true'
-        )
+        this.grid.willItFit(item.element.nativeElement)
+          // +item.x,
+          // +item.y,
+          // +item.width,
+          // +item.height,
+          // item.autoPosition === 'true'
       ) {
         this.grid.makeWidget(item.element.nativeElement);
       } else {

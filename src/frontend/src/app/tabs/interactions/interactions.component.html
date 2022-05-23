@@ -367,7 +367,7 @@
                 </span>
                 <div *ngIf="interaction.motive?.length > 0">
                   <span
-                    class="px-1 rounded-l whitespace-no-wrap"
+                    class="px-1 rounded-l whitespace-nowrap"
                     [ngClass]="{
                       'bg-indigo-500 text-indigo-100':
                         interaction.motive[0].motive_a,
@@ -376,7 +376,7 @@
                     >{{ interaction.motive[0].motive_a || 'Not specified' }}</span
                   >
                   <span
-                    class="px-1 rounded-r whitespace-no-wrap"
+                    class="px-1 rounded-r whitespace-nowrap"
                     [ngClass]="{
                       'bg-blue-500 text-blue-100': interaction.motive[0].motive_b,
                       'bg-gray-200 text-gray-700': !interaction.motive[0].motive_b

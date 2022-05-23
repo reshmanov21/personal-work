@@ -143,13 +143,13 @@ export class BrushTimelineComponent implements OnInit, OnDestroy {
 
     this._observer = new ResizeObserver((entries) => {
       const height =
-        entries[0].contentBoxSize?.blockSize ??
-        entries[0].borderBoxSize?.blockSize ??
-        entries[0].contentRect?.height;
+        entries[0].contentBoxSize[0].blockSize ??
+        entries[0].borderBoxSize[0].blockSize ??
+        entries[0].contentRect[0].height;
       const width =
-        entries[0].contentBoxSize?.inlineSize ??
-        entries[0].borderBoxSize?.blockSize ??
-        entries[0].contentRect?.width;
+        entries[0].contentBoxSize[0].inlineSize ??
+        entries[0].borderBoxSize[0].blockSize ??
+        entries[0].contentRect[0].width;
 
       this.updateSizing(height, width);
     });

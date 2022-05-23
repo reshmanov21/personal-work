@@ -29,7 +29,6 @@ import { AccordionComponent } from './components/accordion/accordion.component';
 import { DurationToTimePipe } from './pipes/duration-to-time.pipe';
 import { DropdownComponent } from './components/dropdown/dropdown.component';
 import { PaginationComponent } from './components/pagination/pagination.component';
-import { IconsModule } from './icons/icons.module';
 import { RangeFilterComponent } from './components/filters/range-filter/range-filter.component';
 import { BlurOnClickDirective } from './directives/blur-on-click.directive';
 import { TableComponent } from './components/table/table.component';
@@ -84,10 +83,8 @@ import { CarouselSlideComponent } from './components/carousel-slide/carousel-sli
 import { SpektrumComponent } from './components/spektrum/spektrum.component';
 import { SnackbarComponent } from './components/snackbar/snackbar.component';
 import { CodeframeListComponent } from './codeframe/codeframe-list/codeframe-list.component';
-import { CodeframeEditorComponent } from './codeframe/codeframe-editor/codeframe-editor.component';
 import { CheatSheetComponent } from './codeframe/cheat-sheet/cheat-sheet.component';
 
-import { MonacoEditorModule } from 'ngx-monaco-editor';
 import { CodeframeComponent } from './codeframe/codeframe.component';
 import { GridstackComponent } from './components/gridstack/gridstack/gridstack.component';
 import { GridstackItemComponent } from './components/gridstack/gridstack-item/gridstack-item.component';
@@ -102,7 +99,6 @@ import { DictionaryItemEditComponent } from './tabs/admin/data-dictionary/dictio
 import { PromisableFieldComponent } from './components/promisable-field/promisable-field.component';
 import { TabMenuComponent } from './components/tab-menu/tab-menu.component';
 import { SessionsComponent } from './tabs/admin/sessions/sessions.component';
-import { monacoConfig } from './monaco.config';
 import { PromisableAlertComponent } from './components/promisable-alert/promisable-alert.component';
 import { SessionViewComponent } from './tabs/admin/sessions/session-view/session-view.component';
 import { JsonViewerComponent } from './tabs/admin/sessions/json-viewer/json-viewer.component';
@@ -184,7 +180,6 @@ const appInitializerFn = (appConfig: AppConfigService) => {
     SnackbarComponent,
     CodeframeComponent,
     CodeframeListComponent,
-    CodeframeEditorComponent,
     CheatSheetComponent,
     GridstackComponent,
     GridstackItemComponent,
@@ -228,7 +223,6 @@ const appInitializerFn = (appConfig: AppConfigService) => {
     OverlayModule,
     PortalModule,
     FontAwesomeModule,
-    IconsModule,
     MatProgressBarModule,
     MatButtonToggleModule,
     MatTooltipModule,
@@ -242,7 +236,6 @@ const appInitializerFn = (appConfig: AppConfigService) => {
     MatGridListModule,
     LayoutModule,
     NgScrollbarModule,
-    MonacoEditorModule.forRoot(monacoConfig), // use forRoot() in main app module only
     OAuthModule.forRoot(),
   ],
   providers: [

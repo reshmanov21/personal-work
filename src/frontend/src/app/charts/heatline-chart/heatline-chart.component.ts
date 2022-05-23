@@ -7,7 +7,7 @@ import * as d3 from 'd3';
 
 @Component({
   selector: 'app-heatline-chart',
-  template: '',
+  template: ``,
   styles: [],
 })
 export class HeatlineChartComponent implements OnInit {

@@ -6,15 +6,13 @@ import * as d3 from 'd3';
 
 @Component({
   selector: 'app-anychart',
-  template: '',
-  styles: [
-    `
+  template: ``,
+  styles: [`
       :host {
         display: inline-block;
         position: relative;
       }
-    `,
-  ],
+    `],
 })
 export class AnychartComponent implements OnChanges, OnDestroy {
   private _data: DataPoint<AxisDomain>[];

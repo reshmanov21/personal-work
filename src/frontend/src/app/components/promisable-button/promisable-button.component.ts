@@ -19,7 +19,7 @@ import { Loading } from 'src/app/models/loading';
       [class]="
         buttonClassOverride
           ? buttonClassOverride
-          : 'btn w-full h-full whitespace-no-wrap ' + buttonClass
+          : 'btn w-full h-full whitespace-nowrap ' + buttonClass
       "
       [class.error]="error"
       [class.warn]="warn"

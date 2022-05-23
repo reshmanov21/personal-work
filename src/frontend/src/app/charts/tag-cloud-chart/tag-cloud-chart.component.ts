@@ -12,17 +12,15 @@ interface TagCloudDataPoint {
 
 @Component({
   selector: 'app-wordcloud-chart',
-  template: '',
-  styles: [
-    `
-      :host {
-        display: block;
-        min-height: 20rem;
-        height: 100%;
-        width: 100%;
-      }
-    `,
-  ],
+  template: ``,
+  styles: [`
+    :host {
+      display: block;
+      min-height: 20rem;
+      height: 100%;
+      width: 100%;
+    }
+  `],
 })
 export class TagCloudChartComponent implements Chart<TagCloudDataPoint>, OnDestroy {
   private chart: anychart.charts.TagCloud;

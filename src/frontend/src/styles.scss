@@ -181,11 +181,11 @@ a {
 }
 
 .menu-group {
-  @apply pt-4 pb-2 whitespace-no-wrap font-bold;
+  @apply pt-4 pb-2 whitespace-nowrap font-bold;
 }
 
 .menu-item {
-  @apply block py-2 px-4 w-full text-left rounded-none whitespace-no-wrap;
+  @apply block py-2 px-4 w-full text-left rounded-none whitespace-nowrap;
   color: inherit;
 
   &.active {
@@ -226,7 +226,7 @@ a {
 
   input {
     @apply block w-full text-gray-700 rounded shadow-sm py-2 px-3 leading-tight;
-    @extend .form-input;
+    @extend .form-input !optional;
   }
 }
 
@@ -236,7 +236,7 @@ label:hover {
   }
 }
 
-table.table {
+table {
   @apply leading-normal;
 
   thead {
@@ -302,14 +302,14 @@ table.table {
   }
 
   &.responsive {
-    @apply min-w-full w-full flex flex-row flex-no-wrap overflow-hidden;
+    @apply min-w-full w-full flex flex-row flex-nowrap overflow-hidden;
 
     @screen sm {
       @apply table;
     }
 
     tr {
-      @apply flex flex-col flex-no-wrap mb-2;
+      @apply flex flex-col flex-nowrap mb-2;
 
       @screen sm {
         @apply table-row mb-0;

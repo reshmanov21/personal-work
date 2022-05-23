@@ -5,13 +5,11 @@ import { MatAutocomplete } from '@angular/material/autocomplete';
 @Component({
   selector: 'app-form-input',
   templateUrl: './form-input.component.html',
-  styles: [
-    `
-      :host {
-        display: block;
-      }
-    `,
-  ],
+  styles: [`
+    :host {
+      display: block;
+    }
+  `],
 })
 export class FormInputComponent {
   private cache: string;

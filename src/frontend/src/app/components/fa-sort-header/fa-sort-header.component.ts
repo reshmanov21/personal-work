@@ -7,8 +7,6 @@ import {
   OnInit,
   Optional,
   Inject,
-  ElementRef,
-  AfterViewInit,
   ChangeDetectionStrategy,
   ViewEncapsulation,
   HostListener,
@@ -41,7 +39,6 @@ import { faSort, faSortDown, faSortUp } from '@fortawesome/free-solid-svg-icons'
       <button
         type="button"
         [attr.disabled]="isDisabled() || null"
-        [attr.aria-label]="_intl.sortButtonLabel(id)"
       >
         <ng-content></ng-content>
       </button>

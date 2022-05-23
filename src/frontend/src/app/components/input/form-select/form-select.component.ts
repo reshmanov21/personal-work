@@ -4,13 +4,11 @@ import { FormControl } from '@angular/forms';
 @Component({
   selector: 'app-form-select',
   templateUrl: './form-select.component.html',
-  styles: [
-    `
-      :host {
-        display: block;
-      }
-    `,
-  ],
+  styles: [`
+    :host {
+      display: block;
+    }
+  `],
 })
 export class FormSelectComponent {
   @Input()

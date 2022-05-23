@@ -56,8 +56,8 @@ export class WorkspaceComponent {
       Object.assign(tile, {
         x: node.x,
         y: node.y,
-        width: node.width,
-        height: node.height,
+        width: node.w,
+        height: node.h,
       });
     });
 

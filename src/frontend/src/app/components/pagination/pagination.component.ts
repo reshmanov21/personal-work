@@ -8,6 +8,7 @@ import {
   EventEmitter,
   ChangeDetectorRef,
 } from '@angular/core';
+import { faChevronLeft} from '@fortawesome/free-solid-svg-icons';
 
 interface Button {
   dotted: boolean;
@@ -25,6 +26,7 @@ interface Button {
 export class PaginationComponent implements OnInit {
   private _value = 1;
   private _max = 9;
+  faChevronLeft = faChevronLeft;
 
   private lastTimeout: number;
 
