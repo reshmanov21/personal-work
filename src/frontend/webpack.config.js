@@ -1,16 +1,9 @@
-const webpack = require('webpack');
-
 module.exports = {
   module: {
     rules: [
       {
         test: /\.scss$/,
-        loader: 'postcss-loader',
-        options: {
-          ident: 'postcss',
-          syntax: 'postcss-scss',
-          plugins: () => [require('tailwindcss'), require('autoprefixer')],
-        },
+        use: ['sass-loader', 'postcss-loader']
       },
     ],
   }

@@ -1,5 +1,6 @@
 @import 'tailwindcss/base';
 @import 'tailwindcss/components';
+@import 'tailwindcss/utilities';
 
 $loading-bg-color: theme('backgroundColor.blue.300');
 
@@ -495,5 +496,3 @@ table.details-table {
 code {
   @apply text-red-700 bg-gray-200 p-1;
 }
-
-@import 'tailwindcss/utilities';

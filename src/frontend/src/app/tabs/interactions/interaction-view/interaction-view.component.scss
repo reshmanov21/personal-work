@@ -21,14 +21,6 @@ $icon-border-width: math.div($icon-size * 0.85, 4) + rem;
 $speaking-icon-border-width: math.div($icon-size * 0.7, 2) + rem;
 $header-height: $header-height-bare + rem;
 
-// .wrapper {
-//   height: calc(100vh - (theme('height.10') * 2) - (theme('margin.2') * 2));
-// }
-
-// .transcript-area {
-//   height: 100%;
-// }
-
 :host {
   @apply p-4 block;
 }
@@ -60,7 +52,7 @@ $header-height: $header-height-bare + rem;
 
 .timeline-icon {
   @apply block bg-blue-500 text-white text-center;
-  border: #{$icon-border-width} solid white;
+  border: $icon-border-width solid white;
   top: -$top + rem;
   left: $left - math.div($icon-size, 2);
   width: $icon-size + rem;
@@ -70,7 +62,6 @@ $header-height: $header-height-bare + rem;
 
   &.speaking {
     @apply bg-indigo-500;
-    // border-width: $speaking-icon-border-width;
   }
 }
 
