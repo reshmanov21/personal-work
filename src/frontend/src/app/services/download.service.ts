@@ -6,6 +6,7 @@ import {
   HttpResponse,
 } from '@angular/common/http';
 import { Inject, Injectable } from '@angular/core';
+// import { Download } from 'angular-feather/icons';
 import { Observable } from 'rxjs';
 import { scan } from 'rxjs/operators';
 import { SAVER, Saver } from '../saver.provider';
