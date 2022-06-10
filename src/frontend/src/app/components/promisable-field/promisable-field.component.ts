@@ -17,7 +17,7 @@ import { Loading } from 'src/app/models/loading';
 @Component({
   selector: 'app-promisable-field',
   template: `
-    <div *ngIf="label" class="block uppercase tracking-wide text-gray-700 text-2xs font-bold">
+    <div *ngIf="label" class="block uppercase tracking-wide text-gray-700 text-xs font-bold">
       {{ label }}
     </div>
 

@@ -4,9 +4,7 @@
   (opened)="opened()"
 >
   <div class="flex items-center justify-between">
-    <div
-      class="flex items-center justify-between text-sm uppercase text-gray-600"
-    >
+    <div class="flex items-center justify-between text-sm uppercase text-gray-600">
       <span class="pr-1 font-bold text-indigo-500">{{
         filter.list.length
       }}</span>
@@ -24,7 +22,7 @@
 
   <div class="my-2 relative">
     <input
-      class="w-full form-input p-1 pr-16"
+      class="w-full form-input p-1 pr-16 border-gray-300 rounded"
       placeholder="Refine filters"
       [formControl]="searchForm"
       [attr.data-qa]="

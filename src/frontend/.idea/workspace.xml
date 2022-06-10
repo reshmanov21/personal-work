@@ -2,10 +2,43 @@
 <project version="4">
   <component name="ChangeListManager">
     <list default="true" id="95183af1-b6b8-49de-82e5-89ff09166e47" name="Changes" comment="Fix to cover issues reported by CV-512">
-      <change beforePath="$PROJECT_DIR$/../../.gitignore" beforeDir="false" afterPath="$PROJECT_DIR$/../../.gitignore" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../.github/workflows/apibackend.yml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../.github/workflows/frontend.yml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../.idea/.gitignore" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../.idea/centurylink.iml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../.idea/inspectionProfiles/Project_Default.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../.idea/modules.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../../.idea/vcs.xml" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../apibackend/.vscode/launch.json" beforeDir="false" />
+      <change beforePath="$PROJECT_DIR$/../apibackend/.vscode/tasks.json" beforeDir="false" />
       <change beforePath="$PROJECT_DIR$/.idea/workspace.xml" beforeDir="false" afterPath="$PROJECT_DIR$/.idea/workspace.xml" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/angular.json" beforeDir="false" afterPath="$PROJECT_DIR$/angular.json" afterDir="false" />
       <change beforePath="$PROJECT_DIR$/package-lock.json" beforeDir="false" afterPath="$PROJECT_DIR$/package-lock.json" afterDir="false" />
-      <change beforePath="$PROJECT_DIR$/src/app/services/download.service.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/services/download.service.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/package.json" beforeDir="false" afterPath="$PROJECT_DIR$/package.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/app.component.html" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/app.component.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/components/checkbox/checkbox.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/components/checkbox/checkbox.component.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/components/filters/list-filter/list-filter.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/components/filters/list-filter/list-filter.component.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/components/filters/range-filter/range-filter.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/components/filters/range-filter/range-filter.component.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/components/filters/value-list-filter/value-list-filter.component.html" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/components/filters/value-list-filter/value-list-filter.component.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/components/gridstack/gridstack-item/gridstack-item.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/components/gridstack/gridstack-item/gridstack-item.component.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/components/pagination/pagination.component.scss" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/components/pagination/pagination.component.scss" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/components/promisable-field/promisable-field.component.ts" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/components/promisable-field/promisable-field.component.ts" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/components/spektrum/spektrum.component.scss" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/components/spektrum/spektrum.component.scss" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/components/tag-editor/tag-editor.component.html" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/components/tag-editor/tag-editor.component.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/layout/filters/filters.component.html" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/layout/filters/filters.component.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/tabs/admin/data-dictionary/data-dictionary.component.html" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/tabs/admin/data-dictionary/data-dictionary.component.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/tabs/admin/data-dictionary/data-dictionary.component.scss" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/tabs/admin/data-dictionary/data-dictionary.component.scss" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/tabs/admin/sessions/session-view/session-view.component.html" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/tabs/admin/sessions/session-view/session-view.component.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/tabs/admin/sessions/sessions.component.html" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/tabs/admin/sessions/sessions.component.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/tabs/business-intelligence/bi-advanced-view/bi-advanced-view.component.html" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/tabs/business-intelligence/bi-advanced-view/bi-advanced-view.component.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/tabs/business-intelligence/bi-simple-view/bi-simple-view.component.html" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/tabs/business-intelligence/bi-simple-view/bi-simple-view.component.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/tabs/interactions/interactions.component.html" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/tabs/interactions/interactions.component.html" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/app/tabs/interactions/interactions.component.scss" beforeDir="false" afterPath="$PROJECT_DIR$/src/app/tabs/interactions/interactions.component.scss" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/appsettings.json" beforeDir="false" afterPath="$PROJECT_DIR$/src/appsettings.json" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/base.scss" beforeDir="false" afterPath="$PROJECT_DIR$/src/base.scss" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/src/styles.scss" beforeDir="false" afterPath="$PROJECT_DIR$/src/styles.scss" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/tailwind.config.js" beforeDir="false" afterPath="$PROJECT_DIR$/tailwind.config.js" afterDir="false" />
+      <change beforePath="$PROJECT_DIR$/webpack.config.js" beforeDir="false" afterPath="$PROJECT_DIR$/webpack.config.js" afterDir="false" />
     </list>
     <option name="SHOW_DIALOG" value="false" />
     <option name="HIGHLIGHT_CONFLICTS" value="true" />
@@ -34,14 +67,15 @@
     "RunOnceActivity.OpenProjectViewOnStart": "true",
     "RunOnceActivity.ShowReadmeOnStart": "true",
     "WebServerToolWindowFactoryState": "false",
-    "last_opened_file_path": "/home/vasu/Documents/247/Code/centurylink/src/frontend/node_modules/@angular/cli/bin/ng.js",
+    "last_opened_file_path": "/home/vasu/Documents/247/Code/centurylink/src/frontend",
     "node.js.detected.package.stylelint": "true",
     "node.js.detected.package.tslint": "true",
-    "node.js.selected.package.stylelint": "\\home\\vasu\\Documents\\247\\Code\\centurylink\\src\\frontend\\node_modules\\stylelint",
+    "node.js.selected.package.stylelint": "/home/vasu/Documents/247/Code/centurylink/src/frontend/node_modules/stylelint",
     "node.js.selected.package.tslint": "(autodetect)",
     "nodejs_package_manager_path": "npm",
     "run.code.analysis.last.selected.profile": "pProject Default",
-    "ts.external.directory.path": "C:\\Users\\vasu.rangarajan\\Documents\\Code\\centurylink\\src\\frontend\\node_modules\\typescript\\lib",
+    "settings.editor.selected.configurable": "preferences.pluginManager",
+    "ts.external.directory.path": "/home/vasu/Documents/247/Code/centurylink/src/frontend/node_modules/typescript/lib",
     "vue.rearranger.settings.migration": "true"
   }
 }]]></component>
@@ -57,6 +91,9 @@
     <configuration name="Angular Application" type="JavascriptDebugType" uri="http://localhost:4200">
       <method v="2" />
     </configuration>
+    <configuration name="http-server" type="NodeJSConfigurationType" application-parameters="dist\project-renaissance --port 4200 -c-1" nameIsGenerated="true" path-to-js-file="$USER_HOME$/AppData/Roaming/npm/node_modules/http-server/bin/http-server" working-dir="$PROJECT_DIR$/">
+      <method v="2" />
+    </configuration>
     <configuration name="ng.js" type="NodeJSConfigurationType" application-parameters="build --configuration production --source-map" nameIsGenerated="true" path-to-js-file="node_modules/@angular/cli/bin/ng.js" working-dir="$PROJECT_DIR$">
       <method v="2" />
     </configuration>
@@ -70,11 +107,11 @@
       <envs />
       <method v="2" />
     </configuration>
-    <configuration name="build2" type="js.build_tools.npm" nameIsGenerated="true">
+    <configuration name="build:prod:sourcemap" type="js.build_tools.npm" nameIsGenerated="true">
       <package-json value="$PROJECT_DIR$/package.json" />
       <command value="run" />
       <scripts>
-        <script value="build2" />
+        <script value="build:prod:sourcemap" />
       </scripts>
       <node-interpreter value="project" />
       <envs />
@@ -83,8 +120,9 @@
     <list>
       <item itemvalue="JavaScript Debug.Angular Application" />
       <item itemvalue="Karma.Tests (project-renaissance)" />
+      <item itemvalue="Node.js.http-server" />
       <item itemvalue="Node.js.ng.js" />
-      <item itemvalue="npm.build2" />
+      <item itemvalue="npm.build:prod:sourcemap" />
       <item itemvalue="npm.build" />
     </list>
   </component>
@@ -98,7 +136,11 @@
       <updated>1653956232040</updated>
       <workItem from="1653956233754" duration="9739000" />
       <workItem from="1654039418991" duration="27359000" />
-      <workItem from="1654134336787" duration="2479000" />
+      <workItem from="1654134336787" duration="3251000" />
+      <workItem from="1654237910983" duration="1472000" />
+      <workItem from="1654397197479" duration="40529000" />
+      <workItem from="1654647734598" duration="2613000" />
+      <workItem from="1654675975305" duration="18154000" />
     </task>
     <task id="LOCAL-00001" summary="Fix to cover issues reported by CV-512">
       <created>1654136556296</created>
@@ -107,11 +149,28 @@
       <option name="project" value="LOCAL" />
       <updated>1654136556296</updated>
     </task>
-    <option name="localTasksCounter" value="2" />
+    <task id="LOCAL-00002" summary="Fix to cover issues reported by CV-512">
+      <created>1654136926676</created>
+      <option name="number" value="00002" />
+      <option name="presentableId" value="LOCAL-00002" />
+      <option name="project" value="LOCAL" />
+      <updated>1654136926676</updated>
+    </task>
+    <option name="localTasksCounter" value="3" />
     <servers />
   </component>
   <component name="TypeScriptGeneratedFilesManager">
     <option name="version" value="3" />
+  </component>
+  <component name="Vcs.Log.History.Properties">
+    <option name="COLUMN_ID_ORDER">
+      <list>
+        <option value="Default.Root" />
+        <option value="Default.Author" />
+        <option value="Default.Date" />
+        <option value="Default.Subject" />
+      </list>
+    </option>
   </component>
   <component name="Vcs.Log.Tabs.Properties">
     <option name="TAB_STATES">
@@ -131,40 +190,29 @@
   <component name="XDebuggerManager">
     <breakpoint-manager>
       <breakpoints>
-        <line-breakpoint type="javascript">
-          <url>file://$PROJECT_DIR$/node_modules/autoprefixer/lib/processor.js</url>
-          <line>115</line>
-          <option name="timeStamp" value="16" />
+        <line-breakpoint enabled="true" type="javascript">
+          <url>file://$PROJECT_DIR$/node_modules/@tailwindcss/forms/src/index.js</url>
+          <line>289</line>
+          <properties lambdaOrdinal="-1" />
+          <option name="timeStamp" value="26" />
         </line-breakpoint>
-        <line-breakpoint type="javascript">
-          <url>file://$PROJECT_DIR$/node_modules/@ngtools/webpack/src/ivy/loader.js</url>
-          <line>51</line>
-          <option name="timeStamp" value="18" />
+        <line-breakpoint enabled="true" type="javascript">
+          <url>file://$PROJECT_DIR$/node_modules/@tailwindcss/forms/src/index.js</url>
+          <line>9</line>
+          <properties lambdaOrdinal="-1" />
+          <option name="timeStamp" value="28" />
         </line-breakpoint>
-        <line-breakpoint type="javascript">
-          <url>file://$PROJECT_DIR$/node_modules/@ngtools/webpack/src/ivy/loader.js</url>
-          <line>79</line>
-          <option name="timeStamp" value="20" />
+        <line-breakpoint enabled="true" type="javascript">
+          <url>file://$PROJECT_DIR$/node_modules/@tailwindcss/forms/src/index.js</url>
+          <line>8</line>
+          <properties lambdaOrdinal="-1" />
+          <option name="timeStamp" value="29" />
         </line-breakpoint>
-        <line-breakpoint type="javascript">
-          <url>file://$PROJECT_DIR$/node_modules/esbuild/lib/main.js</url>
-          <line>1390</line>
-          <option name="timeStamp" value="21" />
-        </line-breakpoint>
-        <line-breakpoint type="javascript">
-          <url>file://$PROJECT_DIR$/node_modules/esbuild/lib/main.js</url>
-          <line>1375</line>
-          <option name="timeStamp" value="22" />
-        </line-breakpoint>
-        <line-breakpoint type="javascript">
-          <url>file://$PROJECT_DIR$/node_modules/esbuild/lib/main.js</url>
-          <line>1358</line>
-          <option name="timeStamp" value="23" />
-        </line-breakpoint>
-        <line-breakpoint type="javascript">
-          <url>file://$PROJECT_DIR$/node_modules/esbuild/lib/main.js</url>
-          <line>1361</line>
-          <option name="timeStamp" value="24" />
+        <line-breakpoint enabled="true" type="javascript">
+          <url>file://$PROJECT_DIR$/node_modules/@tailwindcss/forms/src/index.js</url>
+          <line>295</line>
+          <properties lambdaOrdinal="-1" />
+          <option name="timeStamp" value="30" />
         </line-breakpoint>
       </breakpoints>
     </breakpoint-manager>

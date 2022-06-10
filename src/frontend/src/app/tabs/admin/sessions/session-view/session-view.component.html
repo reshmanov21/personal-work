@@ -5,7 +5,7 @@
   </button>
 </div>
 
-<ng-scrollbar *ngIf="sessionCalls$ | async as list">
+<ng-scrollbar *ngIf="sessionCalls$ | async as list" autoHeightDisabled="false">
   <app-alert [loading]="list"></app-alert>
 
   <div

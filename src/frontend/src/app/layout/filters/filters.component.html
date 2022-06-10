@@ -2,6 +2,7 @@
   class="filters flex-grow relative"
   track="horizontal"
   visibility="hover"
+  autoHeightDisabled="false"
   [scrollAuditTime]="20"
 >
   <div #filterOutlet class="filter-wrapper"></div>
@@ -49,7 +50,7 @@
             ></fa-icon>
           </button>
         </div>
-        <ng-scrollbar>
+        <ng-scrollbar autoHeightDisabled="false">
           <ng-container *ngFor="let filterGroup of groupedFilters$ | async">
             <div class="menu-group first:pt-0">
               {{ filterGroup.key }}

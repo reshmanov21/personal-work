@@ -1,11 +1,7 @@
 <div class="flex items-center m-2 px-2 h-10 bg-white rounded-sm shadow">
   <label class="mr-3 flex items-center text-sm">
     <span class="mr-2 whitespace-nowrap">Page Size</span>
-    <select
-      class="form-select p-1 pl-2 pr-8 block w-full"
-      [ngModel]="pageSize"
-      (ngModelChange)="updatePageSize($event)"
-    >
+    <select class="form-select p-1 pl-2 pr-8 block w-full border-gray-300 rounded" [ngModel]="pageSize" (ngModelChange)="updatePageSize($event)">
       <option *ngFor="let size of pageSizes" [value]="size">
         {{ size }}
       </option>
@@ -54,7 +50,7 @@
     </div>
 
     <div class="scroll-area">
-      <ng-scrollbar>
+      <ng-scrollbar autoHeightDisabled="false">
         <cdk-virtual-scroll-viewport itemSize="7rem" scrollViewport>
           <div
             class="mb-2 pb-2 last:mb-0 px-2 flex items-center border-b last:border-b-0 border-gray-300"

@@ -15,7 +15,7 @@ import { FILTER_SYSTEM } from 'src/app/filter-system-provider';
             required
             autofocus="true"
             autocomplete="off"
-            class="form-input outline-none"
+            class="form-input outline-none border-gray-300 rounded"
             [placeholder]="filter.dictionary.data_field_alias"
             [formControl]="form"
             [ngClass]="{

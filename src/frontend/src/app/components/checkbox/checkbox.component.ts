@@ -20,7 +20,7 @@ import { faCheck, faCircle } from '@fortawesome/free-solid-svg-icons';
     >
       <input
         type="checkbox"
-        class="form-checkbox mr-2 text-blue-500"
+        class="form-checkbox mr-2 text-blue-500 border-gray-300 rounded"
         [class.loading]="loading"
         [disabled]="disabled || loading"
         [ngModel]="checked"

@@ -3,7 +3,7 @@ module.exports = {
     rules: [
       {
         test: /\.scss$/,
-        use: ['sass-loader', 'postcss-loader']
+        use: ['postcss-loader']
       },
     ],
   }

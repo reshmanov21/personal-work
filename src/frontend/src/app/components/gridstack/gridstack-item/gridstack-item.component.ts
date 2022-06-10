@@ -14,55 +14,55 @@ export class GridstackItemComponent implements OnInit {
   hostClass = true;
 
   @Input()
-  @HostBinding('attr.data-gs-id')
+  @HostBinding('attr.gs-id')
   public id: number;
 
   @Input()
-  @HostBinding('attr.data-gs-x')
+  @HostBinding('attr.gs-x')
   public x: number | string;
 
   @Input()
-  @HostBinding('attr.data-gs-y')
+  @HostBinding('attr.gs-y')
   public y: number | string;
 
   @Input()
-  @HostBinding('attr.data-gs-width')
+  @HostBinding('attr.gs-w')
   public width: number;
 
   @Input()
-  @HostBinding('attr.data-gs-height')
+  @HostBinding('attr.gs-h')
   public height: number | string;
 
   @Input()
-  @HostBinding('attr.data-gs-max-width')
+  @HostBinding('attr.gs-max-w')
   public maxWidth: number | string;
 
   @Input()
-  @HostBinding('attr.data-gs-max-height')
+  @HostBinding('attr.gs-max-h')
   public maxHeight: number | string;
 
   @Input()
-  @HostBinding('attr.data-gs-min-width')
+  @HostBinding('attr.gs-min-w')
   public minWidth: number | string;
 
   @Input()
-  @HostBinding('attr.data-gs-min-height')
+  @HostBinding('attr.gs-min-h')
   public minHeight: number | string;
 
-  @HostBinding('attr.data-gs-no-resize')
+  @HostBinding('attr.gs-no-resize')
   @Input()
   public noResize: boolean | string;
 
   @Input()
-  @HostBinding('attr.data-gs-no-move')
+  @HostBinding('attr.gs-no-move')
   public noMove: boolean | string;
 
   @Input()
-  @HostBinding('attr.data-gs-auto-position')
+  @HostBinding('attr.gs-auto-position')
   public autoPosition: string;
 
   @Input()
-  @HostBinding('attr.data-gs-locked')
+  @HostBinding('attr.gs-locked')
   public locked: boolean | string;
 
   @Input()

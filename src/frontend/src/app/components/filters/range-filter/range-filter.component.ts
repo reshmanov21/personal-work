@@ -45,11 +45,11 @@ import { faArrowRight } from '@fortawesome/free-solid-svg-icons';
       <form class="flex flex-wrap" [formGroup]="rangeForm" (ngSubmit)="formSubmit()">
         <div class="w-full md:w-1/2 mb-4 md:mb-0 md:pr-3 input-with-label">
           <label for="fromRangeInput">From</label>
-          <input formControlName="from" id="fromRangeInput" type="number" placeholder="From" />
+          <input formControlName="from" id="fromRangeInput" type="number" placeholder="From" class="border-gray-300 rounded"/>
         </div>
         <div class="w-full md:w-1/2 input-with-label">
           <label for="toRangeInput">To</label>
-          <input formControlName="to" id="toRangeInput" type="number" placeholder="To" />
+          <input formControlName="to" id="toRangeInput" type="number" placeholder="To" class="border-gray-300 rounded"/>
         </div>
         <button class="hidden" type="submit"></button>
       </form>

@@ -1,8 +1,19 @@
 @import 'tailwindcss/base';
 @import 'tailwindcss/components';
-@import 'tailwindcss/utilities';
 
 $loading-bg-color: theme('backgroundColor.blue.300');
+
+.form-select {
+  color-adjust: exact;
+  background-color: #fff;
+  border-color: #e2e8f0;
+  border-width: 1px;
+  border-radius: 0.25rem;
+  padding-right: 2.5rem;
+  font-size: 1rem;
+  background-position: right 0.5rem center;
+  background-size: 1.5em 1.5em;
+}
 
 .loading {
   background-color: $loading-bg-color;
@@ -227,7 +238,7 @@ a {
 
   input {
     @apply block w-full text-gray-700 rounded shadow-sm py-2 px-3 leading-tight;
-    @extend .form-input !optional;
+    @extend .form-input;
   }
 }
 
@@ -237,7 +248,7 @@ label:hover {
   }
 }
 
-table {
+table:not(.app-table) {
   @apply leading-normal;
 
   thead {
@@ -496,3 +507,5 @@ table.details-table {
 code {
   @apply text-red-700 bg-gray-200 p-1;
 }
+
+@import 'tailwindcss/utilities';

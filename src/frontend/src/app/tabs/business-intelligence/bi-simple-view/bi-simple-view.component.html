@@ -4,11 +4,7 @@
 >
   <div class="col-span-6 sm:col-span-3 lg:col-span-2">
     <p class="mb-2 text-sm leading-5 font-medium text-gray-700">Dimension</p>
-    <select
-      class="form-select"
-      formControlName="dimension"
-      data-qa="pages.bi.simple.first-dimension"
-    >
+    <select class="form-select border-gray-300 rounded" formControlName="dimension" data-qa="pages.bi.simple.first-dimension">
       <option value="">Select a dimension</option>
       <option
         *ngFor="let dimension of dimensions"
@@ -23,7 +19,7 @@
       Second Dimension (optional)
     </p>
     <select
-      class="form-select"
+      class="form-select border-gray-300 rounded"
       formControlName="secondDimension"
       data-qa="pages.bi.simple.second-dimension"
     >

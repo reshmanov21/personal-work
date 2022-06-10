@@ -33,7 +33,7 @@
     #tagInput
     [id]="id + '_input'"
     type="text"
-    class="form-input text-sm py-1 pr-10 w-full"
+    class="form-input text-sm py-1 pr-10 w-full border-gray-300 rounded"
     [formControl]="tagInputControl"
     (keydown.control.space)="openAutoComplete($event)"
     (keydown.arrowdown)="arrowDown($event)"
@@ -47,9 +47,9 @@
     spellcheck="false"
   />
   <button
-    class="absolute right-0 p-1 self-center opacity-25"
+    class="absolute right-0 p-1 self-center"
     [ngClass]="{
-      'cursor-not-allowed': !tagInputControl.value,
+      'opacity-25 cursor-not-allowed': !tagInputControl.value,
       'opacity-75 hover:opacity-100': !!tagInputControl.value
     }"
     [disabled]="!tagInputControl.value"
