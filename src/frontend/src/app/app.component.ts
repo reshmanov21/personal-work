@@ -191,6 +191,12 @@ export class AppComponent implements OnInit, AfterViewInit {
     this.bottomSheet.open(AboutComponent);
   }
 
+  public jumpToLogoPage(): void {
+    if (this.config.config.logo_hostname != null) {
+      window.location.href = this.config.config.logo_hostname;
+    }
+  }
+
   public updateQueryParams(): void {
     // console.log("0:", this.queryParams)
     let newParams = {}
