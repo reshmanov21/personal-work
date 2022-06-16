@@ -192,8 +192,8 @@ export class AppComponent implements OnInit, AfterViewInit {
   }
 
   public jumpToLogoPage(): void {
-    if (this.config.config.logo_hostname != null) {
-      window.location.href = this.config.config.logo_hostname;
+    if (this.config.config.ec_hostname != null) {
+      window.location.href = this.config.config.ec_hostname;
     }
   }
 

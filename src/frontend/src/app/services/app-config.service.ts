@@ -9,7 +9,7 @@ export interface AppConfig {
   product: string;
   ignore_auth?: boolean;
   default_client?: string;
-  logo_hostname?: string;
+  ec_hostname?: string;
 }
 
 @Injectable({

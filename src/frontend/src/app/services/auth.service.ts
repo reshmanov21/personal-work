@@ -138,6 +138,7 @@ export class AuthService {
 
         silentRefreshTimeout: 0.9,
 
+        preserveRequestedRoute: true
         // Not recommented:
         // disablePKCI: true,
       };
