@@ -1,0 +1,175 @@
+<div
+  class="z-40 fixed top-0 left-0 bottom-0 right-0"
+  *ngIf="spektrum.spektrumOpen"
+  (click)="spektrum.closeSpektrum()"
+  data-qa="spektrum.overlay"
+></div>
+<div
+  class="spektrum z-50 absolute md:fixed top-0 left-0 right-0 flex flex-col p-2 md:p-4 opacity-0 bg-transparent"
+  [class.show-results]="searchHasValue"
+  *ngIf="spektrum.spektrumOpen"
+>
+  <form
+    class="relative shadow-lg bg-white"
+    [formGroup]="globalFilterSearchForm"
+  >
+    <input
+      class="w-full h-8 md:h-12 pl-2 md:pl-4 pr-10 text-sm md:text-xl border-none outline-none"
+      #searchInput
+      placeholder="Type here"
+      formControlName="search"
+      data-qa="spektrum.popup.search"
+    />
+    <button
+      type="button"
+      class="absolute flex items-center justify-center top-0 right-0 h-8 md:h-12 w-8 md:w-12 text-gray-300 hover:text-gray-500 focus:text-gray-500 outline-none"
+      (click)="spektrum.closeSpektrum()"
+      data-qa="spektrum.popup.close"
+    >
+      <fa-icon [icon]="faTimes"></fa-icon>
+    </button>
+  </form>
+  <div class="results">
+    <div class="text-sm mb-2 font-bold text-gray-500 uppercase">
+      Select a filter
+    </div>
+    <div class="overflow-y-auto" cdkScrollable>
+      <ng-container *ngFor="let filter of valueListFilters; let first = first">
+        <div class="relative" *ngIf="filter.spektrumFilteredList?.length > 0">
+          <div
+            class="flex items-center justify-center sticky top-0 bg-white w-full p-1 text-sm text-gray-500 uppercase"
+            [class.mt-4]="!first"
+          >
+            <span class="mr-2">
+              {{ filter.dictionary.data_field_alias }}
+            </span>
+            <span
+              class="px-3 py-1 bg-gray-200 rounded-full text-2xs text-gray-700 mr-2"
+            >
+              <span
+                title="Selected"
+                [class.text-indigo-500]="selected(filter) > 0"
+                >{{ selected(filter) }}</span
+              >
+              /
+              <span title="Filtered">{{
+                filter.spektrumFilteredList.length
+              }}</span>
+              <span class="px-1 text-gray-500">of</span>
+              <span title="Total in Filter">
+                {{ filter.list.length }}
+              </span>
+            </span>
+          </div>
+          <div
+            class="pl-4"
+            *ngFor="let item of filter.spektrumFilteredList; let i = index"
+          >
+            <ng-container *ngIf="i < spektrumMaxResultsPerCategory">
+              <app-checkbox
+                [ngModel]="item.selected"
+                (ngModelChange)="updateFilter(item)"
+                [qaId]="
+                  'spektrum.popup.item.' +
+                  filter.dictionary.data_field +
+                  '.' +
+                  item.name
+                "
+              >
+                {{ item.name }}
+              </app-checkbox>
+            </ng-container>
+          </div>
+          <div
+            *ngIf="filter.list.length > spektrumMaxResultsPerCategory"
+            class="mt-2 ml-4 text-2xs text-gray-500 uppercase"
+          >
+            ...
+            <span class="text-indigo-500">
+              {{ filter.list.length - spektrumMaxResultsPerCategory }}
+            </span>
+            more results. refine query to show more
+          </div>
+        </div>
+      </ng-container>
+      <div
+        *ngIf="!filtering && noResults()"
+        class="flex flex-col items-center justify-center h-full text-gray-500"
+      >
+        <img class="w-32 mb-8" src="assets/undraw_empty_xct9.svg" />
+        <p>No filters found</p>
+      </div>
+      <div class="filtering-overlay" *ngIf="filtering">Filtering...</div>
+    </div>
+    <div *ngIf="transcriptFilter">
+      <div class="my-2 md:my-4 text-sm font-bold text-gray-500 uppercase">
+        Not what you are looking for?
+      </div>
+      <div class="flex items-center">
+        <button class="group text-blue-500" (click)="addTranscriptQuery()">
+          Add
+          <span
+            class="mx-1 p-1 group-hover:underline tracking-wide break-all bg-indigo-400 text-white rounded"
+            >{{ searchValue }}</span
+          >
+          to transcript query
+        </button>
+        <div class="flex-grow"></div>
+        <button
+          #transcriptOptionsButton
+          class="p-1 text-blue-500 hover:text-blue-700 focus:text-blue-700 outline-none"
+          [ngClass]="{
+            'text-blue-700': searchFilterDropdown.isOpen
+          }"
+          type="button"
+          aria-controls="searchOptionsDropdown"
+        >
+          <fa-icon [icon]="faSlidersH" [fixedWidth]="true"></fa-icon>
+        </button>
+        <app-dropdown
+          #searchFilterDropdown
+          [button]="transcriptOptionsButton"
+        >
+          <ul id="searchOptionsDropdown" class="menu" role="menu">
+            <li class="pb-1 px-4 text-gray-600" role="heading">
+              Add query to...
+            </li>
+            <li *ngFor="let option of queryAgentTypes" role="menuitemcheckbox">
+              <button
+                blurOnClick
+                class="menu-item"
+                [class.text-blue-500]="queryAgentType === option"
+                (click)="queryAgentType = option; searchFilterDropdown.close()"
+              >
+                <fa-icon
+                  class="mr-2"
+                  *ngIf="queryAgentType === option"
+                  [icon]="faCheck"
+                  [fixedWidth]="true"
+                ></fa-icon>
+                <fa-icon
+                  class="mr-2"
+                  *ngIf="queryAgentType !== option"
+                  [icon]="faCircle"
+                  [fixedWidth]="true"
+                  [transform]="'shrink-12'"
+                ></fa-icon>
+                {{ option }}
+              </button>
+            </li>
+          </ul>
+        </app-dropdown>
+      </div>
+    </div>
+    <div
+      *ngIf="!searchHasValue"
+      class="absolute top-0 left-0 bottom-0 right-0 flex flex-col items-center justify-center px-10 text-center text-gray-500 bg-white"
+    >
+      <img class="w-32 mb-8" src="assets/undraw_people_search_wctu.svg" />
+      <p>
+        Type in box above to search for filters or to perform a transcript
+        search!
+      </p>
+    </div>
+  </div>
+</div>

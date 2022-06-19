@@ -1,0 +1,110 @@
+@use '@angular/material' as mat;
+@use 'sass:math';
+
+@import 'vendor/anychart-8.8.0/css/anychart-ui.min.css';
+@import '../node_modules/@angular/material/theming';
+@import 'flatpickr/dist/themes/airbnb.css';
+@import '../node_modules/gridstack/dist/gridstack.css';
+
+@import 'fonts';
+
+$custom-typography: mat.define-typography-config(
+  $font-family:
+   'Lato, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, "Noto Sans", sans-serif, "Apple Color Emoji", "Segoe UI Emoji", "Segoe UI Symbol", "Noto Color Emoji"',
+);
+
+@include mat.core($custom-typography);
+
+.grid-stack > .grid-stack-item {
+  $gridstack-columns: 24;
+
+  min-width: math.div(100%, $gridstack-columns);
+
+  @for $i from 1 through $gridstack-columns {
+    &[gs-w='#{$i}'] {
+      width: math.div(100%, $gridstack-columns) * $i;
+    }
+    &[gs-x='#{$i}'] {
+      left: math.div(100%, $gridstack-columns) * $i;
+    }
+    &[gs-min-w='#{$i}'] {
+      min-width: math.div(100%, $gridstack-columns) * $i;
+    }
+    &[gs-max-w='#{$i}'] {
+      max-width: math.div(100%, $gridstack-columns) * $i;
+    }
+  }
+}
+
+.flatpickr-calendar {
+  @apply -mt-8;
+
+  .flatpickr-current-month {
+    @apply flex items-center justify-center p-0;
+
+    .flatpickr-monthDropdown-months,
+    input.cur-year {
+      font-weight: theme('fontWeight.normal');
+    }
+  }
+
+  .flatpickr-day {
+    &.inRange,
+    &.prevMonthDay.inRange,
+    &.nextMonthDay.inRange,
+    &.today.inRange,
+    &.prevMonthDay.today.inRange,
+    &.nextMonthDay.today.inRange,
+    &.prevMonthDay:hover,
+    &.nextMonthDay:hover,
+    &.prevMonthDay:focus,
+    &.nextMonthDay:focus {
+      @apply bg-blue-100 border-blue-100 shadow-none;
+    }
+
+    &:hover,
+    &:focus {
+      @apply bg-blue-200 border-blue-200;
+    }
+  }
+}
+
+.cdk-overlay-backdrop {
+  @apply cursor-pointer;
+}
+
+.cdk-virtual-scroll-viewport {
+  overflow-x: hidden;
+}
+
+.cdk-virtual-scroll-content-wrapper {
+  @apply max-w-full;
+}
+
+.mat-snack-bar-container {
+  @apply bg-gray-900 text-white overflow-hidden;
+
+  max-width: 100vw !important;
+
+  @screen lg {
+    max-width: 40vw !important;
+  }
+
+  .mat-simple-snackbar-action {
+    @apply text-blue-300;
+  }
+}
+
+.mat-bottom-sheet-container {
+  padding: 0 !important;
+  border-top-left-radius: theme('borderRadius.DEFAULT') !important;
+  border-top-right-radius: theme('borderRadius.DEFAULT') !important;
+}
+
+.mat-tooltip {
+  background: rgba(0, 0, 0, 0.75);
+}
+
+.mat-active {
+  @apply bg-blue-500 text-white;
+}

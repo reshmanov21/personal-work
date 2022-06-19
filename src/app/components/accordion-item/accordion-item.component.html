@@ -1,0 +1,30 @@
+<article class="border-b">
+  <div
+    class="border-l-2 border-white bg-white"
+    [class.border-blue-500]="selected"
+  >
+    <header
+      class="flex justify-between items-center py-2 px-4 cursor-pointer select-none"
+      (click)="toggleSelected()"
+    >
+      <ng-content select="[heading]"></ng-content>
+      <span [class.text-blue-500]="selected">{{ heading }}</span>
+      <div class="flex items-center text-sm text-blue-500">
+        <fa-stack *ngIf="selected">
+          <fa-icon [icon]="faCircleSolid" stackItemSize="2x"></fa-icon>
+          <fa-icon
+            [icon]="faChevronUp"
+            [inverse]="true"
+            stackItemSize="1x"
+          ></fa-icon>
+        </fa-stack>
+        <fa-stack *ngIf="!selected">
+          <fa-icon [icon]="faChevronDown" stackItemSize="1x"></fa-icon>
+        </fa-stack>
+      </div>
+    </header>
+    <div class="pt-2 pb-4 px-2" *ngIf="selected">
+      <ng-content></ng-content>
+    </div>
+  </div>
+</article>

@@ -1,0 +1,511 @@
+@import 'tailwindcss/base';
+@import 'tailwindcss/components';
+
+$loading-bg-color: theme('backgroundColor.blue.300');
+
+.form-select {
+  color-adjust: exact;
+  background-color: #fff;
+  border-color: #e2e8f0;
+  border-width: 1px;
+  border-radius: 0.25rem;
+  padding-right: 2.5rem;
+  font-size: 1rem;
+  background-position: right 0.5rem center;
+  background-size: 1.5em 1.5em;
+}
+
+.loading {
+  background-color: $loading-bg-color;
+  background-repeat: repeat;
+  background-size: theme('height.8');
+  background-image: linear-gradient(
+    45deg,
+    rgba(255, 255, 255, 0.15) 25%,
+    transparent 25%,
+    transparent 50%,
+    rgba(255, 255, 255, 0.15) 50%,
+    rgba(255, 255, 255, 0.15) 75%,
+    transparent 75%,
+    transparent
+  );
+  animation: loading 1s linear infinite;
+}
+
+@keyframes loading {
+  from {
+    background-position: theme('height.8') 0;
+  }
+
+  to {
+    background-position: 0 0;
+  }
+}
+
+.toggle-group-element {
+  @apply rounded-none border-r-0 border-l border-t border-b border-gray-300;
+
+  &:first-child {
+    @apply rounded-l;
+  }
+
+  &:last-child {
+    @apply border-r rounded-r;
+  }
+
+  &.mat-button-toggle-checked {
+    @apply border-blue-300 bg-blue-200 text-blue-800;
+
+    & + .toggle-group-element {
+      border-left-color: theme('borderColor.blue.300');
+    }
+
+    &:hover {
+      @apply border-blue-400 bg-blue-300;
+
+      & + .toggle-group-element {
+        border-left-color: theme('borderColor.blue.400');
+      }
+    }
+  }
+
+  &.toggle-group-select {
+    &:focus {
+      box-shadow: none;
+    }
+  }
+
+  .mat-button-toggle-button {
+    @apply h-full;
+
+    outline: none;
+  }
+}
+
+.toggle-group-pill {
+  .toggle-group-element {
+    &:first-child {
+      @apply rounded-l-full;
+    }
+
+    &:last-child {
+      @apply rounded-r-full;
+    }
+  }
+}
+
+.toggle-group-sm {
+  .mat-button-toggle-button {
+    @apply flex items-center justify-center;
+  }
+
+  .mat-button-toggle-label-content {
+    @apply p-1 text-xs leading-normal;
+  }
+}
+
+.header-line-through {
+  @apply flex items-center justify-center;
+
+  &::before,
+  &::after {
+    @apply h-px flex-grow bg-gray-300;
+    content: '';
+  }
+
+  &::before {
+    @apply mr-4;
+  }
+
+  &::after {
+    @apply ml-4;
+  }
+}
+
+.justify-self-center {
+  justify-self: center;
+}
+
+.outline-none {
+  outline: none !important;
+}
+
+a {
+  @apply text-blue-500 cursor-pointer;
+
+  &:hover {
+    @apply underline;
+  }
+}
+
+.btn {
+  @apply py-1 px-3 text-sm border border-gray-300 rounded;
+
+  &[disabled] {
+    @apply cursor-not-allowed bg-gray-200 text-gray-600;
+
+    &:hover {
+      @apply bg-gray-200;
+    }
+  }
+
+  &.loading {
+    background-color: $loading-bg-color;
+    background-size: theme('height.10');
+
+    &:hover {
+      background-color: $loading-bg-color;
+    }
+  }
+
+  &:hover {
+    @apply bg-blue-300 text-blue-800;
+  }
+
+  &.danger {
+    @apply text-red-500;
+
+    &:hover,
+    &:focus {
+      @apply bg-red-700 text-white;
+    }
+  }
+
+  &.sm {
+    @apply py-0 px-1 text-xs;
+  }
+}
+
+.menu {
+  @apply py-2 overflow-y-auto shadow-lg bg-white rounded;
+
+  &.small {
+    @apply text-sm;
+
+    .menu-group {
+      @apply pt-3 pb-1;
+    }
+
+    .menu-item {
+      @apply px-3;
+    }
+  }
+}
+
+.menu-group {
+  @apply pt-4 pb-2 whitespace-nowrap font-bold;
+}
+
+.menu-item {
+  @apply block py-2 px-4 w-full text-left rounded-none whitespace-nowrap;
+  color: inherit;
+
+  &.active {
+    @apply text-blue-600;
+  }
+
+  &:hover,
+  &:focus {
+    @apply bg-blue-500 text-white no-underline;
+  }
+
+  &.danger {
+    &:hover,
+    &:focus {
+      @apply bg-red-700;
+    }
+  }
+
+  &[disabled],
+  &.disabled {
+    @apply text-gray-500 cursor-not-allowed;
+
+    &:hover,
+    &:focus {
+      @apply text-gray-500 bg-transparent cursor-not-allowed;
+    }
+  }
+}
+
+.menu-divider {
+  @apply border-b mx-2 pb-2 mb-2 border-gray-300;
+}
+
+.input-with-label {
+  label {
+    @apply block uppercase tracking-wide text-xs font-bold mb-2;
+  }
+
+  input {
+    @apply block text-gray-700 w-full rounded shadow-sm py-2 px-3 leading-tight border-gray-300;
+    @extend .form-input;
+  }
+}
+
+label:hover {
+  .form-checkbox {
+    @apply border-blue-400;
+  }
+}
+
+table:not(.app-table) {
+  @apply leading-normal;
+
+  thead {
+    @apply h-16;
+
+    th {
+      @apply p-1 border border-gray-200 bg-white text-blue-700;
+
+      @screen md {
+        @apply p-2;
+      }
+
+      &:first-child {
+        @apply border-r-0;
+      }
+      &:nth-child(2) {
+        @apply border-l-0;
+      }
+
+      &:last-child {
+        @apply border-l-0;
+      }
+      &:nth-last-child(2) {
+        @apply border-r-0;
+      }
+    }
+
+    th,
+    th > button {
+      @apply text-left text-2xs uppercase;
+
+      @screen md {
+        @apply text-xs font-semibold tracking-wider;
+      }
+    }
+  }
+
+  tbody {
+    tr {
+      @apply bg-white;
+      td {
+        @apply p-1 border border-gray-200 text-2xs;
+
+        @screen sm {
+          @apply text-xs;
+        }
+
+        @screen md {
+          @apply p-2 text-sm;
+        }
+      }
+
+      &:nth-child(odd) {
+        @apply bg-gray-100;
+      }
+
+      &:last-child {
+        td {
+          @apply border-b-0;
+        }
+      }
+    }
+  }
+
+  &.responsive {
+    @apply min-w-full w-full flex flex-row flex-nowrap overflow-hidden;
+
+    @screen sm {
+      @apply table;
+    }
+
+    tr {
+      @apply flex flex-col flex-nowrap mb-2;
+
+      @screen sm {
+        @apply table-row mb-0;
+      }
+
+      &:last-child {
+        @apply mb-0;
+      }
+    }
+
+    thead {
+      @screen sm {
+        tr:not(:first-child) {
+          @apply hidden;
+        }
+      }
+
+      th {
+        @apply border-b;
+
+        @screen sm {
+          @apply border-t-0 border-b-2;
+        }
+
+        &:first-child {
+          @apply border-t;
+
+          @screen sm {
+            @apply border-t-0;
+          }
+        }
+      }
+    }
+
+    tbody {
+      @apply flex-1;
+
+      tr {
+        td {
+          @apply border-b text-xs;
+
+          @screen sm {
+            @apply text-sm;
+          }
+
+          &:first-child {
+            @apply border-t;
+
+            @screen sm {
+              @apply border-t-0;
+            }
+          }
+        }
+
+        @screen sm {
+          &:last-child {
+            td {
+              @apply border-b-0;
+            }
+          }
+        }
+      }
+    }
+  }
+
+  &.table-sm {
+    thead {
+      th {
+        @screen md {
+          @apply p-1;
+        }
+      }
+
+      tbody {
+        tr {
+          td {
+            @screen md {
+              @apply p-1;
+            }
+          }
+        }
+      }
+    }
+  }
+}
+
+table.details-table {
+  @apply w-full table-fixed;
+
+  &.layout-auto {
+    @apply table-auto;
+  }
+
+  tbody {
+    th {
+      @apply p-1 text-left border-t border-b border-gray-300;
+    }
+
+    td {
+      @apply p-1 border-t border-b border-gray-300;
+    }
+
+    tr:hover {
+      th,
+      td {
+        @apply bg-gray-100;
+      }
+    }
+  }
+}
+
+.card {
+  @apply flex flex-col mt-6 bg-white shadow;
+
+  &.headerless {
+    @apply mt-0;
+  }
+
+  & + .card {
+    @apply mt-12;
+  }
+
+  .grid > & + .card {
+    @apply mt-6;
+  }
+
+  @screen sm {
+    @apply rounded;
+  }
+
+  .card-heading {
+    @apply flex items-center justify-between -mt-6 mx-4 px-4 py-2 bg-white rounded shadow-lg;
+    min-height: 1.5rem;
+
+    @screen sm {
+      @apply text-lg;
+    }
+  }
+
+  .card-body {
+    @apply p-2;
+
+    @screen sm {
+      @apply p-4;
+    }
+  }
+}
+
+.reactive-dot {
+  @apply grid items-center grid-cols-1 grid-rows-1 h-3 w-3;
+
+  justify-items: center;
+
+  &::before {
+    @apply w-full h-full rounded-full transform scale-0
+           transition-all duration-300 ease-linear border-4 border-blue-500;
+
+    content: '';
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  &::after {
+    @apply w-full h-full rounded-full bg-gray-500 transform scale-50 transition-all duration-300 delay-100 ease-linear;
+
+    content: '';
+    grid-column: 1;
+    grid-row: 1;
+  }
+
+  &.active,
+  &:hover {
+    &::before {
+      @apply scale-100;
+    }
+
+    &::after {
+      @apply scale-0 bg-blue-500;
+    }
+  }
+}
+
+code {
+  @apply text-red-700 bg-gray-200 p-1;
+}
+
+@import 'tailwindcss/utilities';

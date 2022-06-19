@@ -1,0 +1,14 @@
+<ng-template
+  cdkConnectedOverlay
+  [cdkConnectedOverlayOrigin]="overlayOrigin"
+  [cdkConnectedOverlayOpen]="isOpen"
+  [cdkConnectedOverlayPositions]="[
+    { originX: 'end', originY: 'top', overlayX: 'start', overlayY: 'top' },
+    { originX: 'end', originY: 'bottom', overlayX: 'start', overlayY: 'bottom' }
+  ]"
+  (detach)="connectedOverlayDetach()"
+>
+  <div #menu role="menu" class="menu">
+    <ng-content></ng-content>
+  </div>
+</ng-template>

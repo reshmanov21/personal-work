@@ -1,0 +1,58 @@
+<div class="p-4 bg-white shadow-lg w-full max-w-md">
+  <ng-container *ngIf="initialised$ | async; else loading">
+    <form class="space-y-4">
+      <app-form-input
+        name="Name"
+        placeholder="Enter a name"
+        [control]="form.controls.export_name"
+      ></app-form-input>
+
+      <app-form-select
+        name="Format"
+        [optional]="false"
+        [options]="filterSystem.exportFilters.format"
+        [control]="form.controls.format"
+      ></app-form-select>
+
+      <app-form-select
+        name="Frequency"
+        [optional]="false"
+        [options]="filterSystem.exportFilters.frequency"
+        [control]="form.controls.frequency"
+      ></app-form-select>
+
+      <app-form-select
+        name="Users"
+        [options]="filterSystem.exportFilters.user_id"
+        [multiple]="true"
+        [control]="form.get('user_distribution_list.user_id')"
+      ></app-form-select>
+
+      <app-form-select
+        name="Groups"
+        [options]="filterSystem.exportFilters.group"
+        [multiple]="true"
+        [control]="form.get('group_distribution_list.group')"
+      ></app-form-select>
+
+      <app-form-select
+        name="Bookmark"
+        [options]="filterSystem.exportFilters.bookmark"
+        [control]="form.controls.bookmark"
+      ></app-form-select>
+
+      <app-promisable-button
+        class="block"
+        #addButton
+        [disabled]="!form.valid"
+        (click)="addButton.observable = save()"
+      >
+        Save
+      </app-promisable-button>
+    </form>
+  </ng-container>
+
+  <ng-template #loading>
+    <app-alert class="m-8" type="warn">Loading...</app-alert>
+  </ng-template>
+</div>

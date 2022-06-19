@@ -1,0 +1,85 @@
+<div class="pt-2 px-2 flex items-center justify-between">
+  <h2 class="mb-0 font-bold text-gray-500 uppercase">Your Workspace</h2>
+  <button
+    #workspaceMenuButton
+    class="btn"
+    aria-controls="workspaceMenu"
+    aria-label="Open workspace menu"
+    title="Workspace Menu"
+  >
+    <fa-icon [icon]="faEllipsisH"></fa-icon>
+    <app-dropdown
+      #workspaceMenuDropper
+      id="workspaceMenu"
+      [button]="workspaceMenuButton"
+    >
+      <div class="menu" role="menu">
+        <button
+          class="menu-item"
+          role="menuitem"
+          (click)="addPanel(); workspaceMenuDropper.close()"
+        >
+          Add Panel
+        </button>
+      </div>
+    </app-dropdown>
+  </button>
+</div>
+
+<app-alert
+  *ngIf="(filterSystem.sessionData?.workspace?.length || 0) === 0"
+  type="info"
+  class="mt-48 flex items-center justify-center"
+>
+  You don't have any panels!
+  <button
+    class="font-bold text-blue-500 cursor-pointer hover:underline"
+    (click)="addPanel()"
+  >
+    Add one
+  </button>
+  to get started!</app-alert
+>
+
+<app-gridstack
+  *ngIf="(filterSystem.sessionData?.workspace?.length || 0) > 0"
+  (gridChanged)="thingChanged($event)"
+>
+  <app-gridstack-item
+    *ngFor="
+      let panel of filterSystem.sessionData?.workspace;
+      trackBy: trackByPanel
+    "
+    [id]="panel.id"
+    [x]="panel.x"
+    [y]="panel.y"
+    [width]="panel.width"
+    [height]="panel.height"
+    class="relative"
+  >
+    <app-chart
+      #chart
+      [gridstackDraggable]="true"
+      [title]="panel.title"
+      [chartName]="panel.chartName"
+    >
+      <ng-container menu-items>
+        <div class="menu-divider"></div>
+        <button
+          class="menu-item"
+          role="menuitem"
+          (click)="editPanel(panel); chart.closeMenu()"
+        >
+          Edit Panel
+        </button>
+        <app-promisable-button
+          buttonClassOverride="menu-item danger"
+          role="menuitem"
+          (click)="deletePanel(panel); chart.closeMenu()"
+        >
+          Delete Panel
+        </app-promisable-button>
+      </ng-container>
+    </app-chart>
+  </app-gridstack-item>
+</app-gridstack>

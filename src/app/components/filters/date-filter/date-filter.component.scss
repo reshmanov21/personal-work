@@ -1,0 +1,7 @@
+.rotate-text {
+    writing-mode: vertical-rl;
+
+    @screen md {
+        writing-mode: inherit;
+    }
+}

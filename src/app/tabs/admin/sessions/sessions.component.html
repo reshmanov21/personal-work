@@ -1,0 +1,297 @@
+<div class="flex items-center m-2 px-2 h-10 bg-white rounded-sm shadow">
+  <label class="mr-3 flex items-center text-sm">
+    <span class="mr-2 whitespace-nowrap">Page Size</span>
+    <select class="form-select p-1 pl-2 pr-8 block w-full border-gray-300 rounded" [ngModel]="pageSize" (ngModelChange)="updatePageSize($event)">
+      <option *ngFor="let size of pageSizes" [value]="size">
+        {{ size }}
+      </option>
+    </select>
+  </label>
+
+  <div class="flex-grow"></div>
+
+  <div class="mr-4 text-gray-700">
+    <span class="text-indigo-500">
+      {{ (page - 1) * pageSize + 1 }}
+      <span class="text-gray-500">to</span>
+      {{ page * pageSize }}
+    </span>
+    <span class="mr-1 text-gray-600">of</span>
+    <span>{{ totalRows }}</span>
+    <span class="ml-1 text-gray-600">Rows</span>
+  </div>
+
+  <button class="mr-2 btn" *ngIf="page > 1" (click)="firstPage()">
+    <fa-icon [icon]="faStepBackwards"></fa-icon>
+  </button>
+
+  <button class="mr-2 btn" [disabled]="page <= 1" (click)="previousPage()">
+    <fa-icon [icon]="faChevronLeft"></fa-icon>
+  </button>
+
+  <button class="btn" [disabled]="page >= totalPages" (click)="nextPage()">
+    <fa-icon [icon]="faChevronRight"></fa-icon>
+  </button>
+</div>
+
+<div class="wrapper" *ngIf="list$ | async as list">
+  <app-alert
+    *ngIf="!list.data"
+    class="block my-2"
+    [loading]="list$ | async"
+  ></app-alert>
+
+  <ng-container *ngIf="list.data">
+    <div class="flex items-center h-10 font-bold border-b border-gray-400">
+      <div class="pl-2" style="flex: 0 0 18.5rem">Session</div>
+      <div class="pl-2" style="flex: 0 0 10rem">Entries</div>
+      <div class="pl-2" style="flex: 0 0 9rem">Timing</div>
+      <div class="pl-2" style="flex: 5 0 0">Detail</div>
+    </div>
+
+    <div class="scroll-area">
+      <ng-scrollbar autoHeightDisabled="false">
+        <cdk-virtual-scroll-viewport itemSize="7rem" scrollViewport>
+          <div
+            class="mb-2 pb-2 last:mb-0 px-2 flex items-center border-b last:border-b-0 border-gray-300"
+            style="height: 7rem"
+            *cdkVirtualFor="let item of list.data"
+          >
+            <div class="pr-4 space-y-3" style="flex: 0 0 18.5rem">
+              <a (click)="selectSession(item.session_id, template)">
+                {{ item.session_id }}
+              </a>
+              <div class="flex items-center text-xs">
+                <fa-icon class="mr-1 text-gray-500" [icon]="faClock"></fa-icon>
+                {{
+                  item.session_start
+                    | parseTimestamp
+                    | dfnsFormatDistanceToNow: { addSuffix: true }
+                }}
+                <span class="mx-2">—</span>
+                <span
+                  *ngIf="
+                    item.session_id === filterSystem.sessionId;
+                    else sessionTime
+                  "
+                  class="px-1 text-2xs rounded-full bg-indigo-600 text-white"
+                >
+                  Current session
+                </span>
+                <ng-template #sessionTime>
+                  <fa-icon
+                    class="mr-1 text-gray-500"
+                    [icon]="faStopwatch"
+                  ></fa-icon>
+                  {{
+                    item.session_time
+                      | secondsFromTimeString
+                      | durationToTime: { humanize: true, approximate: true }
+                  }}
+                </ng-template>
+              </div>
+              <div class="divide-x-2 space-x-2 text-xs">
+                <a class="text-indigo-500" (click)="setUser(item.user_id)">
+                  <fa-icon
+                    class="mr-1"
+                    [icon]="faFilter"
+                    [fixedWidth]="true"
+                  ></fa-icon>
+                  {{ item.user_id }}
+                </a>
+                <a class="pl-2 text-indigo-500" (click)="viewItem(item)">
+                  <fa-icon class="mr-1" [icon]="faCode"></fa-icon>
+                  View Raw
+                </a>
+              </div>
+            </div>
+            <div
+              class="pr-1 grid grid-rows-4 row-gap-1 md:grid-cols-3 md:grid-rows-2 md:row-gap-2 items-center"
+              style="flex: 0 0 10rem; justify-items: left"
+            >
+              <div class="md:col-span-3">
+                <fa-icon
+                  class="mr-1 md:hidden"
+                  [icon]="faFilter"
+                  [fixedWidth]="true"
+                ></fa-icon>
+                <span
+                  class="mr-1"
+                  [ngClass]="{
+                    'font-bold': item.total_log_entries > 0
+                  }"
+                >
+                  {{ item.total_log_entries }}
+                </span>
+                <span class="hidden md:inline">
+                  {{ item.total_log_entries > 1 ? 'Entries' : 'Entry' }}
+                </span>
+              </div>
+              <div
+                [class.opacity-25]="item.count_success === 0"
+                matTooltip="Total Successes"
+                matTooltipPosition="above"
+              >
+                <fa-icon
+                  class="mr-1 text-green-500"
+                  [icon]="faCheck"
+                  [fixedWidth]="true"
+                ></fa-icon>
+                <span
+                  [ngClass]="{
+                    'font-bold text-green-500': item.count_success > 0
+                  }"
+                >
+                  {{ item.count_success }}
+                </span>
+              </div>
+              <div
+                [class.opacity-25]="item.count_notice === 0"
+                matTooltip="Total Notices"
+                matTooltipPosition="above"
+              >
+                <fa-icon
+                  class="mr-1 text-yellow-500"
+                  [icon]="faExclamationTriangle"
+                  [fixedWidth]="true"
+                ></fa-icon>
+                <span
+                  [ngClass]="{
+                    'font-bold text-yellow-700': item.count_notice > 0
+                  }"
+                >
+                  {{ item.count_notice }}
+                </span>
+              </div>
+              <div
+                [class.opacity-25]="item.count_error === 0"
+                matTooltip="Total Errors"
+                matTooltipPosition="above"
+              >
+                <fa-icon
+                  class="mr-1 text-red-500"
+                  [icon]="faExclamationCircle"
+                  [fixedWidth]="true"
+                ></fa-icon>
+                <span
+                  [ngClass]="{
+                    'font-bold text-red-700': item.count_error > 0
+                  }"
+                >
+                  {{ item.count_error }}
+                </span>
+              </div>
+            </div>
+            <div class="pr-1 text-xs space-y-2" style="flex: 0 0 9rem">
+              <div
+                [matTooltip]="
+                  'Average response time: ' + item.min_response_time
+                "
+                matTooltipPosition="above"
+              >
+                <fa-icon
+                  class="mr-1 text-gray-600"
+                  [icon]="faSort"
+                  [fixedWidth]="true"
+                ></fa-icon>
+                {{
+                  item.average_response_time
+                    | secondsFromTimeString
+                    | durationToTime: { humanize: true, approximate: true }
+                }}
+              </div>
+              <div
+                [matTooltip]="'Min response time: ' + item.min_response_time"
+                matTooltipPosition="above"
+              >
+                <fa-icon
+                  class="mr-1 text-gray-600"
+                  [icon]="faSortAmountDown"
+                  [fixedWidth]="true"
+                ></fa-icon>
+                {{
+                  item.min_response_time
+                    | secondsFromTimeString
+                    | durationToTime: { humanize: true, approximate: true }
+                }}
+              </div>
+              <div
+                [matTooltip]="'Max response time: ' + item.max_response_time"
+                matTooltipPosition="above"
+              >
+                <fa-icon
+                  class="mr-1 text-gray-600"
+                  [icon]="faSortAmountUp"
+                  [fixedWidth]="true"
+                ></fa-icon>
+                {{
+                  item.max_response_time
+                    | secondsFromTimeString
+                    | durationToTime: { humanize: true, approximate: true }
+                }}
+              </div>
+            </div>
+            <div class="text-2xs" style="flex: 5 0 0">
+              <dl>
+                <dt class="font-bold uppercase">
+                  <span [class.text-indigo-600]="item.count_api > 0">
+                    {{ item.count_api }}
+                  </span>
+                  {{ item.count_api === 1 ? 'api' : 'apis' }} called
+                </dt>
+                <dd class="space-x-1 whitespace-nowrap overflow-hidden">
+                  <code *ngFor="let call of item.api_calls">{{ call }}</code>
+                  <span
+                    *ngIf="(item.api_calls || 0) === 0"
+                    class="text-gray-600"
+                  >
+                    None
+                  </span>
+                </dd>
+
+                <dt class="mt-1 font-bold uppercase">
+                  <span [class.text-indigo-600]="item.count_chart > 0">
+                    {{ item.count_chart }}
+                  </span>
+                  {{ item.count_chart === 1 ? 'chart' : 'charts' }} called
+                </dt>
+                <dd class="space-x-1 whitespace-nowrap overflow-hidden">
+                  <code *ngFor="let call of item.chart_names">{{ call }}</code>
+                  <span
+                    *ngIf="(item.count_chart || 0) === 0"
+                    class="text-gray-600"
+                  >
+                    None
+                  </span>
+                </dd>
+
+                <dt class="mt-1 font-bold uppercase">
+                  <span [class.text-indigo-600]="item.count_filter > 0">
+                    {{ item.count_filter }}
+                  </span>
+                  {{ item.count_filter === 1 ? 'filter' : 'filters' }} used
+                </dt>
+                <dd class="space-x-1 whitespace-nowrap overflow-hidden">
+                  <code *ngFor="let call of item.filter_list">{{ call }}</code>
+                  <span
+                    *ngIf="(item.count_filter || 0) === 0"
+                    class="text-gray-600"
+                  >
+                    None
+                  </span>
+                </dd>
+              </dl>
+            </div>
+          </div>
+        </cdk-virtual-scroll-viewport>
+      </ng-scrollbar>
+    </div>
+  </ng-container>
+
+  <ng-template #template>
+    <app-session-view
+      [sessionId]="sessionId"
+      (closeStream)="destroyView()"
+    ></app-session-view>
+  </ng-template>
+</div>

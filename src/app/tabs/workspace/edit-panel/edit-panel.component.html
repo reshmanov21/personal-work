@@ -1,0 +1,21 @@
+<div class="p-4 bg-white shadow-lg">
+  <form [formGroup]="savePanelForm">
+    <div class="w-full mb-4 input-with-label">
+      <label for="panelTitleInput">Panel Title</label>
+      <input
+        id="panelTitleInput"
+        placeholder="Panel Title"
+        formControlName="title"
+        autofocus
+      />
+    </div>
+
+    <app-promisable-button
+      #button
+      [disabled]="!savePanelForm.valid"
+      (clicked)="button.observable = save()"
+    >
+      Update Panel
+    </app-promisable-button>
+  </form>
+</div>

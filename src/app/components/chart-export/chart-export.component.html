@@ -1,0 +1,55 @@
+<div class="p-4 bg-white shadow-lg space-y-4">
+  <div class="flex items-center justify-between">
+    <span>Validating environment</span>
+    <fa-icon
+      [icon]="step === 0 ? faSpinner : faInfoCircle"
+      [spin]="step === 0"
+      [matTooltip]="'All timestamps will be in MST'"
+      [ngClass]="{
+        'text-indigo-500': step === 0,
+        'text-blue-500': step > 0
+      }"
+    ></fa-icon>
+  </div>
+  <div *ngIf="step >= 1" class="flex items-center justify-between">
+    <span>Generating download link</span>
+    <fa-icon
+      [icon]="step === 1 ? faSpinner : faCheck"
+      [spin]="step === 1"
+      [ngClass]="{
+        'text-indigo-500': step === 1,
+        'text-green-600': step > 1
+      }"
+    ></fa-icon>
+  </div>
+  <div *ngIf="step >= 2">
+    <div class="flex items-center justify-between">
+      <span>Downloading file</span>
+
+      <fa-icon
+        *ngIf="error === 2"
+        class="text-red-500"
+        [icon]="faTimesCircle"
+      ></fa-icon>
+
+      <fa-icon
+        *ngIf="!error && step > 2"
+        class="text-green-600"
+        [icon]="faCheck"
+      ></fa-icon>
+    </div>
+
+    <div *ngIf="manualDownload" class="mt-3 font-bold">
+      <a [href]="manualDownload">Click here</a> if your browser doesn't download
+      the file automatically
+    </div>
+
+    <mat-progress-bar
+      *ngIf="download && !error && !manualDownload"
+      class="mt-2"
+      [mode]="download.state == 'PENDING' ? 'buffer' : 'determinate'"
+      [value]="download.progress"
+    >
+    </mat-progress-bar>
+  </div>
+</div>

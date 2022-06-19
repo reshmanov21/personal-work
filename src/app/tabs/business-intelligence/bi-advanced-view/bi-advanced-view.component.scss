@@ -1,0 +1,17 @@
+:host {
+  @apply block m-2;
+}
+
+.radio-control {
+  span {
+    @apply m-1 px-2 bg-gray-200 text-gray-700 rounded-full text-sm outline-none cursor-pointer;
+  }
+
+  input:checked:not(:disabled) + span {
+    @apply bg-blue-200 text-blue-700;
+  }
+
+  input:disabled + span {
+    @apply cursor-not-allowed;
+  }
+}

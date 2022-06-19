@@ -1,0 +1,207 @@
+<h1
+  class="mb-6 text-2xl text-center font-semibold text-blue-500 uppercase tracking-wide"
+>
+  Existing Codeframe Rules
+</h1>
+
+<form class="grid grid-cols-3 gap-2" [formGroup]="filterForm">
+  <label class="form-group mt-0">
+    <span class="form-label">Page size</span>
+    <select class="form-select mt-1 block w-full" formControlName="pageSize">
+      <option *ngFor="let size of pageSizes" [value]="size">{{ size }}</option>
+    </select>
+  </label>
+
+  <label class="col-span-2 form-group mt-0">
+    <span class="form-label">Search</span>
+    <input
+      name="search"
+      class="form-input mt-1 block w-full"
+      formControlName="search"
+    />
+  </label>
+
+  <label class="form-group mt-0">
+    <span class="form-label">Tier 1</span>
+    <input
+      list="tier1OptionsFilter"
+      class="form-input form-select mt-1 block w-full"
+      placeholder="Tier 1"
+      formControlName="tier1"
+    />
+
+    <datalist id="tier1OptionsFilter">
+      <option
+        *ngFor="let option of codeframesService.tier1List$ | async"
+        [value]="option"
+      >
+        {{ option }}
+      </option>
+    </datalist>
+  </label>
+
+  <label class="form-group mt-0">
+    <span class="form-label">Tier 2</span>
+    <input
+      list="tier2OptionsFilter"
+      class="form-input form-select mt-1 block w-full"
+      placeholder="Tier 2"
+      formControlName="tier2"
+    />
+
+    <datalist id="tier2OptionsFilter">
+      <option *ngFor="let option of tier2List$ | async" [value]="option">
+        {{ option }}
+      </option>
+    </datalist>
+  </label>
+
+  <label class="form-group mt-0">
+    <span class="form-label">Tier 3</span>
+    <input
+      list="tier3OptionsFilter"
+      class="form-input form-select mt-1 block w-full"
+      placeholder="Tier 3"
+      formControlName="tier3"
+    />
+
+    <datalist id="tier3OptionsFilter">
+      <option *ngFor="let option of tier3List$ | async" [value]="option">
+        {{ option }}
+      </option>
+    </datalist>
+  </label>
+
+  <button
+    class="px-4 py-2 col-start-3 bg-gray-100 text-red-700 hover:bg-red-200 rounded font-bold"
+    (click)="resetForm()"
+  >
+    Reset
+  </button>
+</form>
+
+<div
+  *ngFor="let rule of codeframes$ | async"
+  tabindex="0"
+  class="flex flex-col md:flex-row my-4 px-4 py-2 space-y-4 md:space-y-0 md:space-x-4 shadow hover:shadow-lg transition-shadow duration-100 cursor-pointer"
+  (click)="selectCodeframe(rule)"
+>
+  <div class="w-full space-y-2">
+    <div class="flex items-center">
+      <div>
+        <strong class="text-indigo-500">
+          {{ rule.category_rule_tier1 }}
+        </strong>
+        rule for
+        <span class="text-indigo-500">{{ rule.category_rule_speaker }}</span>
+      </div>
+      <div class="flex-grow"></div>
+      <span
+        class="ml-2 relative"
+        *ngIf="rule.category_rule_payload1"
+        title="Has payload rule 1"
+      >
+        <fa-icon [icon]="faBoxOpen" class="text-yellow-600"></fa-icon>
+        <span
+          class="absolute top-0 right-0 transform translate-x-2 -translate-y-1 w-4 h-4 flex items-center justify-center text-xs font-bold bg-indigo-600 text-white rounded-full"
+          >1</span
+        >
+      </span>
+      <span
+        class="ml-2"
+        *ngIf="rule.category_rule_payload2"
+        title="Has payload rule 2"
+      >
+        <fa-icon [icon]="faBoxOpen" class="text-yellow-600"></fa-icon>
+        <span
+          class="absolute top-0 right-0 transform translate-x-2 -translate-y-1 w-4 h-4 flex items-center justify-center text-xs font-bold bg-indigo-600 text-white rounded-full"
+          >2</span
+        >
+        <fa-icon [icon]="faBoxOpen" class="text-yellow-600"></fa-icon>
+      </span>
+    </div>
+
+    <code class="relative block break-all" title="Rule"
+      >{{ rule.category_rule_rule | slice: 0:100
+      }}{{ (rule.category_rule_rule | slice: 0:100).length < 100 ? '' : '...'
+      }}<fa-icon
+        class="absolute bottom-0 right-0 pb-1 pr-2 text-yellow-600"
+        [icon]="faRuler"
+        [fixedWidth]="true"
+      ></fa-icon
+    ></code>
+
+    <code
+      *ngIf="rule.category_rule_precursor_rule"
+      class="relative block mt-1 break-all"
+      title="Pre-Cursor Rule"
+      >{{ rule.category_rule_precursor_rule | slice: 0:100
+      }}{{
+        (rule.category_rule_precursor_rule | slice: 0:100).length < 100
+          ? ''
+          : '...'
+      }}<fa-icon
+        class="absolute bottom-0 right-0 pb-1 pr-2 text-teal-600"
+        [icon]="faHandPointLeft"
+        [fixedWidth]="true"
+      ></fa-icon
+    ></code>
+
+    <code
+      *ngIf="rule.category_rule_global_rule"
+      class="relative block mt-1 break-all"
+      title="Global Rule"
+      >{{ rule.category_rule_global_rule | slice: 0:100
+      }}{{
+        (rule.category_rule_global_rule | slice: 0:100).length < 100
+          ? ''
+          : '...'
+      }}<fa-icon
+        class="absolute bottom-0 right-0 pb-1 pr-2 text-green-600"
+        [icon]="faGlobeAmericas"
+        [fixedWidth]="true"
+      ></fa-icon
+    ></code>
+  </div>
+
+  <div
+    class="md:w-1/4 sm:flex md:block items-center space-y-2 sm:space-y-0 md:space-y-2"
+  >
+    <div *ngIf="rule.category_rule_tier2">
+      <div class="text-xs text-gray-500">Tier 2</div>
+      <div class="text-sm text-gray-700 break-all">
+        {{ rule.category_rule_tier2 }}
+      </div>
+    </div>
+    <div class="sm:ml-4 md:ml-0" *ngIf="rule.category_rule_tier3">
+      <div class="text-xs text-gray-500">Tier 3</div>
+      <div class="text-sm text-gray-700">{{ rule.category_rule_tier3 }}</div>
+    </div>
+  </div>
+</div>
+
+<div
+  *ngIf="(codeframes$ | async)?.length === 0"
+  class="mt-4 mb-6 pl-3 pr-4 py-3 bg-teal-100 border-t-4 border-teal-500 rounded-b text-teal-900 shadow-md"
+  role="alert"
+>
+  <div class="flex">
+    <div class="py-1 mr-2 text-lg">
+      <fa-icon [icon]="faInfoCircle" [fixedWidth]="true"></fa-icon>
+    </div>
+    <div>
+      <p class="font-bold">No filters found</p>
+      <p class="text-sm">
+        We couldn't find any filters with your search parameters.
+      </p>
+    </div>
+  </div>
+</div>
+
+<app-pagination
+  *ngIf="(codeframes$ | async)?.length > 0"
+  [value]="pageUpdates$ | async"
+  (valueChange)="setPage($event)"
+  [length]="pages"
+  progress="true"
+></app-pagination>

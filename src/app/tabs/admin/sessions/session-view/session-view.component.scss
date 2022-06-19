@@ -1,0 +1,19 @@
+:host {
+  @apply z-50 fixed bottom-0 right-0 h-full flex flex-col bg-white shadow-2xl border-r;
+
+  width: 50vw;
+  height: calc(100vh - (theme('height.10') * 2));
+  max-width: theme('maxWidth.screen-md');
+  animation: flyout 0.25s forwards cubic-bezier(0.694, 0.0482, 0.335, 1);
+}
+
+@keyframes flyout {
+  0% {
+    opacity: 0;
+    transform: translateX(100%);
+  }
+  75% {
+    opacity: 1;
+    transform: translateX(0%);
+  }
+}

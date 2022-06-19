@@ -1,0 +1,143 @@
+{
+  "$schema": "./node_modules/@angular/cli/lib/config/schema.json",
+  "version": 1,
+  "newProjectRoot": "projects",
+  "projects": {
+    "project-renaissance": {
+      "projectType": "application",
+      "schematics": {
+        "@schematics/angular:component": {
+          "style": "scss",
+          "inlineStyle": true
+        }
+      },
+      "root": "",
+      "sourceRoot": "src",
+      "prefix": "app",
+      "architect": {
+        "build": {
+          "builder": "@angular-builders/custom-webpack:browser",
+          "options": {
+            "customWebpackConfig": {
+              "path": "./webpack.config.js"
+            },
+            "allowedCommonJsDependencies": [
+              "lodash"
+            ],
+            "outputPath": "dist/project-renaissance",
+            "index": "src/index.html",
+            "main": "src/main.ts",
+            "polyfills": "src/polyfills.ts",
+            "tsConfig": "tsconfig.app.json",
+            "aot": true,
+            "assets": [
+              "src/favicon.ico",
+              "src/assets",
+              "src/appsettings.json",
+              "src/appsettings.development.json"
+            ],
+            "styles": ["src/base.scss", "src/styles.scss"],
+            "scripts": [
+              "src/vendor/anychart-8.8.0/js/anychart-base.min.js",
+              "src/vendor/anychart-8.8.0/js/anychart-treemap.min.js",
+              "src/vendor/anychart-8.8.0/js/anychart-sankey.min.js",
+              "src/vendor/anychart-8.8.0/js/anychart-exports.min.js",
+              "src/vendor/anychart-8.8.0/js/anychart-tag-cloud.min.js",
+              "src/vendor/anychart-8.8.0/js/anychart-ui.min.js",
+              "src/vendor/anychart-8.8.0/js/anychart-map.min.js",
+              "src/vendor/anychart-8.8.0/geodata/countries/united_states_of_america/united_states_of_america.js"
+            ]
+          },
+          "configurations": {
+            "production": {
+              "fileReplacements": [
+                {
+                  "replace": "src/environments/environment.ts",
+                  "with": "src/environments/environment.prod.ts"
+                }
+              ],
+              "optimization": true,
+              "outputHashing": "all",
+              "namedChunks": false,
+              "extractLicenses": true,
+              "vendorChunk": false,
+              "buildOptimizer": true,
+              "budgets": [
+                {
+                  "type": "initial",
+                  "maximumWarning": "4mb",
+                  "maximumError": "5mb"
+                },
+                {
+                  "type": "anyComponentStyle",
+                  "maximumWarning": "7kb",
+                  "maximumError": "10kb"
+                }
+              ]
+            }
+          }
+        },
+        "serve": {
+          "builder": "@angular-builders/custom-webpack:dev-server",
+          "options": {
+            "customWebpackConfig": {
+              "path": "./webpack.config.js"
+            },
+            "allowedCommonJsDependencies": [
+              "lodash"
+            ],
+            "verbose": true,
+            "browserTarget": "project-renaissance:build"
+          },
+          "configurations": {
+            "production": {
+              "browserTarget": "project-renaissance:build:production"
+            }
+          }
+        },
+        "extract-i18n": {
+          "builder": "@angular-devkit/build-angular:extract-i18n",
+          "options": {
+            "browserTarget": "project-renaissance:build"
+          }
+        },
+        "test": {
+          "builder": "@angular-devkit/build-angular:karma",
+          "options": {
+            "main": "src/test.ts",
+            "polyfills": "src/polyfills.ts",
+            "tsConfig": "tsconfig.spec.json",
+            "karmaConfig": "karma.conf.js",
+            "codeCoverage": true,
+            "sourceMap": true,
+            "assets": [
+              "src/favicon.ico",
+              "src/appsettings.json",
+              "src/appsettings.development.json",
+              "src/assets"
+            ],
+            "styles": ["src/base.scss", "src/styles.scss"],
+            "scripts": [
+              "src/vendor/anychart-8.8.0/js/anychart-base.min.js",
+              "src/vendor/anychart-8.8.0/js/anychart-treemap.min.js",
+              "src/vendor/anychart-8.8.0/js/anychart-sankey.min.js",
+              "src/vendor/anychart-8.8.0/js/anychart-exports.min.js",
+              "src/vendor/anychart-8.8.0/js/anychart-tag-cloud.min.js",
+              "src/vendor/anychart-8.8.0/js/anychart-ui.min.js",
+              "src/vendor/anychart-8.8.0/js/anychart-map.min.js",
+              "src/vendor/anychart-8.8.0/geodata/countries/united_states_of_america/united_states_of_america.js"
+            ]
+          }
+        },
+        "lint": {
+          "builder": "@angular-devkit/build-angular:tslint",
+          "options": {
+            "tsConfig": ["tsconfig.app.json", "tsconfig.spec.json"],
+            "exclude": ["**/node_modules/**"]
+          }
+        }
+      }
+    }
+  },
+  "defaultProject": "project-renaissance"
+}

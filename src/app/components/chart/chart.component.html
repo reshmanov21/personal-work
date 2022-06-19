@@ -1,0 +1,78 @@
+<div
+  class="group relative grid h-full bg-white rounded-sm"
+  [ngClass]= "{
+    'shadow': showShadow
+  }"
+  [ngStyle]="{
+    'grid-template-rows': gridTemplateRows$ | async
+  }"
+>
+  <div
+    class="flex items-center justify-center py-1 text-sm hover:bg-gray-400"
+    [ngClass]="{
+      'grid-stack-item-draggable-heading cursor-move': gridstackDraggable,
+      'absolute z-20 top-0 right-0':
+        (chartTitle$ | async) === (false || null || undefined),
+      'bg-gray-400': panelMenu.isOpen
+    }"
+  >
+    <button #panelMenuButton class="flex items-center">
+      <span style="font-weight: 600;" class="text-base uppercase text-center text-gray-700">
+        {{ chartTitle$ | async }}
+      </span>
+      <fa-icon
+        class="mx-2 text-xs transition-opacity delay-200 duration-200 opacity-0 group-hover:opacity-100 text-gray-600"
+        [ngClass]="{
+          'opacity-100': panelMenu.isOpen
+        }"
+        [icon]="faChevronDown"
+      ></fa-icon>
+    </button>
+    <app-dropdown #panelMenu [button]="panelMenuButton">
+      <div class="menu mt-2" role="menu">
+        <button
+          *ngIf="allowExport"
+          class="menu-item"
+          role="menuitem"
+          (click)="exportData(false)"
+        >
+          Export
+        </button>
+        <!--
+          TODO: Add back in advanced export functionalty
+          <button
+          *ngIf="allowExport"
+          class="menu-item"
+          role="menuitem"
+          (click)="exportData(true)"
+        >
+          Export Advanced
+        </button> -->
+        <ng-content select="[menu-items]"></ng-content>
+      </div>
+    </app-dropdown>
+  </div>
+  <!-- Require grid for height when loading (absolute for alert doesn't calculate height) -->
+  <div
+    class="relative grid overflow-y-auto p-2"
+    style="grid-template-rows: auto 1fr"
+  >
+    <div
+      *ngIf="!(chartData$ | async)?.data"
+      class="z-10 col-start-1 row-start-2 pointer-events-none"
+    >
+      <app-alert [loading]="chartData$ | async"></app-alert>
+    </div>
+    <div class="col-start-1 row-start-2">
+      <div
+        #chartContainer
+        *ngIf="(chartConfig$ | async)?.metadata?.type !== 'table'"
+        class="h-full w-full"
+      ></div>
+      <app-table
+        *ngIf="(chartConfig$ | async)?.metadata?.type === 'table'"
+        [data]="(chartData$ | async)?.data"
+      ></app-table>
+    </div>
+  </div>
+</div>

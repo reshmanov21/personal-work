@@ -1,0 +1,58 @@
+@use 'sass:math';
+
+$spektrum-width: 60vh;
+$spektrum-width-half: math.div($spektrum-width, 2);
+
+@keyframes show-spektrum {
+  to {
+    @apply opacity-100;
+
+    transform: translateY(0);
+    background-color: rgba(0, 0, 0, 0.05);
+  }
+}
+
+@keyframes filtering-overlay {
+  to {
+    background-color: rgba(0, 0, 0, 0.035);
+  }
+}
+
+.spektrum {
+  top: theme('height.10');
+  height: calc(100% - theme('height.10'));
+
+  @screen md {
+    @apply h-auto;
+
+    top: 10vh;
+    bottom: 10vh;
+    left: calc(50vw - #{$spektrum-width-half});
+    width: $spektrum-width;
+  }
+
+  transform: translateY(-8px);
+  animation: show-spektrum 0.1s theme('transitionTimingFunction.out-custom') forwards;
+
+  @supports (backdrop-filter: blur(1.5rem)) {
+    backdrop-filter: blur(1.5rem);
+  }
+
+  .results {
+    @apply grid relative flex-grow mt-2 p-2 bg-white shadow-lg overflow-y-auto;
+
+    grid-template-rows: auto 1fr auto;
+
+    min-height: 350px;
+
+    @screen md {
+      @apply mt-4 p-4;
+    }
+  }
+
+  .filtering-overlay {
+    @apply absolute top-0 left-0 right-0 bottom-0 flex items-center justify-center text-blue-500 font-bold uppercase;
+    background-color: transparent;
+    animation: filtering-overlay 0.2s cubic-bezier(0.215, 0.61, 0.355, 1) forwards;
+  }
+}

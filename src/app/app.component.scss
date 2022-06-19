@@ -1,0 +1,159 @@
+:host {
+  @apply grid h-screen w-screen;
+
+  grid-template-areas:
+    'header'
+    'filters'
+    'outlet';
+
+  grid-template-columns: 1fr;
+  grid-template-rows: theme('height.10') theme('height.16') calc(
+      100vh - (theme('height.10') + theme('height.16'))
+    );
+
+  @screen md {
+    grid-template-areas:
+      'header header'
+      'subheader subheader'
+      'navbar filters'
+      'navbar outlet';
+
+    grid-template-columns: auto 1fr;
+    grid-template-rows: theme('height.10') theme('height.16') theme('height.16') calc(
+        100vh - (theme('height.10') + ( theme('height.16') * 2))
+      );
+  }
+
+  &:not(.filter-system) {
+    grid-template-areas:
+      'header'
+      'outlet'
+      'outlet'
+      'outlet';
+
+    @screen md {
+      grid-template-areas:
+        'header header'
+        'navbar outlet'
+        'navbar outlet'
+        'navbar outlet';
+    }
+  }
+}
+
+.splash-screen {
+  @apply flex flex-col items-center justify-center bg-white text-indigo-500;
+
+  grid-column: 1 / -1;
+  grid-row: 1 / -1;
+
+  .splash-icon {
+    @apply ml-4;
+  }
+}
+
+header {
+  @apply z-30 flex items-stretch justify-between pl-2 pr-4 text-white;
+  font-family: 'Lato', sans-serif;
+  background-color: rgb(49, 63, 84);
+  grid-area: header;
+
+  h1 {
+    font-size: 13px;
+    line-height: 40px;
+    text-align: center;
+    &:hover {
+      @apply text-orange-500;
+    }
+  }
+
+  .logo {
+    @apply bg-contain bg-center bg-no-repeat;
+    width: 59px;
+    margin-top: 5px;
+    margin-bottom: 3px;
+    margin-left: 22px;
+    background-image: url('../assets/engagementCloud_Icon_color.svg');
+  }
+
+  .navDivider {
+    padding-top: 8px;
+    padding-right: 20px;
+    padding-left: 20px;
+  }
+
+  .thinNavDivider {
+    padding-top: 8px;
+    padding-right: 6px;
+    padding-left: 6px;
+  }
+
+  .helpIcon {
+    @apply bg-contain bg-center bg-no-repeat text-white;
+    width: 44px;
+    height: 40px;
+  }
+}
+
+.sideBorders {
+  border-left: 1px solid transparent;
+  border-right: 1px solid transparent;
+
+  &:hover {
+    border-left: 1px solid rgb(201, 221, 247);
+    border-right: 1px solid rgb(201, 221, 247);
+    .goOrange {
+      @apply stroke-current text-orange-500;
+    }
+  }
+
+  .goOrange {
+    @apply stroke-current text-gray-200;
+    //stroke: rgb(234, 234, 234);
+  }
+}
+
+.subNav {
+  @apply z-30 bg-gray-100;
+  grid-area: subheader;
+  position: relative;
+  color: rgba(76, 88, 107, 1);
+  box-shadow: 0px 2px 10px rgba(76, 88, 107, 0.1);
+
+  section {
+    margin-left: 1.5rem;
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    width: calc(24rem - 1.5rem * 2)
+  }
+}
+
+
+
+
+
+
+app-tab-view {
+  @apply z-20 bg-white;
+
+  grid-area: header;
+
+  @screen md {
+    grid-area: navbar;
+  }
+}
+
+app-filters {
+  @apply z-10;
+
+  grid-area: filters;
+}
+
+.outlet {
+  grid-area: outlet;
+
+  ng-scrollbar {
+    @apply min-h-full;
+  }
+}

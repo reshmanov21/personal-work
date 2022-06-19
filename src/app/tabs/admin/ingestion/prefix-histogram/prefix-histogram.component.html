@@ -1,0 +1,18 @@
+<div class="w-full" #graph></div>
+
+<div class="flex items-center justify-between text-sm mt-2">
+  <div class="text-gray-500">
+    {{ domain[0] | dfnsFormatDistanceToNow: { addSuffix: true } }}
+  </div>
+  <div class="flex-1 mx-4 h-px bg-gray-300"></div>
+  <div class="text-gray-700">Per Hour</div>
+  <div class="flex-1 mx-4 h-px bg-gray-300"></div>
+  <div class="text-gray-500">
+    {{
+      isNow
+        ? 'Now'
+        : (domain[1]
+          | dfnsFormatDistanceToNow: { includeSeconds: false, addSuffix: true })
+    }}
+  </div>
+</div>
