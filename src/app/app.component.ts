@@ -32,6 +32,8 @@ import { FeedbackComponent } from './components/feedback/feedback.component';
 import { AppConfigService } from './services/app-config.service';
 import { ActivatedRoute, ActivationEnd, NavigationEnd, ParamMap, Router } from '@angular/router';
 import { FilterSystem } from './models/filters-system';
+import {MatDialog} from '@angular/material/dialog';
+import {ClientPickerComponent} from './components/clientpicker/client-picker.component';
 
 @Component({
   selector: 'app-root',
@@ -100,16 +102,21 @@ export class AppComponent implements OnInit, AfterViewInit {
     private config: AppConfigService,
     public router: Router,
     el: ElementRef<HTMLElement>,
-    private activatedRoute: ActivatedRoute
-
+    private activatedRoute: ActivatedRoute,
+    public dialog: MatDialog
   ) {
-
-    this.activatedRoute.queryParamMap.subscribe((params) => {
-      console.log(params);
-      this.queryParams = { clientid: params.get('clientid'), accountid: params.get('accountid') };
-      // console.log("app sub params:", params, this.queryParams);
-      this.updateQueryParams();
+    const queryString = new URLSearchParams(window.location.search);
+    queryString.forEach((value, key) => {
+      this.queryParams[key] = value;
     });
+
+    this.updateQueryParams();
+    // this.activatedRoute.queryParamMap.subscribe((params) => {
+    //   console.log(params);
+    //   this.queryParams = { clientid: params.get('clientid'), accountid: params.get('accountid') };
+    //   // console.log("app sub params:", params, this.queryParams);
+    //   this.updateQueryParams();
+    // });
 
     router.events
       .pipe(
@@ -199,43 +206,49 @@ export class AppComponent implements OnInit, AfterViewInit {
   }
 
   public updateQueryParams(): void {
-    // console.log("0:", this.queryParams)
-    let newParams = {}
-      // let newParams = new URLSearchParams(window.location.search)
+    let newParams = {};
     if ((this.queryParams['clientid']  && this.queryParams['clientid'] != this.auth.selectedClientId)
       || ( this.queryParams['clientid'] && !this.queryParams['accountid'])
       || (this.queryParams['accountid'] && this.queryParams['accountid'] != this.auth.selectedAccountId)) {
-        // console.log('1')
-        if (this.auth.hasClientId(this.queryParams['clientid'])){
-          // console.log('2')
+      if (this.auth.permissions.clients.length > 0) {
+        if (this.auth.hasClientId(this.queryParams['clientid'])) {
           this.auth.selectedClientId = this.queryParams['clientid'];
-          // this.filterSystem.reloadFilters();
-        }
-        else {
-          // console.log('3')
+        } else {
           newParams['clientid'] = this.auth.selectedClientId;
-          // newParams.set('clientid', this.auth.selectedClientId);
         }
-        if (this.auth.hasAccountId(this.queryParams['accountid'])){
-          // console.log('4')
+        if (this.auth.hasAccountId(this.queryParams['accountid'])) {
           this.auth.selectedAccountId = this.queryParams['accountid'];
-          // this.filterSystem.reloadFilters();
-        }
-        else {
-          // console.log('5')
+        } else {
           newParams['accountid'] = this.auth.selectedAccountId;
-          // newParams.set('accountid', this.auth.selectedAccountId);
         }
-        // if (newParams.toString() != window.location.search){
-        if (newParams.hasOwnProperty('clientid') || newParams.hasOwnProperty('accountid') ){
-            // console.log("6 navigating", this.queryParams, newParams)
-          this.router.navigate(['.'], { queryParams: newParams, queryParamsHandling: 'merge'});
-          // history.replaceState(null, null, "?"+newParams.toString());
-          // if (this.filterSystem) {
-          //   console.log('updating filtersystems params')
-          //   // this.filterSystem.queryParams = { 'clientid': newParams.get('clientid'), 'accountid': newParams.get('accountid') }
-          // }
+      } else {
+        this.auth.config.config.default_client = this.queryParams['clientid'];
+      }
+
+      if (newParams.hasOwnProperty('clientid') || newParams.hasOwnProperty('accountid') ){
+        this.router.navigate(['.'], { queryParams: newParams, queryParamsHandling: 'merge'});
+      }
+    }
+  }
+
+  public selectClient(): void {
+    if (this.auth.permissions.clients.length > 0) {
+      let dialogRef = this.dialog.open(ClientPickerComponent, {
+        minWidth: '300px',
+        minHeight: '350px',
+        data: {
+          clients: this.auth.permissions.clients,
+          selectedClientId: this.auth.selectedClientId
         }
+      });
+
+      dialogRef.afterClosed().subscribe(clientId => {
+        const _clientId: string = clientId as string;
+        if (_clientId != null && _clientId.length > 0) {
+          let accountid = this.auth.permissions.clients.find(c => c.clientId === _clientId).accounts[0].accountId;
+          window.location.href = window.location.origin + '/?clientid=' + _clientId + '&accountid=' + accountid;
+        }
+      });
     }
   }
 }

@@ -26,6 +26,7 @@ import { AlertComponent } from './components/alert/alert.component';
 import { InteractionViewComponent } from './tabs/interactions/interaction-view/interaction-view.component';
 import { AccordionItemComponent } from './components/accordion-item/accordion-item.component';
 import { AccordionComponent } from './components/accordion/accordion.component';
+import { ClientPickerComponent } from './components/clientpicker/client-picker.component';
 import { DurationToTimePipe } from './pipes/duration-to-time.pipe';
 import { DropdownComponent } from './components/dropdown/dropdown.component';
 import { PaginationComponent } from './components/pagination/pagination.component';
@@ -58,6 +59,7 @@ import { ParseTimestampPipe } from './pipes/parse-timestamp.pipe';
 import { NgScrollbarModule } from 'ngx-scrollbar';
 
 import { FaSortHeaderComponent } from './components/fa-sort-header/fa-sort-header.component';
+import { MatDialogModule } from '@angular/material/dialog';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatBottomSheetModule } from '@angular/material/bottom-sheet';
@@ -138,6 +140,7 @@ const appInitializerFn = (appConfig: AppConfigService) => {
     InteractionViewComponent,
     AccordionItemComponent,
     AccordionComponent,
+    ClientPickerComponent,
     DurationToTimePipe,
     DropdownComponent,
     PaginationComponent,
@@ -225,6 +228,7 @@ const appInitializerFn = (appConfig: AppConfigService) => {
     FontAwesomeModule,
     MatProgressBarModule,
     MatButtonToggleModule,
+    MatDialogModule,
     MatTooltipModule,
     MatSnackBarModule,
     MatBottomSheetModule,

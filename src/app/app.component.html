@@ -91,8 +91,9 @@
       <h1
         class="self-center flex items-center text-lg sideBorders cursor-pointer"
         style="padding-right: 14px; padding-left: 14px;"
+        (click)="this.selectClient()"
       >
-        <span class="hidden md:block"><strong>{{ this.auth.clients[this.auth.selectedClientId] | titlecase }}</strong></span>
+        <span class="hidden md:block"><strong>{{ this.auth.getClientName() | titlecase }}</strong></span>
       </h1>
 
       <button

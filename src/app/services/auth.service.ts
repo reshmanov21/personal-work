@@ -27,10 +27,9 @@ export class AuthService {
   public username: string;
   public userId: string;
   public isManager = false;
-  public clients: any = {};
 
   constructor(
-    private config: AppConfigService,
+    public config: AppConfigService,
     private oauthService: OAuthService,
     private router: Router
   ) {}
@@ -59,14 +58,23 @@ export class AuthService {
   public get roles(): RolesEntity {
 
     return (this.permissions.clients
-      .find(c => c.clientId == this.selectedClientId).accounts
-      .find(a => a.accountId == this.selectedAccountId).roles)
+        .find(c => c.clientId == this.selectedClientId).accounts
+        .find(a => a.accountId == this.selectedAccountId).roles)
   }
+
   public hasClientId(id: string): Boolean {
     return this.permissions.clients.find(c => c.clientId == id) ? true : false;
   }
+
   public hasAccountId(id: string): Boolean {
     return this.selectedClient?.accounts.find(a => a.accountId == id) ? true : false;
+  }
+
+  public getClientName(): string {
+    if (this.hasClientId(this.selectedClientId))
+      return this.permissions.clients.find(c => c.clientId == this.selectedClientId).clientDisplayName;
+    else
+      return this.selectedClientId;
   }
 
   public set selectedClientId(id: string) {
@@ -80,6 +88,7 @@ export class AuthService {
     }
     this.updateAuthorization();
   }
+
   public set selectedAccountId(id: string) {
     if (this._selectedClientId){
       if (this.permissions.clients
@@ -151,7 +160,13 @@ export class AuthService {
         // refresh tokens will cause a `token_received` event, need to check if state is set too
         // this state is the redirect url back from keycloak
         if (event.type === 'token_received') {
-          this.updateTokenData();
+          let clients: any = {};
+
+          this.permissions.clients.forEach((value) => {
+            clients[value.clientId] = clients.clientDisplayName;
+          });
+
+          this.updateTokenData(clients);
         }
       });
 
@@ -169,20 +184,29 @@ export class AuthService {
             this.userId =
                 (this.oauthService.getIdentityClaims() as any)?.sub ?? 'Logged out';
 
-            fetch(this.config.config.ec_hostname + '/v1/users/' + this.userId)
-                .then((value) => {
-                  return value.json();
-                })
-                .then((json) => {
-                  json.clients.forEach((entries) => {
-                    this.clients[entries.clientId] = entries.clientDisplayName;
+            if (this.config.config.ec_hostname) {
+              fetch(this.config.config.ec_hostname + '/v1/users/' + this.userId)
+                  .then((value) => {
+                    return value.json();
+                  })
+                  .then((json) => {
+                    let clients: any = {};
+
+                    json.clients.forEach((entries) => {
+                      clients[entries.clientId] = entries.clientDisplayName;
+                    });
+
+                    this.updateTokenData(clients);
+
+                    this.oauthService.setupAutomaticSilentRefresh();
+                    res();
                   });
+            } else {
+              this.updateTokenData({});
 
-                  this.updateTokenData();
-
-                  this.oauthService.setupAutomaticSilentRefresh();
-                  res();
-                });
+              this.oauthService.setupAutomaticSilentRefresh();
+              res();
+            }
           }
         })
         .catch((reason) => rej(reason));
@@ -201,7 +225,7 @@ export class AuthService {
     this._isAuthorized = this.roles['viewer'] ? true : false;
   }
 
-  private updateTokenData(): void {
+  private updateTokenData(ecClients: any): void {
     // grab the roles: [] array on the root of the access token.
     const roles: string[] =
       JSON.parse(atob(this.oauthService.getAccessToken().split('.')[1])).groups ?? [];
@@ -217,28 +241,34 @@ export class AuthService {
     Object.keys(this._roles).forEach((role) => {
       if (re.test(role)) {
         let {groups: {clientId, accountId, productId, componentId, roleId}} = re.exec(role);
+        const shouldAdd: boolean = (Object.keys(ecClients).length > 0 && ecClients[clientId]) || Object.keys(ecClients).length === 0;
 
         if (!(this.permissions.clients.find(c => c.clientId == clientId))){
-          this.permissions.clients.push(<ClientsEntity>({clientId: clientId, accounts: []}))
+          if (shouldAdd)
+            this.permissions.clients.push(<ClientsEntity>({clientId: clientId, clientDisplayName: clientId, accounts: []}));
         }
+
         let client = this.permissions.clients.find(c => c.clientId == clientId)
-        if (!(client.accounts.find(a => a.accountId == accountId))){
-          client.accounts.push(<AccountsEntity>({accountId: accountId, roles: {}, components: []}))
-        }
-        let account = client.accounts.find(a => a.accountId == accountId);
-        if (!componentId){
-          account.roles = <RolesEntity>({...account.roles, [roleId]: true})
-        } else {
-          if (!(account.components.find(c => c.componentId == componentId))){
-            account.components.push(<ComponentsEntity>({componentId: componentId, roles: <RolesEntity>({[roleId]: true})}))
+        if (client) {
+          if (!(client.accounts.find(a => a.accountId == accountId))) {
+            client.accounts.push(<AccountsEntity> ({accountId: accountId, roles: {}, components: []}))
           }
-          let component = account.components.find(c => (c.componentId == componentId));
-          component.roles = <RolesEntity>({...component.roles, [roleId]: true})
+          let account = client.accounts.find(a => a.accountId == accountId);
+          if (!componentId) {
+            account.roles = <RolesEntity> ({...account.roles, [roleId]: true})
+          } else {
+            if (!(account.components.find(c => c.componentId == componentId))) {
+              account.components.push(<ComponentsEntity> ({componentId: componentId, roles: <RolesEntity> ({[roleId]: true})}))
+            }
+            let component = account.components.find(c => (c.componentId == componentId));
+            component.roles = <RolesEntity> ({...component.roles, [roleId]: true})
+          }
+          if (ecClients[client.clientId]) {
+            client.clientDisplayName = ecClients[client.clientId];
+          }
         }
       }
     });
-
-    console.log(this.selectedClientId);
 
     if (!this.selectedClientId) {
       if (this.config.config.default_client && this.hasClientId(this.config.config.default_client)) {
@@ -246,7 +276,7 @@ export class AuthService {
       } else {
         this.selectedClientId = this.permissions.clients[0].clientId;
       }
-    };
+    }
 
     this.username =
     (this.oauthService.getIdentityClaims() as any)?.preferred_username ?? 'Logged out';

@@ -108,3 +108,11 @@ $custom-typography: mat.define-typography-config(
 .mat-active {
   @apply bg-blue-500 text-white;
 }
+
+.mat-dialog-container {
+  padding: 0 !important;
+  font-family: 'Lato', sans-serif;
+  box-shadow: #0003 1px 3px 3px 0px, #0003 1px 3px 15px 2px;
+  border: 1px solid #ccc;
+  background: white;
+}
