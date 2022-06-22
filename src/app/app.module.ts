@@ -119,6 +119,7 @@ import { PrefixHistogramComponent } from './tabs/admin/ingestion/prefix-histogra
 import { FormatDatePipe } from './pipes/format-date.pipe';
 import { DfnsFormatDistanceToNowPipe } from './pipes/dfns-format-distance-to-now.pipe';
 import { TagCloudChartComponent } from './charts/tag-cloud-chart/tag-cloud-chart.component';
+import { SafePipe } from './safe.pipe';
 
 const appInitializerFn = (appConfig: AppConfigService) => {
   return () => {
@@ -213,6 +214,7 @@ const appInitializerFn = (appConfig: AppConfigService) => {
     FormatDatePipe,
     DfnsFormatDistanceToNowPipe,
     TagCloudChartComponent,
+    SafePipe,
   ],
   imports: [
     BrowserModule,
