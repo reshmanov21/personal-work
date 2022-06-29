@@ -11,7 +11,6 @@ import { InteractionsComponent } from './tabs/interactions/interactions.componen
 import { TimelinesComponent } from './tabs/timelines/timelines.component';
 import { InteractionViewComponent } from './tabs/interactions/interaction-view/interaction-view.component';
 import { WorkspaceComponent } from './tabs/workspace/workspace.component';
-import { ChartDesignerComponent } from './tabs/chart-designer/chart-designer.component';
 import { TransfersComponent } from './tabs/transfers/transfers.component';
 import { RoleGuard } from './guards/role.guard';
 import { CodeframeComponent } from './codeframe/codeframe.component';
@@ -131,19 +130,6 @@ export const routes: Routes = [
     component: CodeframeComponent,
     canActivate: [RoleGuard],
     data: { menu_icon: faCropAlt, role: 'codeframe' },
-  },
-  {
-    path: 'designer',
-    component: ChartDesignerComponent,
-    canActivate: [RoleGuard],
-    data: {
-      menu_icon: faSwatchbook,
-      menu_name: 'Chart Designer',
-      role: 'admin',
-    },
-    resolve: {
-      filterSystem: InteractionFilterSystemService,
-    },
   },
   {
     path: 'automation',
