@@ -82,10 +82,7 @@ export class AppComponent implements OnInit, AfterViewInit {
 
   public get userAccountLink(): string {
     return (
-      this.config.config.iam_endpoint +
-      `/account?referrer=${this.config.config.client_id}&referrer_uri=${encodeURIComponent(
-        location.href
-      )}`
+      this.config.config.iam_endpoint.substring(0, this.config.config.iam_endpoint.indexOf("/", 8)) + '/enduser/settings'
     );
   }
 

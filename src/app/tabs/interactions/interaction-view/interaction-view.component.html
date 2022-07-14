@@ -1,4 +1,4 @@
-<div class="mb-2 p-2 bg-white w-full" style="border-radius: 7px">
+<div [class.hidden]="isChat" class="mb-2 p-2 bg-white w-full" style="border-radius: 7px">
   <div>
     <div class="py-1 px-2" *ngIf="!audioReady">Loading Media...</div>
     <div class="flex mb-4" *ngIf="audioReady">
