@@ -6,8 +6,6 @@ import {
   ElementRef,
   OnInit,
   OnDestroy,
-  ViewChildren,
-  QueryList,
   ChangeDetectorRef,
   ChangeDetectionStrategy,
 } from '@angular/core';
@@ -33,7 +31,8 @@ import {
   faAngleLeft,
   faStarOfLife,
   faFileAudio,
-  faFileDownload,
+  faFileVideo,
+  faFileDownload
 } from '@fortawesome/free-solid-svg-icons';
 
 import { faCircle } from '@fortawesome/free-regular-svg-icons';
@@ -44,9 +43,10 @@ import { S3mediaService } from 'src/app/services/s3media.service';
 
 import { Escalation, KnownChartData, KnownChartDataType, Motive, Offer, Profanity, Rcc } from 'src/app/models/interaction';
 import { ScrollDispatcher } from '@angular/cdk/overlay';
-import { InteractionTranscript, Turn, Word } from 'src/app/models/transcript';
+import { Turn } from 'src/app/models/transcript';
 
-import { init, PeaksInstance, PeaksOptions } from 'peaks.js';
+import * as Peaks from 'src/vendor/peaks.js-2.0.2/peaks';
+
 import {
   FilterNames,
   InteractionFilterSystemService,
@@ -92,6 +92,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
   faAngleLeft = faAngleLeft;
   faStarOfLife = faStarOfLife;
   faFileAudio = faFileAudio;
+  faFileVideo = faFileVideo;
   faFileDownload = faFileDownload;
 
   FilterNames = FilterNames;
@@ -101,7 +102,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
   private scrollTimeout: number;
   private isScrollingFromTranscript = false;
 
-  private wave: PeaksInstance;
+  private wave: Peaks.PeaksInstance;
   private readonly destroy$ = new Subject<void>();
 
   public isChat = false;
@@ -132,6 +133,8 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
 
   public audioUrls: string[];
 
+  public videoUrls: string[];
+
   public get currentTimeSeconds(): number {
     return this.audioElement?.nativeElement?.currentTime;
   }
@@ -158,6 +161,9 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
 
   @ViewChild('audioElement')
   audioElement: ElementRef<HTMLAudioElement>;
+
+  @ViewChild('videoElement')
+  videoElement: ElementRef<HTMLVideoElement>;
 
   @ViewChild('waveform')
   waveformElement: ElementRef<HTMLDivElement>;
@@ -313,9 +319,13 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
                     // console.log("urls:", urls)
                     this.audioUrls = urls.audioUrl;
 
-                    const options: PeaksOptions = {
+                    if (urls.videoUrl != null && urls.videoUrl.length > 0) {
+                      this.videoUrls = urls.videoUrl;
+                    }
+
+                    const options: Peaks.PeaksOptions = {
                       containers: {
-                        overview: this.waveformElement.nativeElement,
+                        overview: this.waveformElement.nativeElement
                       },
                       mediaElement: this.audioElement.nativeElement,
                       dataUri: {
@@ -323,14 +333,10 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
                       },
                     };
 
-                    this.wave = init(options, () => {
-                      // This callback loses scope
-                      // need deletage to the angular zone to set that it's loaded
-                      this.zone.run(() => {
-                        this.waveformLoaded = true;
-                      });
+                    this.wave = Peaks.init(options, () => {
+                      this.waveformLoaded = true;
+                      this.cd.detectChanges();
                     });
-                  // console.log("after waveform load")
                   }),
                   switchMap((urls) =>
                     this.media.getTranscript(urls.transcriptUrl).pipe(
@@ -463,17 +469,17 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
   }
 
   public selectExtract(extract_entity: any): void {
-    this.filterSystem.setFilter(FilterNames.extract_class, extract_entity["Extract Class"]);
+    this.filterSystem.setFilter(FilterNames.extract_class, extract_entity['Extract Class']);
     this.filterSystem.updateFilters();
   }
 
   public selectCallProcedureName(call_procedure: any): void {
-    this.filterSystem.setFilter(FilterNames.procedure_name, call_procedure["Procedure Name"]);
+    this.filterSystem.setFilter(FilterNames.procedure_name, call_procedure['Procedure Name']);
     this.filterSystem.updateFilters();
   }
 
   public selectCallProcedureClass(call_procedure: any): void {
-    this.filterSystem.setFilter(FilterNames.procedure_class, call_procedure["Procedure Class"]);
+    this.filterSystem.setFilter(FilterNames.procedure_class, call_procedure['Procedure Class']);
     this.filterSystem.updateFilters();
   }
 

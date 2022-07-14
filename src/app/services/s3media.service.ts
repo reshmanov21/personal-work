@@ -10,6 +10,7 @@ import { Observable } from 'rxjs';
 
 export interface MediaUrls {
   audioUrl: string[];
+  videoUrl: string[];
   transcriptUrl: string;
   datUrl: string;
 }

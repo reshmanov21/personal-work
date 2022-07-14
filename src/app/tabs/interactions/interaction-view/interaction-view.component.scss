@@ -111,3 +111,46 @@ $header-height: $header-height-bare + rem;
     animation: listen 1.3s ease infinite;
   }
 }
+
+.button-bar {
+  background: #FFFFFF 0% 0% no-repeat padding-box;
+  box-shadow: 4px 4px 10px #00000015;
+  border: 1px solid #E3E7F0;
+  border-radius: 7px;
+  padding-right: 0.5rem;
+  padding-left: 0.5rem;
+}
+
+.interaction-view-back-btn {
+  background: #35517E 0% 0% no-repeat padding-box;
+}
+
+.interaction-view-back-btn:hover {
+  background: #75B1E8 0% 0% no-repeat padding-box;
+}
+
+.interaction-view-back-btn > a {
+  color: white;
+}
+
+.interaction-view-back-btn > a:hover {
+  background: #75B1E8 0% 0% no-repeat padding-box;
+  color: white;
+  text-decoration: none;
+}
+
+#Download_icon {
+  stroke: #3d6bab;
+}
+
+#Download_icon:hover {
+  stroke: #75b1e8;
+}
+
+.audioOnly {
+  height: 7.75rem;
+}
+
+.audioVideo {
+  height: 10.75rem
+}
