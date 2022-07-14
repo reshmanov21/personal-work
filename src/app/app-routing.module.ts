@@ -13,7 +13,6 @@ import { InteractionViewComponent } from './tabs/interactions/interaction-view/i
 import { WorkspaceComponent } from './tabs/workspace/workspace.component';
 import { TransfersComponent } from './tabs/transfers/transfers.component';
 import { RoleGuard } from './guards/role.guard';
-import { CodeframeComponent } from './codeframe/codeframe.component';
 import { DataDictionaryComponent } from './tabs/admin/data-dictionary/data-dictionary.component';
 import { SessionsComponent } from './tabs/admin/sessions/sessions.component';
 import { AdminFilterSystemService } from './services/admin-filter-system.service';
@@ -124,12 +123,6 @@ export const routes: Routes = [
       filterSystem: InteractionFilterSystemService,
     },
     data: { menu_icon: faRandom },
-  },
-  {
-    path: 'codeframe',
-    component: CodeframeComponent,
-    canActivate: [RoleGuard],
-    data: { menu_icon: faCropAlt, role: 'codeframe' },
   },
   {
     path: 'automation',

@@ -1,4 +1,4 @@
-import { BooleanString } from '../codeframe/models/codeframe-rule';
+export type BooleanString = '0' | '1';
 import { FilterNames } from '../services/interaction-filter-system.service';
 
 export interface Motive {

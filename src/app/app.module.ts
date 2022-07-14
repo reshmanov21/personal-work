@@ -84,10 +84,6 @@ import { CarouselComponent } from './components/carousel/carousel.component';
 import { CarouselSlideComponent } from './components/carousel-slide/carousel-slide.component';
 import { SpektrumComponent } from './components/spektrum/spektrum.component';
 import { SnackbarComponent } from './components/snackbar/snackbar.component';
-import { CodeframeListComponent } from './codeframe/codeframe-list/codeframe-list.component';
-import { CheatSheetComponent } from './codeframe/cheat-sheet/cheat-sheet.component';
-
-import { CodeframeComponent } from './codeframe/codeframe.component';
 import { GridstackComponent } from './components/gridstack/gridstack/gridstack.component';
 import { GridstackItemComponent } from './components/gridstack/gridstack-item/gridstack-item.component';
 import { GridstackDraggableDirective } from './components/gridstack/gridstack-draggable.directive';
@@ -182,9 +178,6 @@ const appInitializerFn = (appConfig: AppConfigService) => {
     CarouselSlideComponent,
     SpektrumComponent,
     SnackbarComponent,
-    CodeframeComponent,
-    CodeframeListComponent,
-    CheatSheetComponent,
     GridstackComponent,
     GridstackItemComponent,
     GridstackDraggableDirective,
