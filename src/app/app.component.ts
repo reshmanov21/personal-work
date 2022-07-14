@@ -20,6 +20,7 @@ import {
 import { AuthService } from 'src/app/services/auth.service';
 import { ErrorService } from './services/error.service';
 import { NgScrollbar } from 'ngx-scrollbar';
+import DOMPurify from 'dompurify';
 
 import { versions } from 'src/environments/versions';
 import { CdkScrollable, ScrollDispatcher } from '@angular/cdk/scrolling';
@@ -243,7 +244,7 @@ export class AppComponent implements OnInit, AfterViewInit {
         const _clientId: string = clientId as string;
         if (_clientId != null && _clientId.length > 0) {
           let accountid = this.auth.permissions.clients.find(c => c.clientId === _clientId).accounts[0].accountId;
-          window.location.href = window.location.origin + '/?clientid=' + _clientId + '&accountid=' + accountid;
+          window.location.href = window.location.origin + '/?clientid=' + DOMPurify.sanitize(_clientId) + '&accountid=' + DOMPurify.sanitize(accountid);
         }
       });
     }
