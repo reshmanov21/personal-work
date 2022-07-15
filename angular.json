@@ -80,12 +80,6 @@
         "serve": {
           "builder": "@angular-builders/custom-webpack:dev-server",
           "options": {
-            "customWebpackConfig": {
-              "path": "./webpack.config.js"
-            },
-            "allowedCommonJsDependencies": [
-              "lodash"
-            ],
             "verbose": true,
             "browserTarget": "project-renaissance:build"
           },
