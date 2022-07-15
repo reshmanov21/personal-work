@@ -76,8 +76,6 @@ import { WorkspaceComponent } from './tabs/workspace/workspace.component';
 import { MatGridListModule } from '@angular/material/grid-list';
 import { LayoutModule } from '@angular/cdk/layout';
 import { KpiChartComponent } from './charts/kpi-chart/kpi-chart.component';
-import { ChartDesignerComponent } from './tabs/chart-designer/chart-designer.component';
-import { KpiDesignerComponent } from './designers/kpi-designer/kpi-designer.component';
 import { MapDesignerComponent } from './designers/map-designer/map-designer.component';
 import { TransfersComponent } from './tabs/transfers/transfers.component';
 import { CarouselComponent } from './components/carousel/carousel.component';
@@ -170,8 +168,6 @@ const appInitializerFn = (appConfig: AppConfigService) => {
     TagEditorComponent,
     WorkspaceComponent,
     KpiChartComponent,
-    ChartDesignerComponent,
-    KpiDesignerComponent,
     MapDesignerComponent,
     TransfersComponent,
     CarouselComponent,
