@@ -12,7 +12,7 @@ import {
 
 import { Router, ActivatedRoute } from '@angular/router';
 import { switchMap, takeUntil, filter, tap } from 'rxjs/operators';
-import { of, Subject, fromEvent, zip } from 'rxjs';
+import {of, Subject, fromEvent, zip, Observable} from 'rxjs';
 
 import {
   faHeadset,
@@ -114,7 +114,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
   public chatTurns: Turn[];
   public waveformLoaded = false;
   public audioReady = false;
-  public error: any;
+  public error: boolean;
 
   public transferSequence: Sequence[];
   public callSequence: Sequence[];
@@ -316,55 +316,65 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
               } else {
                 return this.media.getMediaUrls(interaction.data.call_recording_id).pipe(
                   tap((urls) => {
-                    // console.log("urls:", urls)
-                    this.audioUrls = urls.audioUrl;
+                    if (this.audioUrls) {
+                      // console.log("urls:", urls)
+                      this.audioUrls = urls.audioUrl;
 
-                    if (urls.videoUrl != null && urls.videoUrl.length > 0) {
-                      this.videoUrls = urls.videoUrl;
+                      if (urls.videoUrl != null && urls.videoUrl.length > 0) {
+                        this.videoUrls = urls.videoUrl;
+                      }
+
+                      const options: Peaks.PeaksOptions = {
+                        containers: {
+                          overview: this.waveformElement.nativeElement
+                        },
+                        mediaElement: this.audioElement.nativeElement,
+                        dataUri: {
+                          arraybuffer: urls.datUrl,
+                        },
+                      };
+
+                      this.wave = Peaks.init(options, () => {
+                        this.waveformLoaded = true;
+                        this.cd.detectChanges();
+                      });
+                    } else {
+                      this.error = false;
                     }
-
-                    const options: Peaks.PeaksOptions = {
-                      containers: {
-                        overview: this.waveformElement.nativeElement
-                      },
-                      mediaElement: this.audioElement.nativeElement,
-                      dataUri: {
-                        arraybuffer: urls.datUrl,
-                      },
-                    };
-
-                    this.wave = Peaks.init(options, () => {
-                      this.waveformLoaded = true;
-                      this.cd.detectChanges();
-                    });
                   }),
-                  switchMap((urls) =>
-                    this.media.getTranscript(urls.transcriptUrl).pipe(
-                      tap((transcript) => {
-                        // console.log("transcript:", transcript)
-                        this.turns = transcript.turns_array;
+                  switchMap((urls) => {
+                    if (urls.transcriptUrl) {
+                      this.media.getTranscript(urls.transcriptUrl)
+                        .pipe(
+                          tap((transcript) => {
+                            // console.log("transcript:", transcript)
+                            this.turns = transcript.turns_array;
 
-                        const mappedSentiment =
-                          this.interaction.sentiment?.map((s) => {
-                            return [
-                              transcript.turns_array[s[0]]?.start_time || transcript.metadata.duration / 1000,
-                              s[1],
-                            ];
-                          }) || [];
+                            const mappedSentiment =
+                              this.interaction.sentiment?.map((s) => {
+                                return [
+                                  transcript.turns_array[s[0]]?.start_time || transcript.metadata.duration / 1000,
+                                  s[1],
+                                ];
+                              }) || [];
 
-                        this.sentimentChart
-                          .line(mappedSentiment)
-                          .normal()
-                          .stroke('2 #9ae6b4')
-                          .negativeStroke('2 #feb2b2');
+                            this.sentimentChart
+                              .line(mappedSentiment)
+                              .normal()
+                              .stroke('2 #9ae6b4')
+                              .negativeStroke('2 #feb2b2');
 
-                        this.sentimentChart.xScale(anychart.scales.linear());
-                        (this.sentimentChart.xScale() as anychart.scales.Linear)
-                          .minimum(0)
-                          .maximum(transcript.metadata.duration / 1000);
-                      })
-                    )
-                  )
+                            this.sentimentChart.xScale(anychart.scales.linear());
+                            (this.sentimentChart.xScale() as anychart.scales.Linear)
+                              .minimum(0)
+                              .maximum(transcript.metadata.duration / 1000);
+                          })
+                        );
+                    } else {
+                      this.error = true;
+                      return of(urls);
+                    }
+                  })
                 );
               }
             } else {

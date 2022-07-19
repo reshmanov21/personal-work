@@ -17,7 +17,7 @@ export class AddNewPanelComponent {
     title: new FormControl(),
   });
 
-  public savedCharts$ = this.filterSystem.loadSavedCharts();
+  public savedCharts$: string[];
 
   constructor(
     public readonly filterSystem: InteractionFilterSystemService,
@@ -44,5 +44,16 @@ export class AddNewPanelComponent {
           this.bottomSheetRef.dismiss();
         })
       );
+  }
+
+  public savedCharts(): string[] {
+    if (!this.savedCharts$) {
+      this.filterSystem.loadSavedCharts()
+        .subscribe(val => this.savedCharts$ = val);
+
+      this.cd.detectChanges();
+    }
+
+    return this.savedCharts$;
   }
 }
