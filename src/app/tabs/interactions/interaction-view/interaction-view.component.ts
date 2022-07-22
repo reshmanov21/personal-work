@@ -11,7 +11,7 @@ import {
 } from '@angular/core';
 
 import { Router, ActivatedRoute } from '@angular/router';
-import { switchMap, takeUntil, filter, tap } from 'rxjs/operators';
+import {switchMap, takeUntil, filter, tap, catchError} from 'rxjs/operators';
 import {of, Subject, fromEvent, zip, Observable} from 'rxjs';
 
 import {
@@ -114,7 +114,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
   public chatTurns: Turn[];
   public waveformLoaded = false;
   public audioReady = false;
-  public error: boolean;
+  public error: boolean = false;
 
   public transferSequence: Sequence[];
   public callSequence: Sequence[];
@@ -314,67 +314,66 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
                   .getTranscript(interaction.data.call_recording_id)
                   .pipe(tap((transcript) => { this.chatTurns = transcript; }));
               } else {
-                return this.media.getMediaUrls(interaction.data.call_recording_id).pipe(
-                  tap((urls) => {
-                    if (this.audioUrls) {
-                      // console.log("urls:", urls)
-                      this.audioUrls = urls.audioUrl;
+                return this.media.getMediaUrls(interaction.data.call_recording_id)
+                  .pipe(
+                    tap((urls) => {
+                      if (urls.audioUrl) {
+                        this.audioUrls = urls.audioUrl;
 
-                      if (urls.videoUrl != null && urls.videoUrl.length > 0) {
-                        this.videoUrls = urls.videoUrl;
+                        if (urls.videoUrl != null && urls.videoUrl.length > 0) {
+                          this.videoUrls = urls.videoUrl;
+                        }
+
+                        const options: Peaks.PeaksOptions = {
+                          containers: {
+                            overview: this.waveformElement.nativeElement
+                          },
+                          mediaElement: this.audioElement.nativeElement,
+                          dataUri: {
+                            arraybuffer: urls.datUrl,
+                          },
+                        };
+
+                        this.wave = Peaks.init(options, () => {
+                          this.waveformLoaded = true;
+                          this.cd.detectChanges();
+                        });
+                      } else {
+                        this.error = true;
                       }
+                    }),
+                    switchMap((urls) => {
+                      if (urls.transcriptUrl) {
+                        return this.media.getTranscript(urls.transcriptUrl)
+                          .pipe(
+                            tap((transcript) => {
+                              this.turns = transcript.turns_array;
 
-                      const options: Peaks.PeaksOptions = {
-                        containers: {
-                          overview: this.waveformElement.nativeElement
-                        },
-                        mediaElement: this.audioElement.nativeElement,
-                        dataUri: {
-                          arraybuffer: urls.datUrl,
-                        },
-                      };
+                              const mappedSentiment =
+                                this.interaction.sentiment?.map((s) => {
+                                  return [
+                                    transcript.turns_array[s[0]]?.start_time || transcript.metadata.duration / 1000,
+                                    s[1],
+                                  ];
+                                }) || [];
 
-                      this.wave = Peaks.init(options, () => {
-                        this.waveformLoaded = true;
-                        this.cd.detectChanges();
-                      });
-                    } else {
-                      this.error = false;
-                    }
-                  }),
-                  switchMap((urls) => {
-                    if (urls.transcriptUrl) {
-                      this.media.getTranscript(urls.transcriptUrl)
-                        .pipe(
-                          tap((transcript) => {
-                            // console.log("transcript:", transcript)
-                            this.turns = transcript.turns_array;
+                              this.sentimentChart
+                                .line(mappedSentiment)
+                                .normal()
+                                .stroke('2 #9ae6b4')
+                                .negativeStroke('2 #feb2b2');
 
-                            const mappedSentiment =
-                              this.interaction.sentiment?.map((s) => {
-                                return [
-                                  transcript.turns_array[s[0]]?.start_time || transcript.metadata.duration / 1000,
-                                  s[1],
-                                ];
-                              }) || [];
-
-                            this.sentimentChart
-                              .line(mappedSentiment)
-                              .normal()
-                              .stroke('2 #9ae6b4')
-                              .negativeStroke('2 #feb2b2');
-
-                            this.sentimentChart.xScale(anychart.scales.linear());
-                            (this.sentimentChart.xScale() as anychart.scales.Linear)
-                              .minimum(0)
-                              .maximum(transcript.metadata.duration / 1000);
-                          })
-                        );
-                    } else {
-                      this.error = true;
-                      return of(urls);
-                    }
-                  })
+                              this.sentimentChart.xScale(anychart.scales.linear());
+                              (this.sentimentChart.xScale() as anychart.scales.Linear)
+                                .minimum(0)
+                                .maximum(transcript.metadata.duration / 1000);
+                            })
+                          )
+                      } else {
+                        this.error = true;
+                        return of({ loading: true });
+                      }
+                    })
                 );
               }
             } else {
