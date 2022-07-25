@@ -114,12 +114,15 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
   public chatTurns: Turn[];
   public waveformLoaded = false;
   public audioReady = false;
-  public error: boolean = false;
+  public error = false;
 
   public transferSequence: Sequence[];
   public callSequence: Sequence[];
 
   public showExtraInformation = false;
+
+  public customerTitle = 'Customer';
+  public agentTitle = 'Agent';
 
   public get selectedAccordions(): { [key: string]: boolean } {
     if (!this.settings.settings.default.interaction_view_panes) {
@@ -312,7 +315,11 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
               if (this.isChat) {
                 return this.filterSystem
                   .getTranscript(interaction.data.call_recording_id)
-                  .pipe(tap((transcript) => { this.chatTurns = transcript; }));
+                  .pipe(
+                    tap((transcript) => {
+                      this.chatTurns = transcript;
+                    })
+                  );
               } else {
                 return this.media.getMediaUrls(interaction.data.call_recording_id)
                   .pipe(
@@ -349,6 +356,11 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
                             tap((transcript) => {
                               this.turns = transcript.turns_array;
 
+                              if (this.turns.length > 2) {
+                                this.customerTitle = this.turns[0].source;
+                                this.agentTitle = this.turns[1].source;
+                              }
+
                               const mappedSentiment =
                                 this.interaction.sentiment?.map((s) => {
                                   return [
@@ -368,7 +380,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
                                 .minimum(0)
                                 .maximum(transcript.metadata.duration / 1000);
                             })
-                          )
+                          );
                       } else {
                         this.error = true;
                         return of({ loading: true });

@@ -244,7 +244,11 @@ export class AppComponent implements OnInit, AfterViewInit {
         const _clientId: string = clientId as string;
         if (_clientId != null && _clientId.length > 0) {
           let accountid = this.auth.permissions.clients.find(c => c.clientId === _clientId).accounts[0].accountId;
-          window.location.href = window.location.origin + '/?clientid=' + encodeURIComponent(_clientId) + '&accountid=' + encodeURIComponent(accountid);
+          let newParams = {};
+          newParams['clientid'] = _clientId;
+          newParams['accountid'] = accountid;
+          this.router.navigate(['.'], { queryParams: newParams, queryParamsHandling: 'merge'});
+          // window.location.href = window.location.origin + '/?clientid=' + encodeURIComponent(_clientId) + '&accountid=' + encodeURIComponent(accountid);
         }
       });
     }
