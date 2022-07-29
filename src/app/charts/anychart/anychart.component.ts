@@ -3,6 +3,7 @@ import { DataPoint } from 'src/app/models/data-point';
 
 import { AxisDomain } from 'd3';
 import * as d3 from 'd3';
+import 'anychart';
 
 @Component({
   selector: 'app-anychart',

@@ -24,6 +24,13 @@
             "allowedCommonJsDependencies": [
               "lodash"
             ],
+            "budgets": [
+              {
+                "type": "initial",
+                "maximumWarning": "6mb",
+                "maximumError": "6mb"
+              }
+            ],
             "outputPath": "dist/project-renaissance",
             "index": "src/index.html",
             "main": "src/main.ts",
@@ -38,13 +45,6 @@
             ],
             "styles": ["src/base.scss", "src/styles.scss"],
             "scripts": [
-              "src/vendor/anychart-8.8.0/js/anychart-base.min.js",
-              "src/vendor/anychart-8.8.0/js/anychart-treemap.min.js",
-              "src/vendor/anychart-8.8.0/js/anychart-sankey.min.js",
-              "src/vendor/anychart-8.8.0/js/anychart-exports.min.js",
-              "src/vendor/anychart-8.8.0/js/anychart-tag-cloud.min.js",
-              "src/vendor/anychart-8.8.0/js/anychart-ui.min.js",
-              "src/vendor/anychart-8.8.0/js/anychart-map.min.js",
               "src/vendor/anychart-8.8.0/geodata/countries/united_states_of_america/united_states_of_america.js"
             ]
           },
@@ -65,8 +65,8 @@
               "budgets": [
                 {
                   "type": "initial",
-                  "maximumWarning": "4mb",
-                  "maximumError": "5mb"
+                  "maximumWarning": "6mb",
+                  "maximumError": "6mb"
                 },
                 {
                   "type": "anyComponentStyle",
@@ -112,13 +112,6 @@
             ],
             "styles": ["src/base.scss", "src/styles.scss"],
             "scripts": [
-              "src/vendor/anychart-8.8.0/js/anychart-base.min.js",
-              "src/vendor/anychart-8.8.0/js/anychart-treemap.min.js",
-              "src/vendor/anychart-8.8.0/js/anychart-sankey.min.js",
-              "src/vendor/anychart-8.8.0/js/anychart-exports.min.js",
-              "src/vendor/anychart-8.8.0/js/anychart-tag-cloud.min.js",
-              "src/vendor/anychart-8.8.0/js/anychart-ui.min.js",
-              "src/vendor/anychart-8.8.0/js/anychart-map.min.js",
               "src/vendor/anychart-8.8.0/geodata/countries/united_states_of_america/united_states_of_america.js"
             ]
           }
