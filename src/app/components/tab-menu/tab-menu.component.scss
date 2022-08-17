@@ -1,0 +1,19 @@
+.menu {
+  @apply relative hidden;
+  overflow: initial;
+
+  @screen md {
+    @apply block;
+  }
+
+  &::before {
+    @apply absolute;
+
+    z-index: -1;
+    content: '';
+    top: theme('margin.8');
+    bottom: theme('margin.8');
+    right: theme('margin.8');
+    left: theme('margin.2');
+  }
+}

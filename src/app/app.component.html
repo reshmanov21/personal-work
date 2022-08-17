@@ -1,0 +1,205 @@
+<div *ngIf="!loggedIn || !loaded" class="splash-screen">
+  <img style="width: 20rem" src="assets/247ai-logo-color.svg" />
+  <p style="margin-top: 2rem">
+    <span *ngIf="!loggedIn && !showSlowMessage" class="animate-fadein"
+      >Logging in</span
+    >
+    <span *ngIf="!loggedIn && showSlowMessage" class="animate-fadein">
+      Sorry it appears to be taking a while to login. <br />Sit tight. We will
+      let you know if anything is wrong.
+      <fa-icon class="splash-icon" [icon]="faSpinner" [spin]="true"></fa-icon>
+    </span>
+    <span *ngIf="loggedIn" class="animate-fadein"
+      >Creating session
+      <fa-icon
+        *ngIf="showSlowLoadedMessage"
+        class="animate-fadein splash-icon"
+        [icon]="faSpinner"
+        [spin]="true"
+      ></fa-icon>
+    </span>
+  </p>
+</div>
+
+<ng-container *ngIf="loggedIn && loaded">
+    <header>
+      <button class="md:hidden -ml-2 mr-1 px-2" (click)="menuOpen = !menuOpen">
+        <fa-icon
+          [icon]="menuOpen ? faTimes : faBars"
+          [fixedWidth]="true"
+        ></fa-icon>
+      </button>
+
+      <div class="logo" (click)="jumpToLogoPage()"></div>
+
+      <div class="navDivider">
+        <svg viewBox="0 0 1 20" height="24px" float="left" width="1px"><g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd"><g fill="#999999" fill-rule="nonzero"><polygon points="1 0 0 0 0 20 1 20">
+          </polygon></g></g>
+        </svg>
+      </div>
+
+      <h1
+        class="self-center flex items-center text-lg font-bold uppercase"
+        routerLink="/"
+      >
+        <span class="hidden md:block">Conversation Insights</span>
+      </h1>
+
+      <div class="flex-grow"></div>
+
+      <div></div>
+
+      <div class="flex-grow"></div>
+
+      <button
+        class="flex items-center justify-center transition-colors duration-150 rounded-none outline-none"
+        #helpButton
+        aria-controls="helpDropdown"
+        aria-label="Open help menu"
+        title="Help"
+      >
+        <span class="hidden">Help and Info</span>
+        <svg class= "sideBorders" width="44" height="40"><g fill="none" fill-rule="evenodd"><path d="M0 0h44v40H0z"></path><g class="goOrange" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5"><path d="M19.699 17.699a2.539 2.539 0 1 1 5.079 0 2.54 2.54 0 0 1-1.694 2.396 1.268 1.268 0 0 0-.845 1.197v.851M22.238 24.683a.317.317 0 1 0 0 .634.317.317 0 0 0 0-.634"></path><path d="M22.238 10.714c5.26 0 9.524 4.265 9.524 9.524 0 5.26-4.265 9.524-9.524 9.524-5.259 0-9.524-4.265-9.524-9.524 0-5.259 4.265-9.524 9.524-9.524z"></path></g></g></svg>
+        <!-- <fa-icon class="mr-3" [icon]="faQuestionCircle"></fa-icon> -->
+        <!-- <fa-icon [icon]="helpDropper.isOpen ? faAngleUp : faAngleDown"></fa-icon> -->
+      </button>
+      <app-dropdown #helpDropper [button]="helpButton">
+        <div id="helpDropdown" class="menu mt-1 min-w-48" role="menu">
+          <button
+            class="menu-item"
+            role="menuitem"
+            (click)="submitFeedback(); helpDropper.close()"
+          >
+            Submit feedback
+          </button>
+          <button
+            class="menu-item"
+            role="menuitem"
+            (click)="about(); helpDropper.close()"
+          >
+            About
+          </button>
+        </div>
+      </app-dropdown>
+
+      <div class="thinNavDivider">
+        <svg viewBox="0 0 1 20" height="24px" float="left" width="1px"><g stroke="none" stroke-width="1" fill="none" fill-rule="evenodd"><g fill="#999999" fill-rule="nonzero"><polygon points="1 0 0 0 0 20 1 20">
+          </polygon></g></g>
+        </svg>
+      </div>
+
+      <h1
+        class="self-center flex items-center text-lg sideBorders cursor-pointer"
+        style="padding-right: 14px; padding-left: 14px;"
+        (click)="this.selectClient()"
+      >
+        <span class="hidden md:block"><strong>{{ this.auth.getClientName() | titlecase }}</strong></span>
+      </h1>
+
+      <button
+        class="flex items-center justify-center transition-colors duration-150 rounded-none outline-none"
+        #userButton
+        aria-controls="userDropdown"
+        aria-label="Open user menu"
+        title="User Menu"
+      >
+        <svg class="sideBorders" width="44" height="40"><g class="goOrange" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" fill="none" fill-rule="evenodd"><path d="M22 10c2.379 0 4.308 2.09 4.308 4.667s-1.93 4.666-4.308 4.666c-2.379 0-4.308-2.09-4.308-4.666C17.692 12.09 19.622 10 22 10zM14 30c0-4.787 3.582-8.667 8-8.667s8 3.88 8 8.667"></path></g></svg>
+        <!-- <span class="mr-3">{{ auth.username }}</span> -->
+        <!-- <fa-icon [icon]="userDropper.isOpen ? faAngleUp : faAngleDown"></fa-icon> -->
+      </button>
+      <app-dropdown #userDropper [button]="userButton">
+        <div id="userDropdown" class="menu mt-1 min-w-48" role="menu">
+          <a
+            class="block py-2 px-4 hover:no-underline"
+            [href]="userAccountLink"
+            style="color: inherit"
+            role="menuitem"
+          >
+            Signed in as
+            <br />
+            <strong>{{ auth.username }}</strong>
+          </a>
+          <ng-container *ngIf="auth.isManager">
+            <div class="menu-divider"></div>
+            <a
+              class="menu-item"
+              target="_blank"
+              [href]="userManageLink"
+              role="menuitem"
+            >
+              Manage Users
+            </a>
+          </ng-container>
+          <div class="menu-divider"></div>
+          <a
+            class="menu-item"
+            role="menuitem"
+            [routerLink]="['/preferences']"
+            (click)="userDropper.close()"
+          >
+            Preferences
+          </a>
+          <a class="menu-item" [href]="userAccountLink" role="menuitem">
+            Account Settings
+          </a>
+          <button
+            id="filtersLogout"
+            class="menu-item"
+            (click)="auth.signout()"
+            role="menuitem"
+          >
+            Logout
+          </button>
+        </div>
+      </app-dropdown>
+    </header>
+
+  <ng-container *ngIf="authorized">
+    <div class="subNav">
+      <section class="hidden md:block" *ngIf="filterSystem?.summary">
+        <span class="text-sm font-bold leading-none">
+          <span class="block font-normal text-xs leading-none text-gray-500">Interactions</span>
+          {{ filterSystem.summary.filter_records | number }} /
+          {{ filterSystem.summary.total_records | number }}
+        </span>
+        <div class="hidden md:flex items-center rounded-sm pt-1">
+          <div
+            class="flex items-center justify-center relative rounded-sm w-full h-1 bg-gray-400"
+          >
+            <div
+              class="absolute top-0 bottom-0 left-0 w-0 rounded-sm bg-orange-500 transition-all duration-500 ease-out-custom"
+              [style.width]="percent(filterSystem.summary)"
+            ></div>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <app-tab-view [(open)]="menuOpen"></app-tab-view>
+
+    <app-filters
+      *ngIf="filterSystem"
+      [filterSystem]="filterSystem"
+      [class.shadow]="shadow$ | async"
+    ></app-filters>
+
+    <div class="outlet">
+      <ng-scrollbar [scrollAuditTime]="15" [track]="'all'" autoHeightDisabled="false">
+        <router-outlet></router-outlet>
+      </ng-scrollbar>
+    </div>
+
+    <app-spektrum
+      *ngIf="filterSystem"
+      [filterSystem]="filterSystem"
+    ></app-spektrum>
+  </ng-container>
+  <ng-container  *ngIf="!authorized">
+    <div>
+      <h1>
+        Unauthorized
+    </h1>
+  </div>
+  </ng-container>
+</ng-container>
+

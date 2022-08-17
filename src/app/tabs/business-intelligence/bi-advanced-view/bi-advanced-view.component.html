@@ -1,0 +1,403 @@
+<form class="grid grid-cols-3 gap-2 items-start" [formGroup]="form">
+  <div class="grid grid-cols-2 gap-2 col-span-2">
+    <div class="p-2 bg-white shadow rounded-sm">
+      <div class="mb-4 text-sm text-gray-800">
+        Attributes
+        <small class="block text-gray-600">
+          what data to grab from the table, and what to call it
+        </small>
+      </div>
+      <app-tag-editor
+        monospace="true"
+        tagsOnBottom="true"
+        formControlName="attributes"
+      ></app-tag-editor>
+    </div>
+    <div class="p-2 bg-white shadow rounded-sm">
+      <div class="mb-4 text-sm text-gray-800">
+        Dimensions
+        <small class="block text-gray-600"> what data to return </small>
+      </div>
+      <app-tag-editor
+        monospace="true"
+        tagsOnBottom="true"
+        formControlName="dimensions"
+      ></app-tag-editor>
+    </div>
+    <div class="p-2 bg-white shadow rounded-sm">
+      <div class="mb-4 text-sm text-gray-800">
+        Functions
+        <small class="block text-gray-600">
+          what data to manipulate and/or collate before returning it
+        </small>
+      </div>
+      <app-tag-editor
+        monospace="true"
+        tagsOnBottom="true"
+        formControlName="functions"
+      ></app-tag-editor>
+    </div>
+    <div class="p-2 bg-white shadow rounded-sm">
+      <div class="mb-4 text-sm text-gray-800">
+        Sort Orders
+        <small class="block text-gray-600">
+          how to sort the data, <code>asc</code>/<code>desc</code>
+        </small>
+      </div>
+      <app-tag-editor
+        monospace="true"
+        tagsOnBottom="true"
+        formControlName="sortOrders"
+      ></app-tag-editor>
+    </div>
+    <div class="p-2 bg-white shadow rounded-sm">
+      <div class="mb-4 text-sm text-gray-800">
+        Clear Filters
+        <small class="block text-gray-600">
+          filters to ignore, <code>*</code> for everything
+        </small>
+      </div>
+      <app-tag-editor
+        monospace="true"
+        tagsOnBottom="true"
+        formControlName="clearFilters"
+      ></app-tag-editor>
+    </div>
+    <div class="p-2 bg-white shadow rounded-sm">
+      <div class="mb-4 text-sm text-gray-800">
+        Substitute Filters
+        <small class="block text-gray-600">
+          Which filters to use instead
+        </small>
+      </div>
+      <app-tag-editor
+        monospace="true"
+        tagsOnBottom="true"
+        formControlName="substituteFilters"
+      ></app-tag-editor>
+    </div>
+    <div class="p-2 bg-white shadow rounded-sm">
+      <div class="mb-4 text-sm text-gray-800">
+        Chart Type
+        <small class="block text-gray-600"> internal </small>
+      </div>
+      <app-tag-editor
+        monospace="true"
+        tagsOnBottom="true"
+        formControlName="chartType"
+      ></app-tag-editor>
+    </div>
+  </div>
+  <div class="p-2 bg-white shadow rounded-sm flex flex-col space-y-4">
+    <div>
+      <label
+        class="flex items-center text-sm leading-5 font-medium text-gray-800"
+        for="page"
+      >
+        Page
+      </label>
+      <div class="mt-1 relative rounded-md shadow-sm">
+        <input
+          id="page"
+          formControlName="page"
+          type="number"
+          class="form-input block w-full sm:text-sm sm:leading-5 border-gray-300 rounded"
+          placeholder="Page"
+          spellcheck="false"
+        />
+      </div>
+    </div>
+    <div>
+      <label
+        class="flex items-center text-sm leading-5 font-medium text-gray-800"
+        for="pageSize"
+      >
+        Page Size
+      </label>
+      <div class="mt-1 relative rounded-md shadow-sm">
+        <input
+          id="pageSize"
+          formControlName="pageSize"
+          type="number"
+          class="form-input block w-full sm:text-sm sm:leading-5 border-gray-300 rounded"
+          placeholder="Page Size"
+          spellcheck="false"
+        />
+      </div>
+    </div>
+
+    <app-alert
+      [loading]="data$ | async"
+      [errorsAndWarningsOnly]="true"
+    ></app-alert>
+
+    <app-promisable-button
+      buttonClass="bg-green-200"
+      [disabled]="form.pristine"
+      [observable]="data$"
+      (clicked)="run()"
+    >
+      Run
+    </app-promisable-button>
+
+    <hr class="my-4" />
+
+    <div class="flex flex-col">
+      <label
+        class="flex items-center text-sm leading-5 font-medium text-gray-800"
+        for="yourCharts"
+      >
+        Load a saved chart
+      </label>
+
+      <select
+        *ngIf="filterSystem.savedCharts"
+        id="yourCharts"
+        class="form-select mt-1 mb-2 border-gray-300 rounded"
+        [formControl]="userChartsForm"
+      >
+        <option value="" selected>Pick a chart to load</option>
+        <option *ngFor="let chart of filterSystem.savedCharts" [value]="chart">
+          {{ chart }}
+        </option>
+      </select>
+
+      <app-alert
+        *ngIf="filterSystem.savedCharts?.length === 0"
+        class="block py-2"
+        type="info"
+        small="true"
+      >
+        You have no saved charts
+      </app-alert>
+
+      <app-promisable-button
+        [disabled]="!userChartsForm.dirty || !userChartsForm.valid"
+        [observable]="data$"
+        (clicked)="loadChart(userChartsForm.value)"
+      >
+        Load chart
+      </app-promisable-button>
+    </div>
+
+    <hr class="my-4" />
+
+    <div>
+      <div class="mb-2 text-gray-800">Save as a chart</div>
+      <div
+        class="flex items-center text-sm leading-5 font-medium text-gray-800"
+      >
+        <fa-icon class="mr-2 text-indigo-500" [icon]="faChartBar"></fa-icon>
+        Chart Name
+      </div>
+      <div class="mt-1 mb-3">
+        <input
+          formControlName="chartName"
+          class="form-input block w-full pr-12 border-gray-300 rounded"
+          placeholder="chart name"
+          spellcheck="false"
+        />
+      </div>
+      <div class="mb-2">
+        <label
+          class="flex items-center text-sm leading-5 font-medium text-gray-800"
+          for="yourBookmarks"
+        >
+          <fa-icon class="mr-2 text-yellow-500" [icon]="faBookmark"></fa-icon>
+          Bookmark
+        </label>
+
+        <select
+          *ngIf="filterSystem.bookmarks"
+          id="yourBookmarks"
+          class="form-select w-full mt-1 mb-2 border-gray-300 rounded"
+          formControlName="bookmark"
+        >
+          <option value="" selected>Choose a bookmark (optional)</option>
+          <option
+            *ngFor="let bookmark of filterSystem.bookmarks"
+            [value]="bookmark"
+          >
+            {{ bookmark }}
+          </option>
+        </select>
+
+        <app-alert
+          *ngIf="!filterSystem.bookmarks || filterSystem.bookmarks.length === 0"
+          class="block py-2"
+          type="info"
+          small="true"
+        >
+          You have no bookmarks
+        </app-alert>
+      </div>
+      <app-promisable-button
+        [disabled]="!form.valid"
+        [observable]="chartSaved$"
+        (clicked)="saveChart()"
+      >
+        Save
+        <span class="text-indigo-500">{{ form.controls.chartName.value }}</span>
+        <ng-container *ngIf="form.controls.bookmark.value">
+          with bookmark
+          <span class="text-indigo-500">
+            {{ form.controls.bookmark.value }}
+          </span>
+        </ng-container>
+      </app-promisable-button>
+    </div>
+  </div>
+</form>
+
+<div class="card mt-10">
+  <div class="card-heading">
+    Charting
+    <div *ngIf="data$ | async as data">
+      <button [disabled]="!data.data" class="btn" (click)="downloadChart()">
+        save
+      </button>
+    </div>
+  </div>
+  <form class="card-body" [formGroup]="chartForm">
+    <div class="flex flex-wrap -m-2">
+      <div class="flex m-2">
+        <p class="mr-2 text-sm leading-5 font-medium text-gray-800">
+          {{ xLabel }}:
+        </p>
+        <div class="flex flex-wrap items-center -m-1">
+          <label class="radio-control" *ngFor="let radio of keys">
+            <input hidden type="radio" [value]="radio" formControlName="x" class="hidden"/>
+            <span> {{ radio | replace: '_':' ' }}</span>
+          </label>
+        </div>
+      </div>
+      <div class="flex m-2">
+        <p class="mr-2 text-sm leading-5 font-medium text-gray-800">
+          {{ yLabel }}:
+        </p>
+        <div class="flex flex-wrap items-center -m-1">
+          <label class="radio-control" *ngFor="let radio of keys">
+            <input hidden type="radio" [value]="radio" formControlName="y" class="hidden"/>
+            <span>{{ radio | replace: '_':' ' }}</span>
+          </label>
+        </div>
+      </div>
+      <div class="flex m-2">
+        <p class="mr-2 text-sm leading-5 font-medium text-gray-800">
+          group on:
+        </p>
+        <div class="flex flex-wrap items-center -m-1">
+          <label class="radio-control" *ngFor="let radio of keys">
+            <input hidden type="radio" [value]="radio" formControlName="group" class="hidden"/>
+            <span>{{ radio | replace: '_':' ' }}</span>
+          </label>
+        </div>
+      </div>
+      <div class="flex m-2">
+        <p class="mr-2 text-sm leading-5 font-medium text-gray-800">stack:</p>
+        <div class="flex flex-wrap items-center -m-1">
+          <label class="radio-control" *ngFor="let radio of stackModes">
+            <input hidden type="radio" [value]="radio" formControlName="stack" class="hidden"/>
+            <span>{{ radio }}</span>
+          </label>
+        </div>
+      </div>
+      <div class="flex m-2">
+        <p class="mr-2 text-sm leading-5 font-medium text-gray-800">type:</p>
+        <div class="flex flex-wrap items-center -m-1">
+          <label class="radio-control" *ngFor="let radio of chartTypes">
+            <input hidden type="radio" [value]="radio" formControlName="type" class="hidden"/>
+            <span>{{ radio }}</span>
+          </label>
+        </div>
+      </div>
+    </div>
+    <ng-template #nothingChart>
+      <div class="flex items-center justify-center h-32 text-gray-400">
+        Nothing to show
+      </div>
+    </ng-template>
+    <div *ngIf="data$ | async as data; else nothingChart" [class.my-6]="!data.data">
+      <app-alert [loading]="data"></app-alert>
+      <div [hidden]="!data.data || chartForm.controls.type.value === 'none'" class="my-2" style="height: 60vh" #chart ></div>
+      <span *ngIf="data.data && chartForm.controls.type.value === 'none'" class="flex items-center justify-center h-32 text-gray-400">
+        Select a chart type
+      </span>
+    </div>
+    <div *ngIf="chartForm.controls.type.value !== 'treemap'" class="flex flex-wrap -m-2">
+      <div class="flex items-center m-2">
+        <p class="mr-2 text-sm leading-5 font-medium text-gray-800">legend:</p>
+        <app-toggle formControlName="legend"></app-toggle>
+      </div>
+      <div class="flex m-2">
+        <p class="mr-2 text-sm leading-5 font-medium text-gray-800">layout:</p>
+        <div class="flex flex-wrap items-center -m-1">
+          <label class="radio-control" *ngFor="let radio of legendLayouts">
+            <input hidden type="radio" [value]="radio" formControlName="layout" class="hidden"/>
+            <span>{{ radio }}</span>
+          </label>
+        </div>
+      </div>
+      <div class="flex m-2">
+        <p class="mr-2 text-sm leading-5 font-medium text-gray-800">
+          position:
+        </p>
+        <div class="flex flex-wrap items-center -m-1">
+          <label class="radio-control" *ngFor="let radio of legendPositions">
+            <input hidden type="radio" [value]="radio" formControlName="position" class="hidden"/>
+            <span>{{ radio }}</span>
+          </label>
+        </div>
+      </div>
+      <div class="flex m-2">
+        <p class="mr-2 text-sm leading-5 font-medium text-gray-800">
+          alignment:
+        </p>
+        <div class="flex flex-wrap items-center -m-1">
+          <label class="radio-control" *ngFor="let radio of legendAlignments">
+            <input hidden type="radio" [value]="radio" formControlName="alignment" class="hidden"/>
+            <span>{{ radio }}</span>
+          </label>
+        </div>
+      </div>
+      <div class="flex items-center m-2">
+        <p class="mr-2 text-sm leading-5 font-medium text-gray-800">
+          x-axis label:
+        </p>
+        <app-toggle formControlName="xAxisLabel"></app-toggle>
+      </div>
+      <div class="flex items-center m-2">
+        <p class="mr-2 text-sm leading-5 font-medium text-gray-800">
+          y-axis labels:
+        </p>
+        <app-toggle formControlName="yAxisLabel"></app-toggle>
+      </div>
+    </div>
+  </form>
+</div>
+
+<div class="card">
+  <div class="card-heading">
+    <span
+      >Data
+      <span class="ml-2 text-sm text-gray-600">max 1000 results</span></span
+    >
+  </div>
+  <ng-template #nothingData>
+    <div class="card-body flex items-center justify-center h-32 text-gray-400">
+      Nothing to show
+    </div>
+  </ng-template>
+  <div
+    class="card-body"
+    *ngIf="data$ | async as data; else nothingData"
+    [class.my-2]="!data.data"
+  >
+    <app-alert [loading]="data" class="block py-2"></app-alert>
+    <app-table
+      *ngIf="data.data"
+      [data]="data.data"
+      (dataSorted)="dataSorted($event)"
+    ></app-table>
+  </div>
+</div>

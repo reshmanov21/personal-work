@@ -1,0 +1,543 @@
+import {
+  NgZone,
+  Component,
+  AfterViewInit,
+  ViewChild,
+  ElementRef,
+  OnInit,
+  OnDestroy,
+  ChangeDetectorRef,
+  ChangeDetectionStrategy,
+} from '@angular/core';
+
+import { Router, ActivatedRoute } from '@angular/router';
+import {switchMap, takeUntil, filter, tap, catchError} from 'rxjs/operators';
+import {of, Subject, fromEvent, zip, Observable} from 'rxjs';
+
+import {
+  faHeadset,
+  faComment,
+  faPlay,
+  faPause,
+  faUndo,
+  faVolumeMute,
+  faVolumeUp,
+  faCircle as faCircleSolid,
+  faChevronUp,
+  faChevronDown,
+  faCheck,
+  faTimes,
+  faArrowLeft,
+  faAngleLeft,
+  faStarOfLife,
+  faFileAudio,
+  faFileVideo,
+  faFileDownload
+} from '@fortawesome/free-solid-svg-icons';
+
+import { faCircle } from '@fortawesome/free-regular-svg-icons';
+
+import { AccordionItemComponent } from 'src/app/components/accordion-item/accordion-item.component';
+import { loadingMap, loadingTap } from 'src/app/map-with-loading';
+import { S3mediaService } from 'src/app/services/s3media.service';
+
+import { Escalation, KnownChartData, KnownChartDataType, Motive, Offer, Profanity, Rcc } from 'src/app/models/interaction';
+import { ScrollDispatcher } from '@angular/cdk/overlay';
+import { Turn } from 'src/app/models/transcript';
+
+import * as Peaks from 'src/vendor/peaks.js-2.0.2/peaks';
+
+import {
+  FilterNames,
+  InteractionFilterSystemService,
+} from 'src/app/services/interaction-filter-system.service';
+import { UserSettingsService } from 'src/app/services/user-settings.service';
+import { MatBottomSheet } from '@angular/material/bottom-sheet';
+import {
+  ChartExportBottomSheetInjectionData,
+  ChartExportComponent,
+} from 'src/app/components/chart-export/chart-export.component';
+
+export interface Sequence {
+  row_id: number;
+  call_recording_timestamp: string;
+  agent_name: string;
+  call_recording_id: string;
+  call_recording_duration_secs: number;
+  call_cti_id: string;
+  call_queue: string;
+}
+
+@Component({
+  selector: 'app-interaction-view',
+  templateUrl: './interaction-view.component.html',
+  styleUrls: ['./interaction-view.component.scss'],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+})
+export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestroy {
+  faCircle = faCircle;
+  faHeadset = faHeadset;
+  faComment = faComment;
+  faPlay = faPlay;
+  faPause = faPause;
+  faUndo = faUndo;
+  faVolumeMute = faVolumeMute;
+  faVolumeUp = faVolumeUp;
+  faCircleSolid = faCircleSolid;
+  faChevronUp = faChevronUp;
+  faChevronDown = faChevronDown;
+  faCheck = faCheck;
+  faTimes = faTimes;
+  faArrowLeft = faArrowLeft;
+  faAngleLeft = faAngleLeft;
+  faStarOfLife = faStarOfLife;
+  faFileAudio = faFileAudio;
+  faFileVideo = faFileVideo;
+  faFileDownload = faFileDownload;
+
+  FilterNames = FilterNames;
+
+  public queryParams;
+
+  private scrollTimeout: number;
+  private isScrollingFromTranscript = false;
+
+  private wave: Peaks.PeaksInstance;
+  private readonly destroy$ = new Subject<void>();
+
+  public isChat = false;
+  public followTranscript = true;
+
+  public interaction: KnownChartData;
+  public interactionDetails: KnownChartDataType;
+  public turns: Turn[];
+  public chatTurns: Turn[];
+  public waveformLoaded = false;
+  public audioReady = false;
+  public error = false;
+
+  public transferSequence: Sequence[];
+  public callSequence: Sequence[];
+
+  public showExtraInformation = false;
+
+  public customerTitle = 'Customer';
+  public agentTitle = 'Agent';
+
+  public get selectedAccordions(): { [key: string]: boolean } {
+    if (!this.settings.settings.default.interaction_view_panes) {
+      this.settings.settings.default.interaction_view_panes = {};
+    }
+
+    return this.settings.settings.default.interaction_view_panes;
+  }
+
+  public sentimentChart = anychart.line().padding(0, 0, 0, 0).xAxis(false).yAxis(false);
+
+  public audioUrls: string[];
+
+  public videoUrls: string[];
+
+  public get currentTimeSeconds(): number {
+    return this.audioElement?.nativeElement?.currentTime;
+  }
+
+  public get durationSeconds(): number {
+    return this.audioElement?.nativeElement?.duration;
+  }
+
+  public get isPaused(): boolean {
+    return this.audioElement?.nativeElement?.paused ?? true;
+  }
+
+  public get muted(): boolean {
+    return this.audioElement?.nativeElement?.volume <= 0 ?? false;
+  }
+
+  public set muted(v: boolean) {
+    if (this.muted) {
+      this.audioElement.nativeElement.volume = 1;
+    } else {
+      this.audioElement.nativeElement.volume = 0;
+    }
+  }
+
+  @ViewChild('audioElement')
+  audioElement: ElementRef<HTMLAudioElement>;
+
+  @ViewChild('videoElement')
+  videoElement: ElementRef<HTMLVideoElement>;
+
+  @ViewChild('waveform')
+  waveformElement: ElementRef<HTMLDivElement>;
+
+  @ViewChild('sentiment')
+  set sentimentElement(v: ElementRef<HTMLElement>) {
+    if (v) {
+      this.sentimentChart.container(v.nativeElement).draw();
+    }
+  }
+
+  constructor(
+    public readonly filterSystem: InteractionFilterSystemService,
+    public readonly settings: UserSettingsService,
+    private readonly route: ActivatedRoute,
+    private readonly router: Router,
+    private readonly media: S3mediaService,
+    private readonly zone: NgZone,
+    private readonly scroll: ScrollDispatcher,
+    private readonly bottomSheet: MatBottomSheet,
+    private readonly cd: ChangeDetectorRef
+  ) {}
+
+  ngOnInit(): void {
+    this.sentimentChart.credits().enabled(false);
+
+    this.route.queryParamMap.subscribe((params) => {
+      this.queryParams = { clientid: params.get('clientid'), accountid: params.get('accountid') };
+      // console.log("tab-view params:", this.queryParams)
+    });
+
+    this.route.paramMap
+      .pipe(
+        tap((params) => {
+          this.loadId(params.get('id'));
+        }),
+        takeUntil(this.destroy$)
+      )
+      .subscribe();
+
+    this.scroll
+      .scrolled()
+      .pipe(
+        filter(() =>
+          this.zone.run(() => {
+            // Ensure that when scrolling started, we don't turn off
+            // transcript follow while the browser scrolls to the element!
+            if (this.isScrollingFromTranscript) {
+              clearTimeout(this.scrollTimeout);
+              this.scrollTimeout = setTimeout(() => {
+                this.isScrollingFromTranscript = false;
+              }, 350);
+
+              return false;
+            }
+
+            return true;
+          })
+        ),
+        filter(() => this.followTranscript && !this.isPaused),
+        takeUntil(this.destroy$)
+      )
+      .subscribe(() => {
+        this.followTranscript = false;
+        this.cd.markForCheck();
+      });
+  }
+
+  ngAfterViewInit(): void {
+    let lastParagraphIndex: number | undefined;
+
+    fromEvent(this.audioElement.nativeElement, 'loadeddata')
+      .pipe(
+        filter(() => this.audioElement.nativeElement.readyState >= 1),
+        takeUntil(this.destroy$)
+      )
+      .subscribe(() => {
+        this.audioReady = true;
+        this.cd.markForCheck();
+      });
+
+    fromEvent(this.audioElement.nativeElement, 'timeupdate')
+      .pipe(
+        tap(() => this.cd.markForCheck()),
+        filter(() => !!this.turns),
+        filter(() => this.followTranscript),
+        takeUntil(this.destroy$)
+      )
+      .subscribe(() => {
+        const seconds = this.audioElement.nativeElement.currentTime;
+        const index = this.turns.findIndex((x) => seconds >= x.start_time && seconds < x.end_time);
+
+        if (index >= 0 && index !== lastParagraphIndex) {
+          lastParagraphIndex = index;
+
+          document
+            .getElementById('turn_' + index)
+            .scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
+
+          this.isScrollingFromTranscript = true;
+        }
+
+        this.cd.markForCheck();
+      });
+  }
+
+  ngOnDestroy(): void {
+    this.sentimentChart.dispose();
+    this.sentimentChart = undefined;
+
+    this.wave?.destroy();
+
+    this.destroy$.next();
+    this.destroy$.complete();
+  }
+
+  public loadId(id: string): void {
+    zip(
+      this.filterSystem
+        .getChart('interaction', undefined, {
+          user_filters: [{ filter_name: FilterNames.call_recording_id, filter_value: id }],
+        })
+        .pipe(
+          //  tap((e)=>{
+          //   console.log("interaction",e);
+          // console.log("aliasOf",this.filterSystem.aliasOf);
+          // console.log("singularAliasOf",this.filterSystem.singularAliasOf);}),
+          loadingMap((x) => x[0]),
+          loadingTap((interaction) => {
+            this.interaction = interaction;
+
+            this.interactionDetails = {};
+
+            Object.keys(this.interaction)
+              .filter((x) => typeof this.interaction[x] !== 'object')
+              .forEach((x) => {
+                this.interactionDetails[x] = this.interaction[x];
+              });
+
+            this.isChat = interaction.interaction_type === 'Chat';
+            this.cd.markForCheck();
+          }),
+          switchMap((interaction) => {
+            // loading + no errors wrapper check
+            if (!!interaction.data) {
+              if (this.isChat) {
+                return this.filterSystem
+                  .getTranscript(interaction.data.call_recording_id)
+                  .pipe(
+                    tap((transcript) => {
+                      this.chatTurns = transcript;
+                    })
+                  );
+              } else {
+                return this.media.getMediaUrls(interaction.data.call_recording_id)
+                  .pipe(
+                    tap((urls) => {
+                      if (urls.audioUrl) {
+                        this.audioUrls = urls.audioUrl;
+
+                        if (urls.videoUrl != null && urls.videoUrl.length > 0) {
+                          this.videoUrls = urls.videoUrl;
+                        }
+
+                        const options: Peaks.PeaksOptions = {
+                          containers: {
+                            overview: this.waveformElement.nativeElement
+                          },
+                          mediaElement: this.audioElement.nativeElement,
+                          dataUri: {
+                            arraybuffer: urls.datUrl,
+                          },
+                        };
+
+                        this.wave = Peaks.init(options, () => {
+                          this.waveformLoaded = true;
+                          this.cd.detectChanges();
+                        });
+                      } else {
+                        this.error = true;
+                      }
+                    }),
+                    switchMap((urls) => {
+                      if (urls.transcriptUrl) {
+                        return this.media.getTranscript(urls.transcriptUrl)
+                          .pipe(
+                            tap((transcript) => {
+                              this.turns = transcript.turns_array;
+
+                              if (this.turns.length > 2) {
+                                this.customerTitle = this.turns[0].source;
+                                this.agentTitle = this.turns[1].source;
+                              }
+
+                              const mappedSentiment =
+                                this.interaction.sentiment?.map((s) => {
+                                  return [
+                                    transcript.turns_array[s[0]]?.start_time || transcript.metadata.duration / 1000,
+                                    s[1],
+                                  ];
+                                }) || [];
+
+                              this.sentimentChart
+                                .line(mappedSentiment)
+                                .normal()
+                                .stroke('2 #9ae6b4')
+                                .negativeStroke('2 #feb2b2');
+
+                              this.sentimentChart.xScale(anychart.scales.linear());
+                              (this.sentimentChart.xScale() as anychart.scales.Linear)
+                                .minimum(0)
+                                .maximum(transcript.metadata.duration / 1000);
+                            })
+                          );
+                      } else {
+                        this.error = true;
+                        return of({ loading: true });
+                      }
+                    })
+                );
+              }
+            } else {
+              return of({ loading: true });
+            }
+          })
+        ),
+      this.filterSystem
+        .getChart<Sequence>('transfer_sequence', undefined, {
+          user_filters: [{ filter_name: FilterNames.call_recording_id, filter_value: id }],
+        })
+        .pipe(
+          loadingMap((x) => (Array.isArray(x) ? x : [])),
+          loadingTap((transfer) => (this.transferSequence = transfer))
+        ),
+      this.filterSystem
+        .getChart<Sequence>('call_sequence', undefined, {
+          user_filters: [{ filter_name: FilterNames.call_recording_id, filter_value: id }],
+        })
+        .pipe(
+          loadingMap((x) => (Array.isArray(x) ? x : [])),
+          loadingTap((call) => (this.callSequence = call))
+        )
+    )
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(() => {
+        setTimeout(() => this.cd.detectChanges());
+      });
+  }
+
+  public accordionSelected(_selectedPanes: AccordionItemComponent[]): void {
+    this.cd.markForCheck();
+    // console.log(this.selectedAccordions);
+    // setTimeout(() => console.log(this.selectedAccordions));
+
+    // tslint:disable-next-line: angular-rxjs-takeuntil-before-subscribe
+    this.settings.saveUserSettings().subscribe();
+  }
+
+  public setTime(seconds: number): void {
+    this.audioElement.nativeElement.currentTime = seconds;
+    this.audioElement.nativeElement.play();
+    this.cd.markForCheck();
+  }
+
+  public play(): void {
+    this.audioElement.nativeElement.play();
+    this.cd.markForCheck();
+  }
+
+  public pause(): void {
+    this.audioElement.nativeElement.pause();
+    this.cd.markForCheck();
+  }
+
+  public restart(): void {
+    if (this.followTranscript) {
+      document
+        .getElementById('turn_0')
+        .scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
+
+      this.isScrollingFromTranscript = true;
+    }
+
+    this.audioElement.nativeElement.currentTime = 0;
+    this.cd.markForCheck();
+  }
+
+  public selectMotiveA(motive: Motive): void {
+    this.filterSystem.setFilter(FilterNames.call_motive_a, motive.motive_a);
+    this.filterSystem.updateFilters();
+  }
+
+  public selectMotiveB(motive: Motive): void {
+    this.filterSystem.setFilter(FilterNames.call_motive_b, motive.motive_b);
+    this.filterSystem.updateFilters();
+  }
+
+  public selectRcc(rcc: Rcc): void {
+    this.filterSystem.setFilter(FilterNames.rcc_name, rcc.rcc_item);
+    this.filterSystem.updateFilters();
+  }
+
+  public selectOffer(offer: Offer): void {
+    this.filterSystem.setFilter(FilterNames.speed, offer.offer_speed);
+    this.filterSystem.updateFilters();
+  }
+
+  public selectQueue(queue: string): void {
+    this.filterSystem.setFilter(FilterNames.call_queue, queue);
+    this.filterSystem.updateFilters();
+  }
+
+  public selectProfanity(profanity: Profanity): void {
+    this.filterSystem.setFilter(FilterNames.profanity_type, profanity.Profanity);
+    this.filterSystem.updateFilters();
+  }
+
+  public selectEscalation(escalation: Escalation): void {
+    this.filterSystem.setFilter(FilterNames.escalation_type, escalation.Escalation);
+    this.filterSystem.updateFilters();
+  }
+
+  public selectExtract(extract_entity: any): void {
+    this.filterSystem.setFilter(FilterNames.extract_class, extract_entity['Extract Class']);
+    this.filterSystem.updateFilters();
+  }
+
+  public selectCallProcedureName(call_procedure: any): void {
+    this.filterSystem.setFilter(FilterNames.procedure_name, call_procedure['Procedure Name']);
+    this.filterSystem.updateFilters();
+  }
+
+  public selectCallProcedureClass(call_procedure: any): void {
+    this.filterSystem.setFilter(FilterNames.procedure_class, call_procedure['Procedure Class']);
+    this.filterSystem.updateFilters();
+  }
+
+  public selectTurn(turn?: number): void {
+    if (this.isChat) {
+      document
+        .getElementById(`turn_${turn}`)
+        .scrollIntoView({ behavior: 'smooth', block: 'center', inline: 'center' });
+
+      return;
+    }
+
+    if (turn > 0) {
+      this.setTime(this.turns[turn - 1]?.start_time);
+    }
+
+    this.cd.markForCheck();
+  }
+
+  public goToInteraction(call: string): void {
+    this.interaction = undefined;
+    this.interactionDetails = undefined;
+
+    this.router.navigate(['/interactions', call], {
+      relativeTo: this.route,
+      queryParamsHandling: 'merge',
+      replaceUrl: true,
+    });
+
+    this.cd.markForCheck();
+  }
+
+  public downloadTranscript(): void {
+    this.bottomSheet.open(ChartExportComponent, {
+      data: {
+        callRecordingId: this.interaction.call_recording_id,
+      } as ChartExportBottomSheetInjectionData,
+    });
+  }
+}

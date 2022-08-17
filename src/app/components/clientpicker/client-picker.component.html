@@ -1,0 +1,23 @@
+<div mat-dialog-title>
+  <div>
+    <div>
+      <span>Choose Workspace</span>
+    </div>
+  </div>
+</div>
+<div mat-dialog-content>
+  <div>
+    <div>
+      <ul role="menubar">
+        <li role="none" *ngFor="let client of data.clients" value="{{ client.clientId }}">
+          <div role="menuitem" tabindex="0" [ngClass]="{'selected': data.selectedClientId === client.clientId}" mat-dialog-close="{{ client.clientId }}">
+            <div>{{ client.clientDisplayName }}</div>
+          </div>
+        </li>
+      </ul>
+    </div>
+  </div>
+</div>
+<div mat-dialog-actions>
+  <button mat-button mat-dialog-close>CLOSE</button>
+</div>
