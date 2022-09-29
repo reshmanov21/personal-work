@@ -19,18 +19,28 @@ export class AuthInterceptor implements HttpInterceptor {
 
     const accessToken = this.auth.getAccessToken();
 
+    setHeaders = { 
+      'x-ci-client-id': this.auth.selectedClientId,
+      'x-ci-account-id': this.auth.selectedAccountId
+    };
     if (!request.headers.has('Authorization') && accessToken) {
-      setHeaders = { Authorization: 'Bearer ' + accessToken };
+      setHeaders = { 
+        ...setHeaders,
+        Authorization: 'Bearer ' + accessToken
+      };
     }
+
+    setParams = {
+      clientId: this.auth.selectedClientId,
+      accountId: this.auth.selectedAccountId
+     };
 
     if (!request.params.has('sessionId')) {
       const system = getCurrentSystem();
-
       if (system?.sessionId) {
         setParams = {
-          sessionId: system.sessionId,
-          clientId: this.auth.selectedClientId,
-          accountId: this.auth.selectedAccountId
+          ...setParams,
+          sessionId: system.sessionId
          };
       }
     }
