@@ -39,6 +39,9 @@ export type DictionaryFormat =
   | 'integer'
   | 'date'
   | 'double precision'
+  | 'bigint'
+  | 'time'
+  | 'timestamp'
   | 'time without time zone';
 
 export interface DictionaryItem<Names extends string = string> {
