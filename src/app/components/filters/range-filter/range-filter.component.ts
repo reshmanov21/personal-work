@@ -45,11 +45,11 @@ import { faArrowRight } from '@fortawesome/free-solid-svg-icons';
       <form class="flex flex-wrap" [formGroup]="rangeForm" (ngSubmit)="formSubmit()">
         <div class="w-full md:w-1/2 mb-4 md:mb-0 md:pr-3 input-with-label">
           <label for="fromRangeInput">From</label>
-          <input formControlName="from" id="fromRangeInput" type="number" placeholder="From" class="border-gray-300 rounded"/>
+          <input formControlName="from" id="fromRangeInput" [attr.type]="dataInfo.type" [attr.step]="dataInfo.step" placeholder="From" class="border-gray-300 rounded"/>
         </div>
         <div class="w-full md:w-1/2 input-with-label">
           <label for="toRangeInput">To</label>
-          <input formControlName="to" id="toRangeInput" type="number" placeholder="To" class="border-gray-300 rounded"/>
+          <input formControlName="to" id="toRangeInput" [attr.type]="dataInfo.type" [attr.step]="dataInfo.step" placeholder="To" class="border-gray-300 rounded"/>
         </div>
         <button class="hidden" type="submit"></button>
       </form>
@@ -73,9 +73,43 @@ export class RangeFilterComponent<Names extends string>
     to: new FormControl(''),
   });
 
-  constructor(@Inject(FILTER_SYSTEM) private readonly filterSystem: FilterSystem<Names>) {}
+  public dataInfo = {
+    type: 'text',
+    step: null
+  };
+
+  constructor(@Inject(FILTER_SYSTEM) private readonly filterSystem: FilterSystem<Names>) { }
 
   ngOnInit(): void {
+
+    // console.log("+-+-+-+- | "+this.filter.dictionary.data_field+" | Data_Format:" + this.filter.dictionary.data_format)
+    switch (this.filter.dictionary.data_format) {
+      case 'integer':
+      case 'bigint':
+        this.dataInfo.type = 'number';
+        this.dataInfo.step = '1';
+        break;
+      case 'numeric':
+      case 'double precision':
+        this.dataInfo.type = 'number';
+        this.dataInfo.step = 'any';
+        break;
+      case 'time':
+      case 'time without time zone':
+        this.dataInfo.type = 'time';
+        break;
+      case 'date':
+        this.dataInfo.type = 'date';
+        break;
+      case 'timestamp':
+      case 'timestamp without time zone':
+        this.dataInfo.type = 'datetime-local';
+        break;
+      default:
+        this.dataInfo.type = 'text';
+    }
+    // console.log("+-+-+-+- | "+this.filter.dictionary.data_field+" | Data_Format:" + JSON.stringify(this.dataInfo))
+
     this.filterSystem.filtersUpdated$.pipe(takeUntil(this.destroy$)).subscribe(() => {
       this.rangeForm.setValue(
         {
@@ -89,6 +123,7 @@ export class RangeFilterComponent<Names extends string>
     this.rangeForm.valueChanges.pipe(takeUntil(this.destroy$)).subscribe((value) => {
       this.filter.min = value.from === '' ? undefined : value.from;
       this.filter.max = value.to === '' ? undefined : value.to;
+      // console.log("Form:"+value.from+"<->"+value.to+"    "+typeof value.from+"<->"+typeof value.to)
       this.filterSystem.markChanged();
     });
   }

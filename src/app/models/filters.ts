@@ -135,11 +135,11 @@ export class RangeFilter<Names extends string = string> extends Filter<Names> {
   constructor(
     markChanged: () => void,
     dictionary: DictionaryItem<Names>,
-    public min?: number,
-    public max?: number,
+    public min?: number|string,
+    public max?: number|string,
     public readonly measurement?: string,
     public readonly symbol?: string,
-    public readonly measurementTransform?: (num: number) => string
+    public readonly measurementTransform?: (num: number|string) => string
   ) {
     super(
       markChanged,
@@ -184,12 +184,12 @@ export class RangeFilter<Names extends string = string> extends Filter<Names> {
     }
 
     if (filter.filter_name === this.dictionary.min_range_filter) {
-      this.min = +filter.filter_value;
+      this.min = filter.filter_value;
       return true;
     }
 
     if (filter.filter_name === this.dictionary.max_range_filter) {
-      this.max = +filter.filter_value;
+      this.max = filter.filter_value;
       return true;
     }
   }
