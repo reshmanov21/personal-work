@@ -540,4 +540,8 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
       } as ChartExportBottomSheetInjectionData,
     });
   }
+
+  public downloadMedia(): void {
+    window.open(this.audioUrls[0]);
+  }
 }
