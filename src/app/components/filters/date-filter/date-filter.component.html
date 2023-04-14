@@ -114,13 +114,15 @@
               <mat-button-toggle
                 *ngFor="let scale of absoluteScales"
                 class="toggle-group-element"
-                [value]="scale"
+                [value]="scale.period"
                 [disableRipple]="true"
-                >{{ scale }}</mat-button-toggle
+                [class.bg-gray-300]="!scale.visible"
+                [disabled]="!scale.visible"
+                >{{ scale.period }}</mat-button-toggle
               >
             </mat-button-toggle-group>
             <select class="form-select" formControlName="year">
-              <option *ngFor="let year of years" [value]="year">
+              <option *ngFor="let year of years" [value]="year" [selected]="year===years[0]">
                 {{ year }}
               </option>
             </select>

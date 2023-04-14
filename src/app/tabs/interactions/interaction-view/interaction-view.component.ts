@@ -53,6 +53,7 @@ import {
 } from 'src/app/services/interaction-filter-system.service';
 import { UserSettingsService } from 'src/app/services/user-settings.service';
 import { MatBottomSheet } from '@angular/material/bottom-sheet';
+import { DownloadFileService } from 'src/app/services/download-file.service';
 import {
   ChartExportBottomSheetInjectionData,
   ChartExportComponent,
@@ -138,6 +139,8 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
 
   public videoUrls: string[];
 
+  public transcriptUrl: string;
+
   public get currentTimeSeconds(): number {
     return this.audioElement?.nativeElement?.currentTime;
   }
@@ -187,7 +190,8 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
     private readonly zone: NgZone,
     private readonly scroll: ScrollDispatcher,
     private readonly bottomSheet: MatBottomSheet,
-    private readonly cd: ChangeDetectorRef
+    private readonly cd: ChangeDetectorRef,
+    private readonly downloadFileService: DownloadFileService
   ) {}
 
   ngOnInit(): void {
@@ -350,6 +354,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
                       }
                     }),
                     switchMap((urls) => {
+                      this.transcriptUrl = urls.transcriptUrl;
                       if (urls.transcriptUrl) {
                         return this.media.getTranscript(urls.transcriptUrl)
                           .pipe(
@@ -533,11 +538,35 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
     this.cd.markForCheck();
   }
 
-  public downloadTranscript(): void {
-    this.bottomSheet.open(ChartExportComponent, {
-      data: {
-        callRecordingId: this.interaction.call_recording_id,
-      } as ChartExportBottomSheetInjectionData,
-    });
+  //public downloadTranscript(): void {
+  //  this.bottomSheet.open(ChartExportComponent, {
+  //    data: {
+  //      callRecordingId: this.interaction.call_recording_id,
+  //    } as ChartExportBottomSheetInjectionData,
+  //  });
+  //}
+
+  public downloadMedia(): any {
+    this.downloadFileService.downloadFile(this.audioUrls[0])
+    .subscribe(response =>
+    {
+      let blob:Blob = response.body as Blob;
+      let link = document.createElement('a');
+      link.download = this.interaction.call_recording_id+'_audio-recording.mka';
+      link.href = window.URL.createObjectURL(blob);
+      link.click();
+    })
+  }
+
+  public downloadTranscript(): any {
+		this.downloadFileService.downloadFile(this.transcriptUrl)
+    .subscribe(response =>
+    {
+      let blob:Blob = response.body as Blob;
+      let link = document.createElement('a');
+      link.download = this.interaction.call_recording_id+'_transcript.json';
+      link.href = window.URL.createObjectURL(blob);
+      link.click();
+    })
   }
 }

@@ -283,7 +283,7 @@ export class ValueListFilter<Names extends string = string> extends Filter<Names
   constructor(
     markChanged: () => void,
     dictionary: DictionaryItem<Names>,
-    public readonly list: ValueListItem[]
+    public readonly list: ValueListItem[] | null
   ) {
     super(
       markChanged,
@@ -451,13 +451,14 @@ export class BinarySwitchFilter<Names extends string = string> extends Filter<Na
 
 export class DateFilter<Names extends string = string> extends Filter<Names> {
   public dictionary: DictionaryItem<Names>;
-  public from: Date = new Date();
-  public to: Date = new Date();
+  public from: Date | null = new Date();
+  public to: Date | null = new Date();
   public dateRange: string;
 
   constructor(
     markChanged: () => void,
     dictionary: DictionaryItem<Names>,
+    public readonly incomingDateRange: string[] | null,
     public readonly supportsDateRange = true
   ) {
     super(markChanged, dictionary, undefined, false);
@@ -478,11 +479,11 @@ export class DateFilter<Names extends string = string> extends Filter<Names> {
     const values = super.getFilterValues().concat(
       {
         filter_name: this.dictionary.min_range_filter,
-        filter_value: this.from.toISOString(),
+        filter_value: !!this.from ? this.from.toISOString() : null,
       },
       {
         filter_name: this.dictionary.max_range_filter,
-        filter_value: this.to.toISOString(),
+        filter_value: !!this.from ? this.to.toISOString() : null,
       }
     );
 
