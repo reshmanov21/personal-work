@@ -59,6 +59,7 @@ export interface DictionaryItem<Names extends string = string> {
   binary_filter_name: Names;
   control_group: string;
   sort_order: number;
+  free_text_filter?: Names;
 }
 
 export interface DictionaryResponse {

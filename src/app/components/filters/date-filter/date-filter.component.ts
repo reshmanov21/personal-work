@@ -39,8 +39,8 @@ export class DateFilterComponent<Names extends string>
   private _picker: flatpickr.Instance;
   private readonly destroy$ = new Subject<void>();
 
-  public readonly absoluteScales = ['FY', 'Q1', 'Q2', 'Q3', 'Q4'];
-  public readonly years = ['2020', '2019', '2018'];
+  public absoluteScales = ['FY', 'Q1', 'Q2', 'Q3', 'Q4'].map((x)=>{return {period:x,visible:true}});;
+  public years = [];
   public readonly relativeNumericScales = ['days', 'weeks', 'months', 'quarters', 'years'];
   public readonly commonTermsRanges = [
     'Today',
@@ -90,6 +90,28 @@ export class DateFilterComponent<Names extends string>
       to: [this.filter.to, [Validators.required]],
     });
 
+    if (this.filter.supportsDateRange) {
+      this.years = Array.from(new Set(this.filter.incomingDateRange.map((s) => {
+        let matches = s.match(/FY(?<year>\d{4})/);
+        return matches ? matches.groups.year : null
+      }).filter(y => y)))
+      if (!this.years.length) {
+        console.warn('No years provided as part of the date_range list')
+        const year = new Date().getFullYear();
+        this.years = [
+          (year - 1).toString(),
+          (year).toString(),
+          (year + 1).toString()]
+      }
+      this.years.sort((a, b) => { return (parseInt(b) - parseInt(a)) });
+
+
+      this.absoluteScales = this.absoluteScales.map((s) => {
+        s.visible = s.period == 'FY' ? true : this.filter.incomingDateRange.findIndex(p => p == 'FY' + this.years[0] + ' ' + s.period) > -1;
+        return s
+      })
+    }
+
     this.fiscalRange = this.fb.group({
       scale: ['', Validators.required],
       year: [this.years[0], Validators.required],
@@ -127,23 +149,38 @@ export class DateFilterComponent<Names extends string>
       this.activeUserRange = ActiveRange.fiscalRange;
 
       this.resetNumericRange();
+      this.resetDateRange()
+      this.absoluteScales = this.absoluteScales.map((s) => {
+        s.visible = s.period == 'FY'
+          ? true
+          : this.filter.incomingDateRange.findIndex(p => p == 'FY' + fiscalRange.year + ' ' + s.period) > -1;
+        return s
+      })
 
-      this.filter.dateRange =
-        `FY${fiscalRange.year}` + (fiscalRange.scale === 'FY' ? '' : ' ' + fiscalRange.scale);
+      if (this.absoluteScales.find(p => p.period == fiscalRange.scale).visible) {
+        this.filter.dateRange = `FY${fiscalRange.year}` + (fiscalRange.scale === 'FY' ? '' : ' ' + fiscalRange.scale);
+        // this.filter.from = null;
+        // this.filter.to = null;
 
-      this.filterSystem.markChanged();
-      this.filterSystem.updateFilters();
+        this.filterSystem.markChanged();
+        this.filterSystem.updateFilters();
+      }
+      else {
+        this.fiscalRange.controls.scale.setValue(this.absoluteScales[0].period)
+      }
     });
 
     this.relativeNumericRange.valueChanges
       .pipe(
         filter((numericRange) => +numericRange.amount > 0 && !!numericRange.scale),
+        debounceTime(500),
         takeUntil(this.destroy$)
       )
       .subscribe((numericRange) => {
         this.activeUserRange = ActiveRange.timeAgo;
 
         this.resetFiscalRange();
+        this.resetDateRange()
 
         this.filter.dateRange = `Last ${numericRange.amount} ${numericRange.scale}`;
         this.filterSystem.markChanged();
@@ -242,7 +279,15 @@ export class DateFilterComponent<Names extends string>
       this._picker = undefined;
     }
   }
-
+  private resetDateRange(): void {
+    this.dates.reset(
+      {
+        from: '',
+        to: '',
+      },
+      { emitEvent: false }
+    );
+  }
   private resetNumericRange(): void {
     this.relativeNumericRange.reset(
       {
@@ -257,7 +302,7 @@ export class DateFilterComponent<Names extends string>
     this.fiscalRange.reset(
       {
         scale: '',
-        year: '2020',
+        year: this.years[0],
       },
       { emitEvent: false }
     );

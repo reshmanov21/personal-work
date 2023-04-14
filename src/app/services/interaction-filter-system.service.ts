@@ -176,7 +176,7 @@ export class InteractionFilterSystemService extends FilterSystem<
   UserFilters
 > {
   private _timePipe = new DurationToTimePipe(this.settings);
-  private _userFilers: FilterNameValue<FilterNames>[];
+  private _userFilters: FilterNameValue<FilterNames>[];
 
   public interactionPage: number;
 
@@ -250,7 +250,7 @@ export class InteractionFilterSystemService extends FilterSystem<
               }
 
               this._summary = summary;
-              this._userFilers = session[USER_FILTERS].user_filters;
+              this._userFilters = session[USER_FILTERS].user_filters;
               this._sessionData = session[SESSION_DATA].user_data;
               this._sessionId = (session[NEW_SESSION_RESPONSE] as NewSessionResponse).new_session;
             }),
@@ -298,21 +298,48 @@ export class InteractionFilterSystemService extends FilterSystem<
                 unknown
               ]) => {
                 dictionary.forEach((item) => {
+                  for (let item_name of [
+                    item.list_filter_name,
+                    item.min_range_filter,
+                    item.max_range_filter,
+                    item.binary_filter_name,
+                    item.free_text_filter
+                  ]) {
+                    if (item_name && !this._userFilters.find(filter => filter.filter_name === item_name)){
+                      console.warn('Filter type not found (dictionary did not match to any known filter)',item_name);
+                    }
+                  }
+
                   if (item.data_field === FilterNames.call_recording_date) {
-                    this.filters.push(new DateFilter(() => this.markChanged(), item));
+
+                    const currentDateRange = filters
+                    .find((x) => x.list_name === FilterNames.date_range)?.list_values || [];
+                    if (!currentDateRange) {
+                      console.warn('Filter list not found',FilterNames.date_range);
+                    }
+
+                    this.filters.push(new DateFilter(() => this.markChanged(), item, currentDateRange));
                     return;
                   }
 
-                  if (item.list_has_values === 'Y' && item.list_filter_name) {
+                  if (item.list_has_values && item.list_filter_name) {
                     const searchFilterItems = filters
                       .find((x) => x.list_name === item.list_filter_name)
-                      .list_values.map((filterItem) => new ValueListItem(filterItem));
+                      ?.list_values.map((filterItem) => new ValueListItem(filterItem)) || [];
 
-                    this.filters.push(
-                      new ValueListFilter(() => this.markChanged(), item, searchFilterItems)
-                    );
-                  } else if (item.min_range_filter && item.max_range_filter) {
+                      if (!searchFilterItems) {
+                        console.warn('Filter list not found',item.list_filter_name);
+                        this.filters.push(new ListFilter(() => this.markChanged(), item, []));
+                      }
+                      else {
+                        this.filters.push(new ValueListFilter(() => this.markChanged(), item, searchFilterItems));
+                      }
+
+                  } 
+                  else if (item.min_range_filter && item.max_range_filter) {
+                    
                     if (item.data_field === FilterNames.call_recording_duration_secs) {
+
                       this.filters.push(
                         new RangeFilter(
                           () => this.markChanged(),
@@ -335,7 +362,7 @@ export class InteractionFilterSystemService extends FilterSystem<
                   }
                 });
 
-                this.setFilters(this._userFilers);
+                this.setFilters(this._userFilters);
                 this._filtersUpdated$.next({ loading: false });
               }
             ),

@@ -121,7 +121,7 @@ export class AdminFilterSystemService extends FilterSystem<
 
               this._dictionary = [dateDictionaryItem];
               this.filters.push(
-                new DateFilter<FilterNames>(() => this.markChanged(), dateDictionaryItem, false)
+                new DateFilter<FilterNames>(() => this.markChanged(), dateDictionaryItem, null, false)
               );
 
               this.filters.push(
