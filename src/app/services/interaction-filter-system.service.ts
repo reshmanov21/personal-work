@@ -322,7 +322,7 @@ export class InteractionFilterSystemService extends FilterSystem<
                     return;
                   }
 
-                  if (item.list_has_values && item.list_filter_name) {
+                  if (item.list_has_values=="Y" && item.list_filter_name) {
                     const searchFilterItems = filters
                       .find((x) => x.list_name === item.list_filter_name)
                       ?.list_values.map((filterItem) => new ValueListItem(filterItem)) || [];
