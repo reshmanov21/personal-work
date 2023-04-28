@@ -23,6 +23,7 @@ export class AuthService {
   public _permissions: Permissions = <Permissions>({clients: []});
   private _isLoggedIn = false;
   private _isAuthorized = false;
+  private allowedRoles: string[] = ["viewer", "admin", "developer"];
 
   public username: string;
   public userId: string;
@@ -99,6 +100,7 @@ export class AuthService {
       }
     }
     this.updateAuthorization();
+    this._rolesSet.next();
   }
 
 
@@ -175,7 +177,14 @@ export class AuthService {
         .then(() => this.oauthService.tryLogin())
         .then(() => {
           if (!this.oauthService.hasValidIdToken() || !this.oauthService.hasValidAccessToken()) {
-            this.oauthService.initLoginFlow(this.router.url);
+            // console.log("router URL:",this.router.url)
+            const request_uri = window.location.pathname + window.location.search;
+            const additionalState = (request_uri !== '/' ? request_uri : undefined);
+            // if (additionalState) {
+            //   console.log('saving requested url: ', additionalState);
+            // }
+            // this.oauthService.initLoginFlow(this.router.url);
+            this.oauthService.initLoginFlow(additionalState);
           } else {
             if (this.oauthService.state) {
               this.router.navigateByUrl(decodeURIComponent(this.oauthService.state));
@@ -197,6 +206,10 @@ export class AuthService {
                     });
 
                     this.updateTokenData(clients);
+                    this.oauthService.setupAutomaticSilentRefresh();
+                    res();
+                  }).catch((error)=>{
+                    this.updateTokenData({});
 
                     this.oauthService.setupAutomaticSilentRefresh();
                     res();
@@ -222,7 +235,7 @@ export class AuthService {
   }
 
   public updateAuthorization(): void {
-    this._isAuthorized = this.roles['viewer'] ? true : false;
+    this._isAuthorized = this.allowedRoles.some((roleName: string) => this.roles[roleName]);
   }
 
   private updateTokenData(ecClients: any): void {
@@ -241,10 +254,10 @@ export class AuthService {
     Object.keys(this._roles).forEach((role) => {
       if (re.test(role)) {
         let {groups: {clientId, accountId, productId, componentId, roleId}} = re.exec(role);
-        const shouldAdd: boolean = (Object.keys(ecClients).length > 0 && ecClients[clientId]) || Object.keys(ecClients).length === 0;
+        //const shouldAdd: boolean = (Object.keys(ecClients).length > 0 && ecClients[clientId]) || Object.keys(ecClients).length === 0;
 
         if (!(this.permissions.clients.find(c => c.clientId == clientId))){
-          if (shouldAdd)
+          //if (shouldAdd)
             this.permissions.clients.push(<ClientsEntity>({clientId: clientId, clientDisplayName: clientId, accounts: []}));
         }
 
@@ -263,27 +276,27 @@ export class AuthService {
             let component = account.components.find(c => (c.componentId == componentId));
             component.roles = <RolesEntity> ({...component.roles, [roleId]: true})
           }
-          if (ecClients[client.clientId]) {
+          if (client.clientId in ecClients) {
             client.clientDisplayName = ecClients[client.clientId];
           }
         }
       }
     });
 
-    if (!this.selectedClientId) {
-      if (this.config.config.default_client && this.hasClientId(this.config.config.default_client)) {
-        this.selectedClientId = this.config.config.default_client;
-      } else {
-        this.selectedClientId = this.permissions.clients[0].clientId;
-      }
-    }
+    // if (!this.selectedClientId) {
+    //   if (this.config.config.default_client && this.hasClientId(this.config.config.default_client)) {
+    //     this.selectedClientId = this.config.config.default_client;
+    //   } else {
+    //     this.selectedClientId = this.permissions.clients[0].clientId;
+    //   }
+    // }
 
     this.username =
     (this.oauthService.getIdentityClaims() as any)?.preferred_username ?? 'Logged out';
 
     this._isLoggedIn = true;
-    this.updateAuthorization();
+    //this.updateAuthorization();
 
-    this._rolesSet.next();
+    //this._rolesSet.next();
   }
 }

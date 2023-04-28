@@ -35,6 +35,7 @@ import { ActivatedRoute, ActivationEnd, NavigationEnd, ParamMap, Router } from '
 import { FilterSystem } from './models/filters-system';
 import {MatDialog} from '@angular/material/dialog';
 import {ClientPickerComponent} from './components/clientpicker/client-picker.component';
+import { isEmpty } from 'lodash';
 
 @Component({
   selector: 'app-root',
@@ -103,12 +104,12 @@ export class AppComponent implements OnInit, AfterViewInit {
     private activatedRoute: ActivatedRoute,
     public dialog: MatDialog
   ) {
-    const queryString = new URLSearchParams(window.location.search);
-    queryString.forEach((value, key) => {
-      this.queryParams[key] = value;
-    });
+    // const queryString = new URLSearchParams(window.location.search);
+    // queryString.forEach((value, key) => {
+    //   this.queryParams[key] = value;
+    // });
 
-    this.updateQueryParams();
+    // this.updateQueryParams();
     // this.activatedRoute.queryParamMap.subscribe((params) => {
     //   console.log(params);
     //   this.queryParams = { clientid: params.get('clientid'), accountid: params.get('accountid') };
@@ -162,6 +163,18 @@ export class AppComponent implements OnInit, AfterViewInit {
     this.auth
       .startup()
       .then(() => {
+        const queryString = new URLSearchParams(window.location.search);
+        queryString.forEach((value, key) => {
+          this.queryParams[key] = value;
+        });
+        if(isEmpty(this.queryParams)){
+          if(this.config.config.default_client && this.auth.hasClientId(this.config.config.default_client)){
+            this.queryParams['clientid'] = this.config.config.default_client;
+          } else {
+            this.queryParams['clientid'] = this.auth.permissions.clients[0].clientId;
+          }
+        }
+        this.updateQueryParams();
         this.loggedIn = this.auth.isLoggedIn;
         this.authorized = this.auth.isAuthorized;
         this.cd.markForCheck();
@@ -173,7 +186,7 @@ export class AppComponent implements OnInit, AfterViewInit {
       })
       .catch((reason) => {
         this.errorService.setError(
-          'There was an issue in finding the authentication server, please let us know of this error if this persisits.',
+          'There was an issue in finding the authentication server, please let us know of this error if this persists.',
           {
             details: reason,
           }
@@ -211,19 +224,27 @@ export class AppComponent implements OnInit, AfterViewInit {
       if (this.auth.permissions.clients.length > 0) {
         if (this.auth.hasClientId(this.queryParams['clientid'])) {
           this.auth.selectedClientId = this.queryParams['clientid'];
+          newParams['clientid'] = this.auth.selectedClientId;
         } else {
           newParams['clientid'] = this.auth.selectedClientId;
         }
         if (this.auth.hasAccountId(this.queryParams['accountid'])) {
           this.auth.selectedAccountId = this.queryParams['accountid'];
+          newParams['accountid'] = this.auth.selectedAccountId;
         } else {
           newParams['accountid'] = this.auth.selectedAccountId;
         }
-      } else {
-        this.auth.config.config.default_client = this.queryParams['clientid'];
+      } 
+      // else {
+      //   this.auth.config.config.default_client = this.queryParams['clientid'];
+      // }
+      if (this.auth.selectedAccountId == null) {
+        this.errorService.setError(
+          'You do not have access to this client.'
+        );
       }
 
-      if (newParams.hasOwnProperty('clientid') || newParams.hasOwnProperty('accountid') ){
+      else if (newParams.hasOwnProperty('clientid') || newParams.hasOwnProperty('accountid') ){
         this.router.navigate(['.'], { queryParams: newParams, queryParamsHandling: 'merge'});
       }
     }
@@ -248,7 +269,7 @@ export class AppComponent implements OnInit, AfterViewInit {
           newParams['clientid'] = _clientId;
           newParams['accountid'] = accountid;
           this.router.navigate(['.'], { queryParams: newParams, queryParamsHandling: 'merge'});
-          // window.location.href = window.location.origin + '/?clientid=' + encodeURIComponent(_clientId) + '&accountid=' + encodeURIComponent(accountid);
+          window.location.href = window.location.origin + '/?clientid=' + encodeURIComponent(_clientId) + '&accountid=' + encodeURIComponent(accountid);
         }
       });
     }
