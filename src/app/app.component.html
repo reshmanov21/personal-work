@@ -9,7 +9,10 @@
       let you know if anything is wrong.
       <fa-icon class="splash-icon" [icon]="faSpinner" [spin]="true"></fa-icon>
     </span>
-    <span *ngIf="loggedIn" class="animate-fadein"
+    <span *ngIf="loggedIn && !authorized" class="animate-fadein">
+      Access Denied
+    </span>
+    <span *ngIf="loggedIn && authorized" class="animate-fadein"
       >Creating session
       <fa-icon
         *ngIf="showSlowLoadedMessage"
@@ -21,7 +24,7 @@
   </p>
 </div>
 
-<ng-container *ngIf="loggedIn && loaded">
+<ng-container *ngIf="loggedIn && loaded && authorized">
     <header>
       <button class="md:hidden -ml-2 mr-1 px-2" (click)="menuOpen = !menuOpen">
         <fa-icon
