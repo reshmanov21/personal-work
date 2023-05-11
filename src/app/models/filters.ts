@@ -97,7 +97,7 @@ export abstract class Filter<Names extends string = string> {
   }
 
   setFilterValue(filter: FilterNameValue<Names>): boolean {
-    if (!filter.filter_value) {
+    if (filter.filter_value==null) {
       return true;
     }
 
@@ -391,7 +391,7 @@ export class ValueListFilter<Names extends string = string> extends Filter<Names
 }
 
 export class BinarySwitchFilter<Names extends string = string> extends Filter<Names> {
-  constructor(markChanged: () => void, dictionary: DictionaryItem<Names>, public value = false) {
+  constructor(markChanged: () => void, dictionary: DictionaryItem<Names>, public value = undefined) {
     super(
       markChanged,
       dictionary,
@@ -412,10 +412,10 @@ export class BinarySwitchFilter<Names extends string = string> extends Filter<Na
   getFilterValues(): FilterNameValue<Names>[] {
     const values = super.getFilterValues();
 
-    if (this.value) {
+    if (!(this.value == null)) {
       values.push({
         filter_name: this.dictionary.binary_filter_name,
-        filter_value: '1',
+        filter_value: this.value==true ? '1' : '0',
       });
     }
 
@@ -427,7 +427,8 @@ export class BinarySwitchFilter<Names extends string = string> extends Filter<Na
       return true;
     }
 
-    this.value = filter.filter_value === '1';
+    this.value = filter.filter_value === '1' || filter.filter_value==='true' ? true 
+    : filter.filter_value === '0' || filter.filter_value === 'false' ? false : undefined ;
     return true;
   }
 
@@ -436,7 +437,7 @@ export class BinarySwitchFilter<Names extends string = string> extends Filter<Na
   }
 
   update(): void {
-    this.shouldBeVisible = !!this.value;
+    this.shouldBeVisible = !(this.value==null);
   }
 
   reset(): void {

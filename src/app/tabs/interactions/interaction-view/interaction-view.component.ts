@@ -122,8 +122,8 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
 
   public showExtraInformation = false;
 
-  public customerTitle = 'Customer';
-  public agentTitle = 'Agent';
+  public channelOneTitle = 'Channel 1';
+  public channelTwoTitle = 'Channel 2';
 
   public get selectedAccordions(): { [key: string]: boolean } {
     if (!this.settings.settings.default.interaction_view_panes) {
@@ -359,31 +359,31 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
                         return this.media.getTranscript(urls.transcriptUrl)
                           .pipe(
                             tap((transcript) => {
-                              this.turns = transcript.turns_array;
+                              if(transcript.metadata){
+                                this.turns = transcript.turns_array;
+                                if(transcript.metadata.speaker_names){
+                                  this.channelOneTitle = transcript.metadata.speaker_names[0];
+                                  this.channelTwoTitle = transcript.metadata.speaker_names[1];
+                                }
+                                const mappedSentiment =
+                                  this.interaction.sentiment?.map((s) => {
+                                    return [
+                                      transcript.turns_array[s[0]]?.start_time || transcript.metadata.duration / 1000,
+                                      s[1],
+                                   ];
+                                  }) || [];
 
-                              if (this.turns.length > 2) {
-                                this.customerTitle = this.turns[0].source;
-                                this.agentTitle = this.turns[1].source;
-                              }
+                                this.sentimentChart
+                                  .line(mappedSentiment)
+                                  .normal()
+                                  .stroke('2 #9ae6b4')
+                                  .negativeStroke('2 #feb2b2');
 
-                              const mappedSentiment =
-                                this.interaction.sentiment?.map((s) => {
-                                  return [
-                                    transcript.turns_array[s[0]]?.start_time || transcript.metadata.duration / 1000,
-                                    s[1],
-                                  ];
-                                }) || [];
-
-                              this.sentimentChart
-                                .line(mappedSentiment)
-                                .normal()
-                                .stroke('2 #9ae6b4')
-                                .negativeStroke('2 #feb2b2');
-
-                              this.sentimentChart.xScale(anychart.scales.linear());
-                              (this.sentimentChart.xScale() as anychart.scales.Linear)
-                                .minimum(0)
-                                .maximum(transcript.metadata.duration / 1000);
+                                this.sentimentChart.xScale(anychart.scales.linear());
+                                (this.sentimentChart.xScale() as anychart.scales.Linear)
+                                  .minimum(0)
+                                  .maximum(transcript.metadata.duration / 1000);
+                              }           
                             })
                           );
                       } else {

@@ -10,6 +10,7 @@ export interface Metadata {
   account?: Account;
   media?: Media;
   [meta: string]: unknown;
+  speaker_names?: (string)[];
 }
 export interface Account {
   account_name: string;
