@@ -1,4 +1,4 @@
-import { Component, ViewChild, Input, OnInit, Inject } from '@angular/core';
+import { Component, ViewChild, Input, OnInit, Inject, OnDestroy } from '@angular/core';
 
 import { FilterComponent } from '../filter/filter.component';
 import { BinarySwitchFilter, FilterComponentSpec } from 'src/app/models/filters';
@@ -23,7 +23,7 @@ import { FILTER_SYSTEM } from 'src/app/filter-system-provider';
   styles: [],
 })
 export class BinarySwitchFilterComponent<Names extends string>
-  implements FilterComponentSpec<Names, BinarySwitchFilter<Names>>, OnInit {
+  implements FilterComponentSpec<Names, BinarySwitchFilter<Names>>, OnInit, OnDestroy {
   faToggleOff = faToggleOff;
   faToggleOn = faToggleOn;
 
@@ -36,7 +36,13 @@ export class BinarySwitchFilterComponent<Names extends string>
   constructor(@Inject(FILTER_SYSTEM) private readonly filterSystem: FilterSystem<Names>) {}
 
   ngOnInit(): void {
-    this.setValue(true);
+    if (this.filter.value == null) {
+      this.setValue(true);
+    }
+  }
+
+  ngOnDestroy(): void {
+    this.setValue(null);
   }
 
   public setValue(value: boolean): void {
