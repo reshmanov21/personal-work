@@ -559,14 +559,18 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
   }
 
   public downloadTranscript(): any {
-		this.downloadFileService.downloadFile(this.transcriptUrl)
-    .subscribe(response =>
-    {
-      let blob:Blob = response.body as Blob;
-      let link = document.createElement('a');
-      link.download = this.interaction.call_recording_id+'_transcript.json';
-      link.href = window.URL.createObjectURL(blob);
-      link.click();
-    })
+    let csvRows = [];
+    const headers = ['Speaker', 'Relative Time', 'Turn Number', 'Text'];
+    csvRows.push(headers.join(','));
+    for (let index = 0; index < this.turns.length; index++) {
+      
+      csvRows.push(([this.turns[index].source, (this.turns[index].start_time/60).toFixed(3), this.turns[index].turn_index, this.turns[index].turn_text]).join(','));
+      
+    }
+    const blob = new Blob([csvRows.join('\n')], { type: 'text/csv' });
+    let link = document.createElement('a');
+    link.download = this.interaction.call_recording_id+'_transcript.csv';
+    link.href = window.URL.createObjectURL(blob);
+    link.click();
   }
 }
