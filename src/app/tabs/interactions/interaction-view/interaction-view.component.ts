@@ -562,9 +562,13 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
     let csvRows = [];
     const headers = ['Speaker', 'Relative Time', 'Turn Number', 'Text'];
     csvRows.push(headers.join(','));
+    let minutes, seconds, relativeTime;
+    
     for (let index = 0; index < this.turns.length; index++) {
-      
-      csvRows.push(([this.turns[index].source, (this.turns[index].start_time/60).toFixed(3), this.turns[index].turn_index, this.turns[index].turn_text]).join(','));
+      minutes = Math.floor(this.turns[index].start_time/60);
+      seconds = Math.floor(this.turns[index].start_time%60);
+      relativeTime = minutes.toString()+':'+seconds.toString();
+      csvRows.push(([this.turns[index].source,relativeTime , this.turns[index].turn_index, this.turns[index].turn_text]).join(','));
       
     }
     const blob = new Blob([csvRows.join('\n')], { type: 'text/csv' });
