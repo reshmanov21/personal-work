@@ -301,13 +301,20 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
           loadingMap((x) => x[0]),
           loadingTap((interaction) => {
             this.interaction = interaction;
-
+            
             this.interactionDetails = {};
 
             Object.keys(this.interaction)
               .filter((x) => typeof this.interaction[x] !== 'object')
               .forEach((x) => {
-                this.interactionDetails[x] = this.interaction[x];
+                var field = x;
+                var sec = this.interaction[x];
+                if (field === "call_recording_duration_secs"){
+                  this.interactionDetails[x] = Math.floor(sec/60)+':'+Math.floor(sec%60);
+                } else {
+                  this.interactionDetails[x] = this.interaction[x];
+                }
+                
               });
 
             this.isChat = interaction.interaction_type === 'Chat';
