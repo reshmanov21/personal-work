@@ -94,6 +94,12 @@
               </svg>
             </div>
           </button>
+          <select #speed style="text-align: center;" (change) = "setPlayBackRate(speed.value)">
+            <option value="1x" default>1x</option>
+	          <option value="1.25x">1.25x</option>
+	          <option value="1.5x">1.5x</option>
+            <option value="2x">2x</option>
+          </select>
           <div class="flex items-center justify-between mx-2 py-1 text-base">
             <span>{{ currentTimeSeconds || 0 | durationToTime }}</span>
             <span class="mx-2">/</span>

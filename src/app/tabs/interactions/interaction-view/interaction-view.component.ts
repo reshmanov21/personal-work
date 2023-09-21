@@ -124,6 +124,8 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
 
   public channelOneTitle = 'Channel 1';
   public channelTwoTitle = 'Channel 2';
+  public start_queue = [];
+  public end_queue = [];
 
   public get selectedAccordions(): { [key: string]: boolean } {
     if (!this.settings.settings.default.interaction_view_panes) {
@@ -288,6 +290,8 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
   }
 
   public loadId(id: string): void {
+    var hold_periods = [];
+    var segments_array = [];
     zip(
       this.filterSystem
         .getChart('interaction', undefined, {
@@ -303,20 +307,75 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
             this.interaction = interaction;
             
             this.interactionDetails = {};
+            var sec;
 
             Object.keys(this.interaction)
               .filter((x) => typeof this.interaction[x] !== 'object')
               .forEach((x) => {
                 var field = x;
-                var sec = this.interaction[x];
+                sec = this.interaction[x];
                 if (field === "call_recording_duration_secs"){
                   this.interactionDetails[x] = Math.floor(sec/60)+':'+Math.floor(sec%60);
                 } else {
                   this.interactionDetails[x] = this.interaction[x];
                 }
-                
+              
               });
+            hold_periods = this.interaction["xv_journal_metrics"]["HOLD_PERIODS"];
+            var end = sec;
+            for (let i = 0; i < hold_periods.length; i++) {
+              if(hold_periods[i]["hold"]=="start"){
+                this.start_queue.push(hold_periods[i]["time"]);        
+              } else {
+                this.end_queue.push(hold_periods[i]["time"]);
+                if(i<hold_periods.length-1){
+                  if(hold_periods[i+1]["hold"]=="start"){
+                    if(this.start_queue.length > 0){
+                      segments_array.push({
+                        startTime: this.start_queue[0],
+                        endTime: this.end_queue[this.end_queue.length-1],
+                        color: "orange",                  
+                      });
 
+                      this.start_queue = [];
+                      this.end_queue = [];
+                    } else {
+                      segments_array.push({
+                        startTime: 0,
+                        endTime: this.end_queue[this.end_queue.length-1],
+                        color: "orange",                  
+                      });
+                      this.end_queue = [];
+                    }
+                  }
+                } else {
+                  if(this.start_queue.length > 0){
+                    segments_array.push({
+                      startTime: this.start_queue[0],
+                      endTime: this.end_queue[this.end_queue.length-1],
+                      color: "orange",                  
+                    });
+                    this.start_queue = [];
+                    this.end_queue = [];
+                  } else {
+                    segments_array.push({
+                      startTime: 0,
+                      endTime: this.end_queue[this.end_queue.length-1],
+                      color: "orange",                  
+                    });
+                    this.end_queue = [];
+                  }
+                }   
+              }   
+            }
+            if (this.start_queue.length > 0){
+              segments_array.push({
+                startTime: this.start_queue[0],
+                endTime: end,
+                color: "orange",                  
+              });
+              this.start_queue = [];
+            }
             this.isChat = interaction.interaction_type === 'Chat';
             this.cd.markForCheck();
           }),
@@ -343,13 +402,80 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
                         }
 
                         const options: Peaks.PeaksOptions = {
-                          containers: {
-                            overview: this.waveformElement.nativeElement
-                          },
+                          
                           mediaElement: this.audioElement.nativeElement,
                           dataUri: {
                             arraybuffer: urls.datUrl,
                           },
+                          overview:{
+                            container: this.waveformElement.nativeElement,
+                            // Default point marker color
+                            pointMarkerColor: 'blue',
+
+                            // if true, emit cue events on the Peaks instance (see Cue Events)
+                            emitCueEvents: true,
+
+                            // Enables point markers to be shown on the waveform views
+                            enablePoints: true,
+
+                            // Enables segments to be shown on the waveform views
+                            enableSegments: true,
+                            segmentOptions: {
+                              // Enable segment markers
+                              markers: true,
+                              // Enable segment overlays
+                              overlay: false,
+
+                              // Color for segment start marker handles
+                              startMarkerColor: 'red',
+
+                              // Color for segment end marker handles
+                              endMarkerColor: 'red',
+
+                              // Segment waveform color
+                              waveformColor: '#ff851b',
+
+                              // Segment overlay color
+                              overlayColor: '#ff0000',
+
+                              // Segment overlay opacity
+                              overlayOpacity: 0.3,
+
+                              // Segment overlay border color
+                              overlayBorderColor: 'red',
+
+                              // Segment overlay border width
+                              overlayBorderWidth: 2,
+
+                              // Segment overlay border corner radius
+                              overlayCornerRadius: 5,
+
+                              // Segment overlay offset from the top and bottom of the waveform view, in pixels
+                              overlayOffset: 25,
+
+                              // Segment overlay label alignment, either 'top-left' or 'center'
+                              overlayLabelAlign: 'top-left',
+
+                              // Segment overlay label offset, in pixels
+                              overlayLabelPadding: 8,
+
+                              // Segment overlay label color
+                              overlayLabelColor: 'red',
+
+                              // Segment overlay font family
+                              overlayFontFamily: 'sans-serif',
+
+                              // Segment overlay font size
+                              overlayFontSize: 12,
+
+                              // Segment overlay font style
+                              overlayFontStyle: 'normal'
+                              
+                            },
+                            
+                          },
+                          segments: segments_array,
+                          
                         };
 
                         this.wave = Peaks.init(options, () => {
@@ -464,6 +590,24 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
 
     this.audioElement.nativeElement.currentTime = 0;
     this.cd.markForCheck();
+  }
+
+  public setPlayBackRate(speed : string){
+    switch(speed){
+      case "1x":
+        this.audioElement.nativeElement.playbackRate = 1.0;
+        break;
+      case "1.25x":
+        this.audioElement.nativeElement.playbackRate = 1.25;
+        break;
+      case "1.5x":
+        this.audioElement.nativeElement.playbackRate = 1.5;
+        break;
+      case "2x":
+        this.audioElement.nativeElement.playbackRate = 2.0;
+        break;
+    }
+
   }
 
   public selectMotiveA(motive: Motive): void {
