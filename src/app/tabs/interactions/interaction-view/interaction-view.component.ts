@@ -321,7 +321,11 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
                 }
               
               });
-            hold_periods = this.interaction["xv_journal_metrics"]["HOLD_PERIODS"];
+            try{
+              hold_periods = this.interaction["xv_journal_metrics"]["HOLD_PERIODS"];
+            } catch (err){
+              console.log("Unable to assign HOLD_PERIODS array. Error is :", err);
+            }
             var end = sec;
             for (let i = 0; i < hold_periods.length; i++) {
               if(hold_periods[i]["hold"]=="start"){
