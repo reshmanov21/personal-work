@@ -321,65 +321,65 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
                 }
               
               });
-            try{
-              hold_periods = this.interaction["xv_journal_metrics"]["HOLD_PERIODS"];
-            } catch (err){
-              console.log("Unable to assign HOLD_PERIODS array. Error is :", err);
-            }
-            var end = sec;
-            for (let i = 0; i < hold_periods.length; i++) {
-              if(hold_periods[i]["hold"]=="start"){
-                this.start_queue.push(hold_periods[i]["time"]);        
-              } else {
-                this.end_queue.push(hold_periods[i]["time"]);
-                if(i<hold_periods.length-1){
-                  if(hold_periods[i+1]["hold"]=="start"){
-                    if(this.start_queue.length > 0){
-                      segments_array.push({
-                        startTime: this.start_queue[0],
-                        endTime: this.end_queue[this.end_queue.length-1],
-                        color: "orange",                  
-                      });
+            // try{
+            //   hold_periods = this.interaction["xv_journal_metrics"]["HOLD_PERIODS"];
+            // } catch (err){
+            //   console.log("Unable to assign HOLD_PERIODS array. Error is :", err);
+            // }
+            // var end = sec;
+            // for (let i = 0; i < hold_periods.length; i++) {
+            //   if(hold_periods[i]["hold"]=="start"){
+            //     this.start_queue.push(hold_periods[i]["time"]);        
+            //   } else {
+            //     this.end_queue.push(hold_periods[i]["time"]);
+            //     if(i<hold_periods.length-1){
+            //       if(hold_periods[i+1]["hold"]=="start"){
+            //         if(this.start_queue.length > 0){
+            //           segments_array.push({
+            //             startTime: this.start_queue[0],
+            //             endTime: this.end_queue[this.end_queue.length-1],
+            //             color: "orange",                  
+            //           });
 
-                      this.start_queue = [];
-                      this.end_queue = [];
-                    } else {
-                      segments_array.push({
-                        startTime: 0,
-                        endTime: this.end_queue[this.end_queue.length-1],
-                        color: "orange",                  
-                      });
-                      this.end_queue = [];
-                    }
-                  }
-                } else {
-                  if(this.start_queue.length > 0){
-                    segments_array.push({
-                      startTime: this.start_queue[0],
-                      endTime: this.end_queue[this.end_queue.length-1],
-                      color: "orange",                  
-                    });
-                    this.start_queue = [];
-                    this.end_queue = [];
-                  } else {
-                    segments_array.push({
-                      startTime: 0,
-                      endTime: this.end_queue[this.end_queue.length-1],
-                      color: "orange",                  
-                    });
-                    this.end_queue = [];
-                  }
-                }   
-              }   
-            }
-            if (this.start_queue.length > 0){
-              segments_array.push({
-                startTime: this.start_queue[0],
-                endTime: end,
-                color: "orange",                  
-              });
-              this.start_queue = [];
-            }
+            //           this.start_queue = [];
+            //           this.end_queue = [];
+            //         } else {
+            //           segments_array.push({
+            //             startTime: 0,
+            //             endTime: this.end_queue[this.end_queue.length-1],
+            //             color: "orange",                  
+            //           });
+            //           this.end_queue = [];
+            //         }
+            //       }
+            //     } else {
+            //       if(this.start_queue.length > 0){
+            //         segments_array.push({
+            //           startTime: this.start_queue[0],
+            //           endTime: this.end_queue[this.end_queue.length-1],
+            //           color: "orange",                  
+            //         });
+            //         this.start_queue = [];
+            //         this.end_queue = [];
+            //       } else {
+            //         segments_array.push({
+            //           startTime: 0,
+            //           endTime: this.end_queue[this.end_queue.length-1],
+            //           color: "orange",                  
+            //         });
+            //         this.end_queue = [];
+            //       }
+            //     }   
+            //   }   
+            // }
+            // if (this.start_queue.length > 0){
+            //   segments_array.push({
+            //     startTime: this.start_queue[0],
+            //     endTime: end,
+            //     color: "orange",                  
+            //   });
+            //   this.start_queue = [];
+            // }
             this.isChat = interaction.interaction_type === 'Chat';
             this.cd.markForCheck();
           }),
