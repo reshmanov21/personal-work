@@ -8,6 +8,7 @@ import {
   OnDestroy,
   ChangeDetectorRef,
   ChangeDetectionStrategy,
+  HostListener,
 } from '@angular/core';
 
 import { Router, ActivatedRoute } from '@angular/router';
@@ -180,6 +181,18 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
   set sentimentElement(v: ElementRef<HTMLElement>) {
     if (v) {
       this.sentimentChart.container(v.nativeElement).draw();
+    }
+  }
+
+  @HostListener('document:keypress', ['$event'])
+  handleKeyboardEvent(event: KeyboardEvent) {
+    if(event.key == " "){
+      event.preventDefault();
+      if(this.audioElement?.nativeElement?.paused == true){
+        this.play();
+      } else {
+        this.pause();
+      }
     }
   }
 
