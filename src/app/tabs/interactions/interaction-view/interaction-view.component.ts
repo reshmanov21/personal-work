@@ -289,7 +289,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
         }
 
         this.cd.markForCheck();
-      });
+      });    
   }
 
   ngOnDestroy(): void {
@@ -714,7 +714,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
   //  });
   //}
 
-  public downloadMedia(): any {
+  public downloadAudio(): any {
     this.downloadFileService.downloadFile(this.audioUrls[0])
     .subscribe(response =>
     {
@@ -744,5 +744,10 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
     link.download = this.interaction.call_recording_id+'_transcript.csv';
     link.href = window.URL.createObjectURL(blob);
     link.click();
+  }
+
+  public openVideo() : void {
+    
+    window.open(this.videoUrls[0]);
   }
 }
