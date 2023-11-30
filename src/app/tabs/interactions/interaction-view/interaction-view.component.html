@@ -333,734 +333,804 @@
     </ul>
   </div>
 
+  
   <div>
-    <div class="p-4 flex items-center bg-white shadow" *ngIf="!interaction">
-      Loading Interaction Details...
+    <div class="tab">
+      <button class="tablinks" (click)="openTab('Details');">Details</button>
+      <button class="tablinks" (click)="openTab('Audit');">Audit</button>
     </div>
-    
-    <app-accordion
-        *ngIf="interaction"
-        class="order-first lg:order-2"
-        (itemsSelected)="accordionSelected($event)"
-    >
-      <app-accordion-item [(selected)]="selectedAccordions.details">
-        <span heading>
-          <span class="text-indigo-600">
-            {{ interaction.interaction_type }}
+    <div id = "Details" class="tabcontent">
+      <div class="p-4 flex items-center bg-white shadow" *ngIf="!interaction">
+        Loading Interaction Details...
+      </div>
+      
+      <app-accordion
+          *ngIf="interaction"
+          class="order-first lg:order-2"
+          (itemsSelected)="accordionSelected($event)"
+      >
+        <app-accordion-item [(selected)]="selectedAccordions.details">
+          <span heading>
+            <span class="text-indigo-600">
+              {{ interaction.interaction_type }}
+            </span>
+            Details
+            <ng-container *ngIf="interaction.customer_number">
+              from
+              <span class="text-blue-500">{{ interaction.customer_number }}</span>
+            </ng-container>
           </span>
-          Details
-          <ng-container *ngIf="interaction.customer_number">
-            from
-            <span class="text-blue-500">{{ interaction.customer_number }}</span>
-          </ng-container>
-        </span>
-        <table class="details-table text-xs">
-          <tbody>
-          <tr
-              *ngFor="let keyvalue of interactionDetails | keyvalue"
-              class="group"
-          >
-            <th scope="row">
-              {{ filterSystem.singularAliasOf[keyvalue.key] }}
-            </th>
-            <td [class.text-gray-600]="!keyvalue.value">
-              <ng-container [ngSwitch]="keyvalue.key">
-                <ng-container
-                    *ngSwitchCase="FilterNames.call_recording_timestamp"
-                >
-                  {{ keyvalue.value | formatDate }}
-                </ng-container>
-                <ng-container *ngSwitchDefault>
+          <table class="details-table text-xs">
+            <tbody>
+            <tr
+                *ngFor="let keyvalue of interactionDetails | keyvalue"
+                class="group"
+            >
+              <th scope="row">
+                {{ filterSystem.singularAliasOf[keyvalue.key] }}
+              </th>
+              <td [class.text-gray-600]="!keyvalue.value">
+                <ng-container [ngSwitch]="keyvalue.key">
                   <ng-container
-                      *ngIf="
-                        keyvalue.value &&
-                          filterSystem.canSetFilter(keyvalue.key);
-                        else interactionValue
-                      "
+                      *ngSwitchCase="FilterNames.call_recording_timestamp"
                   >
-                    <a
-                        tabindex="0"
-                        (click)="
-                          filterSystem.setFilter(keyvalue.key, keyvalue.value);
-                          filterSystem.updateFilters()
+                    {{ keyvalue.value | formatDate }}
+                  </ng-container>
+                  <ng-container *ngSwitchDefault>
+                    <ng-container
+                        *ngIf="
+                          keyvalue.value &&
+                            filterSystem.canSetFilter(keyvalue.key);
+                          else interactionValue
                         "
                     >
-                      {{ keyvalue.value }}
-                    </a>
+                      <a
+                          tabindex="0"
+                          (click)="
+                            filterSystem.setFilter(keyvalue.key, keyvalue.value);
+                            filterSystem.updateFilters()
+                          "
+                      >
+                        {{ keyvalue.value }}
+                      </a>
+                    </ng-container>
+                    <ng-template #interactionValue>
+                      {{ keyvalue.value || 'Not Specified' }}
+                    </ng-template>
                   </ng-container>
-                  <ng-template #interactionValue>
-                    {{ keyvalue.value || 'Not Specified' }}
-                  </ng-template>
                 </ng-container>
-              </ng-container>
-            </td>
-          </tr>
-          </tbody>
-        </table>
-      </app-accordion-item>
-      <!-- <app-accordion-item [(selected)]="selectedAccordions.calls">
-        <span
-            heading
-            class="w-full flex justify-between"
-            [class.text-blue-500]="selectedAccordions.calls"
-        >
-          Interaction Sequence
+              </td>
+            </tr>
+            </tbody>
+          </table>
+        </app-accordion-item>
+        <!-- <app-accordion-item [(selected)]="selectedAccordions.calls">
           <span
-              class="px-3 py-1 bg-gray-200 rounded-full text-xs font-semibold text-gray-700 mr-2"
+              heading
+              class="w-full flex justify-between"
+              [class.text-blue-500]="selectedAccordions.calls"
           >
-            {{ callSequence?.length || 0 }}
-          </span>
-        </span>
-        <div *ngIf="!callSequence">Loading...</div>
-        <div *ngIf="callSequence?.length === 0">
-          <app-alert type="info">No Results</app-alert>
-        </div>
-
-        <div class="divide-y divide-indigo-500">
-          <div *ngFor="let call of callSequence" class="pt-2 first:pt-0">
-            <div class="mb-2 flex justify-between text-sm font-semibold">
-              <div>
-                <span class="mr-1">Interaction</span>
-
-                <a
-                    *ngIf="
-                    call.call_recording_id !== interaction?.call_recording_id
-                  "
-                    (click)="goToInteraction(call.call_recording_id)"
-                >
-                  {{ call.call_cti_id }}
-                </a>
-
-                <span
-                    *ngIf="
-                    call.call_recording_id === interaction?.call_recording_id
-                  "
-                    class="text-indigo-500"
-                    title="Current Call"
-                >
-                  {{ call.call_cti_id }}
-                  <sup
-                  ><fa-icon class="text-2xs" [icon]="faStarOfLife"></fa-icon
-                  ></sup>
-                </span>
-              </div>
-            </div>
-            <table class="table responsive table-sm">
-              <thead>
-              <tr>
-                <th>{{ filterSystem.singularAliasOf.call_queue }}</th>
-                <th>
-                  {{
-                    filterSystem.singularAliasOf.call_recording_duration_secs
-                  }}
-                </th>
-                <th>
-                  {{ filterSystem.singularAliasOf.call_recording_timestamp }}
-                </th>
-              </tr>
-              </thead>
-              <tbody>
-              <tr>
-                <td>
-                  <a tabindex="0" (click)="selectQueue(call.call_queue)">{{
-                      call.call_queue
-                    }}</a>
-                </td>
-                <td>
-                    <pre>{{
-                        call.call_recording_duration_secs | durationToTime
-                      }}</pre>
-                </td>
-                <td>
-                  <pre>{{ call.call_recording_timestamp | formatDate }}</pre>
-                </td>
-              </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </app-accordion-item> -->
-      <app-accordion-item
-          *ngIf="transferSequence"
-          [(selected)]="selectedAccordions.transfers"
-      >
-        <span
-            heading
-            class="w-full flex justify-between"
-            [class.text-blue-500]="selectedAccordions.transfers"
-        >
-          Transfer Sequence
-          <span
-              class="px-3 py-1 bg-gray-200 rounded-full text-xs font-semibold text-gray-700 mr-2"
-          >
-            {{ transferSequence.length || 0 }}
-          </span>
-        </span>
-        <div *ngIf="transferSequence.length === 0">
-          <app-alert type="info">No Results</app-alert>
-        </div>
-
-        <div class="divide-y divide-indigo-500">
-          <div *ngFor="let call of transferSequence" class="pt-2 first:pt-0">
-            <div class="mb-2 flex justify-between text-sm font-semibold">
-              <div>
-                <span class="mr-1">Interaction</span>
-
-                <a
-                    *ngIf="
-                    call.call_recording_id !== interaction?.call_recording_id
-                  "
-                    (click)="goToInteraction(call.call_recording_id)"
-                >
-                  {{ call.call_cti_id }}
-                </a>
-
-                <span
-                    *ngIf="
-                    call.call_recording_id === interaction?.call_recording_id
-                  "
-                    class="text-indigo-500"
-                    title="Current Call"
-                >
-                  {{ call.call_cti_id }}
-                  <sup
-                  ><fa-icon class="text-2xs" [icon]="faStarOfLife"></fa-icon
-                  ></sup>
-                </span>
-              </div>
-            </div>
-            <table class="table responsive table-sm">
-              <thead>
-              <tr>
-                <th>{{ filterSystem.singularAliasOf.call_queue }}</th>
-                <th>
-                  {{
-                    filterSystem.singularAliasOf.call_recording_duration_secs
-                  }}
-                </th>
-                <th>
-                  {{ filterSystem.singularAliasOf.call_recording_timestamp }}
-                </th>
-              </tr>
-              </thead>
-              <tbody>
-              <tr>
-                <td>
-                  <a tabindex="0" (click)="selectQueue(call.call_queue)">{{
-                      call.call_queue
-                    }}</a>
-                </td>
-                <td>
-                    <pre>{{
-                        call.call_recording_duration_secs | durationToTime
-                      }}</pre>
-                </td>
-                <td>
-                  <pre>{{ call.call_recording_timestamp | formatDate }}</pre>
-                </td>
-              </tr>
-              </tbody>
-            </table>
-          </div>
-        </div>
-      </app-accordion-item>
-      <app-accordion-item
-          *ngIf="interaction?.motive"
-          [(selected)]="selectedAccordions.motives"
-      >
-        <span
-            heading
-            class="w-full flex justify-between"
-            [class.text-blue-500]="selectedAccordions.motives"
-        >
-          {{ filterSystem.aliasOf.motive }}
-          <span
-              class="px-3 py-1 bg-gray-200 rounded-full text-xs font-semibold text-gray-700 mr-2"
-          >
-            {{ interaction.motive.length || 0 }}
-          </span>
-        </span>
-        <div *ngIf="interaction.motive.length === 0">
-          <app-alert type="info">No Results</app-alert>
-        </div>
-        <table class="table responsive">
-          <thead>
-          <tr *ngFor="let _ of interaction.motive">
-            <th>{{ filterSystem.aliasOf.call_motive_a }}</th>
-            <th>{{ filterSystem.aliasOf.call_motive_b }}</th>
-            <th>Turn</th>
-          </tr>
-          </thead>
-          <tbody>
-          <tr *ngFor="let motive of interaction.motive">
-            <td>
-              <a tabindex="0" (click)="selectMotiveA(motive)">{{
-                  motive.motive_a
-                }}</a>
-            </td>
-            <td>
-              <a tabindex="0" (click)="selectMotiveB(motive)">{{
-                  motive.motive_b
-                }}</a>
-            </td>
-            <td>
-              <ng-container *ngIf="+motive.motive_sentence > 0; else noturn">
-                <a tabindex="0" (click)="selectTurn(motive.motive_sentence)">
-                  {{ motive.motive_sentence }}
-                </a>
-              </ng-container>
-              <ng-template #noturn>
-                <span class="text-gray-400">Unknown</span>
-              </ng-template>
-            </td>
-          </tr>
-          </tbody>
-        </table>
-      </app-accordion-item>
-      <app-accordion-item
-          *ngIf="interaction?.rcc"
-          [(selected)]="selectedAccordions.rccs"
-      >
-        <span
-            heading
-            class="w-full flex justify-between"
-            [class.text-blue-500]="selectedAccordions.rccs"
-        >
-          {{ filterSystem.aliasOf.rcc_item }}
-          <span
-              class="px-3 py-1 bg-gray-200 rounded-full text-xs font-semibold text-gray-700 mr-2"
-          >
-            {{ interaction.rcc.length || 0 }}
-          </span>
-        </span>
-        <div *ngIf="interaction.rcc.length === 0">
-          <app-alert type="info">No Results</app-alert>
-        </div>
-        <table class="table responsive">
-          <thead>
-          <tr *ngFor="let _ of interaction.rcc">
-            <th>{{ filterSystem.singularAliasOf.rcc_item }}</th>
-            <th>{{ filterSystem.singularAliasOf.rcc_required }}</th>
-            <th>{{ filterSystem.singularAliasOf.rcc_used }}</th>
-            <th>{{ filterSystem.singularAliasOf.rcc_sentence }}</th>
-          </tr>
-          </thead>
-          <tbody>
-          <tr *ngFor="let rcc of interaction.rcc">
-            <td>
-              <a tabindex="0" (click)="selectRcc(rcc)">{{ rcc.rcc_item }}</a>
-            </td>
-            <td>
-              <fa-icon
-                  *ngIf="rcc.rcc_required === '1'"
-                  class="text-indigo-500"
-                  [icon]="faCheck"
-              ></fa-icon>
-              <fa-icon
-                  *ngIf="rcc.rcc_required !== '1'"
-                  class="text-gray-400"
-                  [icon]="faTimes"
-                  [transform]="'grow-1'"
-              ></fa-icon>
-            </td>
-            <td>
-              <fa-icon
-                  *ngIf="rcc.rcc_used === '1'"
-                  class="text-green-500"
-                  [icon]="faCheck"
-              ></fa-icon>
-              <fa-icon
-                  *ngIf="rcc.rcc_used !== '1'"
-                  class="text-red-500"
-                  [icon]="faTimes"
-                  [transform]="'grow-1'"
-              ></fa-icon>
-            </td>
-            <td>
-              <a
-                  *ngIf="+rcc.rcc_sentence > 0"
-                  tabindex="0"
-                  (click)="selectTurn(rcc.rcc_sentence)"
-              >
-                {{ rcc.rcc_sentence }}
-              </a>
-            </td>
-          </tr>
-          </tbody>
-        </table>
-      </app-accordion-item>
-      <app-accordion-item
-          *ngIf="interaction?.offers"
-          [(selected)]="selectedAccordions.offers"
-      >
-        <span
-            heading
-            class="w-full flex justify-between"
-            [class.text-blue-500]="selectedAccordions.offers"
-        >
-          Offers
-          <span
-              class="px-3 py-1 bg-gray-200 rounded-full text-xs font-semibold text-gray-700 mr-2"
-          >
-            {{ interaction.offers.length || 0 }}
-          </span>
-        </span>
-        <div *ngIf="interaction.offers.length === 0">
-          <app-alert type="info">No Results</app-alert>
-        </div>
-        <table class="table responsive">
-          <thead>
-          <tr *ngFor="let _ of interaction.offers">
-            <th>Offer</th>
-            <th>Turn</th>
-          </tr>
-          </thead>
-          <tbody>
-          <tr *ngFor="let offer of interaction.offers">
-            <td>
-              <a tabindex="0" (click)="selectOffer(offer)">{{
-                  offer.offer_speed
-                }}</a>
-            </td>
-            <td>
-              <ng-container *ngIf="+offer.offer_sentence > 0; else noturn">
-                <a tabindex="0" (click)="selectTurn(offer.offer_sentence)">
-                  {{ offer.offer_sentence }}
-                </a>
-              </ng-container>
-              <ng-template #noturn>
-                <span class="text-gray-400">Unknown</span>
-              </ng-template>
-            </td>
-          </tr>
-          </tbody>
-        </table>
-      </app-accordion-item>
-      <app-accordion-item
-          *ngIf="interaction?.amount"
-          [(selected)]="selectedAccordions.amounts"
-      >
-        <span
-            heading
-            class="w-full flex justify-between"
-            [class.text-blue-500]="selectedAccordions.amounts"
-        >
-          {{ filterSystem.aliasOf.amount }}
-          <span
-              class="px-3 py-1 bg-gray-200 rounded-full text-xs font-semibold text-gray-700 mr-2"
-          >
-            {{ interaction.amount.length || 0 }}
-          </span>
-        </span>
-        <div *ngIf="interaction.amount.length === 0">
-          <app-alert type="info">No Results</app-alert>
-        </div>
-        <table class="table responsive">
-          <thead>
-          <tr *ngFor="let _ of interaction.amount">
-            <th>{{ filterSystem.singularAliasOf.amount }}</th>
-            <th>Value</th>
-            <th>Turn</th>
-          </tr>
-          </thead>
-          <tbody>
-          <tr *ngFor="let amount of interaction.amount">
-            <td>
-              <div [class.text-gray-600]="!amount.amount_item">
-                {{ amount.amount_item || 'Unknown' }}
-              </div>
-              <div class="text-2xs text-gray-600">
-                {{ amount.amount_group }}
-              </div>
-            </td>
-            <td
-                [ngClass]="{
-                  'text-indigo-500': amount.amount_value,
-                  'text-gray-600': !amount.amount_value
-                }"
+            Interaction Sequence
+            <span
+                class="px-3 py-1 bg-gray-200 rounded-full text-xs font-semibold text-gray-700 mr-2"
             >
-              {{ amount.amount_value || 'None' }}
-            </td>
-            <td>
-              <ng-container *ngIf="+amount.amount_sentence > 0; else noturn">
-                <a tabindex="0" (click)="selectTurn(amount.amount_sentence)">
-                  {{ amount.amount_sentence }}
-                </a>
-              </ng-container>
-              <ng-template #noturn>
-                <span class="text-gray-400">Unknown</span>
-              </ng-template>
-            </td>
-          </tr>
-          </tbody>
-        </table>
-      </app-accordion-item>
-      <app-accordion-item
-          *ngIf="interaction?.call_order"
-          [(selected)]="selectedAccordions.orders"
-      >
-        <span
-            heading
-            class="w-full flex justify-between"
-            [class.text-blue-500]="selectedAccordions.orders"
-        >
-          {{ filterSystem.aliasOf.call_order }}
-          <span
-              class="px-3 py-1 bg-gray-200 rounded-full text-xs font-semibold text-gray-700 mr-2"
-          >
-            {{ interaction.call_order.length || 0 }}
+              {{ callSequence?.length || 0 }}
+            </span>
           </span>
-        </span>
-        <div *ngIf="interaction.call_order.length === 0">
-          <app-alert type="info">No Results</app-alert>
-        </div>
-
-        <div class="divide-y divide-indigo-500">
-          <div
-              *ngFor="let order of interaction?.call_order"
-              class="py-2 first:pt-0"
-          >
-            <div class="mb-2 flex justify-between text-sm font-semibold">
-              <div>
-                <span class="mr-1">
-                  {{ filterSystem.singularAliasOf.order_number }}
-                </span>
-                <span class="text-indigo-500">{{ order.order_number }}</span>
-              </div>
-
-              <div *ngIf="order.order_ban">
-                <span class="ml-3 mr-1">
-                  {{ filterSystem.aliasOf.order_ban }}
-                </span>
-                <span>{{ order.order_ban }}</span>
-              </div>
-            </div>
-            <table class="table responsive">
-              <thead>
-              <tr *ngFor="let _ of order.line_item">
-                <th class="sm:w-16">
-                  {{ filterSystem.singularAliasOf.slact }}
-                </th>
-                <th>{{ filterSystem.singularAliasOf.product }}</th>
-              </tr>
-              </thead>
-              <tbody>
-              <tr *ngFor="let lineItem of order.line_item">
-                <td class="sm:w-16">
-                  {{ lineItem.slact }}
-                </td>
-                <td class="text-sm">
-                  <div
-                      [ngClass]="{
-                        'text-gray-500': lineItem.product === 'UNKNOWN',
-                        'text-indigo-500 font-bold':
-                          lineItem.product !== 'UNKNOWN'
-                      }"
-                  >
-                    {{ lineItem.product }}
-                  </div>
-                  <div class="text-xs text-gray-700">
-                    <span>{{ lineItem.description }}</span>
-                    <span
-                        *ngIf="lineItem.description && lineItem.dis_fid"
-                        class="mx-2 text-gray-400"
-                    >|</span
-                    >
-                    <span>{{ lineItem.dis_fid }}</span>
-                  </div>
-                </td>
-              </tr>
-              </tbody>
-            </table>
+          <div *ngIf="!callSequence">Loading...</div>
+          <div *ngIf="callSequence?.length === 0">
+            <app-alert type="info">No Results</app-alert>
           </div>
-        </div>
-      </app-accordion-item>
-      <app-accordion-item
-          *ngIf="interaction?.profanity"
-          [(selected)]="selectedAccordions.profanity"
-      >
-        <span
-            heading
-            class="w-full flex justify-between"
-            [class.text-blue-500]="selectedAccordions.profanity"
+
+          <div class="divide-y divide-indigo-500">
+            <div *ngFor="let call of callSequence" class="pt-2 first:pt-0">
+              <div class="mb-2 flex justify-between text-sm font-semibold">
+                <div>
+                  <span class="mr-1">Interaction</span>
+
+                  <a
+                      *ngIf="
+                      call.call_recording_id !== interaction?.call_recording_id
+                    "
+                      (click)="goToInteraction(call.call_recording_id)"
+                  >
+                    {{ call.call_cti_id }}
+                  </a>
+
+                  <span
+                      *ngIf="
+                      call.call_recording_id === interaction?.call_recording_id
+                    "
+                      class="text-indigo-500"
+                      title="Current Call"
+                  >
+                    {{ call.call_cti_id }}
+                    <sup
+                    ><fa-icon class="text-2xs" [icon]="faStarOfLife"></fa-icon
+                    ></sup>
+                  </span>
+                </div>
+              </div>
+              <table class="table responsive table-sm">
+                <thead>
+                <tr>
+                  <th>{{ filterSystem.singularAliasOf.call_queue }}</th>
+                  <th>
+                    {{
+                      filterSystem.singularAliasOf.call_recording_duration_secs
+                    }}
+                  </th>
+                  <th>
+                    {{ filterSystem.singularAliasOf.call_recording_timestamp }}
+                  </th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr>
+                  <td>
+                    <a tabindex="0" (click)="selectQueue(call.call_queue)">{{
+                        call.call_queue
+                      }}</a>
+                  </td>
+                  <td>
+                      <pre>{{
+                          call.call_recording_duration_secs | durationToTime
+                        }}</pre>
+                  </td>
+                  <td>
+                    <pre>{{ call.call_recording_timestamp | formatDate }}</pre>
+                  </td>
+                </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </app-accordion-item> -->
+        <app-accordion-item
+            *ngIf="transferSequence"
+            [(selected)]="selectedAccordions.transfers"
         >
-          {{ filterSystem.aliasOf.profanity }}
           <span
-              class="px-3 py-1 bg-gray-200 rounded-full text-xs font-semibold text-gray-700 mr-2"
+              heading
+              class="w-full flex justify-between"
+              [class.text-blue-500]="selectedAccordions.transfers"
           >
-            {{ interaction.profanity.length || 0 }}
+            Transfer Sequence
+            <span
+                class="px-3 py-1 bg-gray-200 rounded-full text-xs font-semibold text-gray-700 mr-2"
+            >
+              {{ transferSequence.length || 0 }}
+            </span>
           </span>
-        </span>
-        <div *ngIf="interaction.profanity.length === 0">
-          <app-alert type="info">No Results</app-alert>
-        </div>
-        <table class="table responsive">
-          <thead>
-          <tr *ngFor="let _ of interaction.profanity">
-            <th>{{ filterSystem.singularAliasOf.profanity_type }}</th>
-            <th>Turn</th>
-          </tr>
-          </thead>
-          <tbody>
-          <tr *ngFor="let profanity of interaction.profanity">
-            <td>
-              <a tabindex="0" (click)="selectProfanity(profanity)">{{ profanity.Profanity }}</a>
-            </td>
-            <td>
-              <a
-                  *ngIf="+profanity.profanity_sentence > 0"
-                  tabindex="0"
-                  (click)="selectTurn(profanity.profanity_sentence)"
-              >
-                {{ profanity.profanity_sentence }}
-              </a>
-            </td>
-          </tr>
-          </tbody>
-        </table>
-      </app-accordion-item>
-      <app-accordion-item
-          *ngIf="interaction?.escalation"
-          [(selected)]="selectedAccordions.escalation"
-      >
-        <span
-            heading
-            class="w-full flex justify-between"
-            [class.text-blue-500]="selectedAccordions.escalation"
+          <div *ngIf="transferSequence.length === 0">
+            <app-alert type="info">No Results</app-alert>
+          </div>
+
+          <div class="divide-y divide-indigo-500">
+            <div *ngFor="let call of transferSequence" class="pt-2 first:pt-0">
+              <div class="mb-2 flex justify-between text-sm font-semibold">
+                <div>
+                  <span class="mr-1">Interaction</span>
+
+                  <a
+                      *ngIf="
+                      call.call_recording_id !== interaction?.call_recording_id
+                    "
+                      (click)="goToInteraction(call.call_recording_id)"
+                  >
+                    {{ call.call_cti_id }}
+                  </a>
+
+                  <span
+                      *ngIf="
+                      call.call_recording_id === interaction?.call_recording_id
+                    "
+                      class="text-indigo-500"
+                      title="Current Call"
+                  >
+                    {{ call.call_cti_id }}
+                    <sup
+                    ><fa-icon class="text-2xs" [icon]="faStarOfLife"></fa-icon
+                    ></sup>
+                  </span>
+                </div>
+              </div>
+              <table class="table responsive table-sm">
+                <thead>
+                <tr>
+                  <th>{{ filterSystem.singularAliasOf.call_queue }}</th>
+                  <th>
+                    {{
+                      filterSystem.singularAliasOf.call_recording_duration_secs
+                    }}
+                  </th>
+                  <th>
+                    {{ filterSystem.singularAliasOf.call_recording_timestamp }}
+                  </th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr>
+                  <td>
+                    <a tabindex="0" (click)="selectQueue(call.call_queue)">{{
+                        call.call_queue
+                      }}</a>
+                  </td>
+                  <td>
+                      <pre>{{
+                          call.call_recording_duration_secs | durationToTime
+                        }}</pre>
+                  </td>
+                  <td>
+                    <pre>{{ call.call_recording_timestamp | formatDate }}</pre>
+                  </td>
+                </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </app-accordion-item>
+        <app-accordion-item
+            *ngIf="interaction?.motive"
+            [(selected)]="selectedAccordions.motives"
         >
-          {{ filterSystem.aliasOf.escalation }}
           <span
-              class="px-3 py-1 bg-gray-200 rounded-full text-xs font-semibold text-gray-700 mr-2"
+              heading
+              class="w-full flex justify-between"
+              [class.text-blue-500]="selectedAccordions.motives"
           >
-            {{ interaction.escalation.length || 0 }}
+            {{ filterSystem.aliasOf.motive }}
+            <span
+                class="px-3 py-1 bg-gray-200 rounded-full text-xs font-semibold text-gray-700 mr-2"
+            >
+              {{ interaction.motive.length || 0 }}
+            </span>
           </span>
-        </span>
-        <div *ngIf="interaction.escalation.length === 0">
-          <app-alert type="info">No Results</app-alert>
-        </div>
-        <table class="table responsive">
-          <thead>
-          <tr *ngFor="let _ of interaction.escalation">
-            <th>{{ filterSystem.singularAliasOf.escalation_type }}</th>
-            <th>Turn</th>
-          </tr>
-          </thead>
-          <tbody>
-          <tr *ngFor="let escalation of interaction.escalation">
-            <td>
-              <a tabindex="0" (click)="selectEscalation(escalation)">{{ escalation.Escalation }}</a>
-            </td>
-            <td>
-              <a
-                  *ngIf="+escalation.escalation_sentence > 0"
-                  tabindex="0"
-                  (click)="selectTurn(escalation.escalation_sentence)"
-              >
-                {{ escalation.escalation_sentence }}
-              </a>
-            </td>
-          </tr>
-          </tbody>
-        </table>
-      </app-accordion-item>
-      <app-accordion-item
-          *ngIf="interaction?.extract_entity"
-          [(selected)]="selectedAccordions.extract_entity"
-      >
-        <span
-            heading
-            class="w-full flex justify-between"
-            [class.text-blue-500]="selectedAccordions.extract_entity"
+          <div *ngIf="interaction.motive.length === 0">
+            <app-alert type="info">No Results</app-alert>
+          </div>
+          <table class="table responsive">
+            <thead>
+            <tr *ngFor="let _ of interaction.motive">
+              <th>{{ filterSystem.aliasOf.call_motive_a }}</th>
+              <th>{{ filterSystem.aliasOf.call_motive_b }}</th>
+              <th>Turn</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr *ngFor="let motive of interaction.motive">
+              <td>
+                <a tabindex="0" (click)="selectMotiveA(motive)">{{
+                    motive.motive_a
+                  }}</a>
+              </td>
+              <td>
+                <a tabindex="0" (click)="selectMotiveB(motive)">{{
+                    motive.motive_b
+                  }}</a>
+              </td>
+              <td>
+                <ng-container *ngIf="+motive.motive_sentence > 0; else noturn">
+                  <a tabindex="0" (click)="selectTurn(motive.motive_sentence)">
+                    {{ motive.motive_sentence }}
+                  </a>
+                </ng-container>
+                <ng-template #noturn>
+                  <span class="text-gray-400">Unknown</span>
+                </ng-template>
+              </td>
+            </tr>
+            </tbody>
+          </table>
+        </app-accordion-item>
+        <app-accordion-item
+            *ngIf="interaction?.rcc"
+            [(selected)]="selectedAccordions.rccs"
         >
-          {{ filterSystem.aliasOf.extract_entity }}
           <span
-              class="px-3 py-1 bg-gray-200 rounded-full text-xs font-semibold text-gray-700 mr-2"
+              heading
+              class="w-full flex justify-between"
+              [class.text-blue-500]="selectedAccordions.rccs"
           >
-            {{ interaction.extract_entity.length || 0 }}
+            {{ filterSystem.aliasOf.rcc_item }}
+            <span
+                class="px-3 py-1 bg-gray-200 rounded-full text-xs font-semibold text-gray-700 mr-2"
+            >
+              {{ interaction.rcc.length || 0 }}
+            </span>
           </span>
-        </span>
-        <div *ngIf="interaction.extract_entity.length === 0">
-          <app-alert type="info">No Results</app-alert>
-        </div>
-        <table class="table responsive">
-          <thead>
-          <tr *ngFor="let _ of interaction.extract_entity">
-            <th>{{ filterSystem.singularAliasOf.extract_entity }}</th>
-            <th>{{ filterSystem.singularAliasOf.extract_class }}</th>
-            <th>Turn</th>
-          </tr>
-          </thead>
-          <tbody>
-          <tr *ngFor="let extract_entity of interaction.extract_entity">
-            <td>
-              <span>{{ extract_entity["Extract Item"] }}</span>
-            </td>
-            <td>
-              <a tabindex="0" (click)="selectExtract(extract_entity)">{{ extract_entity["Extract Class"] }}</a>
-            </td>
-            <td>
-              <a
-                  *ngIf="+extract_entity.extract_sentence > 0"
-                  tabindex="0"
-                  (click)="selectTurn(extract_entity.extract_sentence)"
-              >
-                {{ extract_entity.extract_sentence }}
-              </a>
-            </td>
-          </tr>
-          </tbody>
-        </table>
-      </app-accordion-item>
-      <app-accordion-item
-          *ngIf="interaction?.call_procedure"
-          [(selected)]="selectedAccordions.call_procedure"
-      >
-        <span
-            heading
-            class="w-full flex justify-between"
-            [class.text-blue-500]="selectedAccordions.call_procedure"
+          <div *ngIf="interaction.rcc.length === 0">
+            <app-alert type="info">No Results</app-alert>
+          </div>
+          <table class="table responsive">
+            <thead>
+            <tr *ngFor="let _ of interaction.rcc">
+              <th>{{ filterSystem.singularAliasOf.rcc_item }}</th>
+              <th>{{ filterSystem.singularAliasOf.rcc_required }}</th>
+              <th>{{ filterSystem.singularAliasOf.rcc_used }}</th>
+              <th>{{ filterSystem.singularAliasOf.rcc_sentence }}</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr *ngFor="let rcc of interaction.rcc">
+              <td>
+                <a tabindex="0" (click)="selectRcc(rcc)">{{ rcc.rcc_item }}</a>
+              </td>
+              <td>
+                <fa-icon
+                    *ngIf="rcc.rcc_required === '1'"
+                    class="text-indigo-500"
+                    [icon]="faCheck"
+                ></fa-icon>
+                <fa-icon
+                    *ngIf="rcc.rcc_required !== '1'"
+                    class="text-gray-400"
+                    [icon]="faTimes"
+                    [transform]="'grow-1'"
+                ></fa-icon>
+              </td>
+              <td>
+                <fa-icon
+                    *ngIf="rcc.rcc_used === '1'"
+                    class="text-green-500"
+                    [icon]="faCheck"
+                ></fa-icon>
+                <fa-icon
+                    *ngIf="rcc.rcc_used !== '1'"
+                    class="text-red-500"
+                    [icon]="faTimes"
+                    [transform]="'grow-1'"
+                ></fa-icon>
+              </td>
+              <td>
+                <a
+                    *ngIf="+rcc.rcc_sentence > 0"
+                    tabindex="0"
+                    (click)="selectTurn(rcc.rcc_sentence)"
+                >
+                  {{ rcc.rcc_sentence }}
+                </a>
+              </td>
+            </tr>
+            </tbody>
+          </table>
+        </app-accordion-item>
+        <app-accordion-item
+            *ngIf="interaction?.offers"
+            [(selected)]="selectedAccordions.offers"
         >
-          {{ filterSystem.aliasOf.call_procedure }}
           <span
-              class="px-3 py-1 bg-gray-200 rounded-full text-xs font-semibold text-gray-700 mr-2"
+              heading
+              class="w-full flex justify-between"
+              [class.text-blue-500]="selectedAccordions.offers"
           >
-            {{ interaction.call_procedure.length || 0 }}
+            Offers
+            <span
+                class="px-3 py-1 bg-gray-200 rounded-full text-xs font-semibold text-gray-700 mr-2"
+            >
+              {{ interaction.offers.length || 0 }}
+            </span>
           </span>
-        </span>
-        <div *ngIf="interaction.call_procedure.length === 0">
-          <app-alert type="info">No Results</app-alert>
-        </div>
-        <table class="table responsive">
-          <thead>
-          <tr *ngFor="let _ of interaction.call_procedure">
-            <th>{{ filterSystem.singularAliasOf.procedure_name }}</th>
-            <th>{{ filterSystem.singularAliasOf.procedure_class }}</th>
-            <th>Turn</th>
-          </tr>
-          </thead>
-          <tbody>
-          <tr *ngFor="let call_procedure of interaction.call_procedure">
-            <td>
-              <a tabindex="0"
-                 (click)="selectCallProcedureName(call_procedure)">{{ call_procedure["Procedure Name"] }}</a>
-            </td>
-            <td>
-              <a tabindex="0"
-                 (click)="selectCallProcedureClass(call_procedure)">{{ call_procedure["Procedure Class"] }}</a>
-            </td>
-            <td>
-              <a
-                  *ngIf="+call_procedure.procedure_sentence > 0"
-                  tabindex="0"
-                  (click)="selectTurn(call_procedure.procedure_sentence)"
+          <div *ngIf="interaction.offers.length === 0">
+            <app-alert type="info">No Results</app-alert>
+          </div>
+          <table class="table responsive">
+            <thead>
+            <tr *ngFor="let _ of interaction.offers">
+              <th>Offer</th>
+              <th>Turn</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr *ngFor="let offer of interaction.offers">
+              <td>
+                <a tabindex="0" (click)="selectOffer(offer)">{{
+                    offer.offer_speed
+                  }}</a>
+              </td>
+              <td>
+                <ng-container *ngIf="+offer.offer_sentence > 0; else noturn">
+                  <a tabindex="0" (click)="selectTurn(offer.offer_sentence)">
+                    {{ offer.offer_sentence }}
+                  </a>
+                </ng-container>
+                <ng-template #noturn>
+                  <span class="text-gray-400">Unknown</span>
+                </ng-template>
+              </td>
+            </tr>
+            </tbody>
+          </table>
+        </app-accordion-item>
+        <app-accordion-item
+            *ngIf="interaction?.amount"
+            [(selected)]="selectedAccordions.amounts"
+        >
+          <span
+              heading
+              class="w-full flex justify-between"
+              [class.text-blue-500]="selectedAccordions.amounts"
+          >
+            {{ filterSystem.aliasOf.amount }}
+            <span
+                class="px-3 py-1 bg-gray-200 rounded-full text-xs font-semibold text-gray-700 mr-2"
+            >
+              {{ interaction.amount.length || 0 }}
+            </span>
+          </span>
+          <div *ngIf="interaction.amount.length === 0">
+            <app-alert type="info">No Results</app-alert>
+          </div>
+          <table class="table responsive">
+            <thead>
+            <tr *ngFor="let _ of interaction.amount">
+              <th>{{ filterSystem.singularAliasOf.amount }}</th>
+              <th>Value</th>
+              <th>Turn</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr *ngFor="let amount of interaction.amount">
+              <td>
+                <div [class.text-gray-600]="!amount.amount_item">
+                  {{ amount.amount_item || 'Unknown' }}
+                </div>
+                <div class="text-2xs text-gray-600">
+                  {{ amount.amount_group }}
+                </div>
+              </td>
+              <td
+                  [ngClass]="{
+                    'text-indigo-500': amount.amount_value,
+                    'text-gray-600': !amount.amount_value
+                  }"
               >
-                {{ call_procedure.procedure_sentence }}
-              </a>
-            </td>
-          </tr>
-          </tbody>
-        </table>
-      </app-accordion-item>
-    </app-accordion>
+                {{ amount.amount_value || 'None' }}
+              </td>
+              <td>
+                <ng-container *ngIf="+amount.amount_sentence > 0; else noturn">
+                  <a tabindex="0" (click)="selectTurn(amount.amount_sentence)">
+                    {{ amount.amount_sentence }}
+                  </a>
+                </ng-container>
+                <ng-template #noturn>
+                  <span class="text-gray-400">Unknown</span>
+                </ng-template>
+              </td>
+            </tr>
+            </tbody>
+          </table>
+        </app-accordion-item>
+        <app-accordion-item
+            *ngIf="interaction?.call_order"
+            [(selected)]="selectedAccordions.orders"
+        >
+          <span
+              heading
+              class="w-full flex justify-between"
+              [class.text-blue-500]="selectedAccordions.orders"
+          >
+            {{ filterSystem.aliasOf.call_order }}
+            <span
+                class="px-3 py-1 bg-gray-200 rounded-full text-xs font-semibold text-gray-700 mr-2"
+            >
+              {{ interaction.call_order.length || 0 }}
+            </span>
+          </span>
+          <div *ngIf="interaction.call_order.length === 0">
+            <app-alert type="info">No Results</app-alert>
+          </div>
+
+          <div class="divide-y divide-indigo-500">
+            <div
+                *ngFor="let order of interaction?.call_order"
+                class="py-2 first:pt-0"
+            >
+              <div class="mb-2 flex justify-between text-sm font-semibold">
+                <div>
+                  <span class="mr-1">
+                    {{ filterSystem.singularAliasOf.order_number }}
+                  </span>
+                  <span class="text-indigo-500">{{ order.order_number }}</span>
+                </div>
+
+                <div *ngIf="order.order_ban">
+                  <span class="ml-3 mr-1">
+                    {{ filterSystem.aliasOf.order_ban }}
+                  </span>
+                  <span>{{ order.order_ban }}</span>
+                </div>
+              </div>
+              <table class="table responsive">
+                <thead>
+                <tr *ngFor="let _ of order.line_item">
+                  <th class="sm:w-16">
+                    {{ filterSystem.singularAliasOf.slact }}
+                  </th>
+                  <th>{{ filterSystem.singularAliasOf.product }}</th>
+                </tr>
+                </thead>
+                <tbody>
+                <tr *ngFor="let lineItem of order.line_item">
+                  <td class="sm:w-16">
+                    {{ lineItem.slact }}
+                  </td>
+                  <td class="text-sm">
+                    <div
+                        [ngClass]="{
+                          'text-gray-500': lineItem.product === 'UNKNOWN',
+                          'text-indigo-500 font-bold':
+                            lineItem.product !== 'UNKNOWN'
+                        }"
+                    >
+                      {{ lineItem.product }}
+                    </div>
+                    <div class="text-xs text-gray-700">
+                      <span>{{ lineItem.description }}</span>
+                      <span
+                          *ngIf="lineItem.description && lineItem.dis_fid"
+                          class="mx-2 text-gray-400"
+                      >|</span
+                      >
+                      <span>{{ lineItem.dis_fid }}</span>
+                    </div>
+                  </td>
+                </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </app-accordion-item>
+        <app-accordion-item
+            *ngIf="interaction?.profanity"
+            [(selected)]="selectedAccordions.profanity"
+        >
+          <span
+              heading
+              class="w-full flex justify-between"
+              [class.text-blue-500]="selectedAccordions.profanity"
+          >
+            {{ filterSystem.aliasOf.profanity }}
+            <span
+                class="px-3 py-1 bg-gray-200 rounded-full text-xs font-semibold text-gray-700 mr-2"
+            >
+              {{ interaction.profanity.length || 0 }}
+            </span>
+          </span>
+          <div *ngIf="interaction.profanity.length === 0">
+            <app-alert type="info">No Results</app-alert>
+          </div>
+          <table class="table responsive">
+            <thead>
+            <tr *ngFor="let _ of interaction.profanity">
+              <th>{{ filterSystem.singularAliasOf.profanity_type }}</th>
+              <th>Turn</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr *ngFor="let profanity of interaction.profanity">
+              <td>
+                <a tabindex="0" (click)="selectProfanity(profanity)">{{ profanity.Profanity }}</a>
+              </td>
+              <td>
+                <a
+                    *ngIf="+profanity.profanity_sentence > 0"
+                    tabindex="0"
+                    (click)="selectTurn(profanity.profanity_sentence)"
+                >
+                  {{ profanity.profanity_sentence }}
+                </a>
+              </td>
+            </tr>
+            </tbody>
+          </table>
+        </app-accordion-item>
+        <app-accordion-item
+            *ngIf="interaction?.escalation"
+            [(selected)]="selectedAccordions.escalation"
+        >
+          <span
+              heading
+              class="w-full flex justify-between"
+              [class.text-blue-500]="selectedAccordions.escalation"
+          >
+            {{ filterSystem.aliasOf.escalation }}
+            <span
+                class="px-3 py-1 bg-gray-200 rounded-full text-xs font-semibold text-gray-700 mr-2"
+            >
+              {{ interaction.escalation.length || 0 }}
+            </span>
+          </span>
+          <div *ngIf="interaction.escalation.length === 0">
+            <app-alert type="info">No Results</app-alert>
+          </div>
+          <table class="table responsive">
+            <thead>
+            <tr *ngFor="let _ of interaction.escalation">
+              <th>{{ filterSystem.singularAliasOf.escalation_type }}</th>
+              <th>Turn</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr *ngFor="let escalation of interaction.escalation">
+              <td>
+                <a tabindex="0" (click)="selectEscalation(escalation)">{{ escalation.Escalation }}</a>
+              </td>
+              <td>
+                <a
+                    *ngIf="+escalation.escalation_sentence > 0"
+                    tabindex="0"
+                    (click)="selectTurn(escalation.escalation_sentence)"
+                >
+                  {{ escalation.escalation_sentence }}
+                </a>
+              </td>
+            </tr>
+            </tbody>
+          </table>
+        </app-accordion-item>
+        <app-accordion-item
+            *ngIf="interaction?.extract_entity"
+            [(selected)]="selectedAccordions.extract_entity"
+        >
+          <span
+              heading
+              class="w-full flex justify-between"
+              [class.text-blue-500]="selectedAccordions.extract_entity"
+          >
+            {{ filterSystem.aliasOf.extract_entity }}
+            <span
+                class="px-3 py-1 bg-gray-200 rounded-full text-xs font-semibold text-gray-700 mr-2"
+            >
+              {{ interaction.extract_entity.length || 0 }}
+            </span>
+          </span>
+          <div *ngIf="interaction.extract_entity.length === 0">
+            <app-alert type="info">No Results</app-alert>
+          </div>
+          <table class="table responsive">
+            <thead>
+            <tr *ngFor="let _ of interaction.extract_entity">
+              <th>{{ filterSystem.singularAliasOf.extract_entity }}</th>
+              <th>{{ filterSystem.singularAliasOf.extract_class }}</th>
+              <th>Turn</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr *ngFor="let extract_entity of interaction.extract_entity">
+              <td>
+                <span>{{ extract_entity["Extract Item"] }}</span>
+              </td>
+              <td>
+                <a tabindex="0" (click)="selectExtract(extract_entity)">{{ extract_entity["Extract Class"] }}</a>
+              </td>
+              <td>
+                <a
+                    *ngIf="+extract_entity.extract_sentence > 0"
+                    tabindex="0"
+                    (click)="selectTurn(extract_entity.extract_sentence)"
+                >
+                  {{ extract_entity.extract_sentence }}
+                </a>
+              </td>
+            </tr>
+            </tbody>
+          </table>
+        </app-accordion-item>
+        <app-accordion-item
+            *ngIf="interaction?.call_procedure"
+            [(selected)]="selectedAccordions.call_procedure"
+        >
+          <span
+              heading
+              class="w-full flex justify-between"
+              [class.text-blue-500]="selectedAccordions.call_procedure"
+          >
+            {{ filterSystem.aliasOf.call_procedure }}
+            <span
+                class="px-3 py-1 bg-gray-200 rounded-full text-xs font-semibold text-gray-700 mr-2"
+            >
+              {{ interaction.call_procedure.length || 0 }}
+            </span>
+          </span>
+          <div *ngIf="interaction.call_procedure.length === 0">
+            <app-alert type="info">No Results</app-alert>
+          </div>
+          <table class="table responsive">
+            <thead>
+            <tr *ngFor="let _ of interaction.call_procedure">
+              <th>{{ filterSystem.singularAliasOf.procedure_name }}</th>
+              <th>{{ filterSystem.singularAliasOf.procedure_class }}</th>
+              <th>Turn</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr *ngFor="let call_procedure of interaction.call_procedure">
+              <td>
+                <a tabindex="0"
+                  (click)="selectCallProcedureName(call_procedure)">{{ call_procedure["Procedure Name"] }}</a>
+              </td>
+              <td>
+                <a tabindex="0"
+                  (click)="selectCallProcedureClass(call_procedure)">{{ call_procedure["Procedure Class"] }}</a>
+              </td>
+              <td>
+                <a
+                    *ngIf="+call_procedure.procedure_sentence > 0"
+                    tabindex="0"
+                    (click)="selectTurn(call_procedure.procedure_sentence)"
+                >
+                  {{ call_procedure.procedure_sentence }}
+                </a>
+              </td>
+            </tr>
+            </tbody>
+          </table>
+        </app-accordion-item>
+      </app-accordion>
+    </div>
+    <div id = "Audit" class = "tabcontent">
+      <div class="container">
+        <h1 style = "text-align: center;"><b><u>QA Evaluation Form</u></b></h1> <br>
+        <div>
+            <label>QA Ticket Number: </label> &nbsp;
+            <input type="text" name="QAticket" required> 
+            <div id="stopwatch">00:00:00</div>
+            <button class="btn btn-primary" (click)="startStopwatch()">Start</button>
+            <button class="btn btn-primary" (click)="stopStopwatch()">Stop</button>
+            <button class="btn btn-primary" (click)="resetStopwatch()">Reset</button>
+        </div> <br>
+        <h3>Parameters: </h3> <br>
+            <form>
+            <!-- <div class="container">  -->
+                <app-accordion>
+                    <app-accordion-item *ngFor="let section of my_json; let i = index">
+                        <span heading>{{ section.section_name }} &nbsp;
+                            <!-- <input type="text" size="3" value="{{ section.section_score }}" disabled> -->
+                            <input type="text" size="3" [value]="calculateSectionScore(i)" disabled>
+                        </span>
+                            <div class="grid-container" style = "text-align: center;">
+                              <div *ngFor="let heading of section.titles">
+                                  <b><u>{{ heading.title }} </u></b>
+                              </div>
+                            </div> <p>
+                              <div class="grid-container" *ngFor="let question of section.questions; let j = index">
+                                <div class>
+                                  {{j+1}}.  {{question.question_text}}
+                                </div>
+    
+                                <select #evaluation style = "border-color: black; border: 1px solid;" (change)="setScore(evaluation.value, question.option_scores, i, j)">
+                                  <option *ngFor="let option of question.option_scores"> {{option.key}}</option>
+                                </select>
+
+                                <!-- <input value= {{question.option_scores[question.selected_optio }} disabled> -->
+    
+                                <input value= {{question.calculated_score}} disabled>
+                                <!-- <input *ngIf="autoFail" style = "color: red;" value = "AutoFail" disabled> -->
+    
+                                <input type="text" style = "border-color: black; border: 1px solid;" required minlength="2" maxlength="8">
+                                <p>
+                              </div>
+                    </app-accordion-item>
+                </app-accordion> <br>
+       
+                <div class="form-check-mb-3" style="text-align:right;">
+                        Total: <input type="text" [value]="assignScore()" disabled> <br> <pre></pre>
+                               <!-- <input *ngIf="autoFail" style = "color: red;" type="text" value ="Fail"> <br> -->
+                    <p>Share to &nbsp;
+                        <input class="form-check-input" type="checkbox" name="agent" ngModel>
+                        <label class="form-check-label"> Agent</label> &nbsp;
+       
+                        <input class="form-check-input" type="checkbox" name="supervisor" ngModel>
+                        <label class="form-check-label"> Supervisor</label> &nbsp;
+       
+                        <input class="form-check-input" type="checkbox" name="compliance" ngModel>
+                        <label class="form-check-label"> Compliance</label>
+                    </p> <br>
+                    <button class="btn btn-primary" type="submit">Submit</button>
+                </div>
+            </form>
+        </div>
+    </div>
   </div>
 </div>
