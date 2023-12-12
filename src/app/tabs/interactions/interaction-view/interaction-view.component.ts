@@ -15,6 +15,7 @@ import { Router, ActivatedRoute } from '@angular/router';
 import {switchMap, takeUntil, filter, tap, catchError} from 'rxjs/operators';
 import {of, Subject, fromEvent, zip, Observable} from 'rxjs';
 
+import * as data from '../../../../assets/sample.json';
 import {
   faHeadset,
   faComment,
@@ -1003,7 +1004,9 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
     private readonly downloadFileService: DownloadFileService
   ) {}
 
+  data1 : any = data;
   ngOnInit(): void {
+    console.log("this sample json : ", this.data1[0]);
     this.sentimentChart.credits().enabled(false);
 
     this.route.queryParamMap.subscribe((params) => {
