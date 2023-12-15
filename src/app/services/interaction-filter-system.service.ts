@@ -206,6 +206,7 @@ export class InteractionFilterSystemService extends FilterSystem<
           delete: 'fn_delete_bookmark',
         },
         dictionaryEndpoints: { update: 'fn_set_data_dictionary' },
+        dataEndpoints: {update: 'fn_set_qa_form_json'},
       },
       'user_filters'
       );
@@ -417,5 +418,9 @@ export class InteractionFilterSystemService extends FilterSystem<
   public reloadFilters(): void {
     this.interactionPage = undefined;
     super.reloadFilters();
+  }
+
+  public updateQaFormJson(interaction_id: string, jsonObject : any): Observable<unknown> {
+     return super.updateQaFormJson(interaction_id, jsonObject);
   }
 }

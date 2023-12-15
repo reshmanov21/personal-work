@@ -224,6 +224,9 @@ export interface Endpoints {
   dictionaryEndpoints?: {
     update: string;
   };
+  dataEndpoints?:{
+    update: string;
+  }
 }
 
 export abstract class FilterSystem<
@@ -809,6 +812,32 @@ export abstract class FilterSystem<
       { params: { callRecordingId } }
     );
   }
+
+  public updateQaFormJson(interaction_id : string, jsonObject : any) : any{
+    return this.http.post<unknown>
+    (
+      'fn_set_qa_form_json', 
+      jsonObject,
+      {
+        params: { 
+          interactionId: interaction_id 
+        },
+      }
+    )
+    .pipe(
+      tap((response) => {
+        const error = databaseError(response);
+        if (error) {
+          this.errorService.setError('Something went wrong while setting user filters', {
+            details: error,
+          });
+          console.log("error in http request fn_set_qa_form: ", error);
+          return;
+        }
+      })
+    )
+    .subscribe(() => this._filtersUpdated$.next({ loading: false }));
+  } 
 
   public getFilterValues(): FilterNameValue[] {
     const currentFilters: FilterNameValue[] = [];
