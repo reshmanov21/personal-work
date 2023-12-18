@@ -21,9 +21,24 @@ import { FILTER_SYSTEM } from 'src/app/filter-system-provider';
             [ngClass]="{
               'border-red-500 text-red-500': form.dirty && !form.valid
             }"
+            *ngIf="!isAddButtonDisabled"
             (keydown.enter)="add()"
           />
-          <button class="ml-4 btn" (click)="add()">Add</button>
+          <input
+            required
+            autofocus="true"
+            autocomplete="off"
+            class="form-input outline-none border-gray-300 rounded"
+            [placeholder]="filter.dictionary.data_field_alias"
+            [formControl]="form"
+            [ngClass]="{
+              'border-red-500 text-red-500': form.dirty && !form.valid
+            }"
+            *ngIf="isAddButtonDisabled"
+            (keydown.enter)="disableAdd"
+            disabled
+          />
+          <button class="ml-4 btn" (click)="add()" [disabled]="isAddButtonDisabled">Add</button>
         </div>
       </form>
       <ul class="mt-4 p-0 list-none overflow-y-auto">
@@ -54,17 +69,30 @@ export class ListFilterComponent<Names extends string>
 
   constructor(@Inject(FILTER_SYSTEM) private readonly filterSystem: FilterSystem<Names>) {}
 
+  public isAddButtonDisabled: boolean = false;
   public add(): void {
     if (this.form.valid) {
       this.filter.list.push(this.form.value);
       this.filterSystem.markChanged();
 
       this.form.reset();
+      this.disableAdd();
+    }
+  }
+
+  public disableAdd(): void {
+    if (this.filter.dictionary.data_field_alias == "Conversation UUID") {
+      if(this.filter.list.length == 1) {
+        this.isAddButtonDisabled = true;
+        } else {
+        this.isAddButtonDisabled = false;
+      }
     }
   }
 
   public remove(index: number): void {
     this.filter.list.splice(index, 1);
     this.filterSystem.markChanged();
+    this.disableAdd();
   }
 }
