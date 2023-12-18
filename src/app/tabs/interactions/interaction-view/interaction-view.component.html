@@ -1122,7 +1122,7 @@
                 <div class="form-check-mb-3" style="text-align:right;">
                         Total: <input type="text" [value]="assignScore()" disabled> <br> <pre></pre>
                                <!-- <input *ngIf="autoFail" style = "color: red;" type="text" value ="Fail"> <br> -->
-                    <p *ngIf="editFlag">Share to &nbsp;
+                    <!-- <p *ngIf="editFlag">Share to &nbsp;
                         <input class="form-check-input" type="checkbox" name="agent" ngModel>
                         <label class="form-check-label"> Agent</label> &nbsp;
        
@@ -1131,7 +1131,7 @@
        
                         <input class="form-check-input" type="checkbox" name="compliance" ngModel>
                         <label class="form-check-label"> Compliance</label>
-                    </p> <br>
+                    </p> <br> -->
                     <div id = "submit_message" style = "color: orange;"></div>
                     <button *ngIf="editFlag" class="btn btn-primary" type="submit" (click)="submitForm()">Submit</button>
                 </div>
