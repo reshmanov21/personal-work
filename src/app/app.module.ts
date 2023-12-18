@@ -114,6 +114,7 @@ import { FormatDatePipe } from './pipes/format-date.pipe';
 import { DfnsFormatDistanceToNowPipe } from './pipes/dfns-format-distance-to-now.pipe';
 import { TagCloudChartComponent } from './charts/tag-cloud-chart/tag-cloud-chart.component';
 import { SafePipe } from './safe.pipe';
+import { AnalyticsDashboardComponent } from './tabs/analytics-dashboard/analytics-dashboard.component';
 
 const appInitializerFn = (appConfig: AppConfigService) => {
   return () => {
@@ -203,7 +204,8 @@ const appInitializerFn = (appConfig: AppConfigService) => {
     FormatDatePipe,
     DfnsFormatDistanceToNowPipe,
     TagCloudChartComponent,
-    SafePipe
+    SafePipe,
+    AnalyticsDashboardComponent
   ],
   imports: [
     BrowserModule,

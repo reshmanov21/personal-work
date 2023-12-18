@@ -34,6 +34,7 @@ import { BiAdvancedViewComponent } from './tabs/business-intelligence/bi-advance
 import { Observable, zip } from 'rxjs';
 import { PreferencesComponent } from './tabs/preferences/preferences.component';
 import { IngestionComponent } from './tabs/admin/ingestion/ingestion.component';
+import { AnalyticsDashboardComponent } from './tabs/analytics-dashboard/analytics-dashboard.component';
 
 @Injectable({
   providedIn: 'root',
@@ -172,6 +173,14 @@ export const routes: Routes = [
     resolve: {
       filterSystem: AdminFilterSystemService,
     },
+  },
+  {
+    path: 'analytics-dshboard',
+    component: AnalyticsDashboardComponent,
+    resolve: {
+      filterSystem: InteractionFilterSystemService,
+    },
+    data: { menu_icon: faChartBar },
   },
   { path: '**', redirectTo: 'dashboard' },
 ];
