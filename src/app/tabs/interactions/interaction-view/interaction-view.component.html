@@ -1132,8 +1132,9 @@
                         <input class="form-check-input" type="checkbox" name="compliance" ngModel>
                         <label class="form-check-label"> Compliance</label>
                     </p> <br> -->
-                    <div id = "submit_message" style = "color: orange;"></div>
+                    <!-- <div id = "submit_message" style = "color: orange;"></div> -->
                     <button *ngIf="editFlag" class="btn btn-primary" type="submit" (click)="submitForm()">Submit</button>
+                    <button *ngIf="!editFlag" class="btn btn-primary" (click)="downloadQAForm()">Download QA Form</button>
                 </div>
             </form>
         </div>
