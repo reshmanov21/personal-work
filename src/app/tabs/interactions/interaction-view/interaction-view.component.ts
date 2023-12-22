@@ -465,7 +465,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
                 "comments" : "",
                 "selected_option" : "No",
                 "question_text" : "Uses incorrect/excessive authentication and/or incorrect call greeting/ending",
-                "definition" : "Use the 1/3 (one-three) rule and ensure applied accurately: If member account comes through the IVR, only 1 piece of additional information is needed.  If there is no information from the member/caller, 3 pieces of information are needed. Does not appropriately offer survey at the end of the call.",
+                "definition" : "Use the 1/3 (one-three) rule and ensure applied accurately: If member account comes through the IVR, only 1 piece of additional information is needed.  If there is no information from the member/caller 3 pieces of information are needed. Does not appropriately offer survey at the end of the call.",
                 "option_scores" : [
                    {
                     "key" : "No",
@@ -643,7 +643,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
                 "calculated_score" : "0",
                 "comments" : "",
                 "selected_option" : "No",
-                "question_text" : "Does not set, or sets unrealistic, expectations",
+                "question_text" : "Does not set or sets unrealistic expectations",
                 "definition" : "Incorrect timing of action or promise of action that will not be taken",
                 "option_scores" : [
                    {
