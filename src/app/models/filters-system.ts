@@ -839,6 +839,30 @@ export abstract class FilterSystem<
     .subscribe(() => this._filtersUpdated$.next({ loading: false }));
   } 
 
+  public sendEmail(email_from : string, email_to : string, jsonObject: any) : any{
+    console.log("Entered send Email method");
+    console.log(email_from, email_to, jsonObject);
+    return this.http.post<unknown>
+    (
+      'fn_send_email', 
+      jsonObject,
+      {
+        params: { 
+          email_from: email_from,
+          email_to: email_to 
+        },
+      }
+    )
+    .pipe(
+      tap((response) => {
+        
+        console.log("response from send email:  ", response);
+        return;
+      })
+    )
+    .subscribe(() => this._filtersUpdated$.next({ loading: false }));
+  }
+
   public getFilterValues(): FilterNameValue[] {
     const currentFilters: FilterNameValue[] = [];
 
