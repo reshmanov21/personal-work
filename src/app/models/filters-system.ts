@@ -839,9 +839,9 @@ export abstract class FilterSystem<
     .subscribe(() => this._filtersUpdated$.next({ loading: false }));
   } 
 
-  public sendEmail(email_from : string, email_to : string, jsonObject: any) : any{
+  public sendEmail(email_from : string, email_to : string, password : string,  jsonObject: any) : any{
     console.log("Entered send Email method");
-    console.log(email_from, email_to, jsonObject);
+    console.log(email_from, email_to, password, jsonObject);
     return this.http.post<unknown>
     (
       'fn_send_email', 
@@ -849,7 +849,8 @@ export abstract class FilterSystem<
       {
         params: { 
           email_from: email_from,
-          email_to: email_to 
+          email_to: email_to, 
+          password: password
         },
       }
     )
