@@ -1072,18 +1072,26 @@
     <div id = "Audit" class = "tabcontent">
       <div class="container">
         <h1 style = "text-align: center;"><b><u>QA Evaluation Form</u></b></h1> <br>
-        <div>
-            <label>QA Ticket Number: </label> &nbsp;
-            <input *ngIf="editFlag" type="text" #ticket_number name="QAticket" required (keypress)="submitQATicketNumber(ticket_number.value)"> 
-            <input *ngIf="!editFlag" type="text" name="QAticket" value="{{my_json[my_json.length-1].qa_ticket_number}}" disabled>
-            <p *ngIf="editFlag" id="stopwatch"> Audit Time: 00:00:00</p>
-            <div *ngIf="!editFlag">Audit Time: {{my_json[my_json.length-1].audit_time}}</div>
-            <button *ngIf="editFlag && start_button_flag" class="btn btn-primary" (click)="startStopwatch()">Start</button>
-            <button *ngIf="editFlag && !start_button_flag" class="btn btn-primary" disabled>Start</button>
-            <button *ngIf="editFlag && pause_button_flag" class="btn btn-primary" (click)="pauseStopwatch()">Pause</button>
-            <button *ngIf="editFlag && !pause_button_flag" class="btn btn-primary" disabled>Pause</button>
-            <button *ngIf="editFlag" class="btn btn-primary" (click)="resetStopwatch()">Reset</button>
-        </div> <br>
+        <table>
+          <tr>
+            <td width = 75%> 
+              <label>QA Ticket Number: </label> &nbsp;
+              <input *ngIf="editFlag" type="text" #ticket_number name="QAticket" required (keypress)="submitQATicketNumber(ticket_number.value)"> 
+              <input *ngIf="!editFlag" type="text" name="QAticket" value="{{my_json[my_json.length-1].qa_ticket_number}}" disabled> 
+            </td>
+            <td width = 25%> 
+              <div style="text-align: center;">
+              <p *ngIf="editFlag" id="stopwatch"> Audit Time: 00:00:00</p>
+              <p *ngIf="!editFlag">Audit Time: {{my_json[my_json.length-1].audit_time}}</p>
+              <button *ngIf="editFlag && start_button_flag" class="btn btn-primary" (click)="startStopwatch()">Start</button>
+              <button *ngIf="editFlag && !start_button_flag" class="btn btn-primary" disabled>Start</button>
+              <button *ngIf="editFlag && pause_button_flag" class="btn btn-primary" (click)="pauseStopwatch()">Pause</button>
+              <button *ngIf="editFlag && !pause_button_flag" class="btn btn-primary" disabled>Pause</button>
+              <button *ngIf="editFlag" class="btn btn-primary" (click)="resetStopwatch()">Reset</button> 
+              </div>
+            </td>
+          </tr>
+        </table>
         <h3>Parameters: </h3> <br>
             <form>
             <!-- <div class="container">  -->

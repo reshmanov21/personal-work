@@ -191,7 +191,6 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
                     "key" : "Yes",
                     "value" : -10
                   },
-                   
                   {
                     "key" : "NA",
                     "value" : 0
