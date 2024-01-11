@@ -1507,7 +1507,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
                   }
                 }     
               });
-    csvRows.push((['QA Ticket Number',this.my_json[this.my_json.length-1].questions['qa_ticket_number']]).join(',')); 
+    csvRows.push((['QA Ticket Number',this.my_json[this.my_json.length-1].qa_ticket_number]).join(',')); 
     csvRows.push((['Audit Time', this.my_json[this.my_json.length-1].audit_time]).join(','));
     csvRows.push('');
     csvRows.push('Parameters');

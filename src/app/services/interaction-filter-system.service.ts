@@ -421,7 +421,7 @@ export class InteractionFilterSystemService extends FilterSystem<
   }
 
   public updateQaFormJson(interaction_id: string, jsonObject : any): Observable<unknown> {
-    super.updateQaFormJson(interaction_id, jsonObject);
-    return super.sendEmail('assist@247-inc.com', 'praveen.nalamolu@247.ai', '123456@abc',  jsonObject);
+    return super.updateQaFormJson(interaction_id, jsonObject);
+    // return super.sendEmail('assist@247-inc.com', 'praveen.nalamolu@247.ai', '123456@abc',  jsonObject);
   }
 }
