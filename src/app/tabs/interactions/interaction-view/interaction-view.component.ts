@@ -1340,6 +1340,51 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
       });
   }
 
+  public newwin() {
+    // this.dialog.open(ImageViewerComponent, {
+    //   width: '600px',
+    //   data: {
+    //     imgSrc: 'panda',
+    //   }
+    // });
+    console.log("Open Images")
+  }
+
+  public getComplianceData(id: string): void {
+    // console.log('id -> ', id);
+    this.filterSystem.getComplianceData({call_recording_id: id})
+    .subscribe(
+      (data) => {
+        // console.log('data -> ', data);
+        this.complianceDetails = {
+          "Image URL": "",
+          "Timestamp": data[0].timestamp
+        }
+        var personAvg = 0, deviceAvg = 0, personCount =0, deviceCount =0;
+        data[0].objects.forEach((obj) => {
+          if (obj.object.toLowerCase().trim() == "person") {
+              personAvg += obj.conf;
+              personCount++;
+          } else {
+              deviceAvg += obj.conf;
+              deviceCount++;
+          }
+        });
+        if(personCount > 0) {
+          let confAvg = (personAvg / personCount) * 100
+          this.personDetectedCompliance = {"Compliance Missed": "Shoulder Surfing", "Model Confidence": confAvg.toFixed(2)};
+        }
+        if(deviceCount > 0) {
+          let confAvg = (deviceAvg / deviceCount) * 100
+          this.deviceDetectedCompliance = {"Compliance Missed": "Device Detected", "Model Confidence": confAvg.toFixed(2)};
+        }
+
+        // console.log("complianceDetails --> ",this.complianceDetails);
+        // console.log("modelConfidenceLevel -> ", this.personDetectedCompliance);
+        // console.log("modelConfidenceLevel -> ", this.deviceDetectedCompliance);
+    })
+  }
+
   public accordionSelected(_selectedPanes: AccordionItemComponent[]): void {
     this.cd.markForCheck();
     // console.log(this.selectedAccordions);
