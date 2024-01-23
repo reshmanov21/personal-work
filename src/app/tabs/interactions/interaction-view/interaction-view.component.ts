@@ -43,7 +43,7 @@ import { AccordionItemComponent } from 'src/app/components/accordion-item/accord
 import { loadingMap, loadingTap } from 'src/app/map-with-loading';
 import { S3mediaService } from 'src/app/services/s3media.service';
 
-import { Escalation, KnownChartData, KnownChartDataType, Motive, Offer, Profanity, Rcc } from 'src/app/models/interaction';
+import { Escalation, KnownChartData, KnownChartDataType, Motive, Offer, Profanity, Rcc, Compliance } from 'src/app/models/interaction';
 import { ScrollDispatcher } from '@angular/cdk/overlay';
 import { Turn } from 'src/app/models/transcript';
 
@@ -60,6 +60,9 @@ import {
   ChartExportBottomSheetInjectionData,
   ChartExportComponent,
 } from 'src/app/components/chart-export/chart-export.component';
+
+import {MatDialog} from '@angular/material/dialog';
+import { ImageViewerComponent } from 'src/app/components/image-viewer/image-viewer.component';
 
 export interface Sequence {
   row_id: number;
@@ -129,6 +132,10 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
   public channelTwoTitle = 'Channel 2';
   public start_queue = [];
   public end_queue = [];
+  
+  public complianceDetails: {};
+  public personDetectedCompliance: {};
+  public deviceDetectedCompliance: {};
 
   public get selectedAccordions(): { [key: string]: boolean } {
     if (!this.settings.settings.default.interaction_view_panes) {
@@ -153,7 +160,15 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
   public calculated_score : any;
   public section_score : any;
   public total = 100;
-  public editFlag = true;
+  public editFlag = true;c
+
+  public complianceDataMapping = {
+    "image_file": "Image URL",
+    "timestamp": "Timestamp",
+    "reason": "Compliance Missed",
+    "confidence": "Model Confidence",
+    "model_name": "Model Name"
+  }
 
  
   public my_json = [
@@ -945,7 +960,8 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
     private readonly scroll: ScrollDispatcher,
     private readonly bottomSheet: MatBottomSheet,
     private readonly cd: ChangeDetectorRef,
-    private readonly downloadFileService: DownloadFileService
+    private readonly downloadFileService: DownloadFileService,
+    public dialog: MatDialog
   ) {}
 
   data1 : any = data;
@@ -992,6 +1008,15 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
         this.followTranscript = false;
         this.cd.markForCheck();
       });
+
+      this.route.paramMap
+      .pipe(
+        tap((params) => {
+          this.getComplianceData(params.get('id'));
+        }),
+        takeUntil(this.destroy$)
+      )
+      .subscribe();
   }
 
   ngAfterViewInit(): void {
@@ -1078,7 +1103,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
                 this.my_json = this.interaction["qa_form"];
                 this.editFlag = false;
               }
-            // try{
+// try{
             //   hold_periods = this.interaction["xv_journal_metrics"]["HOLD_PERIODS"];
             // } catch (err){
             //   console.log("Unable to assign HOLD_PERIODS array. Error is :", err);
