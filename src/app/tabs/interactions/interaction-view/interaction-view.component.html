@@ -1076,13 +1076,13 @@
           <tr>
             <td width = 75%> 
               <label>QA Ticket Number: </label> &nbsp;
-              <input *ngIf="editFlag" type="text" #ticket_number name="QAticket" required (keypress)="submitQATicketNumber(ticket_number.value)"> 
+              <input *ngIf="editFlag" type="text" #ticket_number name="QAticket" (keypress)="submitQATicketNumber(ticket_number.value)" required /> 
               <input *ngIf="!editFlag" type="text" name="QAticket" value="{{my_json[my_json.length-1].qa_ticket_number}}" disabled> 
             </td>
             <td width = 25%> 
               <div style="text-align: center;">
               <p *ngIf="editFlag" id="stopwatch"> Audit Time: 00:00:00</p>
-              <p *ngIf="!editFlag">Audit Time: {{my_json[my_json.length-1].audit_time}}</p>
+              <div *ngIf="!editFlag" style="text-align: center;">Audit Time: {{my_json[my_json.length-1].audit_time}}</div>
               <button *ngIf="editFlag && start_button_flag" class="btn btn-primary" (click)="startStopwatch()">Start</button>
               <button *ngIf="editFlag && !start_button_flag" class="btn btn-primary" disabled>Start</button>
               <button *ngIf="editFlag && pause_button_flag" class="btn btn-primary" (click)="pauseStopwatch()">Pause</button>
@@ -1112,7 +1112,7 @@
                                 </div>
                                 
                                 <select *ngIf = "editFlag" #evaluation style = "border-color: black; border: 1px solid;" (change)="setScore(evaluation.value, question.option_scores, i, j)">
-                                  <option *ngFor="let option of question.option_scores"> {{option.key}}</option>
+                                  <option *ngFor="let option of question.option_scores" required> {{option.key}}</option>
                                 </select>
                                 <input *ngIf = "!editFlag" style = "border-color: black; border: 1px solid;" value={{question.selected_option}} disabled>
     
@@ -1140,8 +1140,9 @@
                         <input class="form-check-input" type="checkbox" name="compliance" ngModel>
                         <label class="form-check-label"> Compliance</label>
                     </p> <br> -->
-                    <!-- <div id = "submit_message" style = "color: orange;"></div> -->
-                    <button *ngIf="editFlag" class="btn btn-primary" type="submit" (click)="submitForm()">Submit</button>
+                    <div id = "submit_message" style = "color: rgb(255, 0, 0);"> </div>
+                    <button *ngIf="editFlag && !fill_blank_values" class="btn btn-primary" type="submit" (click)="submitForm()">Submit</button>
+                    <button *ngIf="editFlag && fill_blank_values" class="btn btn-primary" type="submit" (click)="submitForm()">Submit</button>
                     <button *ngIf="!editFlag" class="btn btn-primary" (click)="downloadQAForm()">Download QA Form</button>
                 </div>
             </form>
