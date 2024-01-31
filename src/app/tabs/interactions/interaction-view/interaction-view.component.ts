@@ -117,7 +117,8 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
   public chatTurns: Turn[];
   public waveformLoaded = false;
   public audioReady = false;
-  public error = false;
+  public errorTranscript = false;
+  public errorAudio = false;
   public autoFail = false;
 
   public transferSequence: Sequence[];
@@ -991,6 +992,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
   }
 
   ngAfterViewInit(): void {
+    this.openTab('Details');
     let lastParagraphIndex: number | undefined;
 
     fromEvent(this.audioElement.nativeElement, 'loadeddata')
@@ -1240,7 +1242,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
                           this.cd.detectChanges();
                         });
                       } else {
-                        this.error = true;
+                        this.errorAudio = true;
                       }
                     }),
                     switchMap((urls) => {
@@ -1277,7 +1279,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
                             })
                           );
                       } else {
-                        this.error = true;
+                        this.errorTranscript = true;
                         return of({ loading: true });
                       }
                     })
@@ -1503,7 +1505,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
                   }
                 }     
               });
-    csvRows.push((['QA Ticket Number',this.my_json[this.my_json.length-1].questions['qa_ticket_number']]).join(',')); 
+    csvRows.push((['QA Ticket Number',this.my_json[this.my_json.length-1]['qa_ticket_number']]).join(',')); 
     csvRows.push((['Audit Time', this.my_json[this.my_json.length-1].audit_time]).join(','));
     csvRows.push('');
     csvRows.push('Parameters');
@@ -1551,6 +1553,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
     this.my_json[i].questions[j].comments = comment;
   }
   public setScore(evaluation : any, question : any, i : number, j : number) {
+    document.getElementById("submit_message").innerHTML = "";
     for (var index = 0; index < question.length; index++) {
         if(question) {
           switch(evaluation){
@@ -1709,12 +1712,13 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
     }
     
     if (this.fill_blank_values == true) {
-      document.getElementById("submit_message").innerHTML = "Fill all the values";
+      document.getElementById("submit_message").innerHTML = "Please fill all the values.";
     } 
     else{
       if(this.pause_button_flag){
         this.pauseStopwatch();
       }
+      document.getElementById("submit_message").innerHTML = "";
       this.stopStopwatch();
       this.filterSystem.updateQaFormJson(this.interaction.call_recording_id, this.my_json);
       alert("Form submitted successfully");

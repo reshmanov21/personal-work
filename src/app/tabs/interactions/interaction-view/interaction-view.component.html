@@ -1,7 +1,7 @@
 <div class="z-10 flex m-4 mb-0 shadow sticky top-0 items-center p-2 bg-white rounded-t">
   <div class="mb-2 p-2 bg-white w-full" style="border-radius: 7px">
     <div>
-      <div [class.hidden]="isChat || error" class="py-1 px-2" *ngIf="!audioReady">Loading Media...</div>
+      <div [class.hidden]="isChat || errorAudio" class="py-1 px-2" *ngIf="!audioReady">Loading Media...</div>
       <div class="flex mb-4">
         <div id="backButton" class="flex h-8 mr-2 button-bar interaction-view-back-btn">
           <a
@@ -30,7 +30,10 @@
             </div>
             Back</a>
         </div>
-        <div [class.hidden]="isChat || error" class="flex h-8 mr-4 button-bar">
+        <app-alert *ngIf="errorAudio" class="block m-4" type="error">
+          There was an error grabbing the Audio. Please try again later.
+        </app-alert>
+        <div [class.hidden]="isChat || errorAudio" class="flex h-8 mr-4 button-bar">
           <div class="flex">
             <button class="px-2 hover:text-black" (click)="restart()">
               <div>
@@ -123,11 +126,11 @@
               </span>
           </div>
         </div>
-        <div [class.hidden]="isChat || error" class="flex h-8 mr-4 button-bar">
+        <div [class.hidden]="isChat || errorTranscript" class="flex h-8 mr-4 button-bar">
           <app-checkbox [(ngModel)]="followTranscript" class="self-center"></app-checkbox>
           <label (click)="followTranscript = !followTranscript" class="text-xs self-center">Follow Transcript</label>
         </div>
-        <div [class.hidden]="error" class="flex h-8 mr-4 button-bar">
+        <div [class.hidden]="errorAudio" class="flex h-8 mr-4 button-bar">
           <button class="border-0 text-xs font-base flex items-center"
                   style="padding-left: 0px !important;; padding-right: 0px !important;"
                   (click)="downloadTranscript();downloadAudio()"
@@ -148,7 +151,7 @@
             </div>
           </button>
         </div>
-        <div [class.hidden]="error" class="flex h-8 mr-4 button-bar" *ngIf="this.videoUrls != null && this.videoUrls.length > 0">
+        <div class="flex h-8 mr-4 button-bar" *ngIf="this.videoUrls != null && this.videoUrls.length > 0">
           <button class="border-0 text-xs font-base flex items-center"
                   style="padding-left: 0px !important;; padding-right: 0px !important;"
                   (click)="openVideo()"
@@ -189,7 +192,7 @@
       </div>
     </div>
     <section
-        [class.hidden]="isChat || error"
+        [class.hidden]="isChat || errorAudio"
         class="waveform sticky flex flex-col p-2 bg-white"
         ngClass="audioOnly"
         style="z-index: 1">
@@ -248,10 +251,10 @@
 
 <div class="grid grid-cols-1 lg:grid-cols-2 gap-2">
   <div class="px-2 shadow bg-white transcript-area">
-    <div *ngIf="!turns && !chatTurns && !error" class="my-4 mx-2">
+    <div *ngIf="!turns && !chatTurns && !errorTranscript" class="my-4 mx-2">
       Loading Transcript...
     </div>
-    <app-alert *ngIf="error" class="block m-4" type="error">
+    <app-alert *ngIf="errorTranscript" class="block m-4" type="error">
       There was an error grabbing the transcript. Please try again later.
     </app-alert>
 
@@ -1074,12 +1077,12 @@
         <h1 style = "text-align: center;"><b><u>QA Evaluation Form</u></b></h1> <br>
         <table>
           <tr>
-            <td width = 75%> 
+            <td width = 60%> 
               <label>QA Ticket Number: </label> &nbsp;
               <input *ngIf="editFlag" type="text" #ticket_number name="QAticket" (keypress)="submitQATicketNumber(ticket_number.value)" required /> 
               <input *ngIf="!editFlag" type="text" name="QAticket" value="{{my_json[my_json.length-1].qa_ticket_number}}" disabled> 
             </td>
-            <td width = 25%> 
+            <td width = 40%> 
               <div style="text-align: center;">
               <p *ngIf="editFlag" id="stopwatch"> Audit Time: 00:00:00</p>
               <div *ngIf="!editFlag" style="text-align: center;">Audit Time: {{my_json[my_json.length-1].audit_time}}</div>
