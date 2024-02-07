@@ -118,7 +118,8 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
   public chatTurns: Turn[];
   public waveformLoaded = false;
   public audioReady = false;
-  public error = false;
+  public errorTranscript = false;
+  public errorAudio = false;
   public autoFail = false;
 
   public transferSequence: Sequence[];
@@ -181,111 +182,106 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
             {
                 "calculated_score" : "0",
                 "comments" : "",
-                "selected_option" : "No",
+                "selected_option" : "-",
                 "question_text" : "Fails to/misses apology due to error or inconvenience",
                 "definition" : "The member expressed dissatisfaction with BJ's, BJ's made an error, any other action warranting an apology by the champion/agent",
                 "option_scores" : [
-                   {
+                  {
+                    "key" : "-",
+                    "value" : 0
+                  },
+                  {
                     "key" : "No",
                     "value" : 0
                   },
                   {
                     "key" : "Yes",
                     "value" : -10
-                  },
-                   
-                  {
-                    "key" : "NA",
-                    "value" : 0
-                  }
+                  } 
                 ]
             },
             {
                 "calculated_score" : "0",
                 "comments" : "",
-                "selected_option" : "No",
+                "selected_option" : "-",
                 "question_text" : "Uses excessive apologies",
                 "definition" : "Repeated apologies that are excessive and add no value",
                 "option_scores" : [
-                   {
+                  {
+                    "key" : "-",
+                    "value" : 0
+                  },
+                  {
                     "key" : "No",
                     "value" : 0
                   },
                   {
                     "key" : "Yes",
                     "value" : -5
-                  },
-                   
-                  {
-                    "key" : "NA",
-                    "value" : 0
-                  }
+                  } 
                 ]
             },
             {
                 "calculated_score" : "0",
                 "comments" : "",
-                "selected_option" : "No",
+                "selected_option" : "-",
                 "question_text" : "Misses or uses inappropriate empathy or rapport",
                 "definition" : "Agents do not fish for opportunities but merely respond to events during the call",
                 "option_scores" : [
-                   {
+                  {
+                    "key" : "-",
+                    "value" : 0
+                  },
+                  {
                     "key" : "No",
                     "value" : 0
                   },
                   {
                     "key" : "Yes",
                     "value" : -5
-                  },
-                   
-                  {
-                    "key" : "NA",
-                    "value" : 0
-                  }
+                  } 
                 ]
             },
             {
                 "calculated_score" : "0",
                 "comments" : "",
-                "selected_option" : "No",
+                "selected_option" : "-",
                 "question_text" : "Fails to state desire to assist and follow through",
                 "definition" : "Includes repeated statements/inability, lack of knowledge to follow-through, ex. I can't help you, That's not my job or I don't really know what we can do to help",
                 "option_scores" : [
-                   {
+                  {
+                    "key" : "-",
+                    "value" : 0
+                  },
+                  {
                     "key" : "No",
                     "value" : 0
                   },
                   {
                     "key" : "Yes",
                     "value" : -5
-                  },
-                   
-                  {
-                    "key" : "NA",
-                    "value" : 0
-                  }
+                  } 
                 ]
             },
             {
                 "calculated_score" : "0",
                 "comments" : "",
-                "selected_option" : "No",
+                "selected_option" : "-",
                 "question_text" : "Fails to use effective hostility diffusion skills",
                 "definition" : "Makes ineffective or no effort to diffuse member anger or frustration",
                 "option_scores" : [
-                   {
+                  {
+                    "key" : "-",
+                    "value" : 0
+                  },
+                  {
                     "key" : "No",
                     "value" : 0
                   },
                   {
                     "key" : "Yes",
                     "value" : -10
-                  },
-                   
-                  {
-                    "key" : "NA",
-                    "value" : 0
-                  }
+                  } 
                 ]
             }
         ]
@@ -312,133 +308,127 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
             {
                 "calculated_score" : "0",
                 "comments" : "",
-                "selected_option" : "No",
+                "selected_option" : "-",
                 "question_text" : "Unnecessarily repeats questions or information",
                 "definition" : "Repetitive phrases, questions as placeholders",
                 "option_scores" : [
-                   {
+                  {
+                    "key" : "-",
+                    "value" : 0
+                  },
+                  {
                     "key" : "No",
                     "value" : 0
                   },
                   {
                     "key" : "Yes",
                     "value" : -5
-                  },
-                   
-                  {
-                    "key" : "NA",
-                    "value" : 0
-                  }
+                  } 
                 ]
             },
             {
                 "calculated_score" : "0",
                 "comments" : "",
-                "selected_option" : "No",
+                "selected_option" : "-",
                 "question_text" : "Excessive dead air &/or Does not appropriately utilize hold",
                 "definition" : "Uses Mute or mumbles while working to avoid silence; inappropriately/unnecessarily uses hold button. Longer than 6 seconds of silence is considered 'dead air'. Holds should be serviced (check in with member) every 2 minutes.",
                 "option_scores" : [
-                   {
+                  {
+                    "key" : "-",
+                    "value" : 0
+                  },
+                  {
                     "key" : "No",
                     "value" : 0
                   },
                   {
                     "key" : "Yes",
                     "value" : -10
-                  },
-                   
-                  {
-                    "key" : "NA",
-                    "value" : 0
-                  }
+                  } 
                 ]
             },
             {
                 "calculated_score" : "0",
                 "comments" : "",
-                "selected_option" : "No",
+                "selected_option" : "-",
                 "question_text" : "Champion or member misunderstands info/statement",
                 "definition" : "Any communication that is not understood by member or agent requiring clarification or restatement, either due to agent's poor active listening skills or lack of effort in rephrasing statements",
                 "option_scores" : [
-                   {
+                  {
+                    "key" : "-",
+                    "value" : 0
+                  },
+                  {
                     "key" : "No",
                     "value" : 0
                   },
                   {
                     "key" : "Yes",
                     "value" : -5
-                  },
-                   
-                  {
-                    "key" : "NA",
-                    "value" : 0
-                  }
+                  } 
                 ]
             },
             {
                 "calculated_score" : "0",
                 "comments" : "",
-                "selected_option" : "No",
+                "selected_option" : "-",
                 "question_text" : "Courtesy: Interrupts or talks over the member",
                 "definition" : "Does not allow member to complete a sentence or explanation",
                 "option_scores" : [
-                   {
+                  {
+                    "key" : "-",
+                    "value" : 0
+                  },
+                  {
                     "key" : "No",
                     "value" : 0
                   },
                   {
                     "key" : "Yes",
                     "value" : -5
-                  },
-                   
-                  {
-                    "key" : "NA",
-                    "value" : 0
-                  }
+                  } 
                 ]
             },
             {
                 "calculated_score" : "0",
                 "comments" : "",
-                "selected_option" : "No",
+                "selected_option" : "-",
                 "question_text" : "Courtesy: Argues with the member",
                 "definition" : "Tells the member they disagree with them or angrily contradicts what the member says",
                 "option_scores" : [
-                   {
+                  {
+                    "key" : "-",
+                    "value" : 0
+                  },
+                  {
                     "key" : "No",
                     "value" : 0
                   },
                   {
                     "key" : "Yes",
                     "value" : -5
-                  },
-                   
-                  {
-                    "key" : "NA",
-                    "value" : 0
-                  }
+                  } 
                 ]
             },
             {
                 "calculated_score" : "0",
                 "comments" : "",
-                "selected_option" : "No",
+                "selected_option" : "-",
                 "question_text" : "Courtesy: Ignores a member request",
                 "definition" : "Does not respond to a direct member question or request. When member attempts to interrupt or interject, champion continues to talk ignoring the member.",
                 "option_scores" : [
-                   {
+                  {
+                    "key" : "-",
+                    "value" : 0
+                  },
+                  {
                     "key" : "No",
                     "value" : 0
                   },
                   {
                     "key" : "Yes",
                     "value" : -5
-                  },
-                   
-                  {
-                    "key" : "NA",
-                    "value" : 0
-                  }
+                  } 
                 ]
             }
         ]
@@ -465,143 +455,141 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
             {
                 "calculated_score" : "0",
                 "comments" : "",
-                "selected_option" : "No",
+                "selected_option" : "-",
                 "question_text" : "Uses incorrect/excessive authentication and/or incorrect call greeting/ending",
                 "definition" : "Use the 1/3 (one-three) rule and ensure applied accurately: If member account comes through the IVR, only 1 piece of additional information is needed.  If there is no information from the member/caller 3 pieces of information are needed. Does not appropriately offer survey at the end of the call.",
                 "option_scores" : [
-                   {
+                  {
+                    "key" : "-",
+                    "value" : 0
+                  },
+                  {
                     "key" : "No",
                     "value" : 0
                   },
                   {
                     "key" : "Yes",
                     "value" : -10
-                  },
-                   
-                  {
-                    "key" : "NA",
-                    "value" : 0
-                  }
+                  } 
                 ]
             },
             {
                 "calculated_score" : "0",
                 "comments" : "",
-                "selected_option" : "No",
+                "selected_option" : "-",
                 "question_text" : "Fails to understand or acknowledge the call reason/issue immediately",
                 "definition" : "Does not use reassuring statements to demonstrate they understand the member's intent for calling",
                 "option_scores" : [
-                   {
+                  {
+                    "key" : "-",
+                    "value" : 0
+                  },
+                  {
                     "key" : "No",
                     "value" : 0
                   },
                   {
                     "key" : "Yes",
                     "value" : -10
-                  },
-                   
-                  {
-                    "key" : "NA",
-                    "value" : 0
-                  }
+                  } 
                 ]
             },
             {
                 "calculated_score" : "0",
                 "comments" : "",
-                "selected_option" : "No",
+                "selected_option" : "-",
                 "question_text" : "Fails to or delays in acknowledging member concerns",
                 "definition" : "Concerns as expressed during the call",
                 "option_scores" : [
-                   {
+                  {
+                    "key" : "-",
+                    "value" : 0
+                  },
+                  {
                     "key" : "No",
                     "value" : 0
                   },
                   {
                     "key" : "Yes",
                     "value" : -10
-                  },
-                   
-                  {
-                    "key" : "NA",
-                    "value" : 0
-                  }
+                  } 
                 ]
             },
             {
                 "calculated_score" : "0",
                 "comments" : "",
-                "selected_option" : "No",
+                "selected_option" : "-",
                 "question_text" : "Provides inaccurate or incomplete information to member",
                 "definition" : "Flawed information even if corrected later in the call. Documentation errors noted separately below in completing the call.",
                 "option_scores" : [
-                   {
+                  {
+                    "key" : "-",
+                    "value" : 0
+                  },
+                  {
                     "key" : "No",
                     "value" : 0
                   },
                   {
                     "key" : "Yes",
                     "value" : -10
-                  },
-                   
-                  {
-                    "key" : "NA",
-                    "value" : 0
-                  }
+                  } 
                 ]
             },
             {
                 "calculated_score" : "0",
                 "comments" : "",
-                "selected_option" : "No",
+                "selected_option" : "-",
                 "question_text" : "Fails to comply with client terminology guidelines",
                 "definition" : "For example, 'customer' instead of 'member', 'store' instead of 'club'",
                 "option_scores" : [
-                   {
+                  {
+                    "key" : "-",
+                    "value" : 0
+                  },
+                  {
                     "key" : "No",
                     "value" : 0
                   },
                   {
                     "key" : "Yes",
                     "value" : -5
-                  },
-                   
-                  {
-                    "key" : "NA",
-                    "value" : 0
-                  }
+                  } 
                 ]
             },
             {
                 "calculated_score" : "0",
                 "comments" : "",
-                "selected_option" : "No",
+                "selected_option" : "-",
                 "question_text" : "Fails to use KB when appropriate",
                 "definition" : "If search takes longer than 1 minute or champion calls help desk without reviewing the KB",
                 "option_scores" : [
-                   {
+                  {
+                    "key" : "-",
+                    "value" : 0
+                  },
+                  {
                     "key" : "No",
                     "value" : 0
                   },
                   {
                     "key" : "Yes",
                     "value" : -5
-                  },
-                   
-                  {
-                    "key" : "NA",
-                    "value" : 0
-                  }
+                  } 
                 ]
             },
             {
                 "calculated_score" : "0",
                 "comments" : "",
-                "selected_option" : "No",
+                "selected_option" : "-",
                 "question_text" : "Fails to resolve the issue and/or follow the process to closure",
                 "definition" : "Unsure: caller will need to call back or issue is referred to another group within BJs; Yes: issue could have been resolved by agent but was not resolved",
                 "option_scores" : [
-                   {
+                  {
+                    "key" : "-",
+                    "value" : 0
+                  },
+                  {
                     "key" : "No",
                     "value" : 0
                   },
@@ -609,15 +597,10 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
                     "key" : "Yes",
                     "value" : -20
                   },
-                   
                   {
                     "key" : "Unsure",
                     "value" : 0
-                  },
-                  {
-                    "key" : "NA",
-                    "value" : 0
-                  }
+                  } 
                 ]
             }
         ]
@@ -644,111 +627,106 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
             {
                 "calculated_score" : "0",
                 "comments" : "",
-                "selected_option" : "No",
+                "selected_option" : "-",
                 "question_text" : "Does not set or sets unrealistic expectations",
                 "definition" : "Incorrect timing of action or promise of action that will not be taken",
                 "option_scores" : [
-                   {
+                  {
+                    "key" : "-",
+                    "value" : 0
+                  },
+                  {
                     "key" : "No",
                     "value" : 0
                   },
                   {
                     "key" : "Yes",
                     "value" : -5
-                  },
-                   
-                  {
-                    "key" : "NA",
-                    "value" : 0
-                  }
+                  } 
                 ]
             },
             {
                 "calculated_score" : "0",
                 "comments" : "",
-                "selected_option" : "No",
+                "selected_option" : "-",
                 "question_text" : "Offers follow-up without member request",
                 "definition" : "Solicited follow-up rather than having member drive the request.  Typically, follow-ups are every 3 business days.",
                 "option_scores" : [
-                   {
+                  {
+                    "key" : "-",
+                    "value" : 0
+                  },
+                  {
                     "key" : "No",
                     "value" : 0
                   },
                   {
                     "key" : "Yes",
                     "value" : -5
-                  },
-                   
-                  {
-                    "key" : "NA",
-                    "value" : 0
-                  }
+                  } 
                 ]
             },
             {
                 "calculated_score" : "0",
                 "comments" : "",
-                "selected_option" : "No",
+                "selected_option" : "-",
                 "question_text" : "Does not establish follow-up when required or member requested",
                 "definition" : "Ignores member request.  Do not double dip with Communication Skill Ignores Member Request, which applies to other parts of the call.",
                 "option_scores" : [
-                   {
+                  {
+                    "key" : "-",
+                    "value" : 0
+                  },
+                  {
                     "key" : "No",
                     "value" : 0
                   },
                   {
                     "key" : "Yes",
                     "value" : -10
-                  },
-                   
-                  {
-                    "key" : "NA",
-                    "value" : 0
-                  }
+                  } 
                 ]
             },
             {
                 "calculated_score" : "0",
                 "comments" : "",
-                "selected_option" : "No",
+                "selected_option" : "-",
                 "question_text" : "Excessive/repetitive documentation ",
                 "definition" : "Self-explanatory.  Both for zendesk documentation as well as email/chat interactions where appropriate.",
                 "option_scores" : [
-                   {
+                  {
+                    "key" : "-",
+                    "value" : 0
+                  },
+                  {
                     "key" : "No",
                     "value" : 0
                   },
                   {
                     "key" : "Yes",
                     "value" : -5
-                  },
-                   
-                  {
-                    "key" : "NA",
-                    "value" : 0
-                  }
+                  } 
                 ]
             },
             {
                 "calculated_score" : "0",
                 "comments" : "",
-                "selected_option" : "No",
+                "selected_option" : "-",
                 "question_text" : "Inaccurate documentation ",
                 "definition" : "Errors or incomplete information post-call in the documentation",
                 "option_scores" : [
-                   {
+                  {
+                    "key" : "-",
+                    "value" : 0
+                  },
+                  {
                     "key" : "No",
                     "value" : 0
                   },
                   {
                     "key" : "Yes",
                     "value" : "AutoFail"
-                  },
-                   
-                  {
-                    "key" : "NA",
-                    "value" : 0
-                  }
+                  } 
                 ]
             }
         ]
@@ -777,11 +755,15 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
             {
                 "calculated_score" : "0",
                 "comments" : "",
-                "selected_option" : "No",
+                "selected_option" : "-",
                 "question_text" : "Uses profanity",
                 "definition" : "Self explanatory",
                 "option_scores" : [
-                   {
+                  {
+                    "key" : "-",
+                    "value" : 0
+                  },
+                  {
                     "key" : "No",
                     "value" : 0
                   },
@@ -789,17 +771,20 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
                     "key" : "Yes",
                     "value" : "AutoFail"
                   },
-                   
                 ]
             },
             {
                 "calculated_score" : "0",
                 "comments" : "",
-                "selected_option" : "No",
+                "selected_option" : "-",
                 "question_text" : "PII Failure",
                 "definition" : "Self explanatory",
                 "option_scores" : [
-                   {
+                  {
+                    "key" : "-",
+                    "value" : 0
+                  },
+                  {
                     "key" : "No",
                     "value" : 0
                   },
@@ -807,17 +792,20 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
                     "key" : "Yes",
                     "value" : "AutoFail"
                   },
-                   
                 ]
             },
             {
                 "calculated_score" : "0",
                 "comments" : "",
-                "selected_option" : "No",
+                "selected_option" : "-",
                 "question_text" : "Hangs up on a member",
                 "definition" : "Self explanatory",
                 "option_scores" : [
-                   {
+                  {
+                    "key" : "-",
+                    "value" : 0
+                  },
+                  {
                     "key" : "No",
                     "value" : 0
                   },
@@ -825,17 +813,20 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
                     "key" : "Yes",
                     "value" : "AutoFail"
                   },
-                   
                 ]
             },
             {
                 "calculated_score" : "0",
                 "comments" : "",
-                "selected_option" : "No",
+                "selected_option" : "-",
                 "question_text" : "Any fraud related to the member or call",
                 "definition" : "Self explanatory",
                 "option_scores" : [
-                   {
+                  {
+                    "key" : "-",
+                    "value" : 0
+                  },
+                  {
                     "key" : "No",
                     "value" : 0
                   },
@@ -843,17 +834,20 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
                     "key" : "Yes",
                     "value" : "AutoFail"
                   },
-                   
                 ]
             },
             {
                 "calculated_score" : "0",
                 "comments" : "",
-                "selected_option" : "No",
+                "selected_option" : "-",
                 "question_text" : "Uses unauthorized tools",
                 "definition" : "Self explanatory",
                 "option_scores" : [
-                   {
+                  {
+                    "key" : "-",
+                    "value" : 0
+                  },
+                  {
                     "key" : "No",
                     "value" : 0
                   },
@@ -861,16 +855,19 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
                     "key" : "Yes",
                     "value" : "AutoFail"
                   },
-                   
                 ]
             },
             {
               "calculated_score" : "0",
               "comments" : "",
-              "selected_option" : "No",
+              "selected_option" : "-",
               "question_text" : "Entered a full credit card number anywhere in the ticket or notes",
               "definition" : "Self explanatory",
               "option_scores" : [
+                {
+                  "key" : "-",
+                  "value" : 0
+                },
                 {
                   "key" : "No",
                   "value" : 0
@@ -998,6 +995,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
   }
 
   ngAfterViewInit(): void {
+    this.openTab('Details');
     let lastParagraphIndex: number | undefined;
 
     fromEvent(this.audioElement.nativeElement, 'loadeddata')
@@ -1250,7 +1248,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
                           this.cd.detectChanges();
                         });
                       } else {
-                        this.error = true;
+                        this.errorAudio = true;
                       }
                     }),
                     switchMap((urls) => {
@@ -1287,7 +1285,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
                             })
                           );
                       } else {
-                        this.error = true;
+                        this.errorTranscript = true;
                         return of({ loading: true });
                       }
                     })
@@ -1513,7 +1511,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
                   }
                 }     
               });
-    csvRows.push((['QA Ticket Number',this.my_json[this.my_json.length-1].qa_ticket_number]).join(',')); 
+    csvRows.push((['QA Ticket Number',this.my_json[this.my_json.length-1].questions['qa_ticket_number']]).join(',')); 
     csvRows.push((['Audit Time', this.my_json[this.my_json.length-1].audit_time]).join(','));
     csvRows.push('');
     csvRows.push('Parameters');
@@ -1596,6 +1594,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
     this.my_json[i].questions[j].comments = comment;
   }
   public setScore(evaluation : any, question : any, i : number, j : number) {
+    document.getElementById("submit_message").innerHTML = "";
     for (var index = 0; index < question.length; index++) {
         if(question) {
           switch(evaluation){
@@ -1619,15 +1618,15 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
               }
               break;
     
-              case "NA":
-                this.selectedValue = "NA";
-                this.questionScore = 0;
-                for (let index = 0; index < question.length; index++) {
-                  if (question[index].key == "NA") {
-                    this.my_json[i].questions[j].calculated_score = question[index].value.toString();
-                  }
-                }
-                break;
+              // case "NA":
+              //   this.selectedValue = "NA";
+              //   this.questionScore = 0;
+              //   for (let index = 0; index < question.length; index++) {
+              //     if (question[index].key == "NA") {
+              //       this.my_json[i].questions[j].calculated_score = question[index].value.toString();
+              //     }
+              //   }
+              //   break;
           }
         }
       this.my_json[i].questions[j].selected_option = evaluation;
@@ -1736,17 +1735,16 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
     var hours = (((elapsedTime / 1000) / 60) / 60); 
     this.displayTime = "Audit Time: " + Math.floor(hours).toString().padStart(2, '0') + ":" + Math.floor(minutes).toString().padStart(2, '0') + ":" + Math.floor(seconds).toString().padStart(2, '0'); 
     document.getElementById("stopwatch").innerHTML = this.displayTime;     // update the display
-
   }
+
+  public fill_blank_values = false;
 
   public submitForm() : void {
     if(this.pause_button_flag){
       this.pauseStopwatch();
     }
     this.stopStopwatch();
-    var htmlMessage = this.createMailMessage();
-    this.filterSystem.updateQaFormJson(this.interaction.call_recording_id, this.my_json, htmlMessage);
-    this.filterSystem.sendEmail('assist@247-inc.com', this.auth.getUserName()+","+this.agentMail, '123456@abc', htmlMessage);
+    this.filterSystem.updateQaFormJson(this.interaction.call_recording_id, this.my_json);
     
   }
 }
