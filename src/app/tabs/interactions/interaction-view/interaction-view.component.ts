@@ -1511,7 +1511,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
                   }
                 }     
               });
-    csvRows.push((['QA Ticket Number',this.my_json[this.my_json.length-1].questions['qa_ticket_number']]).join(',')); 
+    csvRows.push((['QA Ticket Number',this.my_json[this.my_json.length-1].qa_ticket_number]).join(',')); 
     csvRows.push((['Audit Time', this.my_json[this.my_json.length-1].audit_time]).join(','));
     csvRows.push('');
     csvRows.push('Parameters');
@@ -1740,11 +1740,30 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
   public fill_blank_values = false;
 
   public submitForm() : void {
-    if(this.pause_button_flag){
-      this.pauseStopwatch();
+    this.fill_blank_values = false;
+    for (let i = 0; i < this.my_json.length; i++) {
+      for (let j = 0; j < this.my_json[i].questions.length; j++) {
+        if (this.my_json[i].questions[j].selected_option === "-") {
+          // console.log("blank value");
+          this.fill_blank_values = true;
+          break;
+        } 
+      }
     }
-    this.stopStopwatch();
-    this.filterSystem.updateQaFormJson(this.interaction.call_recording_id, this.my_json);
+    if (this.fill_blank_values == true) {
+      document.getElementById("submit_message").innerHTML = "Fill all the values";
+    } 
+    else{
+      if(this.pause_button_flag){
+        this.pauseStopwatch();
+      }
+      this.stopStopwatch();
+      var htmlMessage = this.createMailMessage();
+    this.filterSystem.updateQaFormJson(this.interaction.call_recording_id, this.my_json, htmlMessage);
+    this.filterSystem.sendEmail('assist@247-inc.com', this.auth.getUserName()+","+this.agentMail, '123456@abc', htmlMessage);
+      alert("Form submitted and Mail sent successfully");
+    }
+    
     
   }
 }

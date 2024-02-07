@@ -1079,7 +1079,7 @@
           <tr>
             <td width = 60%> 
               <label>QA Ticket Number: </label> &nbsp;
-              <input *ngIf="editFlag" type="text" #ticket_number name="QAticket" (keypress)="submitQATicketNumber(ticket_number.value)" required /> 
+              <input *ngIf="editFlag" type="text" #ticket_number name="QAticket" (keyup)="submitQATicketNumber(ticket_number.value)" required /> 
               <input *ngIf="!editFlag" type="text" name="QAticket" value="{{my_json[my_json.length-1].qa_ticket_number}}" disabled> 
             </td>
             <td width = 40%> 
