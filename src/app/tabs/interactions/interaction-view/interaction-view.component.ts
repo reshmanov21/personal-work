@@ -42,6 +42,7 @@ import { faCircle } from '@fortawesome/free-regular-svg-icons';
 import { AccordionItemComponent } from 'src/app/components/accordion-item/accordion-item.component';
 import { loadingMap, loadingTap } from 'src/app/map-with-loading';
 import { S3mediaService } from 'src/app/services/s3media.service';
+import { AuthService } from 'src/app/services/auth.service';
 
 import { Escalation, KnownChartData, KnownChartDataType, Motive, Offer, Profanity, Rcc } from 'src/app/models/interaction';
 import { ScrollDispatcher } from '@angular/cdk/overlay';
@@ -129,6 +130,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
   public channelTwoTitle = 'Channel 2';
   public start_queue = [];
   public end_queue = [];
+  public agentMail = "";
 
   public get selectedAccordions(): { [key: string]: boolean } {
     if (!this.settings.settings.default.interaction_view_panes) {
@@ -945,7 +947,8 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
     private readonly scroll: ScrollDispatcher,
     private readonly bottomSheet: MatBottomSheet,
     private readonly cd: ChangeDetectorRef,
-    private readonly downloadFileService: DownloadFileService
+    private readonly downloadFileService: DownloadFileService,
+    public auth: AuthService
   ) {}
 
   data1 : any = data;
@@ -1071,6 +1074,9 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
                   this.interactionDetails[x] = Math.floor(sec/60).toString().padStart(2, '0')+':'+Math.floor(sec%60).toString().padStart(2, '0');
                 } else {
                   this.interactionDetails[x] = this.interaction[x];
+                }
+                if (field === "data_worker_name"){
+                  this.agentMail = this.interaction[x];
                 }
               
               });
@@ -1530,6 +1536,41 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
 
   }
 
+  public createMailMessage() : String {
+    var htmlMessage = "<html><h3>Details</h3><br><table border = '1'><tr><th>Field Name</th><th>Value</th></tr>";
+    Object.keys(this.interaction)
+              .filter((x) => typeof this.interaction[x] !== 'object')
+              .forEach((x) => {
+                var field = x;
+                
+                if (field !== "qa_form"){
+                  if (field === "call_recording_duration_secs"){
+                    var sec = Number(this.interaction[field]);
+                    htmlMessage += "<tr><td>"+this.filterSystem.singularAliasOf[field]+"</td><td>"+(Math.floor(sec/60).toString().padStart(2, '0')+':'+Math.floor(sec%60).toString().padStart(2, '0'))+"</td></tr>";
+                  } else {
+                    htmlMessage += "<tr><td>"+this.filterSystem.singularAliasOf[field]+"</td><td>"+this.interaction[field]+"</td></tr>"
+                  }
+                }     
+              });
+              
+    htmlMessage += "<tr><td>QA Ticket Number</td><td>"+this.my_json[this.my_json.length-1].qa_ticket_number+"</td></tr>"
+    htmlMessage += "<tr><td>Audit Time</td><td>"+this.my_json[this.my_json.length-1].audit_time+"</td></tr>"
+    htmlMessage += "</table><br>";
+
+    htmlMessage += "<h3>Parameters</h3>";
+    for (let i = 0; i < this.my_json.length; i++) {
+      htmlMessage += "<p><h4>Section Name : "+this.my_json[i].section_name+"</h4></p>";
+      htmlMessage += "<p><h4>Section Score : "+this.my_json[i].section_score+"</h4></p>";
+      htmlMessage += "<table border = 1><tr><th>Question</th><th>Selected Option</th><th>Score</th><th>Comments</th></tr>";
+      for (let j = 0; j < this.my_json[i].questions.length; j++) {
+        htmlMessage += "<tr><td>"+this.my_json[i].questions[j].question_text+"</td><td>"+this.my_json[i].questions[j].selected_option+"</td><td>"+this.my_json[i].questions[j].calculated_score+"</td><td>"+this.my_json[i].questions[j].comments+"</td></tr>";
+      }
+      htmlMessage += "</table>";   
+    }
+    htmlMessage += "<br><h4>Total Score : "+ this.assignScore() + "</h4></html>";
+    return htmlMessage;
+  }
+
   public openVideo() : void {
     
     window.open(this.videoUrls[0]);
@@ -1703,7 +1744,9 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
       this.pauseStopwatch();
     }
     this.stopStopwatch();
-    this.filterSystem.updateQaFormJson(this.interaction.call_recording_id, this.my_json);
+    var htmlMessage = this.createMailMessage();
+    this.filterSystem.updateQaFormJson(this.interaction.call_recording_id, this.my_json, htmlMessage);
+    this.filterSystem.sendEmail('assist@247-inc.com', this.auth.getUserName()+","+this.agentMail, '123456@abc', htmlMessage);
     
   }
 }

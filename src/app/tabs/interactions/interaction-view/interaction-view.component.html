@@ -1074,7 +1074,7 @@
         <h1 style = "text-align: center;"><b><u>QA Evaluation Form</u></b></h1> <br>
         <div>
             <label>QA Ticket Number: </label> &nbsp;
-            <input *ngIf="editFlag" type="text" #ticket_number name="QAticket" required (keypress)="submitQATicketNumber(ticket_number.value)"> 
+            <input *ngIf="editFlag" type="text" #ticket_number name="QAticket" required (keyup)="submitQATicketNumber(ticket_number.value)"> 
             <input *ngIf="!editFlag" type="text" name="QAticket" value="{{my_json[my_json.length-1].qa_ticket_number}}" disabled>
             <p *ngIf="editFlag" id="stopwatch"> Audit Time: 00:00:00</p>
             <div *ngIf="!editFlag">Audit Time: {{my_json[my_json.length-1].audit_time}}</div>
@@ -1110,7 +1110,7 @@
     
                                 <input value= {{question.calculated_score}} disabled>
     
-                                <input #comment_box *ngIf = "editFlag" type="text" style = "border-color: black; border: 1px solid;"  (keypress) = "submitComments(i, j, comment_box.value)" maxlength="100">
+                                <input #comment_box *ngIf = "editFlag" type="text" style = "border-color: black; border: 1px solid;"  (keyup) = "submitComments(i, j, comment_box.value)" maxlength="100">
                                 <!-- <button *ngIf = "editFlag" class="btn btn-primary" type="submit" (click)="submitComments(i, j, comment_box.value)">Submit Comments</button> -->
 
                                 <input *ngIf = "!editFlag" type="text" style = "border-color: black; border: 1px solid;" value = {{question.comments}} disabled>

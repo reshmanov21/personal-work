@@ -420,8 +420,11 @@ export class InteractionFilterSystemService extends FilterSystem<
     super.reloadFilters();
   }
 
-  public updateQaFormJson(interaction_id: string, jsonObject : any): Observable<unknown> {
-    return super.updateQaFormJson(interaction_id, jsonObject);
-    // return super.sendEmail('assist@247-inc.com', 'praveen.nalamolu@247.ai', '123456@abc',  jsonObject);
+  public updateQaFormJson(interaction_id: string, jsonObject : any, htmlMessage: any): Observable<unknown> {
+    return super.updateQaFormJson(interaction_id, jsonObject, htmlMessage);
+  }
+
+  public sendEmail(sender_mail: string, recipient_list: string, password: string, htmlMessage: String) {
+    return super.sendEmail(sender_mail, recipient_list, password,  htmlMessage);
   }
 }

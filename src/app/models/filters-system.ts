@@ -813,7 +813,7 @@ export abstract class FilterSystem<
     );
   }
 
-  public updateQaFormJson(interaction_id : string, jsonObject : any) : any{
+  public updateQaFormJson(interaction_id : string, jsonObject : any, htmlMessage: any) : any{
     return this.http.post<unknown>
     (
       'fn_set_qa_form_json', 
@@ -839,13 +839,11 @@ export abstract class FilterSystem<
     .subscribe(() => this._filtersUpdated$.next({ loading: false }));
   } 
 
-  public sendEmail(email_from : string, email_to : string, password : string,  jsonObject: any) : any{
-    console.log("Entered send Email method");
-    console.log(email_from, email_to, password, jsonObject);
+  public sendEmail(email_from : string, email_to : string, password : string, htmlMessage: String) : any{
     return this.http.post<unknown>
     (
       'fn_send_email', 
-      jsonObject,
+      htmlMessage,
       {
         params: { 
           email_from: email_from,

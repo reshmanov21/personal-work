@@ -63,6 +63,9 @@ export class AuthService {
         .find(a => a.accountId == this.selectedAccountId).roles)
   }
 
+  public getUserName() : string {
+    return this.username;
+  }
   public hasClientId(id: string): Boolean {
     return this.permissions.clients.find(c => c.clientId == id) ? true : false;
   }
