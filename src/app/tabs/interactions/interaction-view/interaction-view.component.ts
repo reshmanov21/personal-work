@@ -1517,7 +1517,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
     csvRows.push('Parameters');
     for (let i = 0; i < this.my_json.length; i++) {
       csvRows.push((['Section Name', this.my_json[i].section_name]).join(','));
-      csvRows.push((['Section Score', this.my_json[i].section_score]).join(','));
+      csvRows.push((['Section Score', this.calculateSectionScore(i)]).join(','));
       csvRows.push((['Question', 'Selected Option', 'Score', 'Comments']).join(','));
       for (let j = 0; j < this.my_json[i].questions.length; j++) {
         csvRows.push(([this.my_json[i].questions[j].question_text, this.my_json[i].questions[j].selected_option, this.my_json[i].questions[j].calculated_score, this.my_json[i].questions[j].comments]).join(','));
@@ -1558,7 +1558,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
     htmlMessage += "<h3>Parameters</h3>";
     for (let i = 0; i < this.my_json.length; i++) {
       htmlMessage += "<p><h4>Section Name : "+this.my_json[i].section_name+"</h4></p>";
-      htmlMessage += "<p><h4>Section Score : "+this.my_json[i].section_score+"</h4></p>";
+      htmlMessage += "<p><h4>Section Score : "+this.calculateSectionScore(i)+"</h4></p>";
       htmlMessage += "<table border = 1><tr><th>Question</th><th>Selected Option</th><th>Score</th><th>Comments</th></tr>";
       for (let j = 0; j < this.my_json[i].questions.length; j++) {
         htmlMessage += "<tr><td>"+this.my_json[i].questions[j].question_text+"</td><td>"+this.my_json[i].questions[j].selected_option+"</td><td>"+this.my_json[i].questions[j].calculated_score+"</td><td>"+this.my_json[i].questions[j].comments+"</td></tr>";
@@ -1595,7 +1595,6 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
   }
   public setScore(evaluation : any, question : any, i : number, j : number) {
     document.getElementById("submit_message").innerHTML = "";
-    for (var index = 0; index < question.length; index++) {
         if(question) {
           switch(evaluation){
             case "Yes":
@@ -1618,19 +1617,28 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
               }
               break;
     
-              // case "NA":
-              //   this.selectedValue = "NA";
-              //   this.questionScore = 0;
-              //   for (let index = 0; index < question.length; index++) {
-              //     if (question[index].key == "NA") {
-              //       this.my_json[i].questions[j].calculated_score = question[index].value.toString();
-              //     }
-              //   }
-              //   break;
+            case "-":
+              this.selectedValue = "-";
+              this.questionScore = 0;
+              for (let index = 0; index < question.length; index++) {
+                if (question[index].key == "-") {
+                  this.my_json[i].questions[j].calculated_score = question[index].value.toString();
+                }
+              }
+              break;
+              
+            case "Unsure":
+              this.selectedValue = "Unsure";
+              this.questionScore = 0;
+              for (let index = 0; index < question.length; index++) {
+                if (question[index].key == "Unsure") {
+                  this.my_json[i].questions[j].calculated_score = question[index].value.toString();
+                }
+              }
+              break;
           }
         }
       this.my_json[i].questions[j].selected_option = evaluation;
-    }
   }
    
    
