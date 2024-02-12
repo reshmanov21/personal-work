@@ -839,18 +839,17 @@ export abstract class FilterSystem<
     .subscribe(() => this._filtersUpdated$.next({ loading: false }));
   } 
 
-  public sendEmail(emailFrom : string, emailTo : string, password : string, htmlMessage: String) : any{
-    return this.http.post<unknown>
+  public sendEmail(emailTo : string, htmlMessage: String) : any{
+    return this.http.post<String>
     (
       'fn_send_email', 
       htmlMessage,
       {
         params: { 
-          emailFrom: emailFrom,
-          emailTo: emailTo, 
-          password: password
-        },
+          emailTo: emailTo,
+        }
       }
+      
     )
     .pipe(
       tap((response) => {

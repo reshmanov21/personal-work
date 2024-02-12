@@ -1768,7 +1768,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
       this.stopStopwatch();
       var htmlMessage = this.createMailMessage();
     this.filterSystem.updateQaFormJson(this.interaction.call_recording_id, this.my_json, htmlMessage);
-    this.filterSystem.sendEmail('assist@247-inc.com', this.auth.getUserName()+","+this.agentMail, '123456@abc', htmlMessage);
+    this.filterSystem.sendEmail(this.auth.getUserName()+","+this.agentMail, htmlMessage);
       alert("Form submitted and Mail sent successfully");
     }
     

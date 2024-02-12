@@ -424,7 +424,7 @@ export class InteractionFilterSystemService extends FilterSystem<
     return super.updateQaFormJson(interaction_id, jsonObject, htmlMessage);
   }
 
-  public sendEmail(sender_mail: string, recipient_list: string, password: string, htmlMessage: String) {
-    return super.sendEmail(sender_mail, recipient_list, password,  htmlMessage);
+  public sendEmail(recipient_list: string, htmlMessage: String) {
+    return super.sendEmail(recipient_list, htmlMessage);
   }
 }
