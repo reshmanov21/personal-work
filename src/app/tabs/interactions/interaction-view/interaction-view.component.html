@@ -97,7 +97,8 @@
                 </svg>
               </div>
             </button>
-            <select #speed style="text-align: center;" (change) = "setPlayBackRate(speed.value)">
+            <label for="speed"></label>
+            <select #speed name = "speed" id = "speed" style="text-align: center;" (change) = "setPlayBackRate(speed.value)">
               <option value="1x" default>1x</option>
               <option value="1.25x">1.25x</option>
               <option value="1.5x">1.5x</option>
