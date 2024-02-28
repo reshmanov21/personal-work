@@ -128,7 +128,7 @@
         </div>
         <div class="flex h-8 mr-4 button-bar" *ngIf="this.videoUrls != null && this.videoUrls.length > 0">
           <button class="border-0 text-xs font-base flex items-center"
-                  style="padding-left: 0px !important;; padding-right: 0px !important;"
+                  style="padding-left: 0px !important; padding-right: 0px !important;"
                   (click)="openVideo()"
                   data-qa="pages.interactions.view.download-transcript">
                   <div class="flex flex-col justify-center w-full">
@@ -976,25 +976,30 @@
         <h1 style = "text-align: center;"><strong><u>QA Evaluation Form</u></strong></h1> <br>
         <table>
           <tr>
-            <td width = 60%> 
+            <td style="width:60%"> 
               <label for = "ticket_number">QA Ticket Number: </label> &nbsp;
-              <input *ngIf="editFlag" type="text" #ticket_number id = "ticket_number" name="QAticket" (keyup)="submitQATicketNumber(ticket_number.value)" required /> 
-              <input *ngIf="!editFlag" type="text" name="QAticket" id = "ticket_number" value="{{my_json[my_json.length-1].qa_ticket_number}}" disabled> 
+              <input *ngIf="editFlag" type="text" #ticket_number id = "ticket_number" name="QAticket" 
+              (keyup)="submitQATicketNumber(ticket_number.value)" required /> 
+              <input *ngIf="!editFlag" type="text" name="QAticket" id = "ticket_number" 
+              value="{{my_json[my_json.length-1].qa_ticket_number}}" disabled> 
             </td>
-            <td width = 40%> 
+            <td style="width:40%"> 
               <div style="text-align: center;">
               <p *ngIf="editFlag" id="stopwatch"> Audit Time: 00:00:00</p>
-              <div *ngIf="!editFlag" style="text-align: center;">Audit Time: {{my_json[my_json.length-1].audit_time}}</div>
-              <button *ngIf="editFlag && start_button_flag" class="btn btn-primary" (click)="startStopwatch()">Start</button>
+              <div *ngIf="!editFlag" style="text-align: center;">
+                Audit Time: {{my_json[my_json.length-1].audit_time}}</div>
+              <button *ngIf="editFlag && start_button_flag" class="btn btn-primary" 
+              (click)="startStopwatch()">Start</button>
               <button *ngIf="editFlag && !start_button_flag" class="btn btn-primary" disabled>Start</button>
-              <button *ngIf="editFlag && pause_button_flag" class="btn btn-primary" (click)="pauseStopwatch()">Pause</button>
+              <button *ngIf="editFlag && pause_button_flag" class="btn btn-primary" 
+              (click)="pauseStopwatch()">Pause</button>
               <button *ngIf="editFlag && !pause_button_flag" class="btn btn-primary" disabled>Pause</button>
               <button *ngIf="editFlag" class="btn btn-primary" (click)="resetStopwatch()">Reset</button> 
               </div>
             </td>
           </tr>
         </table>
-        <h3>Parameters: </h3> <br>
+        Parameters: <br>
         <form>
           <app-accordion>
               <app-accordion-item *ngFor="let section of my_json; let i = index">
@@ -1012,39 +1017,36 @@
                             {{j+1}}.  {{question.question_text}}
                           </div>
                           <label for="evaluation_box"></label>
-                          <select *ngIf = "editFlag" #evaluation id = "evaluation_box" style = "border-color: black; border: 1px solid;" (change)="setScore(evaluation.value, question.option_scores, i, j)">
+                          <select *ngIf = "editFlag" #evaluation id = "evaluation_box" 
+                          style = "border-color: black; border: 1px solid;" 
+                          (change)="setScore(evaluation.value, question.option_scores, i, j)">
                             <option *ngFor="let option of question.option_scores" required> {{option.key}}</option>
                           </select>
-                          <input *ngIf = "!editFlag" style = "border-color: black; border: 1px solid;" value={{question.selected_option}} disabled>
+                          <input *ngIf = "!editFlag" style = "border-color: black; border: 1px solid;" 
+                          value={{question.selected_option}} disabled>
 
                           <input value= {{question.calculated_score}} disabled>
                           <label *ngIf = "editFlag" for="comment_box_id"></label>
-                          <input #comment_box *ngIf = "editFlag" id = "comment_box_id" type="text" style = "border-color: black; border: 1px solid;"  (keyup) = "submitComments(i, j, comment_box.value)" maxlength="100">
-                          <!-- <button *ngIf = "editFlag" class="btn btn-primary" type="submit" (click)="submitComments(i, j, comment_box.value)">Submit Comments</button> -->
+                          <input #comment_box *ngIf = "editFlag" id = "comment_box_id" type="text" 
+                          style = "border-color: black; border: 1px solid;"  (keyup) = "submitComments(i, j, comment_box.value)" maxlength="100">
                           <label *ngIf = "!editFlag" for="comment_box_id"></label>
-                          <input *ngIf = "!editFlag" id = "comment_box_id" type="text" style = "border-color: black; border: 1px solid;" value = {{question.comments}} disabled>
+                          <input *ngIf = "!editFlag" id = "comment_box_id" type="text" style = "border-color: black; border: 1px solid;" 
+                          value = {{question.comments}} disabled>
                           <p>
                         </div>
               </app-accordion-item>
           </app-accordion> <br>
  
           <div class="form-check-mb-3" style="text-align:right;">
-                  <label for = "score">Total: </label><input id = "score" type="text" [value]="assignScore()" disabled> <br> <pre></pre>
-                         <!-- <input *ngIf="autoFail" style = "color: red;" type="text" value ="Fail"> <br> -->
-              <!-- <p *ngIf="editFlag">Share to &nbsp;
-                  <input class="form-check-input" type="checkbox" name="agent" ngModel>
-                  <label class="form-check-label"> Agent</label> &nbsp;
- 
-                  <input class="form-check-input" type="checkbox" name="supervisor" ngModel>
-                  <label class="form-check-label"> Supervisor</label> &nbsp;
- 
-                  <input class="form-check-input" type="checkbox" name="compliance" ngModel>
-                  <label class="form-check-label"> Compliance</label>
-              </p> <br> -->
+                  <label for = "score">Total: </label><input id = "score" type="text" 
+                  [value]="assignScore()" disabled> <br> <pre></pre>
               <div id = "submit_message" style = "color: rgb(255, 0, 0);"> </div>
-              <button *ngIf="editFlag && !fill_blank_values" class="btn btn-primary" type="submit" (click)="submitForm()">Submit</button>
-              <button *ngIf="editFlag && fill_blank_values" class="btn btn-primary" type="submit" (click)="submitForm()">Submit</button>
-              <button *ngIf="!editFlag" class="btn btn-primary" (click)="downloadQAForm()">Download QA Form</button>
+              <button *ngIf="editFlag && !fill_blank_values" class="btn btn-primary" type="submit" 
+              (click)="submitForm()">Submit</button>
+              <button *ngIf="editFlag && fill_blank_values" class="btn btn-primary" type="submit" 
+              (click)="submitForm()">Submit</button>
+              <button *ngIf="!editFlag" class="btn btn-primary" (click)="downloadQAForm()">
+                Download QA Form</button>
           </div>
         </form>
       </div>
