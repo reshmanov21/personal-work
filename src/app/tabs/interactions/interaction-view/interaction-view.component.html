@@ -1028,9 +1028,11 @@
                           <input value= {{question.calculated_score}} disabled>
                           <label *ngIf = "editFlag" for="comment_box_id"></label>
                           <input #comment_box *ngIf = "editFlag" id = "comment_box_id" type="text" 
-                          style = "border-color: black; border: 1px solid;"  (keyup) = "submitComments(i, j, comment_box.value)" maxlength="100">
+                          style = "border-color: black; border: 1px solid;"  
+                          (keyup) = "submitComments(i, j, comment_box.value)" maxlength="100">
                           <label *ngIf = "!editFlag" for="comment_box_id"></label>
-                          <input *ngIf = "!editFlag" id = "comment_box_id" type="text" style = "border-color: black; border: 1px solid;" 
+                          <input *ngIf = "!editFlag" id = "comment_box_id" type="text" 
+                          style = "border-color: black; border: 1px solid;" 
                           value = {{question.comments}} disabled>
                           <p>
                         </div>
