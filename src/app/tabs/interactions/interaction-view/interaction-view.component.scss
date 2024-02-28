@@ -165,6 +165,13 @@ $header-height: $header-height-bare + rem;
   background-color: white(234, 119, 119);
   padding: 1px;
 }
+.grid-container-value {
+  display: grid;
+  grid-template-columns: 40% 0% 20% 10% 0% 20%;
+  grid-column-gap: 1%;
+  background-color: white(234, 119, 119);
+  padding: 1px;
+}
 .grid-item {
   display: grid;
   background-color: white(15, 155, 52, 0.8);

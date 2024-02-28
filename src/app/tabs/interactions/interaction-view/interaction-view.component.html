@@ -1007,20 +1007,21 @@
                             <strong><u>{{ heading.title }} </u></strong>
                         </div>
                       </div> <p>
-                        <div class="grid-container" *ngFor="let question of section.questions; let j = index">
+                        <div class="grid-container-value" *ngFor="let question of section.questions; let j = index">
                           <div class>
                             {{j+1}}.  {{question.question_text}}
                           </div>
+                          <label for="evaluation_box"></label>
                           <select *ngIf = "editFlag" #evaluation id = "evaluation_box" style = "border-color: black; border: 1px solid;" (change)="setScore(evaluation.value, question.option_scores, i, j)">
                             <option *ngFor="let option of question.option_scores" required> {{option.key}}</option>
                           </select>
                           <input *ngIf = "!editFlag" style = "border-color: black; border: 1px solid;" value={{question.selected_option}} disabled>
 
                           <input value= {{question.calculated_score}} disabled>
-                          
+                          <label *ngIf = "editFlag" for="comment_box_id"></label>
                           <input #comment_box *ngIf = "editFlag" id = "comment_box_id" type="text" style = "border-color: black; border: 1px solid;"  (keyup) = "submitComments(i, j, comment_box.value)" maxlength="100">
                           <!-- <button *ngIf = "editFlag" class="btn btn-primary" type="submit" (click)="submitComments(i, j, comment_box.value)">Submit Comments</button> -->
-
+                          <label *ngIf = "!editFlag" for="comment_box_id"></label>
                           <input *ngIf = "!editFlag" id = "comment_box_id" type="text" style = "border-color: black; border: 1px solid;" value = {{question.comments}} disabled>
                           <p>
                         </div>
