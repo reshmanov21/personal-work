@@ -1075,13 +1075,13 @@
     </div>
     <div id = "Audit" class = "tabcontent">
       <div class="container">
-        <h1 style = "text-align: center;"><b><u>QA Evaluation Form</u></b></h1> <br>
+        <h1 style = "text-align: center;"><strong><u>QA Evaluation Form</u></strong></h1> <br>
         <table>
           <tr>
             <td width = 60%> 
-              <label>QA Ticket Number: </label> &nbsp;
-              <input *ngIf="editFlag" type="text" #ticket_number name="QAticket" (keyup)="submitQATicketNumber(ticket_number.value)" required /> 
-              <input *ngIf="!editFlag" type="text" name="QAticket" value="{{my_json[my_json.length-1].qa_ticket_number}}" disabled> 
+              <label for = "ticket_number">QA Ticket Number: </label> &nbsp;
+              <input *ngIf="editFlag" type="text" #ticket_number id = "ticket_number" name="QAticket" (keyup)="submitQATicketNumber(ticket_number.value)" required /> 
+              <input *ngIf="!editFlag" type="text" name="QAticket" id = "ticket_number" value="{{my_json[my_json.length-1].qa_ticket_number}}" disabled> 
             </td>
             <td width = 40%> 
               <div style="text-align: center;">
@@ -1097,60 +1097,59 @@
           </tr>
         </table>
         <h3>Parameters: </h3> <br>
-            <form>
-            <!-- <div class="container">  -->
-                <app-accordion>
-                    <app-accordion-item *ngFor="let section of my_json; let i = index">
-                        <span heading>{{ section.section_name }} &nbsp;
-                            <!-- <input type="text" size="3" value="{{ section.section_score }}" disabled> -->
-                            <input type="text" size="3" [value]="calculateSectionScore(i)" disabled>
-                        </span>
-                            <div class="grid-container" style = "text-align: center;">
-                              <div *ngFor="let heading of section.titles">
-                                  <b><u>{{ heading.title }} </u></b>
-                              </div>
-                            </div> <p>
-                              <div class="grid-container" *ngFor="let question of section.questions; let j = index">
-                                <div class>
-                                  {{j+1}}.  {{question.question_text}}
-                                </div>
-                                
-                                <select *ngIf = "editFlag" #evaluation style = "border-color: black; border: 1px solid;" (change)="setScore(evaluation.value, question.option_scores, i, j)">
-                                  <option *ngFor="let option of question.option_scores" required> {{option.key}}</option>
-                                </select>
-                                <input *ngIf = "!editFlag" style = "border-color: black; border: 1px solid;" value={{question.selected_option}} disabled>
-    
-                                <input value= {{question.calculated_score}} disabled>
-    
-                                <input #comment_box *ngIf = "editFlag" type="text" style = "border-color: black; border: 1px solid;"  (keyup) = "submitComments(i, j, comment_box.value)" maxlength="100">
-                                <!-- <button *ngIf = "editFlag" class="btn btn-primary" type="submit" (click)="submitComments(i, j, comment_box.value)">Submit Comments</button> -->
+        <form>
+          <app-accordion>
+              <app-accordion-item *ngFor="let section of my_json; let i = index">
+                  <span heading>{{ section.section_name }} &nbsp;
+                    <label for="section_score"></label>
+                      <input type="text" id = "section_score" size="3" [value]="calculateSectionScore(i)" disabled>
+                  </span>
+                      <div class="grid-container" style = "text-align: center;">
+                        <div *ngFor="let heading of section.titles">
+                            <strong><u>{{ heading.title }} </u></strong>
+                        </div>
+                      </div> <p>
+                        <div class="grid-container" *ngFor="let question of section.questions; let j = index">
+                          <div class>
+                            {{j+1}}.  {{question.question_text}}
+                          </div>
 
-                                <input *ngIf = "!editFlag" type="text" style = "border-color: black; border: 1px solid;" value = {{question.comments}} disabled>
-                                <p>
-                              </div>
-                    </app-accordion-item>
-                </app-accordion> <br>
-       
-                <div class="form-check-mb-3" style="text-align:right;">
-                        Total: <input type="text" [value]="assignScore()" disabled> <br> <pre></pre>
-                               <!-- <input *ngIf="autoFail" style = "color: red;" type="text" value ="Fail"> <br> -->
-                    <!-- <p *ngIf="editFlag">Share to &nbsp;
-                        <input class="form-check-input" type="checkbox" name="agent" ngModel>
-                        <label class="form-check-label"> Agent</label> &nbsp;
-       
-                        <input class="form-check-input" type="checkbox" name="supervisor" ngModel>
-                        <label class="form-check-label"> Supervisor</label> &nbsp;
-       
-                        <input class="form-check-input" type="checkbox" name="compliance" ngModel>
-                        <label class="form-check-label"> Compliance</label>
-                    </p> <br> -->
-                    <div id = "submit_message" style = "color: rgb(255, 0, 0);"> </div>
-                    <button *ngIf="editFlag && !fill_blank_values" class="btn btn-primary" type="submit" (click)="submitForm()">Submit</button>
-                    <button *ngIf="editFlag && fill_blank_values" class="btn btn-primary" type="submit" (click)="submitForm()">Submit</button>
-                    <button *ngIf="!editFlag" class="btn btn-primary" (click)="downloadQAForm()">Download QA Form</button>
-                </div>
-            </form>
-        </div>
+                          <select *ngIf = "editFlag" #evaluation style = "border-color: black; border: 1px solid;" (change)="setScore(evaluation.value, question.option_scores, i, j)">
+                            <option *ngFor="let option of question.option_scores" required> {{option.key}}</option>
+                          </select>
+                          <input *ngIf = "!editFlag" style = "border-color: black; border: 1px solid;" value={{question.selected_option}} disabled>
+
+                          <input value= {{question.calculated_score}} disabled>
+                          
+                          <input #comment_box *ngIf = "editFlag" type="text" style = "border-color: black; border: 1px solid;"  (keyup) = "submitComments(i, j, comment_box.value)" maxlength="100">
+                          <!-- <button *ngIf = "editFlag" class="btn btn-primary" type="submit" (click)="submitComments(i, j, comment_box.value)">Submit Comments</button> -->
+
+                          <input *ngIf = "!editFlag" type="text" style = "border-color: black; border: 1px solid;" value = {{question.comments}} disabled>
+                          <p>
+                        </div>
+              </app-accordion-item>
+          </app-accordion> <br>
+ 
+          <div class="form-check-mb-3" style="text-align:right;">
+                  <label for = "score">Total: </label><input id = "score" type="text" [value]="assignScore()" disabled> <br> <pre></pre>
+                         <!-- <input *ngIf="autoFail" style = "color: red;" type="text" value ="Fail"> <br> -->
+              <!-- <p *ngIf="editFlag">Share to &nbsp;
+                  <input class="form-check-input" type="checkbox" name="agent" ngModel>
+                  <label class="form-check-label"> Agent</label> &nbsp;
+ 
+                  <input class="form-check-input" type="checkbox" name="supervisor" ngModel>
+                  <label class="form-check-label"> Supervisor</label> &nbsp;
+ 
+                  <input class="form-check-input" type="checkbox" name="compliance" ngModel>
+                  <label class="form-check-label"> Compliance</label>
+              </p> <br> -->
+              <div id = "submit_message" style = "color: rgb(255, 0, 0);"> </div>
+              <button *ngIf="editFlag && !fill_blank_values" class="btn btn-primary" type="submit" (click)="submitForm()">Submit</button>
+              <button *ngIf="editFlag && fill_blank_values" class="btn btn-primary" type="submit" (click)="submitForm()">Submit</button>
+              <button *ngIf="!editFlag" class="btn btn-primary" (click)="downloadQAForm()">Download QA Form</button>
+          </div>
+        </form>
+      </div>
     </div>
   </div>
 </div>
