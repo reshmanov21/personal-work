@@ -197,6 +197,13 @@
       [filterSystem]="filterSystem"
     ></app-spektrum>
   </ng-container>
+  <ng-container  *ngIf="isAgent">
+    <div class="outlet">
+      <ng-scrollbar [scrollAuditTime]="15" [track]="'all'" autoHeightDisabled="false">
+        <router-outlet></router-outlet>
+      </ng-scrollbar>
+    </div>
+  </ng-container>
   <ng-container  *ngIf="!authorized">
     <div>
       <h1>

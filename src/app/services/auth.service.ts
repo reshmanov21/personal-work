@@ -23,7 +23,9 @@ export class AuthService {
   public _permissions: Permissions = <Permissions>({clients: []});
   private _isLoggedIn = false;
   private _isAuthorized = false;
-  private allowedRoles: string[] = ["viewer", "admin", "developer"];
+  private _isAgent = false;
+  private allowedRoles: string[] = ["viewer", "admin", "developer", "supervisor"];
+  private allowedAgentRoles: string[] = ["agent"];
 
   public username: string;
   public userId: string;
@@ -40,6 +42,9 @@ export class AuthService {
   }
   public get isAuthorized() {
     return this._isAuthorized;
+  }
+  public get isAgent() {
+    return this._isAgent;
   }
   public get permissions() {
     return this._permissions;
@@ -239,6 +244,7 @@ export class AuthService {
 
   public updateAuthorization(): void {
     this._isAuthorized = this.allowedRoles.some((roleName: string) => this.roles[roleName]);
+    this._isAgent = this.allowedAgentRoles.some((roleName: string) => this.roles[roleName]);
   }
 
   private updateTokenData(ecClients: any): void {
