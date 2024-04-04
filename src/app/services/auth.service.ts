@@ -20,12 +20,12 @@ export class AuthService {
 
   public readonly rolesSet = this._rolesSet.asObservable();
   public _roles: { [role: string]: true } = {}; //Deprecated
+  public superRole = '';
   public _permissions: Permissions = <Permissions>({clients: []});
   private _isLoggedIn = false;
   private _isAuthorized = false;
   private _isAgent = false;
-  private allowedRoles: string[] = ["viewer", "admin", "developer", "supervisor"];
-  private allowedAgentRoles: string[] = ["agent"];
+  private allowedRoles: string[] = ['admin', 'viewer', 'developer', 'supervisor', 'agent'];
 
   public username: string;
   public userId: string;
@@ -44,7 +44,7 @@ export class AuthService {
     return this._isAuthorized;
   }
   public get isAgent() {
-    return this._isAgent;
+    return this.superRole=='agent';
   }
   public get permissions() {
     return this._permissions;
@@ -244,7 +244,8 @@ export class AuthService {
 
   public updateAuthorization(): void {
     this._isAuthorized = this.allowedRoles.some((roleName: string) => this.roles[roleName]);
-    this._isAgent = this.allowedAgentRoles.some((roleName: string) => this.roles[roleName]);
+    this.superRole = (this.allowedRoles.filter(ar => this.roles[ar]))[0];
+
   }
 
   private updateTokenData(ecClients: any): void {

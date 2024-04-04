@@ -17,14 +17,13 @@ export class RoleGuard implements CanActivate {
       map(() => {
         console.log("next.data before if: ", next.data);
         console.log("auth.roles : ", this.auth.roles);
-        for (let i = 0; i < next.data.role.length; i++) {
-          if (this.auth.roles[next.data.role[i]] ?? false) {
-            console.log("next.data inside if: ", next.data);
-            return true;
-          }
-          
-        }
+        console.log("super role : ", this.auth.superRole);
         
+        if (next.data.role.includes(this.auth.superRole)) {
+          console.log("next.data inside if: ", next.data);
+          return true;
+        }
+          
 
         this.router.navigate(['/']);
         return false;

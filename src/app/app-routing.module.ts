@@ -68,10 +68,11 @@ export const routes: Routes = [
   {
     path: 'dashboard',
     component: DashboardComponent,
+    canActivate: [RoleGuard],
     resolve: {
       filterSystem: InteractionFilterSystemService,
     },
-    data: { menu_icon: faHome },
+    data: { menu_icon: faHome, role: ['admin', 'viewer', 'supervisor','agent']  },
   },
   {
     path: 'interactions',

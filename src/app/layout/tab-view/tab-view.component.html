@@ -1,10 +1,11 @@
 <nav>
   <ng-container *ngFor="let menuItem of routes">
     <div
-      *ngIf="
-        menuItem.data?.menu_icon &&
-        (!menuItem.data.role || auth.roles[menuItem.data.role])
-      "
+      *ngIf=
+        
+        "menuItem.data?.menu_icon &&(!menuItem.data.role || 
+        menuItem.data.role.includes(this.auth.superRole))"
+      
       class="tab-group"
       [class.active]="menuItemActive.isActive"
     >
