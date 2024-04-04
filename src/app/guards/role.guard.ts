@@ -15,9 +15,15 @@ export class RoleGuard implements CanActivate {
   ): Observable<boolean | UrlTree> | Promise<boolean | UrlTree> | boolean | UrlTree {
     return this.auth.rolesSet.pipe(
       map(() => {
-        if (this.auth.roles[next.data.role] ?? false) {
+        console.log("next.data before if: ", next.data);
+        console.log("auth.roles : ", this.auth.roles);
+        console.log("super role : ", this.auth.superRole);
+        
+        if (next.data.role.includes(this.auth.superRole)) {
+          console.log("next.data inside if: ", next.data);
           return true;
         }
+          
 
         this.router.navigate(['/']);
         return false;

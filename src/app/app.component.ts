@@ -56,6 +56,7 @@ export class AppComponent implements OnInit, AfterViewInit {
 
   public loggedIn = false;
   public authorized = false;
+  public isAgent = false;
   public loaded = false;
   public showSlowMessage = false;
   public showSlowLoadedMessage = false;
@@ -177,6 +178,8 @@ export class AppComponent implements OnInit, AfterViewInit {
         this.updateQueryParams();
         this.loggedIn = this.auth.isLoggedIn;
         this.authorized = this.auth.isAuthorized;
+        this.isAgent = this.auth.isAgent;
+        console.log("is Agent in app.component.ts:", this.isAgent);
         this.cd.markForCheck();
 
         setTimeout(() => {
