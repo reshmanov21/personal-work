@@ -1047,6 +1047,8 @@
               (click)="submitForm()">Submit</button>
               <button *ngIf="editFlag && fill_blank_values" class="btn btn-primary" type="submit" 
               (click)="submitForm()">Submit</button>
+              <button *ngIf="!editFlag" class="btn btn-primary" type="submit" 
+              (click)="submitForm()">Submit</button>
               <button *ngIf="!editFlag" class="btn btn-primary" (click)="downloadQAForm()">
                 Download QA Form</button>
           </div>

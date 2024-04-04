@@ -13,6 +13,7 @@ import { InteractionViewComponent } from './tabs/interactions/interaction-view/i
 import { WorkspaceComponent } from './tabs/workspace/workspace.component';
 import { TransfersComponent } from './tabs/transfers/transfers.component';
 import { RoleGuard } from './guards/role.guard';
+import { NavigateGuard } from './guards/navigate.guard';
 import { DataDictionaryComponent } from './tabs/admin/data-dictionary/data-dictionary.component';
 import { SessionsComponent } from './tabs/admin/sessions/sessions.component';
 import { AdminFilterSystemService } from './services/admin-filter-system.service';
@@ -173,7 +174,11 @@ export const routes: Routes = [
       filterSystem: AdminFilterSystemService,
     },
   },
-  { path: '**', redirectTo: 'dashboard' },
+  { 
+    path: '**', 
+    // redirectTo: 'dashboard',
+    canActivate: [NavigateGuard]
+  },
 ];
 
 @NgModule({

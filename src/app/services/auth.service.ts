@@ -8,6 +8,7 @@ import { Permissions,
   AccountsEntity,
   ComponentsEntity,
   RolesEntity } from '../models/permissions';
+import { local } from 'd3';
 
 @Injectable({
   providedIn: 'root',
@@ -122,6 +123,10 @@ export class AuthService {
       } else {
         issuerUrl = window.location.origin + this.config.config.iam_endpoint;
       }
+
+      console.log('**** Location -->', window.location.href);
+
+      sessionStorage.setItem('requested_route', window.location.href);
 
       const authCodeFlowConfig: AuthConfig = {
         // Url of the Identity Provider
