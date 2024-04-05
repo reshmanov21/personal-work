@@ -35,6 +35,7 @@ import { BiAdvancedViewComponent } from './tabs/business-intelligence/bi-advance
 import { Observable, zip } from 'rxjs';
 import { PreferencesComponent } from './tabs/preferences/preferences.component';
 import { IngestionComponent } from './tabs/admin/ingestion/ingestion.component';
+import { ErrorComponent } from './tabs/error/error.component';
 
 @Injectable({
   providedIn: 'root',
@@ -73,7 +74,7 @@ export const routes: Routes = [
     resolve: {
       filterSystem: InteractionFilterSystemService,
     },
-    data: { menu_icon: faHome, role: ['admin', 'viewer', 'supervisor','agent']  },
+    data: { menu_icon: faHome, role: ['admin', 'viewer', 'supervisor']  },
   },
   {
     path: 'interactions',
@@ -183,6 +184,15 @@ export const routes: Routes = [
     component: IngestionComponent,
     canActivate: [RoleGuard],
     data: { role: ['admin'], menu_name: 'Ingestion', menu_group: 'admin' },
+    resolve: {
+      filterSystem: AdminFilterSystemService,
+    },
+  },
+  {
+    path: 'access-denied',
+    component: ErrorComponent,
+    canActivate: [RoleGuard],
+    data: { role: ['admin', 'viewer', 'supervisor', 'agent'] },
     resolve: {
       filterSystem: AdminFilterSystemService,
     },

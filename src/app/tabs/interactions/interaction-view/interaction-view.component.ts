@@ -98,6 +98,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
   faFileAudio = faFileAudio;
   faFileVideo = faFileVideo;
   faFileDownload = faFileDownload;
+  public isAgent = false;
 
   FilterNames = FilterNames;
 
@@ -997,6 +998,8 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
   ngAfterViewInit(): void {
     this.openTab('Details');
     let lastParagraphIndex: number | undefined;
+
+    this.isAgent = this.auth.isAgent;
 
     fromEvent(this.audioElement.nativeElement, 'loadeddata')
       .pipe(

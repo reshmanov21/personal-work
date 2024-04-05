@@ -131,7 +131,7 @@ export class AuthService {
 
       console.log('**** Location -->', window.location.href);
 
-      sessionStorage.setItem('requested_route', window.location.href);
+      localStorage.setItem('requested_route', window.location.href);
 
       const authCodeFlowConfig: AuthConfig = {
         // Url of the Identity Provider
@@ -263,6 +263,8 @@ export class AuthService {
     roles.forEach((role) => {
       this._roles[role] = true;
     });
+
+    this._roles = {'client:butterfly::account:butterfly::product:insights::role:agent' : true}
 
     const re = new RegExp(`^\\s*client\\s*:\\s*(?<clientId>.*?)\\s*::\\s*account\\s*:\\s*(?<accountId>.*?)\\s*::\\s*product\\s*:\\s*(?<productId>${this.config.config.product})(\\s*::\\s*component\\s*:\\s*(?<componentId>.*?))?\\s*::\\s*role\\s*:\\s*(?<roleId>.*?)\\s*$`)
     // Populate clients

@@ -20,7 +20,7 @@ export class NavigateGuard implements CanActivate {
         return this.router.parseUrl(requestedRoute); // Redirect to the requested route
       } else {
         // Redirect to dashboard if requested_route is null
-        return this.router.parseUrl('/dashboard');
+        return this.router.parseUrl('/access-denied');
       }
   }
   

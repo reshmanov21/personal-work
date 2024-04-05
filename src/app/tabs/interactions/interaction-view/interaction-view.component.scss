@@ -215,3 +215,25 @@ $header-height: $header-height-bare + rem;
   border: 1px solid #ccc;
   border-top: none;
 }
+
+.transcript-area {
+
+  overflow-y: scroll;
+  scrollbar-width: thin;
+
+  @screen md {
+    max-height: 100%;
+  }
+}
+
+.grid-height-agent-view {
+  height: calc(100vh - 100px);
+}
+
+.grid-height {
+  height: calc(100vh - 200px);
+}
+
+.grid-height-error {
+  height: calc(100vh - 600px);
+}

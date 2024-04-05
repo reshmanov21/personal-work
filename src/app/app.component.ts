@@ -135,7 +135,7 @@ export class AppComponent implements OnInit, AfterViewInit {
         tap((e) => {
           this.filterSystem = e.snapshot.data.filterSystem;
 
-          if (this.filterSystem) {
+          if (this.filterSystem && !this.isAgent) {
             el.nativeElement.classList.add('filter-system');
           } else {
             el.nativeElement.classList.remove('filter-system');
