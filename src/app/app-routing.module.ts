@@ -194,7 +194,7 @@ export const routes: Routes = [
     canActivate: [RoleGuard],
     data: { role: ['admin', 'viewer', 'supervisor', 'agent'] },
     resolve: {
-      filterSystem: AdminFilterSystemService,
+      filterSystem: InteractionFilterSystemService,
     },
   },
   { 

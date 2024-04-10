@@ -839,6 +839,32 @@ export abstract class FilterSystem<
     .subscribe(() => this._filtersUpdated$.next({ loading: false }));
   } 
 
+  public updateAgentApproval(interaction_id : string, jsonObject : any) : any{
+    return this.http.post<unknown>
+    (
+      'fn_set_agent_approval', 
+      jsonObject,
+      {
+        params: { 
+          interactionId: interaction_id 
+        },
+      }
+    )
+    .pipe(
+      tap((response) => {
+        const error = databaseError(response);
+        if (error) {
+          this.errorService.setError('Something went wrong while setting user filters', {
+            details: error,
+          });
+          console.log("error in http request fn_set_agent_approval: ", error);
+          return;
+        }
+      })
+    )
+    .subscribe(() => this._filtersUpdated$.next({ loading: false }));
+  } 
+
   public sendEmail(emailTo : string, htmlMessage: String) : any{
     return this.http.post<String>
     (

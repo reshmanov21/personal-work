@@ -427,4 +427,9 @@ export class InteractionFilterSystemService extends FilterSystem<
   public sendEmail(recipient_list: string, htmlMessage: String) {
     return super.sendEmail(recipient_list, htmlMessage);
   }
+
+  public updateAgentApproval(interaction_id: string, jsonObject : any): Observable<unknown> {
+    return super.updateAgentApproval(interaction_id, jsonObject);
+  }
+
 }

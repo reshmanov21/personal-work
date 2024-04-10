@@ -9,11 +9,14 @@ import {
   ChangeDetectorRef,
   ChangeDetectionStrategy,
   HostListener,
+  Inject
 } from '@angular/core';
 
 import { Router, ActivatedRoute } from '@angular/router';
 import {switchMap, takeUntil, filter, tap, catchError} from 'rxjs/operators';
 import {of, Subject, fromEvent, zip, Observable} from 'rxjs';
+
+import { SnackbarService } from 'src/app/services/snackbar.service';
 
 import * as data from '../../../../assets/sample.json';
 import {
@@ -61,6 +64,12 @@ import {
   ChartExportBottomSheetInjectionData,
   ChartExportComponent,
 } from 'src/app/components/chart-export/chart-export.component';
+
+import {
+  MatDialog,
+  MAT_DIALOG_DATA,
+  MatDialogRef,
+} from '@angular/material/dialog';
 
 export interface Sequence {
   row_id: number;
@@ -158,6 +167,9 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
   public section_score : any;
   public total = 100;
   public editFlag = true;
+  public enableApprove = true;
+  public agent_approval_status : any;
+  public is_autofail = false;
 
  
   public my_json = [
@@ -738,6 +750,9 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
         "section_score" : "Pass",
         "audit_time" : "",
         "qa_ticket_number" : "",
+        "qa_overall_score" : 100,
+        "agent_approval_status": "",
+        "agent_comments": "",
         "titles" : [
           {
             "title" : "Question"
@@ -946,7 +961,8 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
     private readonly bottomSheet: MatBottomSheet,
     private readonly cd: ChangeDetectorRef,
     private readonly downloadFileService: DownloadFileService,
-    public auth: AuthService
+    public auth: AuthService,
+    public dialog: MatDialog
   ) {}
 
   data1 : any = data;
@@ -1084,6 +1100,8 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
               if(this.interaction["qa_form"] != null){
                 this.my_json = this.interaction["qa_form"];
                 this.editFlag = false;
+                this.agent_approval_status = this.interaction["agent_approval_status"];
+                this.enableApprove = this.interaction["agent_approval_status"] ? false : true;
               }
             // try{
             //   hold_periods = this.interaction["xv_journal_metrics"]["HOLD_PERIODS"];
@@ -1595,6 +1613,9 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
   public submitQATicketNumber(ticket_number : string){
     this.my_json[this.my_json.length-1].qa_ticket_number = ticket_number;
   }
+  public submitApprovalComment(agent_comment : string){
+    this.my_json[this.my_json.length-1].agent_comments = agent_comment;
+  }
   public submitComments(i: number, j : number, comment: string) : void {
     this.my_json[i].questions[j].comments = comment;
   }
@@ -1661,8 +1682,11 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
       }
     }
     if(flag == false) {
+      this.my_json[this.my_json.length-1].qa_overall_score = temp;
       return temp;
     } else {
+      this.my_json[this.my_json.length-1].qa_overall_score = 0;
+      this.is_autofail = true;
       return 0;
     }
   }
@@ -1772,11 +1796,63 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
       }
       this.stopStopwatch();
       var htmlMessage = this.createMailMessage();
-    this.filterSystem.updateQaFormJson(this.interaction.call_recording_id, this.my_json, htmlMessage);
+      var request = {
+        "data": this.my_json,
+        "approval_status": null,
+        "qa_overall_score": this.is_autofail ? "Autofail" : this.assignScore().toString()
+      }
+    this.filterSystem.updateQaFormJson(this.interaction.call_recording_id, request, htmlMessage);
     this.filterSystem.sendEmail(this.auth.getUserName()+","+this.agentMail, htmlMessage);
       alert("Form submitted and Mail sent successfully");
     }
     
     
+  }
+
+  openDialog(statusEvent): void {
+    const dialogRef = this.dialog.open(DialogOverview, {
+      data: { interactionId: this.interaction.call_recording_id, status: statusEvent, comment: this.my_json[this.my_json.length-1].agent_comments},
+      width: '400px'
+    }
+    );
+
+    dialogRef.afterClosed().subscribe(result => {
+      console.log('The dialog was closed');
+    });
+  }
+}
+
+
+@Component({
+  selector: 'dialog-overview',
+  templateUrl: 'dialog-overview.html',
+  styleUrls: ['./interaction-view.component.scss'],
+})
+export class DialogOverview {
+  constructor(
+    public dialogRef: MatDialogRef<DialogOverview>,
+    public readonly filterSystem: InteractionFilterSystemService,
+    public snackbarService: SnackbarService,
+    @Inject(MAT_DIALOG_DATA) public data: any,
+  ) {}
+
+  onNoClick(): void {
+    this.dialogRef.close();
+  }
+
+  submitForm(): void {
+    var request = {
+      "approval_status": this.data.status,
+      "agent_comment": this.data.comment
+    }
+    this.filterSystem.updateAgentApproval(this.data.interactionId, request);
+    this.snackbarService.openSnackbar(
+      'Successfully submitted your response',
+      undefined,
+      {
+        duration: 4000,
+      }
+    );
+    this.dialogRef.close();
   }
 }

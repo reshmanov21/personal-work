@@ -237,3 +237,44 @@ $header-height: $header-height-bare + rem;
 .grid-height-error {
   height: calc(100vh - 600px);
 }
+
+.agent_table {
+  padding-right: 10px;
+}
+
+.selected-button {
+  --tw-bg-opacity: 1;
+  background-color: #35517e;
+  color: white;
+  --tw-text-opacity: 1;
+}
+
+.commentBox {
+  width: 100%;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  padding: 8px 12px;
+  outline: none;
+  resize: none;
+}
+
+.approveRejectButton {
+  margin-top: 12px;
+  display: flex;
+  justify-content: right;
+  width: 100%;
+}
+
+.approveButton {
+  margin-right: 16px;
+  background: #35517e;
+  color: white;
+}
+
+.totalScore {
+  text-align: right;
+  margin-top: 1rem;
+  font-weight: bold;
+  font-size: 1.1rem;
+  margin-bottom: 1rem;
+}

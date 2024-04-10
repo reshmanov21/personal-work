@@ -264,7 +264,7 @@ export class AuthService {
       this._roles[role] = true;
     });
 
-    this._roles = {'client:butterfly::account:butterfly::product:insights::role:agent' : true}
+    // this._roles = {'client:butterfly::account:butterfly::product:insights::role:agent' : true}
 
     const re = new RegExp(`^\\s*client\\s*:\\s*(?<clientId>.*?)\\s*::\\s*account\\s*:\\s*(?<accountId>.*?)\\s*::\\s*product\\s*:\\s*(?<productId>${this.config.config.product})(\\s*::\\s*component\\s*:\\s*(?<componentId>.*?))?\\s*::\\s*role\\s*:\\s*(?<roleId>.*?)\\s*$`)
     // Populate clients

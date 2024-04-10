@@ -1038,18 +1038,33 @@
                         </div>
               </app-accordion-item>
           </app-accordion> <br>
+
+          <div class="totalScore">
+            <label for = "score">Total Score: </label> {{is_autofail ? "Autofail" : assignScore()}}
+          </div>
  
+              <div *ngIf="enableApprove && isAgent" class="form-check-mb-3 p-2">
+                <textarea type="text" name="AgentComment" id="agent_comment" maxlength="500" placeholder="Enter Comments Here" #agent_comment cols="40" rows="3" (keyup)="submitApprovalComment(agent_comment.value)" class="commentBox"></textarea>
+              </div>
+              <div *ngIf="!enableApprove" class="form-check-mb-3 p-2">
+                <p><b>Comment</b></p>
+                <p>{{my_json[my_json.length-1].agent_comments}}</p>
+              </div>
+              <div *ngIf="!enableApprove" class="form-check-mb-3 p-2">
+                <p><b>Approval Status</b></p>
+                <p>{{agent_approval_status}}</p>
+              </div>
+              <div *ngIf="enableApprove && isAgent" class="approveRejectButton form-check-mb-3 p-2">
+                <button class="btn w-1/2 btn-primary mr-4" (click)="openDialog('Reject')" id="reject">Reject</button>
+                <button class="btn w-1/2 btn-primary approveButton" (click)="openDialog('Approve')" id="approve">Approve</button>
+              </div>
           <div class="form-check-mb-3" style="text-align:right;">
-                  <label for = "score">Total: </label><input id = "score" type="text" 
-                  [value]="assignScore()" disabled> <br> <pre></pre>
               <div id = "submit_message" style = "color: rgb(255, 0, 0);"> </div>
               <button *ngIf="editFlag && !fill_blank_values" class="btn btn-primary" type="submit" 
               (click)="submitForm()">Submit</button>
               <button *ngIf="editFlag && fill_blank_values" class="btn btn-primary" type="submit" 
               (click)="submitForm()">Submit</button>
-              <button *ngIf="!editFlag" class="btn btn-primary" type="submit" 
-              (click)="submitForm()">Submit</button>
-              <button *ngIf="!editFlag" class="btn btn-primary" (click)="downloadQAForm()">
+              <button *ngIf="!editFlag && !isAgent" class="btn btn-primary" (click)="downloadQAForm()">
                 Download QA Form</button>
           </div>
         </form>
