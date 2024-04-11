@@ -1799,7 +1799,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
       var request = {
         "data": this.my_json,
         "approval_status": null,
-        "qa_overall_score": this.is_autofail ? "Autofail" : this.assignScore().toString()
+        "qa_overall_score": this.assignScore().toString()
       }
     this.filterSystem.updateQaFormJson(this.interaction.call_recording_id, request, htmlMessage);
     this.filterSystem.sendEmail(this.auth.getUserName()+","+this.agentMail, htmlMessage);
