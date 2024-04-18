@@ -5,7 +5,7 @@
       <div>
         <div [class.hidden]="isChat || errorAudio" class="py-1 px-2" *ngIf="!audioReady">Loading Media...</div>
         <div class="flex mb-4">
-          <div id="backButton" class="flex h-8 mr-2 button-bar interaction-view-back-btn">
+          <div *ngIf="!isAgent" id="backButton" class="flex h-8 mr-2 button-bar interaction-view-back-btn">
             <a
                 class="flex items-center"
                 style="font-weight: 600"
@@ -1029,7 +1029,7 @@
                           <label *ngIf = "editFlag" for="comment_box_id"></label>
                           <input #comment_box *ngIf = "editFlag" id = "comment_box_id" type="text" 
                           style = "border-color: black; border: 1px solid;"  
-                          (keyup) = "submitComments(i, j, comment_box.value)" maxlength="100">
+                          (keyup) = "submitComments(i, j, comment_box.value)" maxlength="500">
                           <label *ngIf = "!editFlag" for="comment_box_id"></label>
                           <input *ngIf = "!editFlag" id = "comment_box_id" type="text" 
                           style = "border-color: black; border: 1px solid;" 
@@ -1043,20 +1043,27 @@
             <label for = "score">Total Score: </label> {{is_autofail ? "Autofail" : assignScore()}}
           </div>
  
-              <div *ngIf="enableApprove && isAgent" class="form-check-mb-3 p-2">
-                <textarea type="text" name="AgentComment" id="agent_comment" maxlength="500" placeholder="Enter Comments Here" #agent_comment cols="40" rows="3" (keyup)="submitApprovalComment(agent_comment.value)" class="commentBox"></textarea>
+              <div *ngIf="!isAgent && editFlag" class="form-check-mb-3 p-2">
+                <textarea type="text" name="QAComment" id="qa_comment" maxlength="500" placeholder="Enter QA Final Comments Here" #qa_comment cols="40" rows="3" (keyup)="submitQAFinalComment(qa_comment.value)" class="commentBox"></textarea>
               </div>
-              <div *ngIf="!enableApprove" class="form-check-mb-3 p-2">
+              <div *ngIf="!editFlag" class="form-check-mb-3 p-2">
+                <p><b>QA Final Comments</b></p>
+                <p>{{my_json[my_json.length-1].qa_comments}}</p>
+              </div>
+              <div *ngIf="enableAccept && isAgent" class="form-check-mb-3 p-2">
+                <textarea type="text" name="AgentComment" id="agent_comment" maxlength="500" placeholder="Enter Agent Comments Here" #agent_comment cols="40" rows="3" (keyup)="submitApprovalComment(agent_comment.value)" class="commentBox"></textarea>
+              </div>
+              <div *ngIf="!enableAccept" class="form-check-mb-3 p-2">
                 <p><b>Comment</b></p>
                 <p>{{my_json[my_json.length-1].agent_comments}}</p>
               </div>
-              <div *ngIf="!enableApprove" class="form-check-mb-3 p-2">
+              <div *ngIf="!enableAccept" class="form-check-mb-3 p-2">
                 <p><b>Approval Status</b></p>
                 <p>{{agent_approval_status}}</p>
               </div>
-              <div *ngIf="enableApprove && isAgent" class="approveRejectButton form-check-mb-3 p-2">
-                <button class="btn w-1/2 btn-primary mr-4" (click)="openDialog('Reject')" id="reject">Reject</button>
-                <button class="btn w-1/2 btn-primary approveButton" (click)="openDialog('Approve')" id="approve">Approve</button>
+              <div *ngIf="enableAccept && isAgent" class="approveRejectButton form-check-mb-3 p-2">
+                <button class="btn w-1/2 btn-primary mr-4" (click)="openDialog('Dispute')" id="dispute">Dispute</button>
+                <button class="btn w-1/2 btn-primary approveButton" (click)="openDialog('Accept')" id="accept">Accept</button>
               </div>
           <div class="form-check-mb-3" style="text-align:right;">
               <div id = "submit_message" style = "color: rgb(255, 0, 0);"> </div>

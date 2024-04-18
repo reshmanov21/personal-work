@@ -167,7 +167,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
   public section_score : any;
   public total = 100;
   public editFlag = true;
-  public enableApprove = true;
+  public enableAccept = true;
   public agent_approval_status : any;
   public is_autofail = false;
 
@@ -753,6 +753,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
         "qa_overall_score" : 100,
         "agent_approval_status": "",
         "agent_comments": "",
+        "qa_comments": "",
         "titles" : [
           {
             "title" : "Question"
@@ -1101,7 +1102,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
                 this.my_json = this.interaction["qa_form"];
                 this.editFlag = false;
                 this.agent_approval_status = this.interaction["agent_approval_status"];
-                this.enableApprove = this.interaction["agent_approval_status"] ? false : true;
+                this.enableAccept = this.interaction["agent_approval_status"] ? false : true;
               }
             // try{
             //   hold_periods = this.interaction["xv_journal_metrics"]["HOLD_PERIODS"];
@@ -1587,8 +1588,9 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
       htmlMessage += "</table>";   
     }
     htmlMessage += "<br><h4>Total Score : "+ this.assignScore() + "</h4>";
-    htmlMessage += "<br><h5>Please acknowledge the score in the below link - </h5>";
-    htmlMessage += "<br><a href=\""+ window.location.href + "\">Click the link here<a></html>";
+    htmlMessage += "<br><h4>QA Final Comments : </h4>"+this.my_json[this.my_json.length-1].qa_comments;
+    // htmlMessage += "<br><h5>Please acknowledge the score in the below link - </h5>";
+    // htmlMessage += "<br><a href=\""+ window.location.href + "\">Click the link here<a></html>";
     return htmlMessage;
   }
 
@@ -1615,6 +1617,9 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
   }
   public submitApprovalComment(agent_comment : string){
     this.my_json[this.my_json.length-1].agent_comments = agent_comment;
+  }
+  public submitQAFinalComment(qa_comment : string){
+    this.my_json[this.my_json.length-1].qa_comments = qa_comment;
   }
   public submitComments(i: number, j : number, comment: string) : void {
     this.my_json[i].questions[j].comments = comment;
@@ -1796,13 +1801,16 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
       }
       this.stopStopwatch();
       var htmlMessage = this.createMailMessage();
+      htmlMessage += "<br><h5>Please acknowledge the score in the below link - </h5>";
+      htmlMessage += "<br><a href=\""+ window.location.href + "\">Click the link here<a></html>";
+      var subject = "QA Audit : "+this.interaction.call_recording_id;
       var request = {
         "data": this.my_json,
         "approval_status": null,
         "qa_overall_score": this.assignScore().toString()
       }
     this.filterSystem.updateQaFormJson(this.interaction.call_recording_id, request, htmlMessage);
-    this.filterSystem.sendEmail(this.auth.getUserName()+","+this.agentMail, htmlMessage);
+    this.filterSystem.sendEmail(this.auth.getUserName()+","+this.agentMail, subject, htmlMessage);
       alert("Form submitted and Mail sent successfully");
     }
     
@@ -1811,7 +1819,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
 
   openDialog(statusEvent): void {
     const dialogRef = this.dialog.open(DialogOverview, {
-      data: { interactionId: this.interaction.call_recording_id, status: statusEvent, comment: this.my_json[this.my_json.length-1].agent_comments},
+      data: { interactionId: this.interaction.call_recording_id, status: statusEvent, comment: this.my_json[this.my_json.length-1].agent_comments, htmlMessage: this.createMailMessage(), recipientList : this.auth.getUserName()+","+this.agentMail},
       width: '400px'
     }
     );
@@ -1845,7 +1853,13 @@ export class DialogOverview {
       "approval_status": this.data.status,
       "agent_comment": this.data.comment
     }
+    var htmlMessage = this.data.htmlMessage;
+    htmlMessage += "<br><h4>Agent Comments : </h4>"+this.data.comment;
+    htmlMessage += "<br><h4>Agent Response : </h4>"+this.data.status;
+    htmlMessage += "<br></html>";
+    var subject = "QA Audit : Agent Feedback : "+this.data.interactionId;
     this.filterSystem.updateAgentApproval(this.data.interactionId, request);
+    this.filterSystem.sendEmail(this.data.recipientList, subject, htmlMessage);
     this.snackbarService.openSnackbar(
       'Successfully submitted your response',
       undefined,

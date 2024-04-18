@@ -250,6 +250,7 @@ export class AuthService {
   public updateAuthorization(): void {
     this._isAuthorized = this.allowedRoles.some((roleName: string) => this.roles[roleName]);
     this.superRole = (this.allowedRoles.filter(ar => this.roles[ar]))[0];
+    //this.superRole = 'agent';
 
   }
 

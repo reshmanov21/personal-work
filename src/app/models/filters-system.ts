@@ -865,7 +865,7 @@ export abstract class FilterSystem<
     .subscribe(() => this._filtersUpdated$.next({ loading: false }));
   } 
 
-  public sendEmail(emailTo : string, htmlMessage: String) : any{
+  public sendEmail(emailTo : string, subject : string, htmlMessage: String) : any{
     return this.http.post<String>
     (
       'fn_send_email', 
@@ -873,6 +873,7 @@ export abstract class FilterSystem<
       {
         params: { 
           emailTo: emailTo,
+          subject: subject
         }
       }
       
