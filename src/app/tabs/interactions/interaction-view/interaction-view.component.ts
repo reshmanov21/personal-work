@@ -1546,7 +1546,15 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
       }
       csvRows.push('');    
     }
+    csvRows.push((['Summary', this.my_json[this.my_json.length-1].qa_comments]).join(','));
+    csvRows.push(''); 
     csvRows.push((['Total Score', this.assignScore()]).join(','));
+    csvRows.push(''); 
+    if(this.my_json[this.my_json.length-1].agent_comments != ''){
+      csvRows.push((['Agent Comments', this.my_json[this.my_json.length-1].agent_comments]).join(','));
+      csvRows.push('');
+      csvRows.push((['Agent Response', this.agent_approval_status]).join(','));
+    }
     console.log("CSV Rows: ", csvRows);
     const blob = new Blob([csvRows.join('\n')], { type: 'text/csv' });
     let link = document.createElement('a');
@@ -1587,8 +1595,8 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
       }
       htmlMessage += "</table>";   
     }
-    htmlMessage += "<br><h4>Total Score : "+ this.assignScore() + "</h4>";
     htmlMessage += "<br><h4>QA Final Comments : </h4>"+this.my_json[this.my_json.length-1].qa_comments;
+    htmlMessage += "<br><h4>Total Score : "+ this.assignScore() + "</h4>";
     // htmlMessage += "<br><h5>Please acknowledge the score in the below link - </h5>";
     // htmlMessage += "<br><a href=\""+ window.location.href + "\">Click the link here<a></html>";
     return htmlMessage;
@@ -1801,8 +1809,8 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
       }
       this.stopStopwatch();
       var htmlMessage = this.createMailMessage();
-      htmlMessage += "<br><h5>Please acknowledge the score in the below link - </h5>";
-      htmlMessage += "<br><a href=\""+ window.location.href + "\">Click the link here<a></html>";
+      htmlMessage += "<br><h4>Please acknowledge the score in the below link - </h4>";
+      htmlMessage += "<a href=\""+ window.location.href + "\">Click the link here<a></html>";
       var subject = "QA Audit : "+this.interaction.call_recording_id;
       var request = {
         "data": this.my_json,
