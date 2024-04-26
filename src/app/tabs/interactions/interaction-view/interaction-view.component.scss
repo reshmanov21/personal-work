@@ -112,6 +112,26 @@ $header-height: $header-height-bare + rem;
   }
 }
 
+.transcribe_button {
+  background:  #35517E 0% 0% no-repeat padding-box;
+}
+
+.transcribe_button:hover {
+  box-shadow: 0 12px 16px 0 rgba(0,0,0,0.24);
+  background: #75B1E8 0% 0% no-repeat padding-box;
+}
+
+.disable_transcribe_button {
+  background: #a6a7a9 0% 0% no-repeat padding-box;
+}
+
+.transcribe {
+  font-size: 20px;
+  border-radius: 9px;
+  color: white;
+  padding: 10px 10px;
+  position: relative;
+}
 .button-bar {
   background: #FFFFFF 0% 0% no-repeat padding-box;
   box-shadow: 4px 4px 10px #00000015;

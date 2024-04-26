@@ -9,12 +9,14 @@ import {
   ChangeDetectorRef,
   ChangeDetectionStrategy,
   HostListener,
+  Directive,
+  HostBinding,
   Inject
 } from '@angular/core';
 
 import { Router, ActivatedRoute } from '@angular/router';
-import {switchMap, takeUntil, filter, tap, catchError} from 'rxjs/operators';
-import {of, Subject, fromEvent, zip, Observable} from 'rxjs';
+import {switchMap, takeUntil, filter, tap, catchError, take, takeWhile} from 'rxjs/operators';
+import {of, Subject, fromEvent, zip, Observable, interval, Subscription} from 'rxjs';
 
 import { SnackbarService } from 'src/app/services/snackbar.service';
 
@@ -57,6 +59,9 @@ import {
   FilterNames,
   InteractionFilterSystemService,
 } from 'src/app/services/interaction-filter-system.service';
+import {
+  FilterSystem
+} from '../../../models/filters-system';
 import { UserSettingsService } from 'src/app/services/user-settings.service';
 import { MatBottomSheet } from '@angular/material/bottom-sheet';
 import { DownloadFileService } from 'src/app/services/download-file.service';
@@ -131,6 +136,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
   public errorTranscript = false;
   public errorAudio = false;
   public autoFail = false;
+  public waveformFlag = true;
 
   public transferSequence: Sequence[];
   public callSequence: Sequence[];
@@ -1187,88 +1193,93 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
                         if (urls.videoUrl != null && urls.videoUrl.length > 0) {
                           this.videoUrls = urls.videoUrl;
                         }
+                        if(urls.datUrl)
+                        {
+                          const options: Peaks.PeaksOptions = {
+                            
+                            mediaElement: this.audioElement.nativeElement,
+                            dataUri: {
+                              arraybuffer: urls.datUrl,
+                            },
+                            overview:{
+                              container: this.waveformElement.nativeElement,
+                              // Default point marker color
+                              pointMarkerColor: 'blue',
 
-                        const options: Peaks.PeaksOptions = {
-                          
-                          mediaElement: this.audioElement.nativeElement,
-                          dataUri: {
-                            arraybuffer: urls.datUrl,
-                          },
-                          overview:{
-                            container: this.waveformElement.nativeElement,
-                            // Default point marker color
-                            pointMarkerColor: 'blue',
+                              // if true, emit cue events on the Peaks instance (see Cue Events)
+                              emitCueEvents: true,
 
-                            // if true, emit cue events on the Peaks instance (see Cue Events)
-                            emitCueEvents: true,
+                              // Enables point markers to be shown on the waveform views
+                              enablePoints: true,
 
-                            // Enables point markers to be shown on the waveform views
-                            enablePoints: true,
+                              // Enables segments to be shown on the waveform views
+                              enableSegments: true,
+                              segmentOptions: {
+                                // Enable segment markers
+                                markers: true,
+                                // Enable segment overlays
+                                overlay: false,
 
-                            // Enables segments to be shown on the waveform views
-                            enableSegments: true,
-                            segmentOptions: {
-                              // Enable segment markers
-                              markers: true,
-                              // Enable segment overlays
-                              overlay: false,
+                                // Color for segment start marker handles
+                                startMarkerColor: 'red',
 
-                              // Color for segment start marker handles
-                              startMarkerColor: 'red',
+                                // Color for segment end marker handles
+                                endMarkerColor: 'red',
 
-                              // Color for segment end marker handles
-                              endMarkerColor: 'red',
+                                // Segment waveform color
+                                waveformColor: '#ff851b',
 
-                              // Segment waveform color
-                              waveformColor: '#ff851b',
+                                // Segment overlay color
+                                overlayColor: '#ff0000',
 
-                              // Segment overlay color
-                              overlayColor: '#ff0000',
+                                // Segment overlay opacity
+                                overlayOpacity: 0.3,
 
-                              // Segment overlay opacity
-                              overlayOpacity: 0.3,
+                                // Segment overlay border color
+                                overlayBorderColor: 'red',
 
-                              // Segment overlay border color
-                              overlayBorderColor: 'red',
+                                // Segment overlay border width
+                                overlayBorderWidth: 2,
 
-                              // Segment overlay border width
-                              overlayBorderWidth: 2,
+                                // Segment overlay border corner radius
+                                overlayCornerRadius: 5,
 
-                              // Segment overlay border corner radius
-                              overlayCornerRadius: 5,
+                                // Segment overlay offset from the top and bottom of the waveform view, in pixels
+                                overlayOffset: 25,
 
-                              // Segment overlay offset from the top and bottom of the waveform view, in pixels
-                              overlayOffset: 25,
+                                // Segment overlay label alignment, either 'top-left' or 'center'
+                                overlayLabelAlign: 'top-left',
 
-                              // Segment overlay label alignment, either 'top-left' or 'center'
-                              overlayLabelAlign: 'top-left',
+                                // Segment overlay label offset, in pixels
+                                overlayLabelPadding: 8,
 
-                              // Segment overlay label offset, in pixels
-                              overlayLabelPadding: 8,
+                                // Segment overlay label color
+                                overlayLabelColor: 'red',
 
-                              // Segment overlay label color
-                              overlayLabelColor: 'red',
+                                // Segment overlay font family
+                                overlayFontFamily: 'sans-serif',
 
-                              // Segment overlay font family
-                              overlayFontFamily: 'sans-serif',
+                                // Segment overlay font size
+                                overlayFontSize: 12,
 
-                              // Segment overlay font size
-                              overlayFontSize: 12,
-
-                              // Segment overlay font style
-                              overlayFontStyle: 'normal'
+                                // Segment overlay font style
+                                overlayFontStyle: 'normal'
+                                
+                              },
                               
                             },
+                            segments: segments_array,
                             
-                          },
-                          segments: segments_array,
-                          
-                        };
+                          };
+                        
 
-                        this.wave = Peaks.init(options, () => {
-                          this.waveformLoaded = true;
-                          this.cd.detectChanges();
-                        });
+                          this.wave = Peaks.init(options, () => {
+                            this.waveformLoaded = true;
+                            this.cd.detectChanges();
+                          });
+                        } else {
+                          this.waveformFlag = false;
+                        }
                       } else {
                         this.errorAudio = true;
                       }
@@ -1564,6 +1575,58 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
 
   }
 
+  public load_transcript : boolean = false;
+
+  public process_transcript() : void {
+    this.load_transcript = false;
+
+    document.getElementById("transcribe_message").innerHTML = "Trasncript is being generated. Please don't refresh this page.";
+    var transcript_demand = this.filterSystem.getOnDemandTranscript(this.interactionDetails.call_recording_timestamp, this.interactionDetails.call_recording_id);
+    this.load_transcript = true;
+
+    if (transcript_demand) {
+      this.refreshWebsite();
+    } else {
+      console.log("error in triggering media url api");
+    }
+    this.filterSystem.getOnDemandTranscript(this.interactionDetails.call_recording_timestamp, this.interactionDetails.call_recording_id);
+  }
+
+  public refreshWebsite() : Observable<FilterSystem<FilterNames>> {
+    const pollInterval = 15000; // 15 seconds
+    const pollDuration = 120;
+    var ElapsedTime = 0;
+    var pollingSubscription : Subscription;
+
+    pollingSubscription = interval(pollInterval)
+    .pipe( 
+      takeWhile(() => ElapsedTime < pollDuration)
+    )
+    .subscribe(() => {
+      this.media.getMediaUrls(this.interactionDetails.call_recording_id)
+      .subscribe(
+        (response) => {
+          ElapsedTime += pollInterval / 1000;
+
+          if (response["transcriptUrl"]) {
+            console.log("entered the transcriptUrl if block");
+            this.router.routeReuseStrategy.shouldReuseRoute = () => false;
+            this.router.onSameUrlNavigation = 'reload';
+            this.router.navigate(['/interactions', this.interaction.call_recording_id], {queryParams: this.queryParams});
+            pollingSubscription.unsubscribe();
+          }
+
+          if (ElapsedTime >= pollDuration) {
+            document.getElementById("transcribe_message").innerHTML = "It seems to be taking a while. Please try after some time.";
+          }
+        },
+        (error) => {
+          console.error("Error refreshing website:", error);
+        }
+      );
+    });
+    return; 
+  }
   public createMailMessage() : String {
     var htmlMessage = "<html><h3>Details</h3><br><table border = '1'><tr><th>Field Name</th><th>Value</th></tr>";
     Object.keys(this.interaction)
@@ -1696,6 +1759,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
     }
     if(flag == false) {
       this.my_json[this.my_json.length-1].qa_overall_score = temp;
+      this.is_autofail = false;
       return temp;
     } else {
       this.my_json[this.my_json.length-1].qa_overall_score = 0;

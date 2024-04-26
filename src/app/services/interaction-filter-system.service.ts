@@ -428,6 +428,9 @@ export class InteractionFilterSystemService extends FilterSystem<
     return super.sendEmail(recipient_list, subject, htmlMessage);
   }
 
+  public getOnDemandTranscript(call_recording_timestamp: string, call_recording_id: string): boolean {
+    return super.getOnDemandTranscript(call_recording_timestamp, call_recording_id);
+  }
   public updateAgentApproval(interaction_id: string, jsonObject : any): Observable<unknown> {
     return super.updateAgentApproval(interaction_id, jsonObject);
   }
