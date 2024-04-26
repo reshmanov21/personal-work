@@ -1658,7 +1658,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
       }
       htmlMessage += "</table>";   
     }
-    htmlMessage += "<br><h4>QA Final Comments : </h4>"+this.my_json[this.my_json.length-1].qa_comments;
+    htmlMessage += "<br><h4>Summary : </h4>"+this.my_json[this.my_json.length-1].qa_comments;
     htmlMessage += "<br><h4>Total Score : "+ this.assignScore() + "</h4>";
     // htmlMessage += "<br><h5>Please acknowledge the score in the below link - </h5>";
     // htmlMessage += "<br><a href=\""+ window.location.href + "\">Click the link here<a></html>";
