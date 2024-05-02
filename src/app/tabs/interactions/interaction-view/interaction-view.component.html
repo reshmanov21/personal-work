@@ -107,7 +107,7 @@
             <app-checkbox [(ngModel)]="followTranscript" class="self-center"></app-checkbox>
             <label (click)="followTranscript = !followTranscript" class="text-xs self-center">Follow Transcript</label>
           </div>
-          <div [class.hidden]="errorAudio" class="flex h-8 mr-4 button-bar">
+          <div [class.hidden]="errorAudio" class="flex h-8 mr-4 button-bar" *ngIf="!isAgent">
             <button class="border-0 text-xs font-base flex items-center"
                     style="padding-left: 0px !important;; padding-right: 0px !important;"
                     (click)="downloadTranscript();downloadAudio()"
@@ -230,11 +230,11 @@
           <source *ngFor="let audioUrl of audioUrls" [src]="audioUrl"/>
         </audio>
       </section>
-      <section *ngIf="!waveformFlag">
+      <div class="flex" *ngIf="!waveformFlag">
         <audio class="hidden" #audioElement crossorigin="anonymous">
           <source *ngFor="let audioUrl of audioUrls" [src]="audioUrl"/>
         </audio>
-      </section>
+      </div>
   </div>
   </div>
 
@@ -1054,7 +1054,7 @@
                 <textarea type="text" name="QAComment" id="qa_comment" maxlength="500" placeholder="Enter QA Final Comments Here" #qa_comment cols="40" rows="3" (keyup)="submitQAFinalComment(qa_comment.value)" class="commentBox"></textarea>
               </div>
               <div *ngIf="!editFlag" class="form-check-mb-3 p-2">
-                <p><b>Summary</b></p>
+                <p><b>QA Final Comments</b></p>
                 <p>{{my_json[my_json.length-1].qa_comments}}</p>
               </div>
               <div class="totalScore">

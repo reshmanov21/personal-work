@@ -975,10 +975,10 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
   data1 : any = data;
   ngOnInit(): void {
     this.sentimentChart.credits().enabled(false);
+    this.isAgent = this.auth.isAgent;
 
     this.route.queryParamMap.subscribe((params) => {
       this.queryParams = { clientid: params.get('clientid'), accountid: params.get('accountid') };
-      // console.log("tab-view params:", this.queryParams)
     });
 
     this.route.paramMap
@@ -1022,7 +1022,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
     this.openTab('Details');
     let lastParagraphIndex: number | undefined;
 
-    this.isAgent = this.auth.isAgent;
+    
 
     fromEvent(this.audioElement.nativeElement, 'loadeddata')
       .pipe(
@@ -1088,6 +1088,9 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
             
             this.interactionDetails = {};
             var sec;
+            if(this.isAgent && (this.interaction['data_worker_name'].split('@')[0].toLowerCase() != this.auth.username.split('@')[0].toLowerCase())){
+              this.router.navigate(['/access-denied'],{queryParams: this.queryParams});
+            }
 
             Object.keys(this.interaction)
               .filter((x) => typeof this.interaction[x] !== 'object')
@@ -1103,7 +1106,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
                   this.agentMail = this.interaction[x];
                 }
               
-              });
+              });             
               if(this.interaction["qa_form"] != null){
                 this.my_json = this.interaction["qa_form"];
                 this.editFlag = false;
@@ -1557,7 +1560,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
       }
       csvRows.push('');    
     }
-    csvRows.push((['Summary', this.my_json[this.my_json.length-1].qa_comments]).join(','));
+    csvRows.push((['QA Final Comments', this.my_json[this.my_json.length-1].qa_comments]).join(','));
     csvRows.push(''); 
     csvRows.push((['Total Score', this.assignScore()]).join(','));
     csvRows.push(''); 
@@ -1578,18 +1581,28 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
   public load_transcript : boolean = false;
 
   public process_transcript() : void {
-    this.load_transcript = false;
-
-    document.getElementById("transcribe_message").innerHTML = "Trasncript is being generated. Please don't refresh this page.";
-    var transcript_demand = this.filterSystem.getOnDemandTranscript(this.interactionDetails.call_recording_timestamp, this.interactionDetails.call_recording_id);
     this.load_transcript = true;
-
-    if (transcript_demand) {
-      this.refreshWebsite();
-    } else {
-      console.log("error in triggering media url api");
+    var temp = false;
+    this.filterSystem.getOnDemandTranscript(this.interactionDetails.call_recording_timestamp, this.interactionDetails.call_recording_id)
+    .subscribe((response)=>{
+      console.log("response inside :", response);
+      if(response["status"]){
+        if(response["status"] == 'IN_PROGRESS'){  
+          temp = true;
+          document.getElementById("transcribe_message").innerHTML = "Trasncript is being generated. Please don't refresh this page.";
+          this.refreshWebsite();
+        }
+      } 
+      // if(!temp){
+      //   console.log("Entered in else");
+      //   document.getElementById("transcribe_message").innerHTML = "Error in triggering process transcript API";
+      // }
+      // else {
+      //   console.log("Entered in else");
+      //   document.getElementById("transcribe_message").innerHTML = response[Object.keys(response).find((key) => key.match(/_Error/))]
+      // }
     }
-    this.filterSystem.getOnDemandTranscript(this.interactionDetails.call_recording_timestamp, this.interactionDetails.call_recording_id);
+    );
   }
 
   public refreshWebsite() : Observable<FilterSystem<FilterNames>> {
@@ -1658,7 +1671,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
       }
       htmlMessage += "</table>";   
     }
-    htmlMessage += "<br><h4>Summary : </h4>"+this.my_json[this.my_json.length-1].qa_comments;
+    htmlMessage += "<br><h4>QA Final Comments : </h4>"+this.my_json[this.my_json.length-1].qa_comments;
     htmlMessage += "<br><h4>Total Score : "+ this.assignScore() + "</h4>";
     // htmlMessage += "<br><h5>Please acknowledge the score in the below link - </h5>";
     // htmlMessage += "<br><a href=\""+ window.location.href + "\">Click the link here<a></html>";
