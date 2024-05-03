@@ -1106,7 +1106,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
                   this.agentMail = this.interaction[x];
                 }
               
-              });             
+              });            
               if(this.interaction["qa_form"] != null){
                 this.my_json = this.interaction["qa_form"];
                 this.editFlag = false;
@@ -1904,7 +1904,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
 
   openDialog(statusEvent): void {
     const dialogRef = this.dialog.open(DialogOverview, {
-      data: { interactionId: this.interaction.call_recording_id, status: statusEvent, comment: this.my_json[this.my_json.length-1].agent_comments, htmlMessage: this.createMailMessage(), recipientList : this.auth.getUserName()+","+this.agentMail},
+      data: { interactionId: this.interaction.call_recording_id, status: statusEvent, comment: this.my_json[this.my_json.length-1].agent_comments, htmlMessage: this.createMailMessage(), recipientList : this.agentMail+","+this.interaction['qa_email']},
       width: '400px'
     }
     );
