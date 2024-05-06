@@ -797,22 +797,6 @@ export abstract class FilterSystem<
     );
   }
 
-  public getOnDemandTranscript(call_recording_timestamp: string, call_recording_id: string): any {
-    var temp = false;
-    return this.http.post<Map<String, String>>(
-      'media-processing/process-transcript',
-      {
-        "call_recording_timestamp": call_recording_timestamp,
-        "call_recording_id": call_recording_id
-      }
-    )
-    .pipe(
-      tap((response) => {
-
-      })
-    )
-    
-  }
   public exportTranscript(
     callRecordingId: string,
     config?: { export_config: Export }

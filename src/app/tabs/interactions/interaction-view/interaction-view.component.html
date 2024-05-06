@@ -3,7 +3,7 @@
   <div class="col-span-2 z-10 flex m-4 mb-4 shadow sticky top-0 p-2 bg-white rounded-t">
     <div class="mb-2 p-2 bg-white w-full" style="border-radius: 7px">
       <div>
-        <div [class.hidden]="isChat || errorAudio" class="py-1 px-2" *ngIf="!audioReady && waveformFlag">Loading Media...</div>
+        <div [class.hidden]="isChat || errorAudio" class="py-1 px-2" *ngIf="!audioReady">Loading Media...</div>
         <div class="flex mb-4">
           <div *ngIf="!isAgent" id="backButton" class="flex h-8 mr-2 button-bar interaction-view-back-btn">
             <a
@@ -178,7 +178,6 @@
           [class.hidden]="isChat || errorAudio"
           class="waveform sticky flex flex-col p-2 bg-white"
           ngClass="audioOnly"
-          *ngIf="waveformFlag"
           style="z-index: 1">
         <div class="flex self-stretch h-full">
           <div *ngIf="this.waveformLoaded" class="flex flex-col items-center justify-around pr-2">
@@ -230,11 +229,6 @@
           <source *ngFor="let audioUrl of audioUrls" [src]="audioUrl"/>
         </audio>
       </section>
-      <div class="flex" *ngIf="!waveformFlag">
-        <audio class="hidden" #audioElement crossorigin="anonymous">
-          <source *ngFor="let audioUrl of audioUrls" [src]="audioUrl"/>
-        </audio>
-      </div>
   </div>
   </div>
 
@@ -242,14 +236,9 @@
     <div *ngIf="!turns && !chatTurns && !errorTranscript" class="my-4 mx-2">
       Loading Transcript...
     </div>
-    <!-- <app-alert *ngIf="errorTranscript" class="block m-4" type="error">
+    <app-alert *ngIf="errorTranscript" class="block m-4" type="error">
       There was an error grabbing the transcript. Please try again later.
-    </app-alert> -->
-    <div> 
-      <button *ngIf="errorTranscript && !load_transcript" class="transcribe_button transcribe m-0 mt-4 ml-2" (click)="process_transcript()"> Transcribe </button>
-      <button *ngIf="errorTranscript && load_transcript" class="disable_transcribe_button transcribe m-0 mt-4 ml-2" disabled> Transcribe </button>
-      <div class="m-0 mt-6 ml-2" id="transcribe_message"></div>
-    </div>
+    </app-alert>
 
     <ul *ngIf="turns || chatTurns" class="timeline relative m-0 mt-4">
       <ng-container *ngIf="turns">
