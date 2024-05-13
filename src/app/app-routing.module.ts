@@ -13,6 +13,7 @@ import { InteractionViewComponent } from './tabs/interactions/interaction-view/i
 import { WorkspaceComponent } from './tabs/workspace/workspace.component';
 import { TransfersComponent } from './tabs/transfers/transfers.component';
 import { RoleGuard } from './guards/role.guard';
+import { NavigateGuard } from './guards/navigate.guard';
 import { DataDictionaryComponent } from './tabs/admin/data-dictionary/data-dictionary.component';
 import { SessionsComponent } from './tabs/admin/sessions/sessions.component';
 import { AdminFilterSystemService } from './services/admin-filter-system.service';
@@ -34,6 +35,7 @@ import { BiAdvancedViewComponent } from './tabs/business-intelligence/bi-advance
 import { Observable, zip } from 'rxjs';
 import { PreferencesComponent } from './tabs/preferences/preferences.component';
 import { IngestionComponent } from './tabs/admin/ingestion/ingestion.component';
+import { ErrorComponent } from './tabs/error/error.component';
 
 @Injectable({
   providedIn: 'root',
@@ -50,6 +52,8 @@ export const routes: Routes = [
   {
     path: 'preferences',
     component: PreferencesComponent,
+    canActivate: [RoleGuard],
+    data: { role: ['admin', 'viewer', 'supervisor'] },
     resolve: {
       filterSystem: InteractionFilterSystemService,
     },
@@ -58,7 +62,7 @@ export const routes: Routes = [
     path: 'workspace',
     component: WorkspaceComponent,
     canActivate: [RoleGuard],
-    data: { menu_icon: faTh, role: 'admin' },
+    data: { menu_icon: faTh, role: ['admin'] },
     resolve: {
       filterSystem: InteractionFilterSystemService,
     },
@@ -66,44 +70,51 @@ export const routes: Routes = [
   {
     path: 'dashboard',
     component: DashboardComponent,
+    canActivate: [RoleGuard],
     resolve: {
       filterSystem: InteractionFilterSystemService,
     },
-    data: { menu_icon: faHome },
+    data: { menu_icon: faHome, role: ['admin', 'viewer', 'supervisor']  },
   },
   {
     path: 'interactions',
     component: InteractionsComponent,
+    canActivate: [RoleGuard],
     resolve: {
       filterSystem: InteractionFilterSystemService,
     },
-    data: { menu_icon: faComments },
+    data: { menu_icon: faComments, role: ['admin', 'viewer', 'supervisor'] },
   },
   {
     path: 'interactions/:id',
+    canActivate: [RoleGuard],
     component: InteractionViewComponent,
     resolve: {
       filterSystem: InteractionFilterSystemService,
     },
+    data: { role: ['admin', 'viewer', 'supervisor', 'agent'] },
   },
   {
     path: 'timelines',
     component: TimelinesComponent,
+    canActivate: [RoleGuard],
     resolve: {
       filterSystem: InteractionFilterSystemService,
     },
-    data: { menu_icon: faChartBar },
+    data: { menu_icon: faChartBar, role: ['admin', 'viewer', 'supervisor'] },
   },
   {
     path: 'bi',
     pathMatch: 'full',
     redirectTo: 'bi/simple',
-    data: { menu_icon: faLightbulb, menu_name: 'Business Intelligence' },
+    canActivate: [RoleGuard],
+    data: { menu_icon: faLightbulb, menu_name: 'Business Intelligence' , role: ['admin', 'viewer', 'supervisor']},
   },
   {
     path: 'bi/simple',
     component: BiSimpleViewComponent,
-    data: { menu_name: 'Basic View', menu_group: 'bi' },
+    canActivate: [RoleGuard],
+    data: { menu_name: 'Basic View', menu_group: 'bi' , role: ['admin', 'viewer', 'supervisor']},
     resolve: {
       filterSystem: InteractionFilterSystemService,
     },
@@ -111,7 +122,8 @@ export const routes: Routes = [
   {
     path: 'bi/advanced',
     component: BiAdvancedViewComponent,
-    data: { menu_name: 'Advanced View', menu_group: 'bi' },
+    canActivate: [RoleGuard],
+    data: { menu_name: 'Advanced View', menu_group: 'bi', role: ['admin', 'viewer', 'supervisor'] },
     resolve: {
       filterSystem: InteractionFilterSystemService,
     },
@@ -119,38 +131,41 @@ export const routes: Routes = [
   {
     path: 'transfers',
     component: TransfersComponent,
+    canActivate: [RoleGuard],
     resolve: {
       filterSystem: InteractionFilterSystemService,
     },
-    data: { menu_icon: faRandom },
+    data: { menu_icon: faRandom, role: ['admin', 'viewer', 'supervisor'] },
   },
   {
     path: 'automation',
     pathMatch: 'full',
+    canActivate: [RoleGuard],
     redirectTo: 'automation/exports',
-    data: { menu_icon: faMagic },
+    data: { menu_icon: faMagic , role: ['admin', 'viewer', 'supervisor']},
   },
   {
     path: 'automation/exports',
     component: ExportsComponent,
+    canActivate: [RoleGuard],
     resolve: {
       filterSystem: InteractionFilterSystemService,
       filterExports: ExportFiltersResolver,
     },
-    data: { menu_name: 'Exports', menu_group: 'automation' },
+    data: { menu_name: 'Exports', menu_group: 'automation', role: ['admin', 'viewer', 'supervisor'] },
   },
   {
     path: 'admin',
     pathMatch: 'full',
     redirectTo: 'admin/sessions',
     canActivate: [RoleGuard],
-    data: { menu_icon: faCog, role: 'admin' },
+    data: { menu_icon: faCog, role: ['admin'] },
   },
   {
     path: 'admin/sessions',
     component: SessionsComponent,
     canActivate: [RoleGuard],
-    data: { role: 'admin', menu_name: 'Sessions', menu_group: 'admin' },
+    data: { role: ['admin'], menu_name: 'Sessions', menu_group: 'admin' },
     resolve: {
       filterSystem: AdminFilterSystemService,
     },
@@ -159,7 +174,7 @@ export const routes: Routes = [
     path: 'admin/data-dictionary',
     component: DataDictionaryComponent,
     canActivate: [RoleGuard],
-    data: { role: 'admin', menu_name: 'Data Dictionary', menu_group: 'admin' },
+    data: { role: ['admin'], menu_name: 'Data Dictionary', menu_group: 'admin' },
     resolve: {
       filterSystem: InteractionFilterSystemService,
     },
@@ -168,12 +183,25 @@ export const routes: Routes = [
     path: 'admin/ingestion',
     component: IngestionComponent,
     canActivate: [RoleGuard],
-    data: { role: 'admin', menu_name: 'Ingestion', menu_group: 'admin' },
+    data: { role: ['admin'], menu_name: 'Ingestion', menu_group: 'admin' },
     resolve: {
       filterSystem: AdminFilterSystemService,
     },
   },
-  { path: '**', redirectTo: 'dashboard' },
+  {
+    path: 'access-denied',
+    component: ErrorComponent,
+    canActivate: [RoleGuard],
+    data: { role: ['admin', 'viewer', 'supervisor', 'agent'] },
+    resolve: {
+      filterSystem: InteractionFilterSystemService,
+    },
+  },
+  { 
+    path: '**', 
+    // redirectTo: 'dashboard',
+    canActivate: [NavigateGuard]
+  },
 ];
 
 @NgModule({

@@ -111,7 +111,6 @@ $header-height: $header-height-bare + rem;
     animation: listen 1.3s ease infinite;
   }
 }
-
 .button-bar {
   background: #FFFFFF 0% 0% no-repeat padding-box;
   box-shadow: 4px 4px 10px #00000015;
@@ -214,4 +213,67 @@ $header-height: $header-height-bare + rem;
   padding: 6px 12px;
   border: 1px solid #ccc;
   border-top: none;
+}
+
+.transcript-area {
+
+  overflow-y: scroll;
+  scrollbar-width: thin;
+
+  @screen md {
+    max-height: 100%;
+  }
+}
+
+.grid-height-agent-view {
+  height: calc(100vh - 100px);
+}
+
+.grid-height {
+  height: calc(100vh - 200px);
+}
+
+.grid-height-error {
+  height: calc(100vh - 600px);
+}
+
+.agent_table {
+  padding-right: 10px;
+}
+
+.selected-button {
+  --tw-bg-opacity: 1;
+  background-color: #35517e;
+  color: white;
+  --tw-text-opacity: 1;
+}
+
+.commentBox {
+  width: 100%;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  padding: 8px 12px;
+  outline: none;
+  resize: none;
+}
+
+.approveRejectButton {
+  margin-top: 12px;
+  display: flex;
+  justify-content: right;
+  width: 100%;
+}
+
+.approveButton {
+  margin-right: 16px;
+  background: #35517e;
+  color: white;
+}
+
+.totalScore {
+  text-align: right;
+  margin-top: 1rem;
+  font-weight: bold;
+  font-size: 1.1rem;
+  margin-bottom: 1rem;
 }

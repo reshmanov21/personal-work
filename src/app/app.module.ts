@@ -23,7 +23,7 @@ import { BaseUrlInterceptor } from './base-url.interceptor';
 import { AuthInterceptor } from './auth.interceptor';
 import { FilterComponent } from './components/filters/filter/filter.component';
 import { AlertComponent } from './components/alert/alert.component';
-import { InteractionViewComponent } from './tabs/interactions/interaction-view/interaction-view.component';
+import { InteractionViewComponent, DialogOverview } from './tabs/interactions/interaction-view/interaction-view.component';
 import { AccordionItemComponent } from './components/accordion-item/accordion-item.component';
 import { AccordionComponent } from './components/accordion/accordion.component';
 import { ClientPickerComponent } from './components/clientpicker/client-picker.component';
@@ -114,6 +114,7 @@ import { FormatDatePipe } from './pipes/format-date.pipe';
 import { DfnsFormatDistanceToNowPipe } from './pipes/dfns-format-distance-to-now.pipe';
 import { TagCloudChartComponent } from './charts/tag-cloud-chart/tag-cloud-chart.component';
 import { SafePipe } from './safe.pipe';
+import { ErrorComponent } from './tabs/error/error.component';
 
 const appInitializerFn = (appConfig: AppConfigService) => {
   return () => {
@@ -204,6 +205,8 @@ const appInitializerFn = (appConfig: AppConfigService) => {
     DfnsFormatDistanceToNowPipe,
     TagCloudChartComponent,
     SafePipe,
+    ErrorComponent,
+    DialogOverview
   ],
   imports: [
     BrowserModule,
