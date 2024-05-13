@@ -26,6 +26,7 @@ import {
 import { databaseError } from 'src/app/models/utils';
 import { Download } from 'src/app/services/download.service';
 import { ErrorService } from 'src/app/services/error.service';
+import * as FileSaver from 'file-saver';
 
 export interface ChartExportBottomSheetInjectionData {
   callRecordingId: string;
@@ -95,50 +96,20 @@ export class ChartExportComponent implements OnInit, OnDestroy {
           this.cd.markForCheck();
         }),
         switchMap((result) => {
-          const error = databaseError(result);
-
-          if (error) {
-            throw error;
-          }
-
-          if (!result.S3PresignedUrl) {
-            console.error(
-              'Attempted to get download url but ended up getting',
-              result,
-              'looked for S3PresignedUrl but did not find it'
-            );
-
-            // tslint:disable-next-line: no-string-throw
-            throw 'Unexpected result while grabbing download url, please see log for details';
-          }
-
-          this.bottomSheetRef.disableClose = false;
-          this.manualDownload = result.S3PresignedUrl;
-          location.href = result.S3PresignedUrl;
-          this.step = 3;
-          this.cd.markForCheck();
-
-          return NEVER;
-
-          // TODO: Get filename working using download service
-          // return this.downloadService.download(result.S3PresignedUrl).pipe(
-          //   catchError((error) => {
-          //     this.bottomSheetRef.disableClose = false;
-          //     this.manualDownload = result.S3PresignedUrl;
-          //     location.href = result.S3PresignedUrl;
-          //     this.step = 3;
-          //     this.cd.markForCheck();
-          //     return NEVER;
-          //   })
-          // );
+          console.log("Itemsss -> ", this.item)
+          console.log(result);
+          console.log(result["chartData"]);
+          this.exportToCsv(result["chartData"], "dummy")
+          return "success";
         }),
         tap(() => {
           // TODO: Get filename working using download service
           // this.download = download;
           // if (download.state === 'DONE') {
-          //   this.bottomSheetRef.disableClose = false;
+          this.bottomSheetRef.disableClose = false;
           // }
-          // this.cd.markForCheck();
+          this.step = 3;
+          this.cd.markForCheck();
         }),
         takeUntil(this.destroy$)
       )
@@ -162,5 +133,50 @@ export class ChartExportComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
+  }
+
+  public exportToCsv(rows: object[], fileName: string, columns?: string[]): string {
+    if (!rows || !rows.length) {
+      return;
+    }
+    const separator = ',';
+    const keys = Object.keys(rows[0]).filter(k => {
+      if (columns?.length) {
+        return columns.includes(k);
+      } else {
+        return true;
+      }
+    });
+    console.log("Key --> ", keys)
+
+    
+    // Write a simple code to map data_dictionary values to the keys values;
+    const headers = []; // array of new headers ["Call Recording ID", "Conversation UUID", "".....]
+
+
+
+    const csvContent =
+      // header joined with all other rows
+      keys.join(separator) +
+      '\n' +
+      //here is where the rows start
+      rows.map(row => {
+        return keys.map(k => {
+          let cell = row[k] === null || row[k] === undefined ? '' : row[k];
+          cell = cell instanceof Date
+            ? cell.toLocaleString()
+            : cell.toString().replace(/"/g, '""');
+          if (cell.search(/("|,|\n)/g) >= 0) {
+            cell = `"${cell}"`;
+          }
+          return cell;
+        }).join(separator);
+      }).join('\n');
+    this.saveAsFile(csvContent, 'myfile.csv', 'csv'); // clientID_interaction_list.csv
+  }
+
+  private saveAsFile(buffer: any, fileName: string, fileType: string): void {
+    const data: Blob = new Blob([buffer], { type: fileType });
+    FileSaver.saveAs(data, fileName);
   }
 }
