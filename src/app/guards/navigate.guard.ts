@@ -13,7 +13,7 @@ export class NavigateGuard implements CanActivate {
     route: ActivatedRouteSnapshot): Observable<boolean | UrlTree> | Promise<boolean | UrlTree> | boolean | UrlTree {
       const requestedRoute = sessionStorage.getItem('requested_route');
 
-      console.log('*********requestedRoute --->', requestedRoute)
+      // console.log('*********requestedRoute --->', requestedRoute)
   
       if (requestedRoute) {
         // sessionStorage.removeItem('requested_route'); // Remove requested_route from sessionStorage
