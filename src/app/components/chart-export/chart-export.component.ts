@@ -21,18 +21,27 @@ import {
   ChartConfig,
   Export,
   FilterSystem,
+  DictionaryItem,
   Pagination,
 } from 'src/app/models/filters-system';
 import { databaseError } from 'src/app/models/utils';
 import { Download } from 'src/app/services/download.service';
 import { ErrorService } from 'src/app/services/error.service';
 import * as FileSaver from 'file-saver';
+import { FilterNames } from 'src/app/services/interaction-filter-system.service';
+
+interface Column {
+  item: DictionaryItem<FilterNames>;
+  loading: boolean;
+  selected: boolean;
+}
 
 export interface ChartExportBottomSheetInjectionData {
   callRecordingId: string;
   chartName: string;
   pagination: Pagination;
   overrides: Partial<ChartConfig & unknown> & { export_config?: Export };
+  columnNames: Column[];
 }
 
 @Component({
@@ -96,9 +105,6 @@ export class ChartExportComponent implements OnInit, OnDestroy {
           this.cd.markForCheck();
         }),
         switchMap((result) => {
-          console.log("Itemsss -> ", this.item)
-          console.log(result);
-          console.log(result["chartData"]);
           this.exportToCsv(result["chartData"], "dummy")
           return "success";
         }),
@@ -147,19 +153,12 @@ export class ChartExportComponent implements OnInit, OnDestroy {
         return true;
       }
     });
-    console.log("Key --> ", keys)
 
-    
-    // Write a simple code to map data_dictionary values to the keys values;
-    const headers = []; // array of new headers ["Call Recording ID", "Conversation UUID", "".....]
-
-
+    const headers = keys.map((k) => this.item.columnNames.find((c) => c.item.data_field === k).item.data_field_alias); 
 
     const csvContent =
-      // header joined with all other rows
-      keys.join(separator) +
+      headers.join(separator) +
       '\n' +
-      //here is where the rows start
       rows.map(row => {
         return keys.map(k => {
           let cell = row[k] === null || row[k] === undefined ? '' : row[k];
@@ -172,7 +171,7 @@ export class ChartExportComponent implements OnInit, OnDestroy {
           return cell;
         }).join(separator);
       }).join('\n');
-    this.saveAsFile(csvContent, 'myfile.csv', 'csv'); // clientID_interaction_list.csv
+    this.saveAsFile(csvContent, 'Interaction_list_' + Date.now().toString() + '.csv', 'csv');
   }
 
   private saveAsFile(buffer: any, fileName: string, fileType: string): void {

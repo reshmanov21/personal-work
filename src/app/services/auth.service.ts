@@ -129,7 +129,7 @@ export class AuthService {
         issuerUrl = window.location.origin + this.config.config.iam_endpoint;
       }
 
-      console.log('**** Location -->', window.location.href);
+      // console.log('**** Location -->', window.location.href);
 
       localStorage.setItem('requested_route', window.location.href);
 
