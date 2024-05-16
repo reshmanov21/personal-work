@@ -71,6 +71,10 @@ export interface Pagination {
   pageSize: number;
 }
 
+export interface ClientConfig {
+  CI_ENABLE_QA_FORM: boolean;
+}
+
 export interface ListNameValue<Names extends string = string> {
   list_name: Names;
   list_values: string[];

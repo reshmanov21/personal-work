@@ -14,6 +14,7 @@ import {
 } from '../models/filters';
 import {
   DictionaryItem,
+  ClientConfig,
   FilterSystem,
   ListNameValue,
   NewSessionResponse,
@@ -289,15 +290,26 @@ export class InteractionFilterSystemService extends FilterSystem<
                       this._dictionary = result;
                     })
                   ),
+                  this.http
+                  .post<ClientConfig>('fn_get_client_congif', {
+                    config_values: [ "CI_ENABLE_QA_FORM" ],
+                  })
+                  .pipe(
+                    tap((result) => {
+                     
+                    })
+                  ),
                 this.settings.loadUserSettings(undefined, this)
               )
             ),
             tap(
-              ([filters, dictionary, _settings]: [
+              ([filters, dictionary, ClientConfig, _settings]: [
                 ListNameValue<FilterNames>[],
                 DictionaryItem<FilterNames>[],
+                ClientConfig,
                 unknown
               ]) => {
+                console.log(ClientConfig);
                 dictionary.forEach((item) => {
                   for (let item_name of [
                     item.list_filter_name,
