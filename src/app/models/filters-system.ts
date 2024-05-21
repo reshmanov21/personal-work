@@ -73,6 +73,7 @@ export interface Pagination {
 
 export interface ClientConfig {
   CI_ENABLE_QA_FORM: boolean;
+  CI_ENABLE_VIDEO_SCREENING: boolean;
 }
 
 export interface ListNameValue<Names extends string = string> {

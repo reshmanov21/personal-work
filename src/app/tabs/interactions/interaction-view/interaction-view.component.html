@@ -128,7 +128,8 @@
               </div>
             </button>
           </div>
-          <div class="flex h-8 mr-4 button-bar" *ngIf="this.videoUrls != null && this.videoUrls.length > 0">
+          <div class="flex h-8 mr-4 button-bar" *ngIf="this.videoUrls != null && this.videoUrls.length > 0 &&
+           filterSystem.clientConfig.CI_ENABLE_QA_FORM">
             <button class="border-0 text-xs font-base flex items-center"
                     style="padding-left: 0px !important; padding-right: 0px !important;"
                     (click)="openVideo()"
@@ -321,7 +322,8 @@
   <div class="transcript-area mr-4">
     <div class="tab">
       <button class="tablinks" (click)="openTab('Details');">Details</button>
-      <button class="tablinks" (click)="openTab('Audit');">Audit</button>
+      <button class="tablinks" *ngIf="filterSystem.clientConfig.CI_ENABLE_QA_FORM" 
+      (click)="openTab('Audit');">Audit</button>
     </div>
     <div id = "Details" class="tabcontent">
       <div class="p-4 flex items-center bg-white shadow" *ngIf="!interaction">
