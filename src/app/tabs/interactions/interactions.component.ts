@@ -297,9 +297,6 @@ export class InteractionsComponent implements OnInit, OnDestroy {
     this.router.navigate(['/interactions', interaction.call_recording_id], {queryParams: this.queryParams});
   }
 
-  // public Clientconfig() {
-  //   console.log("filter system client config data",this.filterSystem._client_config);
-  // }
 
   public firstPage(): void {
     this.page = 1;
