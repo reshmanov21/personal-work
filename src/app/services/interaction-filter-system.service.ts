@@ -14,6 +14,7 @@ import {
 } from '../models/filters';
 import {
   DictionaryItem,
+  ClientConfig,
   FilterSystem,
   ListNameValue,
   NewSessionResponse,
@@ -180,6 +181,8 @@ export class InteractionFilterSystemService extends FilterSystem<
 
   public interactionPage: number;
 
+  public clientConfig: ClientConfig;
+
   constructor(
     private readonly auth: AuthService,
     private readonly settings: UserSettingsService,
@@ -289,13 +292,23 @@ export class InteractionFilterSystemService extends FilterSystem<
                       this._dictionary = result;
                     })
                   ),
+                  this.http
+                  .post<ClientConfig>('fn_get_client_config', {
+                    config_values: [ "CI_ENABLE_QA_FORM", "CI_ENABLE_VIDEO_SCREENING"],
+                  })
+                  .pipe(
+                    tap((result) => {
+                    this.clientConfig = result;
+                    })
+                  ),
                 this.settings.loadUserSettings(undefined, this)
               )
             ),
             tap(
-              ([filters, dictionary, _settings]: [
+              ([filters, dictionary, clientConfig, _settings]: [
                 ListNameValue<FilterNames>[],
                 DictionaryItem<FilterNames>[],
+                ClientConfig,
                 unknown
               ]) => {
                 dictionary.forEach((item) => {
