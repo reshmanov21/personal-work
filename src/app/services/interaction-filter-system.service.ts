@@ -28,6 +28,7 @@ import { DurationToTimePipe } from '../pipes/duration-to-time.pipe';
 import { AuthService } from './auth.service';
 import { ErrorService } from './error.service';
 import { UserSettingsService } from './user-settings.service';
+import { LocaleService } from './locale.service';
 
 
 export enum FilterNames {
@@ -187,7 +188,8 @@ export class InteractionFilterSystemService extends FilterSystem<
     private readonly auth: AuthService,
     private readonly settings: UserSettingsService,
     readonly errorService: ErrorService,
-    readonly http: HttpClient
+    readonly http: HttpClient,
+    private localeService: LocaleService
   ) {
     super(
       [new TranscriptFilter(() => this.markChanged())],
@@ -215,9 +217,36 @@ export class InteractionFilterSystemService extends FilterSystem<
       );
   }
 
+  public getCurrentDate() {
+    const currentDateObj = new Date();
+    currentDateObj.setHours(5);
+    currentDateObj.setMinutes(30);
+    currentDateObj.setSeconds(0);
+    currentDateObj.setMilliseconds(0);
+    return currentDateObj.toISOString();
+  }
+
+  public getAgentFilterStartDate() {
+    const currentDate = new Date();
+    const oldDate = new Date(currentDate);
+    oldDate.setDate(oldDate.getDate() - 180);
+    oldDate.setHours(5);
+    oldDate.setMinutes(30);
+    oldDate.setSeconds(0);
+    oldDate.setMilliseconds(0);
+    return oldDate.toISOString();
+  }
+
   public initialiseSystem(): Observable<FilterSystem<FilterNames>> {
     if (!this._systemInitialised$) {
       this._filtersUpdated$.next({ loading: true });
+
+      const overrides = {};
+      const AGENT_SET_FILTERS: FilterNameValue[] = [
+        {filter_name:"date_from",filter_value:this.getAgentFilterStartDate()},
+        {filter_name:"date_to",filter_value:this.getCurrentDate()},
+        {filter_name:"date_range",filter_value:null}]
+      overrides[this.filterOverridePropertyKey] = AGENT_SET_FILTERS;
 
       this._systemInitialised$ = this.auth.rolesSet.pipe(
         take(1),
@@ -253,10 +282,27 @@ export class InteractionFilterSystemService extends FilterSystem<
                 return;
               }
 
-              this._summary = summary;
-              this._userFilters = session[USER_FILTERS].user_filters;
+              
               this._sessionData = session[SESSION_DATA].user_data;
               this._sessionId = (session[NEW_SESSION_RESPONSE] as NewSessionResponse).new_session;
+
+              if(this.auth.isAgent) {
+                this.setUserFilters(overrides).subscribe(
+                  (result) => {
+                    this.getAgentFilters(this._sessionId).subscribe(
+                      (result) => {
+                        session[USER_FILTERS].user_filters = result;
+                        setTimeout(() => {
+                          this.reloadFilters();
+                        }, 1000)
+                      }
+                    )
+                  }
+                );
+              }
+
+              this._summary = summary;
+              this._userFilters = session[USER_FILTERS].user_filters;
             }),
             switchMap(() =>
               zip(
@@ -392,6 +438,33 @@ export class InteractionFilterSystemService extends FilterSystem<
 
   public getUserFilters(): Observable<FilterNameValue<FilterNames>[]> {
     return this.http.get<[FilterSummary, UserFilters]>('fn_get_user_filters').pipe(
+      map((response) => {
+        const error = databaseError(response);
+        if (error) {
+          this.errorService.setError('Something went wrong while getting user filters', {
+            details: error,
+          });
+          return;
+        }
+
+        const warn = databaseWarning(response);
+        if (warn) {
+          console.warn('Warning while getting user filters', response);
+          return;
+        }
+
+        this._summary = response[0];
+        this.setFilters(response[1].user_filters);
+
+        return response[1].user_filters;
+      })
+    );
+  }
+
+  public getAgentFilters(sessionId: string): Observable<FilterNameValue<FilterNames>[]> {
+    return this.http.get<[FilterSummary, UserFilters]>('fn_get_user_filters', {
+      params: { sessionId: sessionId },
+    }).pipe(
       map((response) => {
         const error = databaseError(response);
         if (error) {

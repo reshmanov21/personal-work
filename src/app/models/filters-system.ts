@@ -905,8 +905,8 @@ export abstract class FilterSystem<
 
   protected abstract getUserFilters(): Observable<FilterNameValue[]>;
 
-  private setUserFilters(filters: unknown): Observable<unknown> {
-    return this.http.post<unknown>(this.endpoints.filtersEndpoints.set, filters).pipe(
+  public setUserFilters(filters: unknown): Observable<unknown> {
+    return this.http.post<unknown>(this.endpoints.filtersEndpoints.set, filters, {params: { sessionId: this._sessionId }}).pipe(
       tap((response) => {
         const error = databaseError(response);
         if (error) {
