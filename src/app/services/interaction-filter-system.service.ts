@@ -133,6 +133,8 @@ export enum FilterNames {
   procedure_name = "procedure_name",
   procedure_class = "procedure_class",
   procedure_sentence = "procedure_sentence",
+  metrics_hold_time = "metrics_hold_time",
+  metrics_handling_time = "metrics_handling_time"
 }
 
 export const emptyDatefilters: FilterNameValue<FilterNames>[] = [
