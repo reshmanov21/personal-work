@@ -319,11 +319,11 @@
     </ul>
   </div>
 
-  <div class="transcript-area mr-4">
+  <div class="mr-4">
     <div class="tab">
       <button class="tablinks" (click)="openTab('Details');">Details</button>
       <button class="tablinks" *ngIf="filterSystem.clientConfig.CI_ENABLE_QA_FORM" 
-      (click)="openTab('Audit');">Audit</button>
+      (click)="openTab('AuditForm');">Audit</button>
     </div>
     <div id = "Details" class="tabcontent">
       <div class="p-4 flex items-center bg-white shadow" *ngIf="!interaction">
@@ -973,109 +973,157 @@
         </app-accordion-item>
       </app-accordion>
     </div>
-    <div id = "Audit" class = "tabcontent">
+    <div id = "AuditForm" class = "tabcontent transcript-sub-area">
       <div class="container">
         <h1 style = "text-align: center;"><strong><u>QA Evaluation Form</u></strong></h1> <br>
-        <table>
+        
+        <form #qaForm="ngForm" (ngSubmit)="submitForm(qaForm)">
+        <table class="w-full">
           <tr>
-            <td style="width:60%"> 
-              <label for = "ticket_number">QA Ticket Number: </label> &nbsp;
-              <input *ngIf="editFlag" type="text" #ticket_number id = "ticket_number" name="QAticket" 
-              (keyup)="submitQATicketNumber(ticket_number.value)" required /> 
-              <input *ngIf="!editFlag" type="text" name="QAticket" id = "ticket_number" 
-              value="{{my_json[my_json.length-1].qa_ticket_number}}" disabled> 
+            <td class="w-2/6"> 
+              <label for = "ticket_number">QA Ticket Number: </label>
             </td>
-            <td style="width:40%"> 
+            <td class="w-auto">
+              <input type="text" id = "qa_ticket_number" name="qa_ticket_number" [(ngModel)]="qa_form_json?.metadata.qa_ticket_number" [disabled]="!editFlag" class="h-6 bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-md focus:ring-blue-500 focus:border-blue-500" required /> 
+            </td>
+            <td class="w-auto"> 
               <div style="text-align: center;">
-              <p *ngIf="editFlag" id="stopwatch"> Audit Time: 00:00:00</p>
+              <p *ngIf="editFlag" id="stopwatch" class="mb-2"> Audit Time: 00:00:00</p>
               <div *ngIf="!editFlag" style="text-align: center;">
-                Audit Time: {{my_json[my_json.length-1].audit_time}}</div>
-              <button *ngIf="editFlag && start_button_flag" class="btn btn-primary" 
-              (click)="startStopwatch()">Start</button>
-              <button *ngIf="editFlag && !start_button_flag" class="btn btn-primary" disabled>Start</button>
-              <button *ngIf="editFlag && pause_button_flag" class="btn btn-primary" 
-              (click)="pauseStopwatch()">Pause</button>
-              <button *ngIf="editFlag && !pause_button_flag" class="btn btn-primary" disabled>Pause</button>
-              <button *ngIf="editFlag" class="btn btn-primary" (click)="resetStopwatch()">Reset</button> 
+                Audit Time: {{qa_form_json?.metadata.audit_time}}
+              </div>
+              <button *ngIf="editFlag" class="btn btn-primary rounded-l" (click)="startStopwatch()" [disabled]="!start_button_flag">Start</button>
+              <button *ngIf="editFlag" class="btn btn-primary remove-rounded" (click)="pauseStopwatch()" [disabled]="!pause_button_flag">Pause</button>
+              <button *ngIf="editFlag" class="btn btn-primary rounded-r" (click)="resetStopwatch()">Reset</button> 
               </div>
             </td>
           </tr>
         </table>
-        Parameters: <br>
-        <form>
+
+        <table class="w-full">
+          <ng-container *ngFor="let question of qa_form_json?.additional_questions; let i = index">
+            <tr *ngIf="question.field_alignment === 'top'">
+              <td  class="px-1 py-2 w-2/6">
+                <label for="{{ question.uniqueId }}"> {{ question.questionDisplayName }} </label>
+              </td>
+              <td  class="px-1 py-2 w-auto">
+                <ng-container [ngSwitch]="question.field_type">
+                  <input *ngSwitchCase="'text'" type="text" id="{{ question.uniqueId }}" name="{{ question.uniqueId }}" [(ngModel)]="qa_form_json?.additional_questions[i].selectedValue" [disabled]="!editFlag" [required]="question.required" />
+                  <textarea *ngSwitchCase="'textArea'" id="{{ question.uniqueId }}" name="{{ question.uniqueId }}" [(ngModel)]="qa_form_json?.additional_questions[i].selectedValue" [disabled]="!editFlag" [required]="question.required" class="commentBox"></textarea>
+                  <select *ngSwitchCase="'dropdown'" id="{{ question.uniqueId }}" name="{{ question.uniqueId }}" [(ngModel)]="qa_form_json?.additional_questions[i].selectedValue" [disabled]="!editFlag" [required]="question.required"  class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500 h-6">
+                    <option *ngFor="let option of question.options" [value]="option.value">{{ option.display }}</option>
+                  </select>
+                </ng-container>
+              </td>
+            </tr>
+          </ng-container>
+        </table>
+        
+
+        <!-- Parameters: <br> -->
           <app-accordion>
-              <app-accordion-item *ngFor="let section of my_json; let i = index">
+              <app-accordion-item *ngFor="let section of qa_form_json?.data; let i = index">
                   <span heading>{{ section.section_name }} &nbsp;
                     <label for="section_score"></label>
                       <input type="text" id = "section_score" size="3" [value]="calculateSectionScore(i)" disabled>
                   </span>
-                      <div class="grid-container" style = "text-align: center;">
-                        <div *ngFor="let heading of section.titles">
-                            <strong><u>{{ heading.title }} </u></strong>
-                        </div>
-                      </div> <p>
-                        <div class="grid-container-value" *ngFor="let question of section.questions; let j = index">
-                          <div class>
-                            {{j+1}}.  {{question.question_text}}
-                          </div>
-                          <label for="evaluation_box"></label>
-                          <select *ngIf = "editFlag" #evaluation id = "evaluation_box" 
-                          style = "border-color: black; border: 1px solid;" 
-                          (change)="setScore(evaluation.value, question.option_scores, i, j)">
-                            <option *ngFor="let option of question.option_scores" required> {{option.key}}</option>
-                          </select>
-                          <input *ngIf = "!editFlag" style = "border-color: black; border: 1px solid;" 
-                          value={{question.selected_option}} disabled>
+                  <div class="grid-container" style = "text-align: center;">
+                    <div *ngFor="let heading of section.titles">
+                        <strong><u>{{ heading.title }} </u></strong>
+                    </div>
+                  </div>
+                  <div class="grid-container-value" *ngFor="let question of section.questions; let j = index">
+                    <!-- Question -->
+                    <div class>
+                      {{j+1}}.  {{question.question_text}}
+                    </div>
 
-                          <input value= {{question.calculated_score}} disabled>
-                          <label *ngIf = "editFlag" for="comment_box_id"></label>
-                          <input #comment_box *ngIf = "editFlag" id = "comment_box_id" type="text" 
-                          style = "border-color: black; border: 1px solid;"  
-                          (keyup) = "submitComments(i, j, comment_box.value)" maxlength="500">
-                          <label *ngIf = "!editFlag" for="comment_box_id"></label>
-                          <input *ngIf = "!editFlag" id = "comment_box_id" type="text" 
-                          style = "border-color: black; border: 1px solid;" 
-                          value = {{question.comments}} disabled>
-                          <p>
-                        </div>
+                    <!-- Dropdown Options -->
+                    <label for="{{question.uniqueId}}_options"></label>
+                    <select id = "{{question.uniqueId}}_options" name="{{question.uniqueId}}_options" 
+                    class="border border-black" (change)="setScore(question)"
+                    [(ngModel)]="question.selected_option" [disabled]="!editFlag" required>
+                      <option *ngFor="let option of question.option_scores">{{option.key}}</option>
+                    </select>
+
+                    <!-- Calculated Score -->
+                    <input value= {{question.calculated_score}} disabled>
+
+                    <!-- Comments -->
+                    <label for="{{question.uniqueId}}_comment"></label>
+                    <input id="{{question.uniqueId}}_comment" name="{{question.uniqueId}}_comment" type="text" 
+                    class="border border-black" [(ngModel)]="question.comments"
+                    maxlength="500" [disabled]="!editFlag">
+
+                  </div>
               </app-accordion-item>
           </app-accordion> <br>
- 
-              <div *ngIf="!isAgent && editFlag" class="form-check-mb-3 p-2">
-                <textarea type="text" name="QAComment" id="qa_comment" maxlength="500" placeholder="Enter QA Final Comments Here" #qa_comment cols="40" rows="3" (keyup)="submitQAFinalComment(qa_comment.value)" class="commentBox"></textarea>
-              </div>
-              <div *ngIf="!editFlag" class="form-check-mb-3 p-2">
-                <p><b>QA Final Comments</b></p>
-                <p>{{my_json[my_json.length-1].qa_comments}}</p>
-              </div>
-              <div class="totalScore">
-                <label for = "score">Total Score: </label> {{((assignScore()==0) && is_autofail) ? "Autofail" : assignScore()}}
-              </div>
-              <div *ngIf="enableAccept && isAgent" class="form-check-mb-3 p-2">
-                <textarea type="text" name="AgentComment" id="agent_comment" maxlength="500" placeholder="Enter Agent Comments Here" #agent_comment cols="40" rows="3" (keyup)="submitApprovalComment(agent_comment.value)" class="commentBox"></textarea>
-              </div>
-              <div *ngIf="!enableAccept" class="form-check-mb-3 p-2">
-                <p><b>Agent Comments</b></p>
-                <p>{{my_json[my_json.length-1].agent_comments}}</p>
-              </div>
-              <div *ngIf="!enableAccept" class="form-check-mb-3 p-2">
-                <p><b>Agent Response</b></p>
-                <p>{{agent_approval_status}}</p>
-              </div>
-              <div *ngIf="enableAccept && isAgent" class="approveRejectButton form-check-mb-3 p-2">
-                <button class="btn w-1/2 btn-primary mr-4" (click)="openDialog('Dispute')" id="dispute">Dispute</button>
-                <button class="btn w-1/2 btn-primary approveButton" (click)="openDialog('Accept')" id="accept">Accept</button>
-              </div>
+
+          <div *ngFor="let question of qa_form_json?.additional_questions; let i = index">
+            <div *ngIf="question.field_alignment === 'bottom'" class="p-2">
+              <label for = "{{ question.uniqueId }}"> {{ question.questionDisplayName }} </label> &nbsp;
+              <ng-container [ngSwitch]="question.field_type">
+                <input *ngSwitchCase="'text'" type="text" id = "{{ question.uniqueId }}" name="{{ question.uniqueId }}" [(ngModel)]="question.selectedValue" [disabled]="!editFlag" [required]="question.required" />
+                <textarea *ngSwitchCase="'textArea'" id = "{{ question.uniqueId }}" name="{{ question.uniqueId }}" cols="40" rows="3" [(ngModel)]="question.selectedValue" [disabled]="!editFlag" [required]="question.required"  class="commentBox"></textarea>
+                <select *ngSwitchCase="'dropdown'" id="{{ question.uniqueId }}" name="{{ question.uniqueId }}" [(ngModel)]="question.selectedValue" [disabled]="!editFlag" [required]="question.required"  class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500 h-6">
+                  <option *ngFor="let option of question.options" [value]="option.value">{{ option.display }}</option>
+                </select>
+              </ng-container>
+            </div>
+          </div>
+
+          <div *ngIf="!isAgent && editFlag" class="form-check-mb-3 p-2">
+            <label> Enter QA Final Comments Here </label>
+            <textarea type="text" name="QAComment" id="qa_comment" maxlength="500" cols="40" rows="3" [(ngModel)]="qa_form_json?.metadata.qa_comments" class="commentBox"></textarea>
+          </div>
+
+          <div *ngIf="!editFlag" class="form-check-mb-3 p-2">
+            <p><b>QA Final Comments</b></p>
+            <p>{{qa_form_json?.metadata.qa_comments}}</p>
+          </div>
+
+          <!-- Total Score -->
+          <div class="totalScore" *ngIf="!isAgent && editFlag">
+            <label for = "score">Total Score: </label> {{((assignScore()==0) && is_autofail) ? "Autofail" : assignScore()}}
+          </div>
+
           <div class="form-check-mb-3" style="text-align:right;">
-              <div id = "submit_message" style = "color: rgb(255, 0, 0);"> </div>
-              <button *ngIf="editFlag && !fill_blank_values" class="btn btn-primary" type="submit" 
-              (click)="submitForm()">Submit</button>
-              <button *ngIf="editFlag && fill_blank_values" class="btn btn-primary" type="submit" 
-              (click)="submitForm()">Submit</button>
-              <button *ngIf="!editFlag && !isAgent" class="btn btn-primary" (click)="downloadQAForm()">
-                Download QA Form</button>
+              <button *ngIf="editFlag" class="btn btn-primary" type="submit"
+              [disabled]="qaForm.invalid">Submit</button>
           </div>
         </form>
+
+        
+          
+        <div *ngIf="enableAccept && isAgent" class="form-check-mb-3 p-2">
+          <label> Enter Agent Comments - </label>
+          <textarea type="text" name="qa_form_json.metadata.agent_comments" id="qa_form_json.metadata.agent_comments" maxlength="500" cols="40" rows="3"  [(ngModel)]="qa_form_json?.metadata.agent_comments"  class="commentBox"></textarea>
+        </div>
+
+        <div *ngIf="!enableAccept" class="form-check-mb-3 p-2">
+          <p><b>Agent Comments</b></p>
+          <p>{{qa_form_json?.metadata.agent_comments}}</p>
+        </div>
+
+        <div *ngIf="!enableAccept" class="form-check-mb-3 p-2">
+          <p><b>Agent Response</b></p>
+          <p>{{agent_approval_status}}</p>
+        </div>
+        <div *ngIf="enableAccept && isAgent" class="approveRejectButton form-check-mb-3 p-2">
+          <button class="btn w-1/2 btn-primary mr-4" (click)="openDialog('Dispute')" id="dispute">Dispute</button>
+          <button class="btn w-1/2 btn-primary approveButton" (click)="openDialog('Accept')" id="accept">Accept</button>
+        </div>
+
+        
+        <!-- Total Score -->
+        <div class="totalScore" *ngIf="isAgent || !editFlag">
+          <label for = "score">Total Score: </label> {{ qa_form_json?.metadata.qa_overall_score }}
+        </div>
+        
+        <div class="form-check-mb-3" style="text-align:right;">
+          <button *ngIf="!editFlag && !isAgent" class="btn btn-primary" (click)="downloadQAForm()">
+            Download QA Form</button>
+        </div>
       </div>
     </div>
   </div>
