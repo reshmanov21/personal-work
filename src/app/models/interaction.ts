@@ -105,4 +105,5 @@ export interface KnownChartData extends KnownChartDataType {
   readonly extract_entity?: Extract_Entity[];
   readonly escalation?: Escalation[];
   readonly call_procedure?: Call_Procedure[];
+  readonly qa_overall_score?: number;
 }

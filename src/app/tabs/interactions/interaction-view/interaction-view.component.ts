@@ -383,7 +383,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
                 this.editFlag = false;
 
                 this.qa_form_json = this.interaction["qa_form"];
-                this.agent_approval_status = this.qa_form_json.metadata?.agent_approval_status;
+                this.agent_approval_status = this.interaction["agent_approval_status"];
                 this.enableAccept = this.agent_approval_status ? false : true;
               } else {
                 this.editFlag = true;
@@ -870,6 +870,14 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
     htmlMessage += "<tr><td>Audit Time</td><td>"+this.qa_form_json.metadata.audit_time+"</td></tr>"
     htmlMessage += "</table><br>";
 
+    // Add additional Question Top alignment
+    for (let question of this.qa_form_json.additional_questions) {
+      if(question.field_alignment === 'top') {
+        htmlMessage += "<p><h4>"+ question.questionDisplayName +"</h4></p>";
+        htmlMessage += "<p>"+ question.selectedValue +"</p>";
+      }
+    }
+
     htmlMessage += "<h3>Parameters</h3>";
     for (let i = 0; i < this.qa_form_json.data.length; i++) {
       htmlMessage += "<p><h4>Section Name : "+this.qa_form_json.data[i].section_name+"</h4></p>";
@@ -880,6 +888,15 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
       }
       htmlMessage += "</table>";   
     }
+
+    // Add additional Question Bottom alignment
+    for (let question of this.qa_form_json.additional_questions) {
+      if(question.field_alignment === 'bottom') {
+        htmlMessage += "<p><h4>"+ question.questionDisplayName +"</h4></p>";
+        htmlMessage += "<p>"+ question.selectedValue +"</p>";
+      }
+    }
+
     htmlMessage += "<br><h4>QA Final Comments : </h4>"+this.qa_form_json.metadata.qa_comments;
     htmlMessage += "<br><h4>Total Score : "+ this.assignScore() + "</h4>";
     // htmlMessage += "<br><h5>Please acknowledge the score in the below link - </h5>";
