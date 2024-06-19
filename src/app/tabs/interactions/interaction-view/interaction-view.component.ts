@@ -145,6 +145,8 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
   public end_queue = [];
   public agentMail = "";
 
+  public currentTab = "Details";
+
   public get selectedAccordions(): { [key: string]: boolean } {
     if (!this.settings.settings.default.interaction_view_panes) {
       this.settings.settings.default.interaction_view_panes = {};
@@ -290,7 +292,6 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
   }
 
   ngAfterViewInit(): void {
-    this.openTab('Details');
     let lastParagraphIndex: number | undefined;
 
     
@@ -909,19 +910,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
     window.open(this.videoUrls[0]);
   }
 
-  public openTab(tabname: string) : void {
-    var i, tabcontent, tablinks;
-    tabcontent = document.getElementsByClassName("tabcontent");
-    for (i = 0; i < tabcontent.length; i++) {
-      tabcontent[i].style.display = "none";
-    }
-    tablinks = document.getElementsByClassName("tablinks");
-    for (i = 0; i < tablinks.length; i++) {
-      tablinks[i].className = tablinks[i].className.replace(" active", "");
-    }
-    document.getElementById(tabname).style.display = "block";
-    //evt.currentTarget.className += " active";
-  }
+
 
   public setScore(question: any) {
         if(question.option_scores) {
