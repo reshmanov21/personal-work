@@ -244,7 +244,29 @@ export class AuthService {
   }
 
   public signout(): void {
-    this.oauthService.logOut();
+    this.supersetSignout();
+
+    setTimeout(
+      this.oauthService.logOut.bind(this.oauthService), 100
+    );
+  }
+
+  public supersetSignout() {
+    const hostName = window.location.hostname;
+    var env = "";
+    if(hostName.includes("dev")){
+      env = "dev";
+    } else if (hostName.includes("stg")){
+      env = "stg";
+    } else if (hostName.includes("prd")){
+      env = "prd";
+    }
+    const logoutUrl = "https://247ci-"+this.selectedClientId+"-reporting-"+env+".cloud.247-inc.net/oauth/logout";
+    const iframeElement = document.createElement('iframe');
+    iframeElement.src = logoutUrl;
+    iframeElement.style.visibility = 'hidden';
+    document.querySelector('body').appendChild(iframeElement);
+    console.log("LOGOUT Superset");
   }
 
   public updateAuthorization(): void {

@@ -181,7 +181,7 @@
     <app-tab-view [(open)]="menuOpen"></app-tab-view>
 
     <app-filters
-      *ngIf="filterSystem"
+      *ngIf="filterSystem && !analyticsDashboardFlag"
       [filterSystem]="filterSystem"
       [class.shadow]="shadow$ | async"
     ></app-filters>
