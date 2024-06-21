@@ -18,17 +18,9 @@ export class AnalyticsDashboardComponent implements OnInit {
   public accessToken = "";
   public supersetURL = "";
   ngOnInit(): void {
-    this.accessToken = this.oAuthService.getAccessToken();
-    var hostName = window.location.hostname;
-    var env = "";
-    if(hostName.includes("dev")){
-      env = "dev";
-    } else if (hostName.includes("stg")){
-      env = "stg";
-    } else if (hostName.includes("prd")){
-      env = "prd";
-    }
-    this.supersetURL = "https://247ci-"+this.auth.selectedClientId+"-reporting-"+env+".cloud.247-inc.net/login/";
+    this.supersetURL = `${this.auth.getAnalyticsUrl()}/${
+      this.auth.ANALYTICS_DASHBOARD_LOGIN_PATH
+    }`;
   }
 
 }

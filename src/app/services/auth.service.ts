@@ -14,6 +14,12 @@ import { local } from 'd3';
   providedIn: 'root',
 })
 export class AuthService {
+
+  readonly ANALYTICS_DASHBOARD_URL =
+    'https://247ci-{clientId}-reporting-{env}.cloud.247-inc.net';
+  readonly ANALYTICS_DASHBOARD_LOGIN_PATH = '/login';
+  readonly ANALYTICS_DASHBOARD_LOGOUT_PATH = '/oauth/logout';
+
   private readonly _rolesSet = new ReplaySubject<void>(1);
 
   private _selectedClientId: string;
@@ -252,21 +258,11 @@ export class AuthService {
   }
 
   public supersetSignout() {
-    const hostName = window.location.hostname;
-    var env = "";
-    if(hostName.includes("dev")){
-      env = "dev";
-    } else if (hostName.includes("stg")){
-      env = "stg";
-    } else if (hostName.includes("prd")){
-      env = "prd";
-    }
-    const logoutUrl = "https://247ci-"+this.selectedClientId+"-reporting-"+env+".cloud.247-inc.net/oauth/logout";
+    const logoutUrl = `${this.getAnalyticsUrl()}${this.ANALYTICS_DASHBOARD_LOGOUT_PATH}`;
     const iframeElement = document.createElement('iframe');
     iframeElement.src = logoutUrl;
     iframeElement.style.visibility = 'hidden';
     document.querySelector('body').appendChild(iframeElement);
-    console.log("LOGOUT Superset");
   }
 
   public updateAuthorization(): void {
@@ -339,4 +335,19 @@ export class AuthService {
 
     //this._rolesSet.next();
   }
+
+  public getAnalyticsUrl() {
+      // Getting environment
+      const hostname = window.location.hostname;
+      const env = hostname
+        .split('.cloud.247-inc.net')[0]
+        .split('-')
+        .pop();
+      const analyticsDashboardUrl = this.ANALYTICS_DASHBOARD_URL.replace(
+        '{clientId}',
+        this.selectedClientId
+      ).replace('{env}', env);
+
+      return analyticsDashboardUrl;
+    }
 }

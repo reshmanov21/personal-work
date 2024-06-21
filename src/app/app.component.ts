@@ -133,11 +133,8 @@ export class AppComponent implements OnInit, AfterViewInit {
       .pipe(
         filter((e): e is ActivationEnd => e instanceof ActivationEnd),
         tap((e) => {
-          if(e.snapshot.routeConfig.path == 'analytics-dashboard'){
-            this.analyticsDashboardFlag = true;
-          } else {
-            this.analyticsDashboardFlag = false;
-          }
+
+          this.analyticsDashboardFlag = e.snapshot.routeConfig.path == "analytics-dashboard";
           this.filterSystem = e.snapshot.data.filterSystem;
 
           if (this.filterSystem && !this.isAgent) {
