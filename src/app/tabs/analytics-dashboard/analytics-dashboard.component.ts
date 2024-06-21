@@ -18,7 +18,7 @@ export class AnalyticsDashboardComponent implements OnInit {
   public accessToken = "";
   public supersetURL = "";
   ngOnInit(): void {
-    this.supersetURL = `${this.auth.getAnalyticsUrl()}/${
+    this.supersetURL = `${this.auth.getAnalyticsUrl()}${
       this.auth.ANALYTICS_DASHBOARD_LOGIN_PATH
     }`;
   }
