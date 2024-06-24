@@ -62,7 +62,7 @@ export class AppComponent implements OnInit, AfterViewInit {
   public showSlowLoadedMessage = false;
   public menuOpen = false;
   public queryParams = {};
-
+  public analyticsDashboardFlag = false;
   public filterSystem: FilterSystem = undefined;
 
   public shadow$: Observable<boolean>;
@@ -133,6 +133,8 @@ export class AppComponent implements OnInit, AfterViewInit {
       .pipe(
         filter((e): e is ActivationEnd => e instanceof ActivationEnd),
         tap((e) => {
+
+          this.analyticsDashboardFlag = e.snapshot.routeConfig.path == "analytics-dashboard";
           this.filterSystem = e.snapshot.data.filterSystem;
 
           if (this.filterSystem && !this.isAgent) {

@@ -115,6 +115,7 @@ import { DfnsFormatDistanceToNowPipe } from './pipes/dfns-format-distance-to-now
 import { TagCloudChartComponent } from './charts/tag-cloud-chart/tag-cloud-chart.component';
 import { SafePipe } from './safe.pipe';
 import { ErrorComponent } from './tabs/error/error.component';
+import { AnalyticsDashboardComponent } from './tabs/analytics-dashboard/analytics-dashboard.component';
 
 const appInitializerFn = (appConfig: AppConfigService) => {
   return () => {
@@ -206,7 +207,8 @@ const appInitializerFn = (appConfig: AppConfigService) => {
     TagCloudChartComponent,
     SafePipe,
     ErrorComponent,
-    DialogOverview
+    DialogOverview,
+    AnalyticsDashboardComponent
   ],
   imports: [
     BrowserModule,
