@@ -336,9 +336,9 @@ export class AuthService {
 
   public getAnalyticsUrl() {
       // Getting environment
-      const analyticsUrl = this.config.config.analytics_url;
+      let analyticsUrl = this.config.config.analytics_url;
       if (analyticsUrl) {
-        analyticsUrl.replace('{clientId}', this.selectedClientId);
+        analyticsUrl = analyticsUrl.replace("{clientId}", this.selectedClientId);
         return analyticsUrl;
       }
       return null;
