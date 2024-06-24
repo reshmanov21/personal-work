@@ -10,6 +10,7 @@ export interface AppConfig {
   ignore_auth?: boolean;
   default_client?: string;
   ec_hostname?: string;
+  analytics_url?: string;
 }
 
 @Injectable({

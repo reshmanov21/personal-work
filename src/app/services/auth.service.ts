@@ -15,8 +15,6 @@ import { local } from 'd3';
 })
 export class AuthService {
 
-  readonly ANALYTICS_DASHBOARD_URL =
-    'https://247ci-{clientId}-reporting-{env}.cloud.247-inc.net';
   readonly ANALYTICS_DASHBOARD_LOGIN_PATH = '/login';
   readonly ANALYTICS_DASHBOARD_LOGOUT_PATH = '/oauth/logout';
 
@@ -338,16 +336,11 @@ export class AuthService {
 
   public getAnalyticsUrl() {
       // Getting environment
-      const hostname = window.location.hostname;
-      const env = hostname
-        .split('.cloud.247-inc.net')[0]
-        .split('-')
-        .pop();
-      const analyticsDashboardUrl = this.ANALYTICS_DASHBOARD_URL.replace(
-        '{clientId}',
-        this.selectedClientId
-      ).replace('{env}', env);
-
-      return analyticsDashboardUrl;
+      const analyticsUrl = this.config.config.analytics_url;
+      if (analyticsUrl) {
+        analyticsUrl.replace('{clientId}', this.selectedClientId);
+        return analyticsUrl;
+      }
+      return null;
     }
 }
