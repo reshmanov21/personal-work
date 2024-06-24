@@ -480,11 +480,11 @@ export class DateFilter<Names extends string = string> extends Filter<Names> {
     const values = super.getFilterValues().concat(
       {
         filter_name: this.dictionary.min_range_filter,
-        filter_value: !!this.from ? this.from.toISOString() : null,
+        filter_value: !!this.from ? this.from.toLocaleString() : null,
       },
       {
         filter_name: this.dictionary.max_range_filter,
-        filter_value: !!this.from ? this.to.toISOString() : null,
+        filter_value: !!this.from ? this.to.toLocaleString() : null,
       }
     );
 
@@ -504,12 +504,14 @@ export class DateFilter<Names extends string = string> extends Filter<Names> {
     }
 
     if (filter.filter_name === 'date_from') {
-      this.from = new Date(filter.filter_value);
+      let tempFromDate = new Date(filter.filter_value);
+      this.from = new Date(tempFromDate.getUTCFullYear(), tempFromDate.getUTCMonth(), tempFromDate.getUTCDate());
       return true;
     }
 
     if (filter.filter_name === 'date_to') {
-      this.to = new Date(filter.filter_value);
+      let tempToDate = new Date(filter.filter_value);
+      this.to = new Date(tempToDate.getUTCFullYear(), tempToDate.getUTCMonth(), tempToDate.getUTCDate());
       return true;
     }
 
