@@ -24,6 +24,7 @@ import {
   faCog,
   faCropAlt,
   faHome,
+  faLineChart,
   faMagic,
   faRandom,
   faSwatchbook,
@@ -36,6 +37,7 @@ import { Observable, zip } from 'rxjs';
 import { PreferencesComponent } from './tabs/preferences/preferences.component';
 import { IngestionComponent } from './tabs/admin/ingestion/ingestion.component';
 import { ErrorComponent } from './tabs/error/error.component';
+import { AnalyticsDashboardComponent } from './tabs/analytics-dashboard/analytics-dashboard.component';
 
 @Injectable({
   providedIn: 'root',
@@ -187,6 +189,15 @@ export const routes: Routes = [
     resolve: {
       filterSystem: AdminFilterSystemService,
     },
+  },
+  {
+    path: 'analytics-dashboard',
+    component: AnalyticsDashboardComponent,
+    canActivate: [RoleGuard],
+    resolve: {
+      filterSystem: InteractionFilterSystemService,
+    },
+    data: { menu_icon: faLineChart, role: ['admin', 'viewer', 'supervisor']  },
   },
   {
     path: 'access-denied',

@@ -14,6 +14,10 @@ import { local } from 'd3';
   providedIn: 'root',
 })
 export class AuthService {
+
+  readonly ANALYTICS_DASHBOARD_LOGIN_PATH = '/login';
+  readonly ANALYTICS_DASHBOARD_LOGOUT_PATH = '/oauth/logout';
+
   private readonly _rolesSet = new ReplaySubject<void>(1);
 
   private _selectedClientId: string;
@@ -244,7 +248,19 @@ export class AuthService {
   }
 
   public signout(): void {
-    this.oauthService.logOut();
+    this.supersetSignout();
+
+    setTimeout(
+      this.oauthService.logOut.bind(this.oauthService), 100
+    );
+  }
+
+  public supersetSignout() {
+    const logoutUrl = `${this.getAnalyticsUrl()}${this.ANALYTICS_DASHBOARD_LOGOUT_PATH}`;
+    const iframeElement = document.createElement('iframe');
+    iframeElement.src = logoutUrl;
+    iframeElement.style.visibility = 'hidden';
+    document.querySelector('body').appendChild(iframeElement);
   }
 
   public updateAuthorization(): void {
@@ -317,4 +333,14 @@ export class AuthService {
 
     //this._rolesSet.next();
   }
+
+  public getAnalyticsUrl() {
+      // Getting environment
+      let analyticsUrl = this.config.config.analytics_url;
+      if (analyticsUrl) {
+        analyticsUrl = analyticsUrl.replace("{clientId}", this.selectedClientId);
+        return analyticsUrl;
+      }
+      return null;
+    }
 }
