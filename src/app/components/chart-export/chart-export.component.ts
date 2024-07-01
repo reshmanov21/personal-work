@@ -168,6 +168,10 @@ export class ChartExportComponent implements OnInit, OnDestroy {
           if (cell.search(/("|,|\n)/g) >= 0) {
             cell = `"${cell}"`;
           }
+
+          if(k == 'metrics_hold_time' || k == 'metrics_handling_time') {
+            cell = (cell == null || cell == '') ? '00:00:00' : new Date(cell).toISOString().substr(11, 8);
+          }
           return cell;
         }).join(separator);
       }).join('\n');

@@ -351,6 +351,32 @@
               }}
             </td>
 
+            <!-- Hold Time -->
+            <td
+              *ngSwitchCase="FilterNames.metrics_hold_time"
+              [title]="
+                interaction.metrics_hold_time | durationToTime
+              "
+            >
+              {{
+                interaction.metrics_hold_time / 1000
+                  | durationToTime: { humanize: false, approximate: true, formatTimeStamp: true }
+              }}
+            </td>
+
+            <!-- Handle Time -->
+            <td
+              *ngSwitchCase="FilterNames.metrics_handling_time"
+              [title]="
+                interaction.metrics_handling_time | durationToTime
+              "
+            >
+              {{
+                interaction.metrics_handling_time / 1000
+                  | durationToTime: { humanize: false, approximate: true, formatTimeStamp: true }
+              }}
+            </td>
+
             <!-- ANI -->
             <td class="break-words" *ngSwitchCase="FilterNames.call_ani">
               {{ interaction.call_ani | replace: ',':', ' }}

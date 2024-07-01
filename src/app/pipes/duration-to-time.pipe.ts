@@ -19,7 +19,7 @@ export class DurationToTimePipe implements PipeTransform {
 
   transform(
     value: string | number,
-    options?: { humanize?: boolean; approximate?: boolean; overriseUserSettings?: boolean }
+    options?: { humanize?: boolean; approximate?: boolean; overriseUserSettings?: boolean; formatTimeStamp?: boolean }
   ): string {
     if (this.settings.settings.default.show_seconds && !options?.overriseUserSettings) {
       return value as string;
@@ -30,6 +30,10 @@ export class DurationToTimePipe implements PipeTransform {
     const hours = Math.floor(value / 3600);
     const minutes = options?.approximate && hours > 0 ? 0 : Math.floor((value / 60) % 60);
     const seconds = options?.approximate && (hours > 0 || minutes > 0) ? 0 : value % 60;
+
+    if (options?.formatTimeStamp) {
+      return new Date(value * 1000).toISOString().substr(11, 8);
+    }
 
     if (options?.humanize) {
       return (
