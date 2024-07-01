@@ -32,7 +32,10 @@ export class DurationToTimePipe implements PipeTransform {
     const seconds = options?.approximate && (hours > 0 || minutes > 0) ? 0 : value % 60;
 
     if (options?.formatTimeStamp) {
-      return new Date(value * 1000).toISOString().substr(11, 8);
+      if(value == null || value == 0 || Number.isNaN(value)) {
+        return "00:00:00"
+      }
+      else return new Date(value).toISOString().substr(11, 8);
     }
 
     if (options?.humanize) {
