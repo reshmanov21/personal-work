@@ -71,6 +71,8 @@ import {
   MatDialogRef,
 } from '@angular/material/dialog';
 
+import { NgForm } from '@angular/forms';
+
 export interface Sequence {
   row_id: number;
   call_recording_timestamp: string;
@@ -143,6 +145,8 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
   public end_queue = [];
   public agentMail = "";
 
+  public currentTab = "Details";
+
   public get selectedAccordions(): { [key: string]: boolean } {
     if (!this.settings.settings.default.interaction_view_panes) {
       this.settings.settings.default.interaction_view_panes = {};
@@ -166,738 +170,12 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
   public calculated_score : any;
   public section_score : any;
   public total = 100;
-  public editFlag = true;
+  public editFlag = false;
   public enableAccept = true;
   public agent_approval_status : any;
   public is_autofail = false;
 
- 
-  public my_json = [
-    {
-        "evaluation_score_type" : "dropdown",
-        "section_name" : "Soft Skills and Professionalism",
-        "section_score": "20",
-        "titles" : [
-          {
-            "title" : "Question"
-          },
-          {
-            "title" : "Evaluation"
-          },
-          {
-            "title" : "Score"
-          },
-          {
-            "title" : "Comments"
-          }
-        ],
-        "questions" : [
-            {
-                "calculated_score" : "0",
-                "comments" : "",
-                "selected_option" : "-",
-                "question_text" : "Fails to/misses apology due to error or inconvenience",
-                "definition" : "The member expressed dissatisfaction with BJ's, BJ's made an error, any other action warranting an apology by the champion/agent",
-                "option_scores" : [
-                  {
-                    "key" : "-",
-                    "value" : 0
-                  },
-                  {
-                    "key" : "No",
-                    "value" : 0
-                  },
-                  {
-                    "key" : "Yes",
-                    "value" : -10
-                  } 
-                ]
-            },
-            {
-                "calculated_score" : "0",
-                "comments" : "",
-                "selected_option" : "-",
-                "question_text" : "Uses excessive apologies",
-                "definition" : "Repeated apologies that are excessive and add no value",
-                "option_scores" : [
-                  {
-                    "key" : "-",
-                    "value" : 0
-                  },
-                  {
-                    "key" : "No",
-                    "value" : 0
-                  },
-                  {
-                    "key" : "Yes",
-                    "value" : -5
-                  } 
-                ]
-            },
-            {
-                "calculated_score" : "0",
-                "comments" : "",
-                "selected_option" : "-",
-                "question_text" : "Misses or uses inappropriate empathy or rapport",
-                "definition" : "Agents do not fish for opportunities but merely respond to events during the call",
-                "option_scores" : [
-                  {
-                    "key" : "-",
-                    "value" : 0
-                  },
-                  {
-                    "key" : "No",
-                    "value" : 0
-                  },
-                  {
-                    "key" : "Yes",
-                    "value" : -5
-                  } 
-                ]
-            },
-            {
-                "calculated_score" : "0",
-                "comments" : "",
-                "selected_option" : "-",
-                "question_text" : "Fails to state desire to assist and follow through",
-                "definition" : "Includes repeated statements/inability, lack of knowledge to follow-through, ex. I can't help you, That's not my job or I don't really know what we can do to help",
-                "option_scores" : [
-                  {
-                    "key" : "-",
-                    "value" : 0
-                  },
-                  {
-                    "key" : "No",
-                    "value" : 0
-                  },
-                  {
-                    "key" : "Yes",
-                    "value" : -5
-                  } 
-                ]
-            },
-            {
-                "calculated_score" : "0",
-                "comments" : "",
-                "selected_option" : "-",
-                "question_text" : "Fails to use effective hostility diffusion skills",
-                "definition" : "Makes ineffective or no effort to diffuse member anger or frustration",
-                "option_scores" : [
-                  {
-                    "key" : "-",
-                    "value" : 0
-                  },
-                  {
-                    "key" : "No",
-                    "value" : 0
-                  },
-                  {
-                    "key" : "Yes",
-                    "value" : -10
-                  } 
-                ]
-            }
-        ]
-    },
-    {
-        "evaluation_score_type" : "dropdown",
-        "section_name" : "Communication Skills",
-        "section_score": "20",
-        "titles" : [
-          {
-            "title" : "Question"
-          },
-          {
-            "title" : "Evaluation"
-          },
-          {
-            "title" : "Score"
-          },
-          {
-            "title" : "Comments"
-          }
-        ],
-        "questions" : [
-            {
-                "calculated_score" : "0",
-                "comments" : "",
-                "selected_option" : "-",
-                "question_text" : "Unnecessarily repeats questions or information",
-                "definition" : "Repetitive phrases, questions as placeholders",
-                "option_scores" : [
-                  {
-                    "key" : "-",
-                    "value" : 0
-                  },
-                  {
-                    "key" : "No",
-                    "value" : 0
-                  },
-                  {
-                    "key" : "Yes",
-                    "value" : -5
-                  } 
-                ]
-            },
-            {
-                "calculated_score" : "0",
-                "comments" : "",
-                "selected_option" : "-",
-                "question_text" : "Excessive dead air &/or Does not appropriately utilize hold",
-                "definition" : "Uses Mute or mumbles while working to avoid silence; inappropriately/unnecessarily uses hold button. Longer than 6 seconds of silence is considered 'dead air'. Holds should be serviced (check in with member) every 2 minutes.",
-                "option_scores" : [
-                  {
-                    "key" : "-",
-                    "value" : 0
-                  },
-                  {
-                    "key" : "No",
-                    "value" : 0
-                  },
-                  {
-                    "key" : "Yes",
-                    "value" : -10
-                  } 
-                ]
-            },
-            {
-                "calculated_score" : "0",
-                "comments" : "",
-                "selected_option" : "-",
-                "question_text" : "Champion or member misunderstands info/statement",
-                "definition" : "Any communication that is not understood by member or agent requiring clarification or restatement, either due to agent's poor active listening skills or lack of effort in rephrasing statements",
-                "option_scores" : [
-                  {
-                    "key" : "-",
-                    "value" : 0
-                  },
-                  {
-                    "key" : "No",
-                    "value" : 0
-                  },
-                  {
-                    "key" : "Yes",
-                    "value" : -5
-                  } 
-                ]
-            },
-            {
-                "calculated_score" : "0",
-                "comments" : "",
-                "selected_option" : "-",
-                "question_text" : "Courtesy: Interrupts or talks over the member",
-                "definition" : "Does not allow member to complete a sentence or explanation",
-                "option_scores" : [
-                  {
-                    "key" : "-",
-                    "value" : 0
-                  },
-                  {
-                    "key" : "No",
-                    "value" : 0
-                  },
-                  {
-                    "key" : "Yes",
-                    "value" : -5
-                  } 
-                ]
-            },
-            {
-                "calculated_score" : "0",
-                "comments" : "",
-                "selected_option" : "-",
-                "question_text" : "Courtesy: Argues with the member",
-                "definition" : "Tells the member they disagree with them or angrily contradicts what the member says",
-                "option_scores" : [
-                  {
-                    "key" : "-",
-                    "value" : 0
-                  },
-                  {
-                    "key" : "No",
-                    "value" : 0
-                  },
-                  {
-                    "key" : "Yes",
-                    "value" : -5
-                  } 
-                ]
-            },
-            {
-                "calculated_score" : "0",
-                "comments" : "",
-                "selected_option" : "-",
-                "question_text" : "Courtesy: Ignores a member request",
-                "definition" : "Does not respond to a direct member question or request. When member attempts to interrupt or interject, champion continues to talk ignoring the member.",
-                "option_scores" : [
-                  {
-                    "key" : "-",
-                    "value" : 0
-                  },
-                  {
-                    "key" : "No",
-                    "value" : 0
-                  },
-                  {
-                    "key" : "Yes",
-                    "value" : -5
-                  } 
-                ]
-            }
-        ]
-    },
-    {
-        "evaluation_score_type" : "dropdown",
-        "section_name" : "Call Handling Basics",
-        "section_score": "40",
-        "titles" : [
-          {
-            "title" : "Question"
-          },
-          {
-            "title" : "Evaluation"
-          },
-          {
-            "title" : "Score"
-          },
-          {
-            "title" : "Comments"
-          }
-        ],
-        "questions" : [
-            {
-                "calculated_score" : "0",
-                "comments" : "",
-                "selected_option" : "-",
-                "question_text" : "Uses incorrect/excessive authentication and/or incorrect call greeting/ending",
-                "definition" : "Use the 1/3 (one-three) rule and ensure applied accurately: If member account comes through the IVR, only 1 piece of additional information is needed.  If there is no information from the member/caller 3 pieces of information are needed. Does not appropriately offer survey at the end of the call.",
-                "option_scores" : [
-                  {
-                    "key" : "-",
-                    "value" : 0
-                  },
-                  {
-                    "key" : "No",
-                    "value" : 0
-                  },
-                  {
-                    "key" : "Yes",
-                    "value" : -10
-                  } 
-                ]
-            },
-            {
-                "calculated_score" : "0",
-                "comments" : "",
-                "selected_option" : "-",
-                "question_text" : "Fails to understand or acknowledge the call reason/issue immediately",
-                "definition" : "Does not use reassuring statements to demonstrate they understand the member's intent for calling",
-                "option_scores" : [
-                  {
-                    "key" : "-",
-                    "value" : 0
-                  },
-                  {
-                    "key" : "No",
-                    "value" : 0
-                  },
-                  {
-                    "key" : "Yes",
-                    "value" : -10
-                  } 
-                ]
-            },
-            {
-                "calculated_score" : "0",
-                "comments" : "",
-                "selected_option" : "-",
-                "question_text" : "Fails to or delays in acknowledging member concerns",
-                "definition" : "Concerns as expressed during the call",
-                "option_scores" : [
-                  {
-                    "key" : "-",
-                    "value" : 0
-                  },
-                  {
-                    "key" : "No",
-                    "value" : 0
-                  },
-                  {
-                    "key" : "Yes",
-                    "value" : -10
-                  } 
-                ]
-            },
-            {
-                "calculated_score" : "0",
-                "comments" : "",
-                "selected_option" : "-",
-                "question_text" : "Provides inaccurate or incomplete information to member",
-                "definition" : "Flawed information even if corrected later in the call. Documentation errors noted separately below in completing the call.",
-                "option_scores" : [
-                  {
-                    "key" : "-",
-                    "value" : 0
-                  },
-                  {
-                    "key" : "No",
-                    "value" : 0
-                  },
-                  {
-                    "key" : "Yes",
-                    "value" : -10
-                  } 
-                ]
-            },
-            {
-                "calculated_score" : "0",
-                "comments" : "",
-                "selected_option" : "-",
-                "question_text" : "Fails to comply with client terminology guidelines",
-                "definition" : "For example, 'customer' instead of 'member', 'store' instead of 'club'",
-                "option_scores" : [
-                  {
-                    "key" : "-",
-                    "value" : 0
-                  },
-                  {
-                    "key" : "No",
-                    "value" : 0
-                  },
-                  {
-                    "key" : "Yes",
-                    "value" : -5
-                  } 
-                ]
-            },
-            {
-                "calculated_score" : "0",
-                "comments" : "",
-                "selected_option" : "-",
-                "question_text" : "Fails to use KB when appropriate",
-                "definition" : "If search takes longer than 1 minute or champion calls help desk without reviewing the KB",
-                "option_scores" : [
-                  {
-                    "key" : "-",
-                    "value" : 0
-                  },
-                  {
-                    "key" : "No",
-                    "value" : 0
-                  },
-                  {
-                    "key" : "Yes",
-                    "value" : -5
-                  } 
-                ]
-            },
-            {
-                "calculated_score" : "0",
-                "comments" : "",
-                "selected_option" : "-",
-                "question_text" : "Fails to resolve the issue and/or follow the process to closure",
-                "definition" : "Unsure: caller will need to call back or issue is referred to another group within BJs; Yes: issue could have been resolved by agent but was not resolved",
-                "option_scores" : [
-                  {
-                    "key" : "-",
-                    "value" : 0
-                  },
-                  {
-                    "key" : "No",
-                    "value" : 0
-                  },
-                  {
-                    "key" : "Yes",
-                    "value" : -20
-                  },
-                  {
-                    "key" : "Unsure",
-                    "value" : 0
-                  } 
-                ]
-            }
-        ]
-    },
-    {
-        "evaluation_score_type" : "dropdown",
-        "section_name" : "Completing the Call",
-        "section_score": "20",
-        "titles" : [
-          {
-            "title" : "Question"
-          },
-          {
-            "title" : "Evaluation"
-          },
-          {
-            "title" : "Score"
-          },
-          {
-            "title" : "Comments"
-          }
-        ],
-        "questions" : [
-            {
-                "calculated_score" : "0",
-                "comments" : "",
-                "selected_option" : "-",
-                "question_text" : "Does not set or sets unrealistic expectations",
-                "definition" : "Incorrect timing of action or promise of action that will not be taken",
-                "option_scores" : [
-                  {
-                    "key" : "-",
-                    "value" : 0
-                  },
-                  {
-                    "key" : "No",
-                    "value" : 0
-                  },
-                  {
-                    "key" : "Yes",
-                    "value" : -5
-                  } 
-                ]
-            },
-            {
-                "calculated_score" : "0",
-                "comments" : "",
-                "selected_option" : "-",
-                "question_text" : "Offers follow-up without member request",
-                "definition" : "Solicited follow-up rather than having member drive the request.  Typically, follow-ups are every 3 business days.",
-                "option_scores" : [
-                  {
-                    "key" : "-",
-                    "value" : 0
-                  },
-                  {
-                    "key" : "No",
-                    "value" : 0
-                  },
-                  {
-                    "key" : "Yes",
-                    "value" : -5
-                  } 
-                ]
-            },
-            {
-                "calculated_score" : "0",
-                "comments" : "",
-                "selected_option" : "-",
-                "question_text" : "Does not establish follow-up when required or member requested",
-                "definition" : "Ignores member request.  Do not double dip with Communication Skill Ignores Member Request, which applies to other parts of the call.",
-                "option_scores" : [
-                  {
-                    "key" : "-",
-                    "value" : 0
-                  },
-                  {
-                    "key" : "No",
-                    "value" : 0
-                  },
-                  {
-                    "key" : "Yes",
-                    "value" : -10
-                  } 
-                ]
-            },
-            {
-                "calculated_score" : "0",
-                "comments" : "",
-                "selected_option" : "-",
-                "question_text" : "Excessive/repetitive documentation ",
-                "definition" : "Self-explanatory.  Both for zendesk documentation as well as email/chat interactions where appropriate.",
-                "option_scores" : [
-                  {
-                    "key" : "-",
-                    "value" : 0
-                  },
-                  {
-                    "key" : "No",
-                    "value" : 0
-                  },
-                  {
-                    "key" : "Yes",
-                    "value" : -5
-                  } 
-                ]
-            },
-            {
-                "calculated_score" : "0",
-                "comments" : "",
-                "selected_option" : "-",
-                "question_text" : "Inaccurate documentation ",
-                "definition" : "Errors or incomplete information post-call in the documentation",
-                "option_scores" : [
-                  {
-                    "key" : "-",
-                    "value" : 0
-                  },
-                  {
-                    "key" : "No",
-                    "value" : 0
-                  },
-                  {
-                    "key" : "Yes",
-                    "value" : "AutoFail"
-                  } 
-                ]
-            }
-        ]
-    },
-    {
-        "evaluation_score_type" : "input_field",
-        "section_name" : "Professional Conduct",
-        "section_score" : "Pass",
-        "audit_time" : "",
-        "qa_ticket_number" : "",
-        "qa_overall_score" : 100,
-        "agent_approval_status": "",
-        "agent_comments": "",
-        "qa_comments": "",
-        "titles" : [
-          {
-            "title" : "Question"
-          },
-          {
-            "title" : "Evaluation"
-          },
-          {
-            "title" : "Score"
-          },
-          {
-            "title" : "Comments"
-          }
-        ],
-        "questions" : [
-            {
-                "calculated_score" : "0",
-                "comments" : "",
-                "selected_option" : "-",
-                "question_text" : "Uses profanity",
-                "definition" : "Self explanatory",
-                "option_scores" : [
-                  {
-                    "key" : "-",
-                    "value" : 0
-                  },
-                  {
-                    "key" : "No",
-                    "value" : 0
-                  },
-                  {
-                    "key" : "Yes",
-                    "value" : "AutoFail"
-                  },
-                ]
-            },
-            {
-                "calculated_score" : "0",
-                "comments" : "",
-                "selected_option" : "-",
-                "question_text" : "PII Failure",
-                "definition" : "Self explanatory",
-                "option_scores" : [
-                  {
-                    "key" : "-",
-                    "value" : 0
-                  },
-                  {
-                    "key" : "No",
-                    "value" : 0
-                  },
-                  {
-                    "key" : "Yes",
-                    "value" : "AutoFail"
-                  },
-                ]
-            },
-            {
-                "calculated_score" : "0",
-                "comments" : "",
-                "selected_option" : "-",
-                "question_text" : "Hangs up on a member",
-                "definition" : "Self explanatory",
-                "option_scores" : [
-                  {
-                    "key" : "-",
-                    "value" : 0
-                  },
-                  {
-                    "key" : "No",
-                    "value" : 0
-                  },
-                  {
-                    "key" : "Yes",
-                    "value" : "AutoFail"
-                  },
-                ]
-            },
-            {
-                "calculated_score" : "0",
-                "comments" : "",
-                "selected_option" : "-",
-                "question_text" : "Any fraud related to the member or call",
-                "definition" : "Self explanatory",
-                "option_scores" : [
-                  {
-                    "key" : "-",
-                    "value" : 0
-                  },
-                  {
-                    "key" : "No",
-                    "value" : 0
-                  },
-                  {
-                    "key" : "Yes",
-                    "value" : "AutoFail"
-                  },
-                ]
-            },
-            {
-                "calculated_score" : "0",
-                "comments" : "",
-                "selected_option" : "-",
-                "question_text" : "Uses unauthorized tools",
-                "definition" : "Self explanatory",
-                "option_scores" : [
-                  {
-                    "key" : "-",
-                    "value" : 0
-                  },
-                  {
-                    "key" : "No",
-                    "value" : 0
-                  },
-                  {
-                    "key" : "Yes",
-                    "value" : "AutoFail"
-                  },
-                ]
-            },
-            {
-              "calculated_score" : "0",
-              "comments" : "",
-              "selected_option" : "-",
-              "question_text" : "Entered a full credit card number anywhere in the ticket or notes",
-              "definition" : "Self explanatory",
-              "option_scores" : [
-                {
-                  "key" : "-",
-                  "value" : 0
-                },
-                {
-                  "key" : "No",
-                  "value" : 0
-                },
-                {
-                  "key" : "Yes",
-                  "value" : "AutoFail"
-                },
-              ]
-          }
-        ]
-    }
-]
+  public qa_form_json : any;
 
   public get currentTimeSeconds(): number {
     return this.audioElement?.nativeElement?.currentTime;
@@ -963,7 +241,8 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
     private readonly cd: ChangeDetectorRef,
     private readonly downloadFileService: DownloadFileService,
     public auth: AuthService,
-    public dialog: MatDialog
+    public dialog: MatDialog,
+    public snackbarService: SnackbarService,
   ) {}
 
   data1 : any = data;
@@ -1013,7 +292,6 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
   }
 
   ngAfterViewInit(): void {
-    this.openTab('Details');
     let lastParagraphIndex: number | undefined;
 
     
@@ -1102,10 +380,15 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
               
               });            
               if(this.interaction["qa_form"] != null){
-                this.my_json = this.interaction["qa_form"];
+                // this.my_json = this.interaction["qa_form"];
                 this.editFlag = false;
+
+                this.qa_form_json = this.interaction["qa_form"];
                 this.agent_approval_status = this.interaction["agent_approval_status"];
-                this.enableAccept = this.interaction["agent_approval_status"] ? false : true;
+                this.enableAccept = this.agent_approval_status ? false : true;
+              } else {
+                this.editFlag = true;
+                this.qa_form_json = this.filterSystem.clientConfig.CI_QA_FORM;
               }
             // try{
             //   hold_periods = this.interaction["xv_journal_metrics"]["HOLD_PERIODS"];
@@ -1537,25 +820,25 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
                   }
                 }     
               });
-    csvRows.push((['QA Ticket Number',this.my_json[this.my_json.length-1].qa_ticket_number]).join(',')); 
-    csvRows.push((['Audit Time', this.my_json[this.my_json.length-1].audit_time]).join(','));
+    csvRows.push((['QA Ticket Number',this.qa_form_json.metadata.qa_ticket_number]).join(',')); 
+    csvRows.push((['Audit Time', this.qa_form_json.metadata.audit_time]).join(','));
     csvRows.push('');
     csvRows.push('Parameters');
-    for (let i = 0; i < this.my_json.length; i++) {
-      csvRows.push((['Section Name', this.my_json[i].section_name]).join(','));
+    for (let i = 0; i < this.qa_form_json.data.length; i++) {
+      csvRows.push((['Section Name', this.qa_form_json.data[i].section_name]).join(','));
       csvRows.push((['Section Score', this.calculateSectionScore(i)]).join(','));
       csvRows.push((['Question', 'Selected Option', 'Score', 'Comments']).join(','));
-      for (let j = 0; j < this.my_json[i].questions.length; j++) {
-        csvRows.push(([this.my_json[i].questions[j].question_text, this.my_json[i].questions[j].selected_option, this.my_json[i].questions[j].calculated_score, this.my_json[i].questions[j].comments]).join(','));
+      for (let j = 0; j < this.qa_form_json.data[i].questions.length; j++) {
+        csvRows.push(([this.qa_form_json.data[i].questions[j].question_text, this.qa_form_json.data[i].questions[j].selected_option, this.qa_form_json.data[i].questions[j].calculated_score, this.qa_form_json.data[i].questions[j].comments]).join(','));
       }
       csvRows.push('');    
     }
-    csvRows.push((['QA Final Comments', this.my_json[this.my_json.length-1].qa_comments]).join(','));
+    csvRows.push((['QA Final Comments', this.qa_form_json.metadata.qa_comments]).join(','));
     csvRows.push(''); 
     csvRows.push((['Total Score', this.assignScore()]).join(','));
     csvRows.push(''); 
-    if(this.my_json[this.my_json.length-1].agent_comments != ''){
-      csvRows.push((['Agent Comments', this.my_json[this.my_json.length-1].agent_comments]).join(','));
+    if(this.qa_form_json.metadata.agent_comments != ''){
+      csvRows.push((['Agent Comments', this.qa_form_json.metadata.agent_comments]).join(','));
       csvRows.push('');
       csvRows.push((['Agent Response', this.agent_approval_status]).join(','));
     }
@@ -1584,21 +867,38 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
                 }     
               });
               
-    htmlMessage += "<tr><td>QA Ticket Number</td><td>"+this.my_json[this.my_json.length-1].qa_ticket_number+"</td></tr>"
-    htmlMessage += "<tr><td>Audit Time</td><td>"+this.my_json[this.my_json.length-1].audit_time+"</td></tr>"
+    htmlMessage += "<tr><td>QA Ticket Number</td><td>"+this.qa_form_json.metadata.qa_ticket_number+"</td></tr>"
+    htmlMessage += "<tr><td>Audit Time</td><td>"+this.qa_form_json.metadata.audit_time+"</td></tr>"
     htmlMessage += "</table><br>";
 
+    // Add additional Question Top alignment
+    for (let question of this.qa_form_json.additional_questions) {
+      if(question.field_alignment === 'top') {
+        htmlMessage += "<p><h4>"+ question.questionDisplayName +"</h4></p>";
+        htmlMessage += "<p>"+ question.selectedValue +"</p>";
+      }
+    }
+
     htmlMessage += "<h3>Parameters</h3>";
-    for (let i = 0; i < this.my_json.length; i++) {
-      htmlMessage += "<p><h4>Section Name : "+this.my_json[i].section_name+"</h4></p>";
+    for (let i = 0; i < this.qa_form_json.data.length; i++) {
+      htmlMessage += "<p><h4>Section Name : "+this.qa_form_json.data[i].section_name+"</h4></p>";
       htmlMessage += "<p><h4>Section Score : "+this.calculateSectionScore(i)+"</h4></p>";
       htmlMessage += "<table border = 1><tr><th>Question</th><th>Selected Option</th><th>Score</th><th>Comments</th></tr>";
-      for (let j = 0; j < this.my_json[i].questions.length; j++) {
-        htmlMessage += "<tr><td>"+this.my_json[i].questions[j].question_text+"</td><td>"+this.my_json[i].questions[j].selected_option+"</td><td>"+this.my_json[i].questions[j].calculated_score+"</td><td>"+this.my_json[i].questions[j].comments+"</td></tr>";
+      for (let j = 0; j < this.qa_form_json.data[i].questions.length; j++) {
+        htmlMessage += "<tr><td>"+this.qa_form_json.data[i].questions[j].question_text+"</td><td>"+this.qa_form_json.data[i].questions[j].selected_option+"</td><td>"+this.qa_form_json.data[i].questions[j].calculated_score+"</td><td>"+this.qa_form_json.data[i].questions[j].comments+"</td></tr>";
       }
       htmlMessage += "</table>";   
     }
-    htmlMessage += "<br><h4>QA Final Comments : </h4>"+this.my_json[this.my_json.length-1].qa_comments;
+
+    // Add additional Question Bottom alignment
+    for (let question of this.qa_form_json.additional_questions) {
+      if(question.field_alignment === 'bottom') {
+        htmlMessage += "<p><h4>"+ question.questionDisplayName +"</h4></p>";
+        htmlMessage += "<p>"+ question.selectedValue +"</p>";
+      }
+    }
+
+    htmlMessage += "<br><h4>QA Final Comments : </h4>"+this.qa_form_json.metadata.qa_comments;
     htmlMessage += "<br><h4>Total Score : "+ this.assignScore() + "</h4>";
     // htmlMessage += "<br><h5>Please acknowledge the score in the below link - </h5>";
     // htmlMessage += "<br><a href=\""+ window.location.href + "\">Click the link here<a></html>";
@@ -1610,87 +910,54 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
     window.open(this.videoUrls[0]);
   }
 
-  public openTab(tabname: string) : void {
-    var i, tabcontent, tablinks;
-    tabcontent = document.getElementsByClassName("tabcontent");
-    for (i = 0; i < tabcontent.length; i++) {
-      tabcontent[i].style.display = "none";
-    }
-    tablinks = document.getElementsByClassName("tablinks");
-    for (i = 0; i < tablinks.length; i++) {
-      tablinks[i].className = tablinks[i].className.replace(" active", "");
-    }
-    document.getElementById(tabname).style.display = "block";
-    //evt.currentTarget.className += " active";
-  }
-  public submitQATicketNumber(ticket_number : string){
-    this.my_json[this.my_json.length-1].qa_ticket_number = ticket_number;
-  }
-  public submitApprovalComment(agent_comment : string){
-    this.my_json[this.my_json.length-1].agent_comments = agent_comment;
-  }
-  public submitQAFinalComment(qa_comment : string){
-    this.my_json[this.my_json.length-1].qa_comments = qa_comment;
-  }
-  public submitComments(i: number, j : number, comment: string) : void {
-    this.my_json[i].questions[j].comments = comment;
-  }
-  public setScore(evaluation : any, question : any, i : number, j : number) {
-    document.getElementById("submit_message").innerHTML = "";
-        if(question) {
-          switch(evaluation){
+
+
+  public setScore(question: any) {
+        if(question.option_scores) {
+          switch(question.selected_option){
             case "Yes":
-              this.selectedValue = "Yes";
-              this.questionScore = 0;
-              for (let index = 0; index < question.length; index++) {
-                if (question[index].key == "Yes") {
-                  this.my_json[i].questions[j].calculated_score = question[index].value.toString();
+              for (let index = 0; index < question.option_scores.length; index++) {
+                if (question.option_scores[index].key == "Yes") {
+                  question.calculated_score = question.option_scores[index].value.toString();
                 }
               }
               break;
     
             case "No":
-              this.selectedValue = "No";
-              this.questionScore = 0;
-              for (let index = 0; index < question.length; index++) {
-                if (question[index].key == "No") {
-                  this.my_json[i].questions[j].calculated_score = question[index].value.toString();
+              for (let index = 0; index < question.option_scores.length; index++) {
+                if (question.option_scores[index].key == "No") {
+                  question.calculated_score = question.option_scores[index].value.toString();
                 }
               }
               break;
     
             case "-":
-              this.selectedValue = "-";
-              this.questionScore = 0;
-              for (let index = 0; index < question.length; index++) {
-                if (question[index].key == "-") {
-                  this.my_json[i].questions[j].calculated_score = question[index].value.toString();
+              for (let index = 0; index < question.option_scores.length; index++) {
+                if (question.option_scores[index].key == "-") {
+                  question.calculated_score = "0";
                 }
               }
               break;
               
             case "Unsure":
-              this.selectedValue = "Unsure";
-              this.questionScore = 0;
-              for (let index = 0; index < question.length; index++) {
-                if (question[index].key == "Unsure") {
-                  this.my_json[i].questions[j].calculated_score = question[index].value.toString();
+              for (let index = 0; index < question.option_scores.length; index++) {
+                if (question.option_scores[index].key == "Unsure") {
+                  question.calculated_score = question.option_scores[index].value.toString();
                 }
               }
               break;
           }
         }
-      this.my_json[i].questions[j].selected_option = evaluation;
   }
    
    
   public assignScore() : any {
     var temp = 100;
     var flag = false;
-    for (let i = 0; i < this.my_json.length; i++) {
-      for (let j = 0; j < this.my_json[i].questions.length; j++) {
-        if (this.my_json[i].questions[j].calculated_score != "AutoFail") {
-          var a = Number(this.my_json[i].questions[j].calculated_score);
+    for (let i = 0; i < this.qa_form_json?.data.length; i++) {
+      for (let j = 0; j < this.qa_form_json?.data[i].questions.length; j++) {
+        if (this.qa_form_json?.data[i].questions[j].calculated_score != "AutoFail") {
+          var a = Number(this.qa_form_json?.data[i].questions[j].calculated_score);
           temp += a;
         } else {
           flag = true;
@@ -1698,33 +965,35 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
       }
     }
     if(flag == false) {
-      this.my_json[this.my_json.length-1].qa_overall_score = temp;
+      if(this.qa_form_json) {
+        this.qa_form_json.data[this.qa_form_json?.data.length-1].qa_overall_score = temp
+      }
       this.is_autofail = false;
       return temp;
     } else {
-      this.my_json[this.my_json.length-1].qa_overall_score = 0;
+      this.qa_form_json.data[this.qa_form_json?.data.length-1].qa_overall_score = 0;
       this.is_autofail = true;
       return 0;
     }
   }
 
   public calculateSectionScore(i : number) : any {
-    if (this.my_json[i].section_name == "Professional Conduct") {
-      for (let index = 0; index < this.my_json[i].questions.length; index++) {
-        if (this.my_json[i].questions[index].calculated_score != "AutoFail") {
-          this.my_json[i].section_score = "Pass";
+    if (this.qa_form_json?.data[i].section_name == "Professional Conduct") {
+      for (let index = 0; index < this.qa_form_json?.data[i].questions.length; index++) {
+        if (this.qa_form_json?.data[i].questions[index].calculated_score != "AutoFail") {
+          this.qa_form_json.data[i].section_score = "Pass";
         } else {
-          this.my_json[i].section_score = "Fail";
+          this.qa_form_json.data[i].section_score = "Fail";
           break;
         }
       }
-      return this.my_json[i].section_score;
+      return this.qa_form_json?.data[i].section_score;
     }
     else {
-      var tempo = Number(this.my_json[i].section_score);
-      for (let j = 0; j < this.my_json[i].questions.length; j++) {
-        if(this.my_json[i].questions[j].calculated_score != "AutoFail"){
-          var b = Number(this.my_json[i].questions[j].calculated_score);
+      var tempo = Number(this.qa_form_json?.data[i].section_score);
+      for (let j = 0; j < this.qa_form_json?.data[i].questions.length; j++) {
+        if(this.qa_form_json?.data[i].questions[j].calculated_score != "AutoFail"){
+          var b = Number(this.qa_form_json?.data[i].questions[j].calculated_score);
           tempo += b;
         } 
         
@@ -1770,7 +1039,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
     var seconds = (elapsedTime / 1000) % 60; 
     var minutes = ((elapsedTime / 1000) / 60); 
     var hours = (((elapsedTime / 1000) / 60) / 60); 
-    this.my_json[this.my_json.length-1].audit_time = Math.floor(hours).toString().padStart(2, '0') + ":" + Math.floor(minutes).toString().padStart(2, '0') + ":" + Math.floor(seconds).toString().padStart(2, '0'); 
+    this.qa_form_json.metadata.audit_time = Math.floor(hours).toString().padStart(2, '0') + ":" + Math.floor(minutes).toString().padStart(2, '0') + ":" + Math.floor(seconds).toString().padStart(2, '0'); 
   }
 
   public resetStopwatch(): void {
@@ -1793,21 +1062,21 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
 
   public fill_blank_values = false;
 
-  public submitForm() : void {
-    this.fill_blank_values = false;
-    for (let i = 0; i < this.my_json.length; i++) {
-      for (let j = 0; j < this.my_json[i].questions.length; j++) {
-        if (this.my_json[i].questions[j].selected_option === "-") {
-          // console.log("blank value");
-          this.fill_blank_values = true;
-          break;
-        } 
-      }
-    }
-    if (this.fill_blank_values == true) {
-      document.getElementById("submit_message").innerHTML = "Fill all the values";
-    } 
-    else{
+  public submitForm(form: NgForm) : void {
+    // this.fill_blank_values = false;
+    // for (let i = 0; i < this.my_json.length; i++) {
+    //   for (let j = 0; j < this.my_json[i].questions.length; j++) {
+    //     if (this.my_json[i].questions[j].selected_option === "-") {
+    //       // console.log("blank value");
+    //       this.fill_blank_values = true;
+    //       break;
+    //     } 
+    //   }
+    // }
+    // if (this.fill_blank_values == true) {
+    //   document.getElementById("submit_message").innerHTML = "Fill all the values";
+    // } 
+    // else{
       if(this.pause_button_flag){
         this.pauseStopwatch();
       }
@@ -1817,21 +1086,27 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
       htmlMessage += "<a href=\""+ window.location.href + "\">Click the link here<a></html>";
       var subject = "QA Audit : "+this.interaction.call_recording_id;
       var request = {
-        "data": this.my_json,
+        "data": this.qa_form_json,
         "approval_status": null,
         "qa_overall_score": this.assignScore().toString()
       }
     this.filterSystem.updateQaFormJson(this.interaction.call_recording_id, request, htmlMessage);
     this.filterSystem.sendEmail(this.auth.getUserName()+","+this.agentMail, subject, htmlMessage);
-      alert("Form submitted and Mail sent successfully");
-    }
-    
+      // alert("Form submitted and Mail sent successfully");
+      this.snackbarService.openSnackbar(
+        'Form submitted and Mail sent successfully',
+        undefined,
+        {
+          duration: 4000,
+        }
+      );
+    // }
     
   }
 
   openDialog(statusEvent): void {
     const dialogRef = this.dialog.open(DialogOverview, {
-      data: { interactionId: this.interaction.call_recording_id, status: statusEvent, comment: this.my_json[this.my_json.length-1].agent_comments, htmlMessage: this.createMailMessage(), recipientList : this.agentMail+","+this.interaction['qa_email']},
+      data: { interactionId: this.interaction.call_recording_id, status: statusEvent, comment: this.qa_form_json.metadata.agent_comments, htmlMessage: this.createMailMessage(), recipientList : this.agentMail+","+this.interaction['qa_email']},
       width: '400px'
     }
     );

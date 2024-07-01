@@ -340,7 +340,7 @@ export class InteractionFilterSystemService extends FilterSystem<
                   ),
                   this.http
                   .post<ClientConfig>('fn_get_client_config', {
-                    config_values: [ "CI_ENABLE_QA_FORM", "CI_ENABLE_VIDEO_SCREENING"],
+                    config_values: [ "CI_ENABLE_QA_FORM", "CI_ENABLE_VIDEO_SCREENING", "CI_QA_FORM"],
                   })
                   .pipe(
                     tap((result) => {
