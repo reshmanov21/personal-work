@@ -7,13 +7,13 @@
 >
   <div class="text-xs" selectedValues>
     <ng-container *ngIf="!filter.dateRange">
-      {{ dates.value.from | date: 'dd/MM/yyyy' }}
+      {{ dates.value.from | formatDate: { type: 'date' } }}
       <fa-icon
         class="text-indigo-500"
         [fixedWidth]="true"
         [icon]="faArrowRight"
       ></fa-icon>
-      {{ dates.value.to | date: 'dd/MM/yyyy' }}
+      {{ dates.value.to | formatDate: { type: 'date' } }}
     </ng-container>
     <ng-container *ngIf="filter.dateRange">
       {{ filter.dateRange }}

@@ -138,8 +138,8 @@ export class DateFilterComponent<Names extends string>
         this.resetFiscalRange();
         this.resetNumericRange();
 
-        this.filter.from = new Date(dates.from.getUTCFullYear(), dates.from.getUTCMonth(), dates.from.getUTCDate());
-        this.filter.to = new Date(dates.to.getUTCFullYear(), dates.to.getUTCMonth(), dates.to.getUTCDate());
+        this.filter.from = dates.from;
+        this.filter.to = dates.to;
         this.filter.dateRange = null;
         this.filterSystem.markChanged();
         this.filterSystem.updateFilters();
@@ -267,8 +267,8 @@ export class DateFilterComponent<Names extends string>
         onChange: (selectedDates) => {
           if (selectedDates[1]) {
             this.dates.setValue({
-              from: selectedDates[0],
-              to: selectedDates[1],
+              from: toISODateString(selectedDates[0]),
+              to: toISODateString(selectedDates[1]),
             });
           }
         },
