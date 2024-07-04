@@ -110,7 +110,7 @@
           <div [class.hidden]="errorAudio" class="flex h-8 mr-4 button-bar" *ngIf="!isAgent">
             <button class="border-0 text-xs font-base flex items-center"
                     style="padding-left: 0px !important;; padding-right: 0px !important;"
-                    (click)="downloadTranscript();downloadAudio()"
+                    (click)="downloadAudio();downloadTranscript()"
                     data-qa="pages.interactions.view.download-transcript">
               <div class="flex">
                 <svg xmlns="http://www.w3.org/2000/svg" width="16" height="14.92" viewBox="0 0 15.926 14.85" class="mr-2">
@@ -128,11 +128,11 @@
               </div>
             </button>
           </div>
-          <div class="flex h-8 mr-4 button-bar" *ngIf="this.videoUrls != null && this.videoUrls.length > 0 &&
+          <div class="flex h-8 mr-4 button-bar" *ngIf="this.screenUrls != null && this.screenUrls.length > 0 &&
            filterSystem.clientConfig.CI_ENABLE_VIDEO_SCREENING">
             <button class="border-0 text-xs font-base flex items-center"
                     style="padding-left: 0px !important; padding-right: 0px !important;"
-                    (click)="openVideo()"
+                    (click)="openScreenRec()"
                     data-qa="pages.interactions.view.download-transcript">
                     <div class="flex flex-col justify-center w-full">
                       <div class="flex flex-row justify-center m-2 h-full">
@@ -237,10 +237,23 @@
     <div *ngIf="!turns && !chatTurns && !errorTranscript" class="my-4 mx-2">
       Loading Transcript...
     </div>
-    <app-alert *ngIf="errorTranscript" class="block m-4" type="error">
+    <!-- <app-alert *ngIf="errorTranscript" class="block m-4" type="error">
       There was an error grabbing the transcript. Please try again later.
-    </app-alert>
-
+    </app-alert> -->
+    
+    <div> 
+      <button *ngIf="errorTranscript && !transcribeButton" 
+        class="text-xl rounded-lg text-white p-4 relative m-0 mt-4 ml-2 
+        {{ load_transcript ? ' transcribe_button transcribe ' : 'disable_transcribe_button transcribe' }}" 
+        [disabled]="!load_transcript" 
+        (click)="load_transcript && process_transcript()">
+        Transcribe
+      </button>
+      <div *ngIf="!load_transcript" class="m-0 mt-6 ml-2" id="transcribe_message"> 
+        Transcript is being generated. Please don't refresh this page. 
+      </div>
+    </div>
+    
     <ul *ngIf="turns || chatTurns" class="timeline relative m-0 mt-4">
       <ng-container *ngIf="turns">
         <li
@@ -271,7 +284,7 @@
                 'text-indigo-500':
                   currentTimeSeconds >= turn.start_time &&
                   currentTimeSeconds < turn.end_time
-              }">{{ turn.source }}</span>
+              }"> {{ turn.source }} </span>
               <span class="px-2">|</span>
               <span class="px-2">{{ turn.start_time | durationToTime }}</span>
             </button>

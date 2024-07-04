@@ -9,12 +9,14 @@ import {
   ChangeDetectorRef,
   ChangeDetectionStrategy,
   HostListener,
+  Directive,
+  HostBinding,
   Inject
 } from '@angular/core';
 
 import { Router, ActivatedRoute } from '@angular/router';
-import {switchMap, takeUntil, filter, tap, catchError} from 'rxjs/operators';
-import {of, Subject, fromEvent, zip, Observable} from 'rxjs';
+import {switchMap, takeUntil, takeWhile, filter, tap, catchError, take} from 'rxjs/operators';
+import {of, Subject, fromEvent, zip, interval, Subscription, Observable} from 'rxjs';
 
 import { SnackbarService } from 'src/app/services/snackbar.service';
 
@@ -139,6 +141,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
 
   public showExtraInformation = false;
 
+  public transcribeButton = true;
   public channelOneTitle = 'Channel 1';
   public channelTwoTitle = 'Channel 2';
   public start_queue = [];
@@ -159,7 +162,9 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
 
   public audioUrls: string[];
 
-  public videoUrls: string[];
+  // public videoUrls: string[];
+
+  public screenUrls: string[];
 
   public transcriptUrl: string;
 
@@ -364,6 +369,11 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
               this.router.navigate(['/access-denied'],{queryParams: this.queryParams});
             }
 
+            if (this.interaction["metadata_channel_unique_name"] == "ivr" || 
+              this.interaction["metadata_channel_unique_name"] == "voice") {
+              this.transcribeButton = false;
+            }
+
             Object.keys(this.interaction)
               .filter((x) => typeof this.interaction[x] !== 'object')
               .forEach((x) => {
@@ -470,8 +480,17 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
                       if (urls.audioUrl) {
                         this.audioUrls = urls.audioUrl;
 
-                        if (urls.videoUrl != null && urls.videoUrl.length > 0) {
-                          this.videoUrls = urls.videoUrl;
+                        // if (urls.videoUrl != null && urls.videoUrl.length > 0) {
+                        //   this.videoUrls = urls.videoUrl;
+                        // }
+
+                        if (urls.screenUrl != null && urls.screenUrl.length > 0) {
+                          this.screenUrls = urls.screenUrl;
+                        }
+                        
+                        if (this.interaction["metadata_channel_unique_name"] == "ivr") {
+                          this.channelOneTitle = "Caller";
+                          this.channelTwoTitle = "Bot";
                         }
                         
                         const options: Peaks.PeaksOptions = {
@@ -568,10 +587,16 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
                             tap((transcript) => {
                               if(transcript.metadata){
                                 this.turns = transcript.turns_array;
-                                if(transcript.metadata.speaker_names){
+                                if (this.interaction["metadata_channel_unique_name"] == "ivr") {
+                                  for (let turns of this.turns) {
+                                    turns.source == 'Agent' ? turns.source = 'Bot' : turns.source;
+                                      // (turns.source == 'Caller' ? turns.source = 'Caller' : turns.source);
+                                  }
+                                } else {
                                   this.channelOneTitle = transcript.metadata.speaker_names[0];
                                   this.channelTwoTitle = transcript.metadata.speaker_names[1];
                                 }
+
                                 const mappedSentiment =
                                   this.interaction.sentiment?.map((s) => {
                                     return [
@@ -850,6 +875,92 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
     link.click();
 
   }
+
+  public load_transcript : boolean = true;
+  
+  public process_transcript() : void {
+    this.load_transcript = true;
+
+    let transcript_demand = this.filterSystem.getOnDemandTranscript
+    (this.interactionDetails.call_recording_timestamp, this.interactionDetails.call_recording_id);
+    this.load_transcript = false;
+    
+    if (transcript_demand) {
+      this.refreshWebsite();
+    }
+  }
+
+  public refreshWebsite() : void {
+    const pollInterval = 15000; // 15 seconds
+    const pollDuration = 120;
+    let timeElapsed = 0;
+    let pollingSubscription : Subscription;
+
+    pollingSubscription = interval(pollInterval)
+    .pipe( 
+      takeWhile(() => timeElapsed < pollDuration)
+    )
+    .subscribe(() => {
+      this.media.getMediaUrls(this.interactionDetails.call_recording_id)
+      .subscribe(
+        (response) => {
+          timeElapsed += pollInterval / 1000;
+
+          if (response["transcriptUrl"]) {
+            this.media.getTranscript(response["transcriptUrl"])
+                          .pipe(
+                            tap((transcript) => {
+                              if(transcript.metadata){
+                                this.turns = transcript.turns_array;
+                                if (this.interaction["metadata_channel_unique_name"] == "ivr") {
+                                  for (let turns of this.turns) {
+                                    turns.source == 'Agent' ? turns.source = 'Bot' : turns.source;
+                                      // (turns.source == 'Caller' ? turns.source = 'Caller' : turns.source);
+                                  }
+                                } else {
+                                  this.channelOneTitle = transcript.metadata.speaker_names[0];
+                                  this.channelTwoTitle = transcript.metadata.speaker_names[1];
+                                }
+
+                                const mappedSentiment =
+                                  this.interaction.sentiment?.map((s) => {
+                                    return [
+                                      transcript.turns_array[s[0]]?.start_time || transcript.metadata.duration / 1000,
+                                      s[1],
+                                   ];
+                                  }) || [];
+
+                                this.sentimentChart
+                                  .line(mappedSentiment)
+                                  .normal()
+                                  .stroke('2 #9ae6b4')
+                                  .negativeStroke('2 #feb2b2');
+
+                                this.sentimentChart.xScale(anychart.scales.linear());
+                                (this.sentimentChart.xScale() as anychart.scales.Linear)
+                                  .minimum(0)
+                                  .maximum(transcript.metadata.duration / 1000);
+                              }    
+                              this.transcribeButton = true;
+                              this.load_transcript = true;
+                            })
+                          )
+                          .subscribe(() => {
+                            setTimeout(() => this.cd.detectChanges());
+                          });
+            
+            pollingSubscription.unsubscribe();
+          }
+
+          if (timeElapsed >= pollDuration) {
+            document.getElementById("transcribe_message").innerHTML = "It seems to be taking a while. Please try after some time.";
+          }
+        },
+        (error) => {}
+      );
+    }); 
+  }
+
   public createMailMessage() : String {
     var htmlMessage = "<html><h3>Details</h3><br><table border = '1'><tr><th>Field Name</th><th>Value</th></tr>";
     Object.keys(this.interaction)
@@ -905,9 +1016,9 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
     return htmlMessage;
   }
 
-  public openVideo() : void {
+  public openScreenRec() : void {
     
-    window.open(this.videoUrls[0]);
+    window.open(this.screenUrls[0]);
   }
 
 

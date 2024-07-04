@@ -10,7 +10,7 @@ export function databaseTimestamp(timestamp: string): Date {
 
 export function databaseError(response: any): string {
   if (!response) {
-    return 'Unexpected empty or null response from databse';
+    return 'Unexpected empty or null response from database';
   }
 
   return response[Object.keys(response).find((key) => key.match(/_Error/))];
@@ -18,7 +18,7 @@ export function databaseError(response: any): string {
 
 export function databaseWarning(response: any): string {
   if (!response) {
-    return 'Unexpected empty or null response from databse';
+    return 'Unexpected empty or null response from database';
   }
 
   return response[Object.keys(response).find((key) => key.match(/_Warning/))];

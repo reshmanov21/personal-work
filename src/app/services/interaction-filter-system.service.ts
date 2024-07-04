@@ -520,4 +520,7 @@ export class InteractionFilterSystemService extends FilterSystem<
     return super.updateAgentApproval(interaction_id, jsonObject);
   }
 
+  public getOnDemandTranscript(call_recording_timestamp: string, call_recording_id: string): boolean {
+    return super.getOnDemandTranscript(call_recording_timestamp, call_recording_id);
+  }
 }
