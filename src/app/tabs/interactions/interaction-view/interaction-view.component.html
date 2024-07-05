@@ -1,6 +1,6 @@
-<div class="grid grid-cols-2 lg:grid-cols-2 gap-2 mb-4 {{ isAgent ? 'grid-height-agent-view' : isChat || errorAudio ? 'grid-height-error' : 'grid-height'}}">
+<div class="grid grid-cols-2 lg:grid-cols-2 gap-2 mb-4 {{ isAgent ? 'grid-height-agent-view' : 'grid-height'}}">
 
-  <div class="col-span-2 z-10 flex m-4 mb-4 shadow sticky top-0 p-2 bg-white rounded-t">
+  <div *ngIf="!isChat" class="col-span-2 z-10 flex m-4 mb-4 shadow sticky top-0 p-2 bg-white rounded-t {{ isChat || errorAudio ? 'grid-height-error' : 'grid-height'}}">
     <div class="mb-2 p-2 bg-white w-full" style="border-radius: 7px">
       <div>
         <div [class.hidden]="isChat || errorAudio" class="py-1 px-2" *ngIf="!audioReady">Loading Media...</div>
@@ -233,7 +233,34 @@
   </div>
   </div>
 
-  <div class="px-2 shadow bg-white transcript-area ml-4">
+  <div class="px-2 shadow bg-white transcript-area ml-4 {{ isChat ? 'grid-chat-height' : 'grid-voice-height'}}">
+    <div *ngIf="!isAgent && isChat" id="backButton" class="flex h-8 mr-2 mt-2 button-bar interaction-view-back-btn">
+      <a
+          class="flex items-center"
+          style="font-weight: 600"
+          [routerLink]="['/interactions']"
+          [queryParams]="queryParams">
+        <div class="mr-1">
+          <svg xmlns="http://www.w3.org/2000/svg" width="19px" height="19px" viewBox="0 0 22.455 22.455">
+            <g id="Back_icon" transform="translate(-140.772 -237)">
+              <g id="Ellipse_211" data-name="Ellipse 211" transform="translate(140.772 249.408) rotate(-51)" fill="none"
+                stroke="#e3e7f0" stroke-linecap="round" stroke-linejoin="bevel" stroke-width="1.5"
+                stroke-dasharray="40 0">
+                <circle cx="7.983" cy="7.983" r="7.983" stroke="none"/>
+                <circle cx="7.983" cy="7.983" r="7.233" fill="none"/>
+              </g>
+              <g id="Group_9299" data-name="Group 9299" transform="translate(148.545 246)">
+                <path id="Path_6270" data-name="Path 6270" d="M0,0V4.719H4.6"
+                      transform="translate(2.517 -0.82) rotate(45)" fill="none" stroke="#e3e7f0" stroke-linecap="round"
+                      stroke-linejoin="round" stroke-width="1.5"/>
+                <line id="Line_42" data-name="Line 42" x2="6.706" transform="translate(0.973 2.381)" fill="none"
+                      stroke="#e3e7f0" stroke-linecap="round" stroke-width="1.5"/>
+              </g>
+            </g>
+          </svg>
+        </div>
+        Back</a>
+    </div>
     <div *ngIf="!turns && !chatTurns && !errorTranscript" class="my-4 mx-2">
       Loading Transcript...
     </div>
@@ -983,6 +1010,51 @@
             </tr>
             </tbody>
           </table>
+        </app-accordion-item>
+        <app-accordion-item
+            *ngIf="filterSystem.clientConfig.CI_ENABLE_SUMMARY_SCORING"
+            [(selected)]="selectedAccordions.summary"
+        >
+          <span
+              heading
+              class="w-full flex justify-between"
+              [class.text-blue-500]="selectedAccordions.summary"
+          >
+            Summary and Auto Scoring
+          </span>
+          <div>
+            <div *ngIf="(interaction?.wrapup_data == null || interaction?.wrapup_data.length == 0) && interaction.auto_fle == null && interaction.auto_ple == null">
+              <app-alert type="info">No Data Available</app-alert>
+            </div>
+            <table class="table responsive" *ngIf="(interaction?.wrapup_data && interaction?.wrapup_data.length != 0) || interaction.auto_fle != null || interaction.auto_ple != null">
+              <tbody>
+              <tr *ngFor="let data of interaction.wrapup_data">
+                <td>
+                  <b>{{ data["QuestionDisplayName"] }}</b>
+                </td>
+                <td>
+                  {{ data["Answer"] }}
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <b>{{filterSystem.singularAliasOf.auto_fle}}</b>
+                </td>
+                <td>
+                  {{ interaction?.auto_fle ?? '-' }}
+                </td>
+              </tr>
+              <tr>
+                <td>
+                  <b>{{filterSystem.singularAliasOf.auto_ple}}</b>
+                </td>
+                <td>
+                  {{ interaction?.auto_ple ?? '-' }}
+                </td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
         </app-accordion-item>
       </app-accordion>
     </div>

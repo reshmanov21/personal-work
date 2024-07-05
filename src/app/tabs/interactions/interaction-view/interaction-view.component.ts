@@ -381,7 +381,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
                 sec = this.interaction[x];
                 if (field === "call_recording_duration_secs"){
                   this.interactionDetails[x] = Math.floor(sec/60).toString().padStart(2, '0')+':'+Math.floor(sec%60).toString().padStart(2, '0');
-                } else {
+                } else if (field != "auto_fle" && field != "auto_ple") {
                   this.interactionDetails[x] = this.interaction[x];
                 }
                 if (field === "data_worker_name"){
@@ -459,21 +459,21 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
             //   });
             //   this.start_queue = [];
             // }
-            this.isChat = interaction.interaction_type === 'Chat';
+            this.isChat = interaction.interaction_type === 'Chat' || interaction["metadata_channel_unique_name"] === 'chat';
             this.cd.markForCheck();
           }),
           switchMap((interaction) => {
             // loading + no errors wrapper check
             if (!!interaction.data) {
-              if (this.isChat) {
-                return this.filterSystem
-                  .getTranscript(interaction.data.call_recording_id)
-                  .pipe(
-                    tap((transcript) => {
-                      this.chatTurns = transcript;
-                    })
-                  );
-              } else {
+              // if (this.isChat) {
+              //   return this.filterSystem
+              //     .getTranscript(interaction.data.call_recording_id)
+              //     .pipe(
+              //       tap((transcript) => {
+              //         this.chatTurns = transcript;
+              //       })
+              //     );
+              // } else {
                 return this.media.getMediaUrls(interaction.data.call_recording_id)
                   .pipe(
                     tap((urls) => {
@@ -624,7 +624,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
                       }
                     })
                 );
-              }
+              // }
             } else {
               return of({ loading: true });
             }

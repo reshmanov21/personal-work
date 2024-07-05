@@ -143,6 +143,7 @@ $header-height: $header-height-bare + rem;
 
 .interaction-view-back-btn {
   background: #35517E 0% 0% no-repeat padding-box;
+  width: fit-content;
 }
 
 .interaction-view-back-btn:hover {
@@ -277,11 +278,19 @@ $header-height: $header-height-bare + rem;
 }
 
 .grid-height {
-  height: calc(100vh - 200px);
+  height: calc(100vh - 680px);
 }
 
 .grid-height-error {
-  height: calc(100vh - 600px);
+  height: calc(100vh - 780px);
+}
+
+.grid-chat-height {
+  height: calc(100vh - 250px);
+}
+
+.grid-voice-height {
+  height: calc(100vh - 350px);
 }
 
 .agent_table {

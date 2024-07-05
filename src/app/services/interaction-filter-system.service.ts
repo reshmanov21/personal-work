@@ -133,6 +133,9 @@ export enum FilterNames {
   procedure_name = "procedure_name",
   procedure_class = "procedure_class",
   procedure_sentence = "procedure_sentence",
+  wrapup_data = "wrapup_data",
+  auto_fle = "auto_fle",
+  auto_ple = "auto_ple",
   metrics_hold_time = "metrics_hold_time",
   metrics_handling_time = "metrics_handling_time"
 }
@@ -342,7 +345,7 @@ export class InteractionFilterSystemService extends FilterSystem<
                   ),
                   this.http
                   .post<ClientConfig>('fn_get_client_config', {
-                    config_values: [ "CI_ENABLE_QA_FORM", "CI_ENABLE_VIDEO_SCREENING", "CI_QA_FORM"],
+                    config_values: [ "CI_ENABLE_QA_FORM", "CI_ENABLE_VIDEO_SCREENING", "CI_QA_FORM", "CI_ENABLE_SUMMARY_SCORING"],
                   })
                   .pipe(
                     tap((result) => {
