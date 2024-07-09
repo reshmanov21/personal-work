@@ -365,7 +365,7 @@
       <button class="tablinks" [class.active]="currentTab == 'Audit'"  *ngIf="filterSystem.clientConfig.CI_ENABLE_QA_FORM" 
       (click)="currentTab = 'Audit'">Audit</button>
     </div>
-    <div id = "Details" class="tabcontent transcript-sub-area" *ngIf="currentTab == 'Details'">
+    <div id = "Details" class="tabcontent transcript-sub-area {{ isChat ? 'chat' : 'voice'}}" *ngIf="currentTab == 'Details'">
       <div class="p-4 flex items-center bg-white shadow" *ngIf="!interaction">
         Loading Interaction Details...
       </div>
@@ -1058,7 +1058,7 @@
         </app-accordion-item>
       </app-accordion>
     </div>
-    <div id = "AuditForm" class = "tabcontent transcript-sub-area" *ngIf="currentTab == 'Audit'">
+    <div id = "AuditForm" class = "tabcontent transcript-sub-area {{ isChat ? 'chat' : 'voice'}}" *ngIf="currentTab == 'Audit'">
       <div class="container">
         <h1 style = "text-align: center;"><strong><u>QA Evaluation Form</u></strong></h1> <br>
         

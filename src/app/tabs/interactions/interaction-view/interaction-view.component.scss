@@ -266,10 +266,17 @@ $header-height: $header-height-bare + rem;
 .transcript-sub-area {
   overflow-y: scroll;
   scrollbar-width: thin;
-  height: calc(100vh - 405px);
 
   @screen md {
     max-height: 100%;
+  }
+
+  &.chat {
+    height: calc(100vh - 305px);
+  }
+
+  &.voice {
+    height: calc(100vh - 405px); 
   }
 }
 
