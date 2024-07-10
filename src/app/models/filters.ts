@@ -179,6 +179,17 @@ export class RangeFilter<Names extends string = string> extends Filter<Names> {
   }
 
   setFilterValue(filter: FilterNameValue<Names>): boolean {
+    const timeFilterValues = [
+      'metrics_hold_time_from', 'metrics_hold_time_to', 
+      'metrics_mute_time_from', 'metrics_mute_time_to', 
+      'metrics_talk_time_from', 'metrics_talk_time_to',
+      'metrics_handling_time_from', 'metrics_handling_time_to',
+      'metrics_queue_wait_time_from', 'metrics_queue_wait_time_to',
+      'metrics_call_wrapup_time_from', 'metrics_call_wrapup_time_to'
+    ]
+    if (filter.filter_value != null && timeFilterValues.includes(filter.filter_name)) {
+      filter.filter_value = (parseFloat(filter.filter_value) / 1000 ).toString();
+    }
     if (super.setFilterValue(filter)) {
       return true;
     }

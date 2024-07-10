@@ -169,8 +169,10 @@ export class ChartExportComponent implements OnInit, OnDestroy {
             cell = `"${cell}"`;
           }
 
-          if(k == 'metrics_hold_time' || k == 'metrics_handling_time') {
-            cell = (cell == null || cell == '' || cell == 0 || Number.isNaN(cell)) ? '00:00:00' : new Date(parseInt(cell)).toISOString().substr(11, 8);
+          if(k == 'metrics_hold_time' || k == 'metrics_handling_time' || k == 'metrics_queue_wait_time'
+             || k == 'metrics_mute_time' || k == 'metrics_talk_time' || k == 'metrics_call_wrapup_time'
+          ) {
+            cell = (cell == null || cell == '' || cell == 0 || Number.isNaN(cell)) ? '0' : Math.round(cell/1000);
           }
           return cell;
         }).join(separator);

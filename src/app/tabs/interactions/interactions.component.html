@@ -359,8 +359,7 @@
               "
             >
               {{
-                interaction.metrics_hold_time
-                  | durationToTime: { humanize: false, approximate: true, formatTimeStamp: true }
+                interaction.metrics_hold_time/1000 | number: '1.0-0'
               }}
             </td>
 
@@ -372,8 +371,55 @@
               "
             >
               {{
-                interaction.metrics_handling_time
-                  | durationToTime: { humanize: false, approximate: true, formatTimeStamp: true }
+                interaction.metrics_handling_time/1000 | number: '1.0-0'
+              }}
+            </td>
+
+            <!-- Metrics Queue Wait Time -->
+            <td
+              *ngSwitchCase="FilterNames.metrics_queue_wait_time"
+              [title]="
+                interaction.metrics_queue_wait_time | durationToTime
+              "
+            >
+              {{
+                interaction.metrics_queue_wait_time/1000 | number: '1.0-0'
+              }}
+            </td>
+
+            <!-- Metrics Mute Time -->
+            <td
+              *ngSwitchCase="FilterNames.metrics_mute_time"
+              [title]="
+                interaction.metrics_mute_time | durationToTime
+              "
+            >
+              {{
+                interaction.metrics_mute_time/1000 | number: '1.0-0'
+              }}
+            </td>
+
+              <!-- Metrics Talk Time -->
+              <td
+                *ngSwitchCase="FilterNames.metrics_talk_time"
+                [title]="
+                  interaction.metrics_talk_time | durationToTime
+                "
+              >
+                {{
+                  interaction.metrics_talk_time/1000 | number: '1.0-0'
+                }}
+              </td>
+
+              <!-- Metrics Cakk Wrapup Time -->
+              <td
+              *ngSwitchCase="FilterNames.metrics_call_wrapup_time"
+              [title]="
+                interaction.metrics_call_wrapup_time | durationToTime
+              "
+            >
+              {{
+                interaction.metrics_call_wrapup_time/1000 | number: '1.0-0'
               }}
             </td>
 

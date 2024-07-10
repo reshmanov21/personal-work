@@ -137,7 +137,11 @@ export enum FilterNames {
   auto_fle = "auto_fle",
   auto_ple = "auto_ple",
   metrics_hold_time = "metrics_hold_time",
-  metrics_handling_time = "metrics_handling_time"
+  metrics_handling_time = "metrics_handling_time",
+  metrics_queue_wait_time = "metrics_queue_wait_time",
+  metrics_mute_time = "metrics_mute_time",
+  metrics_talk_time = "metrics_talk_time",
+  metrics_call_wrapup_time = "metrics_call_wrapup_time"
 }
 
 export const emptyDatefilters: FilterNameValue<FilterNames>[] = [
