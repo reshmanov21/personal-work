@@ -1077,9 +1077,9 @@
               <div *ngIf="!editFlag" style="text-align: center;">
                 Audit Time: {{qa_form_json?.metadata.audit_time}}
               </div>
-              <button *ngIf="editFlag" class="btn btn-primary rounded-l" (click)="startStopwatch()" [disabled]="!start_button_flag">Start</button>
-              <button *ngIf="editFlag" class="btn btn-primary remove-rounded" (click)="pauseStopwatch()" [disabled]="!pause_button_flag">Pause</button>
-              <button *ngIf="editFlag" class="btn btn-primary rounded-r" (click)="resetStopwatch()">Reset</button> 
+              <button *ngIf="editFlag" type="button" class="btn btn-primary rounded-l" (click)="startStopwatch()" [disabled]="!start_button_flag">Start</button>
+              <button *ngIf="editFlag" type="button" class="btn btn-primary remove-rounded" (click)="pauseStopwatch()" [disabled]="!pause_button_flag">Pause</button>
+              <button *ngIf="editFlag" type="button" class="btn btn-primary rounded-r" (click)="resetStopwatch()">Reset</button> 
               </div>
             </td>
           </tr>
@@ -1126,19 +1126,19 @@
                     <!-- Dropdown Options -->
                     <label for="{{question.uniqueId}}_options"></label>
                     <select id = "{{question.uniqueId}}_options" name="{{question.uniqueId}}_options" 
-                    class="border border-black" (change)="setScore(question)"
+                    class="border border-black h-12" (change)="setScore(question)"
                     [(ngModel)]="question.selected_option" [disabled]="!editFlag" required>
                       <option *ngFor="let option of question.option_scores">{{option.key}}</option>
                     </select>
 
                     <!-- Calculated Score -->
-                    <input value= {{question.calculated_score}} disabled>
+                    <input class="h-12" value= {{question.calculated_score}} disabled>
 
                     <!-- Comments -->
                     <label for="{{question.uniqueId}}_comment"></label>
-                    <input id="{{question.uniqueId}}_comment" name="{{question.uniqueId}}_comment" type="text" 
-                    class="border border-black" [(ngModel)]="question.comments"
-                    maxlength="500" [disabled]="!editFlag">
+                    <textarea id="{{question.uniqueId}}_comment" name="{{question.uniqueId}}_comment"
+                    class="border border-black w-full" [(ngModel)]="question.comments"
+                    maxlength="500" [disabled]="!editFlag"></textarea>
 
                   </div>
               </app-accordion-item>
@@ -1164,7 +1164,7 @@
 
           <div *ngIf="!editFlag" class="form-check-mb-3 p-2">
             <p><b>QA Final Comments</b></p>
-            <p>{{qa_form_json?.metadata.qa_comments}}</p>
+            <p class="whitespace-pre">{{qa_form_json?.metadata.qa_comments}}</p>
           </div>
 
           <!-- Total Score -->

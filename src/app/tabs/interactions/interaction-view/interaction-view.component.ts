@@ -344,6 +344,8 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
 
     this.destroy$.next();
     this.destroy$.complete();
+
+    this.stopStopwatch();
   }
 
   public loadId(id: string): void {
@@ -398,7 +400,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
                 this.enableAccept = this.agent_approval_status ? false : true;
               } else {
                 this.editFlag = true;
-                this.qa_form_json = this.filterSystem.clientConfig.CI_QA_FORM;
+                this.qa_form_json = JSON.parse(JSON.stringify(this.filterSystem.clientConfig.CI_QA_FORM));
               }
             // try{
             //   hold_periods = this.interaction["xv_journal_metrics"]["HOLD_PERIODS"];
