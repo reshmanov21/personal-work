@@ -70,6 +70,16 @@ export interface Wrapup_Data {
   QuestionDisplayName: string
 }
 
+export interface Rating {
+  rating: number,
+  feedback: string,
+  recommendation: string
+}
+
+export interface Fle_Data {
+  [key: string]: Rating;
+}
+
 export interface CallOrder {
   line_item: {
     slusoc: string;
@@ -94,7 +104,7 @@ export type KnownChartDataType = {
   readonly [key in Exclude<
     Exclude<
       Exclude<
-        Exclude<Exclude<Exclude<Exclude<Exclude<Exclude<Exclude<Exclude<Exclude<Exclude<Exclude<FilterNames, 'motive'>, 'rcc'>, 'sentiment'>, 'amount'>, 'profanity'>, 'extract_entity'>, 'escalation'>, 'call_procedure'>,
+      Exclude<Exclude<Exclude<Exclude<Exclude<Exclude<Exclude<Exclude<Exclude<Exclude<Exclude<FilterNames, 'motive'>, 'rcc'>, 'sentiment'>, 'amount'>, 'profanity'>, 'extract_entity'>, 'escalation'>, 'call_procedure'>,
         'offers'>,'wrapup_data'>,'auto_fle'>,'auto_ple'
       >,
       'call_order'
@@ -116,7 +126,7 @@ export interface KnownChartData extends KnownChartDataType {
   readonly escalation?: Escalation[];
   readonly call_procedure?: Call_Procedure[];
   readonly wrapup_data?: Wrapup_Data[];
-  readonly auto_fle?: string;
-  readonly auto_ple?: string
+  readonly auto_fle?: Rating;
+  readonly auto_ple?: Rating;
   readonly qa_overall_score?: number;
 }

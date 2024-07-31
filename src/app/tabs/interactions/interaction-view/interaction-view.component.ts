@@ -1217,6 +1217,10 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
     
   }
 
+  objectKeys(obj: any): string[] {
+    return Object.keys(obj);
+  }
+
   openDialog(statusEvent): void {
     const dialogRef = this.dialog.open(DialogOverview, {
       data: { interactionId: this.interaction.call_recording_id, status: statusEvent, comment: this.qa_form_json.metadata.agent_comments, htmlMessage: this.createMailMessage(), recipientList : this.agentMail+","+this.interaction['qa_email']},
