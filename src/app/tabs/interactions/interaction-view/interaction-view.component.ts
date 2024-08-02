@@ -982,6 +982,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
               
     htmlMessage += "<tr><td>QA Ticket Number</td><td>"+this.qa_form_json.metadata.qa_ticket_number+"</td></tr>"
     htmlMessage += "<tr><td>Audit Time</td><td>"+this.qa_form_json.metadata.audit_time+"</td></tr>"
+    htmlMessage += "<tr><td>Monitor Date</td><td>"+this.qa_form_json.metadata.monitor_date+"</td></tr>"
     htmlMessage += "</table><br>";
 
     // Add additional Question Top alignment
@@ -1007,7 +1008,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
     for (let question of this.qa_form_json.additional_questions) {
       if(question.field_alignment === 'bottom') {
         htmlMessage += "<p><h4>"+ question.questionDisplayName +"</h4></p>";
-        htmlMessage += "<p>"+ question.selectedValue +"</p>";
+        htmlMessage += "<p>"+ question.selectedValue.replace(/\n/g, '<br>') +"</p>";
       }
     }
 
@@ -1190,6 +1191,8 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
     //   document.getElementById("submit_message").innerHTML = "Fill all the values";
     // } 
     // else{
+    const date = new Date();
+    this.qa_form_json.metadata.monitor_date = date.toLocaleString('en-US');
       if(this.pause_button_flag){
         this.pauseStopwatch();
       }
