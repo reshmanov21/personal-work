@@ -11,7 +11,8 @@ import {
   HostListener,
   Directive,
   HostBinding,
-  Inject
+  Inject, 
+  ViewEncapsulation
 } from '@angular/core';
 
 import { Router, ActivatedRoute } from '@angular/router';
@@ -90,6 +91,7 @@ export interface Sequence {
   templateUrl: './interaction-view.component.html',
   styleUrls: ['./interaction-view.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  encapsulation: ViewEncapsulation.None
 })
 export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestroy {
   faCircle = faCircle;
@@ -149,6 +151,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
   public agentMail = "";
 
   public currentTab = "Details";
+  public selectedIndex: number = 0;
 
   public get selectedAccordions(): { [key: string]: boolean } {
     if (!this.settings.settings.default.interaction_view_panes) {

@@ -364,8 +364,8 @@
       <button class="tablinks" [class.active]="currentTab == 'Details'" (click)="currentTab = 'Details'">Details</button>
       <button class="tablinks" [class.active]="currentTab == 'Audit'"  *ngIf="filterSystem.clientConfig.CI_ENABLE_QA_FORM" 
       (click)="currentTab = 'Audit'">Audit</button>
-      <button class="tablinks" [class.active]="currentTab == 'Summary'"  *ngIf="filterSystem.clientConfig.CI_ENABLE_SUMMARY_SCORING" 
-      (click)="currentTab = 'Summary'">Auto Scoring</button>
+      <button class="tablinks" [class.active]="currentTab == 'Scoring'"  *ngIf="filterSystem.clientConfig.CI_ENABLE_SUMMARY_SCORING" 
+      (click)="currentTab = 'Scoring'">Scoring</button>
     </div>
     <div id = "Details" class="tabcontent transcript-sub-area {{ isChat ? 'chat' : 'voice'}}" *ngIf="currentTab == 'Details'">
       <div class="p-4 flex items-center bg-white shadow" *ngIf="!interaction">
@@ -1197,16 +1197,42 @@
         </div>
       </div>
     </div>
-    <div id = "Summary" class="tabcontent transcript-sub-area {{ isChat ? 'chat' : 'voice'}}" *ngIf="currentTab == 'Summary'">
-      <div class="container">
+    <div id = "Scoring" class="tabcontent transcript-sub-area {{ isChat ? 'chat' : 'voice'}}" *ngIf="currentTab == 'Scoring'">
+      <div class="mx-auto my-4">
         <!-- <h1 style = "text-align: center;"><strong><u>FLE Rating</u></strong></h1> <br> -->
         
 
         <div class="p-4 flex items-center bg-white shadow" *ngIf="!interaction">
           Loading Interaction Auto Summary Details...
         </div>
+
+        <mat-tab-group [(selectedIndex)]="selectedIndex">
+          <mat-tab>
+            <ng-template mat-tab-label>
+              <span [ngClass]="selectedIndex === 0 ? 'bg-blue-300 text-black p-1 rounded-md' : 'text-gray-700'">
+                Functional Level
+              </span>
+            </ng-template>
+            <div class="p-4 bg-gray-100">
+              Functional Level content
+            </div>
+          </mat-tab>
+          <mat-tab>
+            <ng-template mat-tab-label>
+              <span [ngClass]="selectedIndex === 1 ? 'bg-blue-300 text-black p-1 rounded-md' : 'text-gray-700'">
+                Product Level
+              </span>
+            </ng-template>
+            <div class="p-4 bg-gray-100">
+              Product Level content
+            </div>
+          </mat-tab>
+        </mat-tab-group>
         
-        <app-accordion
+        
+        
+        
+        <!-- <app-accordion
             *ngIf="interaction"
             class="order-first lg:order-2"
             (itemsSelected)="accordionSelected($event)"
@@ -1276,7 +1302,7 @@
 
             </div>
           </app-accordion-item>
-        </app-accordion>
+        </app-accordion> -->
       </div>
     </div>
   </div>

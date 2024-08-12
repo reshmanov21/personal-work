@@ -67,6 +67,7 @@ import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatTableModule } from '@angular/material/table';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
+import { MatTabsModule } from '@angular/material/tabs';
 import { CdkTableModule } from '@angular/cdk/table';
 import { MatSortModule } from '@angular/material/sort';
 import { BrushTimelineComponent } from './charts/brush-timeline/brush-timeline.component';
@@ -231,6 +232,7 @@ const appInitializerFn = (appConfig: AppConfigService) => {
     MatSortModule,
     MatPaginatorModule,
     MatAutocompleteModule,
+    MatTabsModule,
     CdkTableModule,
     MatTableModule,
     MatGridListModule,
