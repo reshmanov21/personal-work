@@ -1056,6 +1056,35 @@
             </table>
           </div>
         </app-accordion-item>
+        <app-accordion-item
+            *ngIf="filterSystem.clientConfig.CI_ENABLE_SUMMARY_SCORING"
+            [(selected)]="selectedAccordions.simulation"
+        >
+          <span
+              heading
+              class="w-full flex justify-between"
+              [class.text-blue-500]="selectedAccordions.simulation"
+          >
+            Simulation
+          </span>
+          <div>
+            <div *ngIf="interaction?.simulation_data == null || interaction?.simulation_data.length == 0">
+              <app-alert type="info">No Data Available</app-alert>
+            </div>
+            <table class="table responsive" *ngIf="interaction?.simulation_data && interaction?.simulation_data.length != 0">
+              <tbody>
+              <tr *ngFor="let data of interaction.simulation_data">
+                <td>
+                  <b>{{ data["QuestionDisplayName"] }}</b>
+                </td>
+                <td>
+                  {{ data["Answer"] | decodeURIComponent }}
+                </td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+        </app-accordion-item>
       </app-accordion>
     </div>
     <div id = "AuditForm" class = "tabcontent transcript-sub-area {{ isChat ? 'chat' : 'voice'}}" *ngIf="currentTab == 'Audit'">

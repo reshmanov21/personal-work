@@ -94,8 +94,8 @@ export type KnownChartDataType = {
   readonly [key in Exclude<
     Exclude<
       Exclude<
-        Exclude<Exclude<Exclude<Exclude<Exclude<Exclude<Exclude<Exclude<Exclude<Exclude<Exclude<FilterNames, 'motive'>, 'rcc'>, 'sentiment'>, 'amount'>, 'profanity'>, 'extract_entity'>, 'escalation'>, 'call_procedure'>,
-        'offers'>,'wrapup_data'>,'auto_fle'>,'auto_ple'
+        Exclude<Exclude<Exclude<Exclude<Exclude<Exclude<Exclude<Exclude<Exclude<Exclude<Exclude<Exclude<FilterNames, 'motive'>, 'rcc'>, 'sentiment'>, 'amount'>, 'profanity'>, 'extract_entity'>, 'escalation'>, 'call_procedure'>,
+        'offers'>,'wrapup_data'>,'auto_fle'>,'auto_ple'>,'simulation_data'
       >,
       'call_order'
     >,
@@ -117,6 +117,7 @@ export interface KnownChartData extends KnownChartDataType {
   readonly call_procedure?: Call_Procedure[];
   readonly wrapup_data?: Wrapup_Data[];
   readonly auto_fle?: string;
-  readonly auto_ple?: string
+  readonly auto_ple?: string;
   readonly qa_overall_score?: number;
+  readonly simulation_data?: Wrapup_Data[];
 }
