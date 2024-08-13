@@ -55,7 +55,7 @@ export const routes: Routes = [
     path: 'preferences',
     component: PreferencesComponent,
     canActivate: [RoleGuard],
-    data: { role: ['admin', 'viewer', 'supervisor'] },
+    data: { role: ['admin', 'developer', 'viewer', 'supervisor'] },
     resolve: {
       filterSystem: InteractionFilterSystemService,
     },
@@ -64,7 +64,7 @@ export const routes: Routes = [
     path: 'workspace',
     component: WorkspaceComponent,
     canActivate: [RoleGuard],
-    data: { menu_icon: faTh, role: ['admin'] },
+    data: { menu_icon: faTh, role: ['admin', 'developer'] },
     resolve: {
       filterSystem: InteractionFilterSystemService,
     },
@@ -76,7 +76,7 @@ export const routes: Routes = [
     resolve: {
       filterSystem: InteractionFilterSystemService,
     },
-    data: { menu_icon: faHome, role: ['admin', 'viewer', 'supervisor']  },
+    data: { menu_icon: faHome, role: ['admin', 'developer', 'viewer', 'supervisor']  },
   },
   {
     path: 'interactions',
@@ -85,7 +85,7 @@ export const routes: Routes = [
     resolve: {
       filterSystem: InteractionFilterSystemService,
     },
-    data: { menu_icon: faComments, role: ['admin', 'viewer', 'supervisor'] },
+    data: { menu_icon: faComments, role: ['admin', 'developer', 'viewer', 'supervisor'] },
   },
   {
     path: 'interactions/:id',
@@ -94,7 +94,7 @@ export const routes: Routes = [
     resolve: {
       filterSystem: InteractionFilterSystemService,
     },
-    data: { role: ['admin', 'viewer', 'supervisor', 'agent'] },
+    data: { role: ['admin', 'developer', 'viewer', 'supervisor', 'agent'] },
   },
   {
     path: 'timelines',
@@ -103,20 +103,20 @@ export const routes: Routes = [
     resolve: {
       filterSystem: InteractionFilterSystemService,
     },
-    data: { menu_icon: faChartBar, role: ['admin', 'viewer', 'supervisor'] },
+    data: { menu_icon: faChartBar, role: ['admin', 'developer', 'viewer', 'supervisor'] },
   },
   {
     path: 'bi',
     pathMatch: 'full',
     redirectTo: 'bi/simple',
     canActivate: [RoleGuard],
-    data: { menu_icon: faLightbulb, menu_name: 'Business Intelligence' , role: ['admin', 'viewer', 'supervisor']},
+    data: { menu_icon: faLightbulb, menu_name: 'Business Intelligence' , role: ['admin', 'developer', 'viewer', 'supervisor']},
   },
   {
     path: 'bi/simple',
     component: BiSimpleViewComponent,
     canActivate: [RoleGuard],
-    data: { menu_name: 'Basic View', menu_group: 'bi' , role: ['admin', 'viewer', 'supervisor']},
+    data: { menu_name: 'Basic View', menu_group: 'bi' , role: ['admin', 'developer', 'viewer', 'supervisor']},
     resolve: {
       filterSystem: InteractionFilterSystemService,
     },
@@ -125,7 +125,7 @@ export const routes: Routes = [
     path: 'bi/advanced',
     component: BiAdvancedViewComponent,
     canActivate: [RoleGuard],
-    data: { menu_name: 'Advanced View', menu_group: 'bi', role: ['admin', 'viewer', 'supervisor'] },
+    data: { menu_name: 'Advanced View', menu_group: 'bi', role: ['admin', 'developer', 'viewer', 'supervisor'] },
     resolve: {
       filterSystem: InteractionFilterSystemService,
     },
@@ -137,14 +137,14 @@ export const routes: Routes = [
     resolve: {
       filterSystem: InteractionFilterSystemService,
     },
-    data: { menu_icon: faRandom, role: ['admin', 'viewer', 'supervisor'] },
+    data: { menu_icon: faRandom, role: ['admin', 'developer', 'viewer', 'supervisor'] },
   },
   {
     path: 'automation',
     pathMatch: 'full',
     canActivate: [RoleGuard],
     redirectTo: 'automation/exports',
-    data: { menu_icon: faMagic , role: ['admin', 'viewer', 'supervisor']},
+    data: { menu_icon: faMagic , role: ['admin', 'developer', 'viewer', 'supervisor']},
   },
   {
     path: 'automation/exports',
@@ -154,20 +154,20 @@ export const routes: Routes = [
       filterSystem: InteractionFilterSystemService,
       filterExports: ExportFiltersResolver,
     },
-    data: { menu_name: 'Exports', menu_group: 'automation', role: ['admin', 'viewer', 'supervisor'] },
+    data: { menu_name: 'Exports', menu_group: 'automation', role: ['admin', 'developer', 'viewer', 'supervisor'] },
   },
   {
     path: 'admin',
     pathMatch: 'full',
     redirectTo: 'admin/sessions',
     canActivate: [RoleGuard],
-    data: { menu_icon: faCog, role: ['admin'] },
+    data: { menu_icon: faCog, role: ['admin', 'developer'] },
   },
   {
     path: 'admin/sessions',
     component: SessionsComponent,
     canActivate: [RoleGuard],
-    data: { role: ['admin'], menu_name: 'Sessions', menu_group: 'admin' },
+    data: { role: ['admin', 'developer'], menu_name: 'Sessions', menu_group: 'admin' },
     resolve: {
       filterSystem: AdminFilterSystemService,
     },
@@ -176,7 +176,7 @@ export const routes: Routes = [
     path: 'admin/data-dictionary',
     component: DataDictionaryComponent,
     canActivate: [RoleGuard],
-    data: { role: ['admin'], menu_name: 'Data Dictionary', menu_group: 'admin' },
+    data: { role: ['admin', 'developer'], menu_name: 'Data Dictionary', menu_group: 'admin' },
     resolve: {
       filterSystem: InteractionFilterSystemService,
     },
@@ -185,7 +185,7 @@ export const routes: Routes = [
     path: 'admin/ingestion',
     component: IngestionComponent,
     canActivate: [RoleGuard],
-    data: { role: ['admin'], menu_name: 'Ingestion', menu_group: 'admin' },
+    data: { role: ['admin', 'developer'], menu_name: 'Ingestion', menu_group: 'admin' },
     resolve: {
       filterSystem: AdminFilterSystemService,
     },
@@ -197,13 +197,13 @@ export const routes: Routes = [
     resolve: {
       filterSystem: InteractionFilterSystemService,
     },
-    data: { menu_icon: faLineChart, role: ['admin', 'viewer', 'supervisor']  },
+    data: { menu_icon: faLineChart, role: ['admin', 'developer', 'viewer', 'supervisor']  },
   },
   {
     path: 'access-denied',
     component: ErrorComponent,
     canActivate: [RoleGuard],
-    data: { role: ['admin', 'viewer', 'supervisor', 'agent'] },
+    data: { role: ['admin', 'developer', 'viewer', 'supervisor', 'agent'] },
     resolve: {
       filterSystem: InteractionFilterSystemService,
     },
