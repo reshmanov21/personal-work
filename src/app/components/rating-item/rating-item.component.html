@@ -1,0 +1,18 @@
+<!-- <p>Received rating: {{ rating }}</p> -->
+<div class="relative flex items-center overflow-hidden">
+    <div class="w-10/12 relative">
+        <div class="absolute inset-0 flex justify-between items-center pointer-events-none">
+            <div class="w-[1px] h-full bg-gray-800" *ngFor="let i of getArray(totalScore+1)"></div>
+        </div>
+        <div class="progress-container">
+            <div class="progress-bar" [style.width.%]="progressPercentage" [style.backgroundColor]="getProgressColor()"></div>
+        </div>
+    </div>
+    <div class="w-2/12 flex items-center justify-center">
+        <div class="px-2">
+            <p>{{ rating }}</p>
+        </div>
+    </div>
+</div>
+
+

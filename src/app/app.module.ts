@@ -117,6 +117,8 @@ import { TagCloudChartComponent } from './charts/tag-cloud-chart/tag-cloud-chart
 import { SafePipe } from './safe.pipe';
 import { ErrorComponent } from './tabs/error/error.component';
 import { AnalyticsDashboardComponent } from './tabs/analytics-dashboard/analytics-dashboard.component';
+import { RatingItemComponent } from './components/rating-item/rating-item.component';
+import { DialogComponent } from './components/dialog/dialog.component';
 
 const appInitializerFn = (appConfig: AppConfigService) => {
   return () => {
@@ -209,7 +211,9 @@ const appInitializerFn = (appConfig: AppConfigService) => {
     SafePipe,
     ErrorComponent,
     DialogOverview,
-    AnalyticsDashboardComponent
+    AnalyticsDashboardComponent,
+    RatingItemComponent,
+    DialogComponent
   ],
   imports: [
     BrowserModule,

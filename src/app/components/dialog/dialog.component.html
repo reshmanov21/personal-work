@@ -1,0 +1,24 @@
+<div>
+    <div *ngIf="data == null">
+    <app-alert type="info">No Data Available</app-alert>
+    </div>
+    <table class="table responsive" *ngIf="data != null">
+    <thead>
+        <tr class="text-blue-500">
+        <th>Category</th>
+        <th>Rating</th>
+        <th>Feedback</th>
+        <th>Recommendation</th>
+        </tr>
+    </thead>
+    <tbody>
+        <tr *ngFor="let key of objectKeys(data)">
+        <td>{{ key }}</td>
+        <td>{{ data[key]?.rating }}</td>
+        <td>{{ data[key]?.feedback }}</td>
+        <td>{{ data[key]?.recommendation }}</td>
+        </tr>
+    </tbody>
+    </table>
+</div>
+          

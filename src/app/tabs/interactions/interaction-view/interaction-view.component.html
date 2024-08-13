@@ -1213,9 +1213,41 @@
                 Functional Level
               </span>
             </ng-template>
-            <div class="p-4 bg-gray-100">
-              Functional Level content
+            <div class="p-4 bg-gray-100 w-10/12 shadow-md bg-white rounded-md">
+                
+              <!-- Functional Level Content  -->          
+
+              <div *ngFor="let key of objectKeys(interaction.auto_fle)">
+                <div class="grid grid-cols-2 gap-1 h-[30px] items-center">
+                  <div>
+                    <p class="text-sm font-medium">{{ key }}</p>
+                  </div>
+                  <div>
+                    <app-rating-item [rating]="interaction.auto_fle[key]?.rating" [totalScore]="5"></app-rating-item>
+                  </div>
+                </div>
+              </div>   
+              
+              <div class="grid grid-cols-2 gap-1 h-[30px] items-center">
+                <div></div>
+                <!-- <div>
+                  <span *ngFor="let i of getArray(6)">1</span>
+                </div> -->
+                <div class="inset-0 flex justify-between items-center pointer-events-none w-10/12">
+                  <span *ngFor="let i of getArray(6); let index = index" class="text-gray-500 text-sm">{{ index }}</span>
+                </div>
+              </div>
+
             </div>
+
+
+            <div class="flex justify-end pt-4 w-10/12">
+              <div id="backButton" class="flex h-8 mr-2 button-bar interaction-view-back-btn">
+                <a class="flex items-center" style="font-weight: 600" (click)="newwin(interaction.auto_fle)">
+                  View Details</a>
+              </div>
+            </div>
+
           </mat-tab>
           <mat-tab>
             <ng-template mat-tab-label>
@@ -1223,86 +1255,46 @@
                 Product Level
               </span>
             </ng-template>
-            <div class="p-4 bg-gray-100">
-              Product Level content
-            </div>
-          </mat-tab>
-        </mat-tab-group>
-        
-        
-        
-        
-        <!-- <app-accordion
-            *ngIf="interaction"
-            class="order-first lg:order-2"
-            (itemsSelected)="accordionSelected($event)"
-        >
-          <app-accordion-item [(selected)]="selectedAccordions.fle">
-            <span
-                heading
-                class="w-full flex justify-between"
-                [class.text-blue-500]="selectedAccordions.fle"
-            >
-              FLE Rating
-            </span>
-            <div>
-              <div *ngIf="interaction.auto_fle == null">
-                <app-alert type="info">No Data Available</app-alert>
+            
+
+            <div class="p-4 bg-gray-100 w-10/12 shadow-md bg-white rounded-md">
+                
+              <!-- Product Level Content  -->          
+
+              <div *ngFor="let key of objectKeys(interaction.auto_ple)">
+                <div class="grid grid-cols-2 gap-1 h-[30px] items-center">
+                  <div>
+                    <p class="text-sm font-medium">{{ key }}</p>
+                  </div>
+                  <div>
+                    <app-rating-item [rating]="interaction.auto_ple[key]?.rating" [totalScore]="5"></app-rating-item>
+                  </div>
+                </div>
+              </div>   
+              
+              <div class="grid grid-cols-2 gap-1 h-[30px] items-center">
+                <div></div>
+                <!-- <div>
+                  <span *ngFor="let i of getArray(6)">1</span>
+                </div> -->
+                <div class="inset-0 flex justify-between items-center pointer-events-none w-10/12">
+                  <span *ngFor="let i of getArray(6); let index = index" class="text-gray-500 text-sm">{{ index }}</span>
+                </div>
               </div>
-              <table class="table responsive" *ngIf="interaction.auto_fle != null">
-                <thead>
-                  <tr class="text-blue-500">
-                    <th>Category</th>
-                    <th>Rating</th>
-                    <th>Feedback</th>
-                    <th>Recommendation</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr *ngFor="let key of objectKeys(interaction.auto_fle)">
-                    <td>{{ key }}</td>
-                    <td>{{ interaction.auto_fle[key]?.rating }}</td>
-                    <td>{{ interaction.auto_fle[key]?.feedback }}</td>
-                    <td>{{ interaction.auto_fle[key]?.recommendation }}</td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </app-accordion-item>
-          <app-accordion-item [(selected)]="selectedAccordions.ple">
-            <span
-                heading
-                class="w-full flex justify-between"
-                [class.text-blue-500]="selectedAccordions.ple"
-            >
-              PLE Rating
-            </span>
-            <div>
-              <div *ngIf="interaction.auto_ple == null">
-                <app-alert type="info">No Data Available</app-alert>
-              </div>
-              <table class="table responsive" *ngIf="interaction.auto_ple != null">
-                <thead>
-                  <tr class="text-blue-500">
-                    <th>Category</th>
-                    <th>Rating</th>
-                    <th>Feedback</th>
-                    <th>Recommendation</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr *ngFor="let key of objectKeys(interaction.auto_ple)">
-                    <td>{{ key }}</td>
-                    <td>{{ interaction.auto_ple[key]?.rating }}</td>
-                    <td>{{ interaction.auto_ple[key]?.feedback }}</td>
-                    <td>{{ interaction.auto_ple[key]?.recommendation }}</td>
-                  </tr>
-                </tbody>
-              </table>
 
             </div>
-          </app-accordion-item>
-        </app-accordion> -->
+
+
+            <div class="flex justify-end pt-4 w-10/12">
+              <div id="backButton" class="flex h-8 mr-2 button-bar interaction-view-back-btn">
+                <a class="flex items-center" style="font-weight: 600" (click)="newwin(interaction.auto_ple)">
+                  View Details</a>
+              </div>
+            </div>
+
+
+          </mat-tab>
+        </mat-tab-group>
       </div>
     </div>
   </div>

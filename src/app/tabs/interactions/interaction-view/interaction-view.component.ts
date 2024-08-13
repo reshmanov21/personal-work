@@ -20,7 +20,7 @@ import {switchMap, takeUntil, takeWhile, filter, tap, catchError, take} from 'rx
 import {of, Subject, fromEvent, zip, interval, Subscription, Observable} from 'rxjs';
 
 import { SnackbarService } from 'src/app/services/snackbar.service';
-
+import { DialogComponent } from 'src/app/components/dialog/dialog.component';
 import * as data from '../../../../assets/sample.json';
 import {
   faHeadset,
@@ -1222,6 +1222,17 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
 
   objectKeys(obj: any): string[] {
     return Object.keys(obj);
+  }
+
+  
+  public newwin(data: any) {
+    this.dialog.open(DialogComponent, {
+      data: data
+    });
+  }
+
+  getArray(total: number): number[] {
+    return new Array(total);
   }
 
   openDialog(statusEvent): void {
