@@ -1206,46 +1206,52 @@
           Loading Interaction Auto Summary Details...
         </div>
 
-        <mat-tab-group [(selectedIndex)]="selectedIndex">
+        <mat-tab-group [(selectedIndex)]="selectedIndex" animationDuration="0ms">
           <mat-tab>
             <ng-template mat-tab-label>
               <span [ngClass]="selectedIndex === 0 ? 'bg-blue-300 text-black p-1 rounded-md' : 'text-gray-700'">
                 Functional Level
               </span>
             </ng-template>
-            <div class="p-4 bg-gray-100 w-10/12 shadow-md bg-white rounded-md">
-                
-              <!-- Functional Level Content  -->          
 
-              <div *ngFor="let key of objectKeys(interaction.auto_fle)">
-                <div class="grid grid-cols-2 gap-1 h-[30px] items-center">
-                  <div>
-                    <p class="text-sm font-medium">{{ key }}</p>
-                  </div>
-                  <div>
-                    <app-rating-item [rating]="interaction.auto_fle[key]?.rating" [totalScore]="5"></app-rating-item>
-                  </div>
-                </div>
-              </div>   
-              
-              <div class="grid grid-cols-2 gap-1 h-[30px] items-center">
-                <div></div>
-                <!-- <div>
-                  <span *ngFor="let i of getArray(6)">1</span>
-                </div> -->
-                <div class="inset-0 flex justify-between items-center pointer-events-none w-10/12">
-                  <span *ngFor="let i of getArray(6); let index = index" class="text-gray-500 text-sm">{{ index }}</span>
-                </div>
-              </div>
+            <!-- If FLE Data is not Available -->
 
+            <div *ngIf="interaction.auto_fle == null" class="p-4 w-6/12">
+              <app-alert type="info">No FLE Data Available</app-alert>
             </div>
 
+            <!-- If FLE Data is Available -->
 
-            <div class="flex justify-end pt-4 w-10/12">
-              <div id="backButton" class="flex h-8 mr-2 button-bar interaction-view-back-btn">
-                <a class="flex items-center" style="font-weight: 600" (click)="newwin(interaction.auto_fle)">
-                  View Details</a>
+            <div *ngIf="interaction.auto_fle">
+
+              <div class="p-4 bg-gray-100 w-10/12 shadow-md bg-white rounded-md">
+                  
+                <!-- Functional Level Content  -->          
+
+                <ng-container *ngFor="let key of objectKeys(interaction.auto_fle)">
+                  <div class="grid grid-cols-2 gap-1 min-h-[30px] items-center leading-tight">
+                      <p class="text-sm font-medium pb-2 pt-2">{{ key }}</p>
+                      <app-rating-item class="inline-block h-full w-full" [rating]="interaction.auto_fle[key]?.rating" [totalScore]="5"></app-rating-item>
+                  </div>
+                </ng-container>   
+                
+                <div class="grid grid-cols-2 gap-1 h-[30px] items-center">
+                  <div></div>
+                  <div class="inset-0 flex justify-between items-center pointer-events-none w-10/12">
+                    <span *ngFor="let i of getArray(6); let index = index" class="text-gray-500 text-sm">{{ index }}</span>
+                  </div>
+                </div>
+
               </div>
+
+
+              <div class="flex justify-end pt-4 w-10/12">
+                <div id="backButton" class="flex h-8 mr-2 button-bar interaction-view-back-btn">
+                  <a class="flex items-center" style="font-weight: 600" (click)="newwin(interaction.auto_fle)">
+                    View Details</a>
+                </div>
+              </div>
+
             </div>
 
           </mat-tab>
@@ -1255,41 +1261,45 @@
                 Product Level
               </span>
             </ng-template>
-            
 
-            <div class="p-4 bg-gray-100 w-10/12 shadow-md bg-white rounded-md">
-                
-              <!-- Product Level Content  -->          
+            <!-- If PLE Data is not Available -->
 
-              <div *ngFor="let key of objectKeys(interaction.auto_ple)">
-                <div class="grid grid-cols-2 gap-1 h-[30px] items-center">
-                  <div>
-                    <p class="text-sm font-medium">{{ key }}</p>
-                  </div>
-                  <div>
-                    <app-rating-item [rating]="interaction.auto_ple[key]?.rating" [totalScore]="5"></app-rating-item>
-                  </div>
-                </div>
-              </div>   
-              
-              <div class="grid grid-cols-2 gap-1 h-[30px] items-center">
-                <div></div>
-                <!-- <div>
-                  <span *ngFor="let i of getArray(6)">1</span>
-                </div> -->
-                <div class="inset-0 flex justify-between items-center pointer-events-none w-10/12">
-                  <span *ngFor="let i of getArray(6); let index = index" class="text-gray-500 text-sm">{{ index }}</span>
-                </div>
-              </div>
-
+            <div *ngIf="interaction.auto_ple == null" class="p-4 w-6/12">
+              <app-alert type="info">No PLE Data Available</app-alert>
             </div>
 
+            <!-- If PLE Data is Available -->
+            
+            <div *ngIf="interaction.auto_ple">
 
-            <div class="flex justify-end pt-4 w-10/12">
-              <div id="backButton" class="flex h-8 mr-2 button-bar interaction-view-back-btn">
-                <a class="flex items-center" style="font-weight: 600" (click)="newwin(interaction.auto_ple)">
-                  View Details</a>
+              <div class="p-4 bg-gray-100 w-10/12 shadow-md bg-white rounded-md">
+                  
+                <!-- Product Level Content  -->          
+
+                <ng-container *ngFor="let key of objectKeys(interaction.auto_ple)">
+                  <div class="grid grid-cols-2 gap-1 min-h-[30px] items-center leading-tight">
+                    <p class="text-sm font-medium pb-2 pt-2">{{ key }}</p>
+                    <app-rating-item class="inline-block h-full w-full" [rating]="interaction.auto_ple[key]?.rating" [totalScore]="5"></app-rating-item>
+                  </div>
+                </ng-container>   
+                
+                <div class="grid grid-cols-2 gap-1 h-[30px] items-center">
+                  <div></div>
+                  <div class="inset-0 flex justify-between items-center pointer-events-none w-10/12">
+                    <span *ngFor="let i of getArray(6); let index = index" class="text-gray-500 text-sm">{{ index }}</span>
+                  </div>
+                </div>
+
               </div>
+
+
+              <div class="flex justify-end pt-4 w-10/12">
+                <div id="backButton" class="flex h-8 mr-2 button-bar interaction-view-back-btn">
+                  <a class="flex items-center" style="font-weight: 600" (click)="newwin(interaction.auto_ple)">
+                    View Details</a>
+                </div>
+              </div>
+
             </div>
 
 
