@@ -345,7 +345,9 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
     this.destroy$.next();
     this.destroy$.complete();
 
-    this.stopStopwatch();
+    if(this.filterSystem.clientConfig.CI_ENABLE_QA_FORM) {
+      this.stopStopwatch();
+    }
   }
 
   public loadId(id: string): void {
