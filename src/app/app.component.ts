@@ -36,6 +36,8 @@ import { FilterSystem } from './models/filters-system';
 import {MatDialog} from '@angular/material/dialog';
 import {ClientPickerComponent} from './components/clientpicker/client-picker.component';
 import { isEmpty } from 'lodash';
+import { SafeUrl } from '@angular/platform-browser';
+import { SafePipe } from './safe.pipe';
 
 @Component({
   selector: 'app-root',
@@ -103,7 +105,8 @@ export class AppComponent implements OnInit, AfterViewInit {
     public router: Router,
     el: ElementRef<HTMLElement>,
     private activatedRoute: ActivatedRoute,
-    public dialog: MatDialog
+    public dialog: MatDialog,
+    private safePipe: SafePipe
   ) {
     // const queryString = new URLSearchParams(window.location.search);
     // queryString.forEach((value, key) => {
@@ -247,9 +250,7 @@ export class AppComponent implements OnInit, AfterViewInit {
         this.errorService.setError(
           'You do not have access to this client.'
         );
-      }
-
-      else if (newParams.hasOwnProperty('clientid') || newParams.hasOwnProperty('accountid') ){
+      } else if (newParams.hasOwnProperty('clientid') || newParams.hasOwnProperty('accountid') ){
         this.router.navigate(['.'], { queryParams: newParams, queryParamsHandling: 'merge'});
       }
     }
@@ -274,7 +275,8 @@ export class AppComponent implements OnInit, AfterViewInit {
           newParams['clientid'] = _clientId;
           newParams['accountid'] = accountid;
           this.router.navigate(['.'], { queryParams: newParams, queryParamsHandling: 'merge'});
-          window.location.href = window.location.origin + '/?clientid=' + encodeURIComponent(_clientId) + '&accountid=' + encodeURIComponent(accountid);
+          const url = window.location.origin + '/?clientid=' + encodeURIComponent(_clientId) + '&accountid=' + encodeURIComponent(accountid);
+          window.location.href = String(this.safePipe.transform(url, 'url'));
         }
       });
     }
