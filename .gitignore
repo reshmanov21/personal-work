@@ -42,6 +42,8 @@ npm-debug.log
 yarn-error.log
 testem.log
 /typings
+/artifacts/*
+src/environments/versions.ts
 
 # System Files
 .DS_Store
