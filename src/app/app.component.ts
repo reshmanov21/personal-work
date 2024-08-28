@@ -1,43 +1,41 @@
 import {
-  Component,
   AfterViewInit,
-  OnInit,
-  ViewChild,
-  ElementRef,
-  HostBinding,
   ChangeDetectionStrategy,
   ChangeDetectorRef,
+  Component,
+  ElementRef,
+  OnInit,
+  ViewChild
 } from '@angular/core';
 import {
-  faBars,
-  faTimes,
-  faSpinner,
-  faUser,
   faAngleDown,
   faAngleUp,
+  faBars,
   faQuestionCircle,
+  faSpinner,
+  faTimes,
+  faUser,
 } from '@fortawesome/free-solid-svg-icons';
+import { NgScrollbar } from 'ngx-scrollbar';
 import { AuthService } from 'src/app/services/auth.service';
 import { ErrorService } from './services/error.service';
-import { NgScrollbar } from 'ngx-scrollbar';
-import DOMPurify from 'dompurify';
 
-import { versions } from 'src/environments/versions';
+
 import { CdkScrollable, ScrollDispatcher } from '@angular/cdk/scrolling';
-import { FilterSummary } from './models/interaction-summary';
-import { EMPTY, NEVER, Observable } from 'rxjs';
-import { filter, map, switchMap, take, tap } from 'rxjs/operators';
 import { MatBottomSheet } from '@angular/material/bottom-sheet';
-import { AboutComponent } from './components/about/about.component';
-import { FeedbackComponent } from './components/feedback/feedback.component';
-import { AppConfigService } from './services/app-config.service';
-import { ActivatedRoute, ActivationEnd, NavigationEnd, ParamMap, Router } from '@angular/router';
-import { FilterSystem } from './models/filters-system';
-import {MatDialog} from '@angular/material/dialog';
-import {ClientPickerComponent} from './components/clientpicker/client-picker.component';
+import { MatDialog } from '@angular/material/dialog';
+import { ActivatedRoute, ActivationEnd, NavigationEnd, Router } from '@angular/router';
 import { isEmpty } from 'lodash';
-import { SafeUrl } from '@angular/platform-browser';
+import { EMPTY, Observable } from 'rxjs';
+import { filter, map, switchMap, take, tap } from 'rxjs/operators';
+import { versions } from 'src/environments/versions';
+import { AboutComponent } from './components/about/about.component';
+import { ClientPickerComponent } from './components/clientpicker/client-picker.component';
+import { FeedbackComponent } from './components/feedback/feedback.component';
+import { FilterSystem } from './models/filters-system';
+import { FilterSummary } from './models/interaction-summary';
 import { SafePipe } from './safe.pipe';
+import { AppConfigService } from './services/app-config.service';
 
 @Component({
   selector: 'app-root',
