@@ -5,6 +5,7 @@ import {
   Component,
   ElementRef,
   OnInit,
+  SecurityContext,
   ViewChild
 } from '@angular/core';
 import {
@@ -36,6 +37,7 @@ import { FilterSystem } from './models/filters-system';
 import { FilterSummary } from './models/interaction-summary';
 import { SafePipe } from './safe.pipe';
 import { AppConfigService } from './services/app-config.service';
+import { DomSanitizer } from '@angular/platform-browser';
 
 @Component({
   selector: 'app-root',
@@ -104,7 +106,7 @@ export class AppComponent implements OnInit, AfterViewInit {
     el: ElementRef<HTMLElement>,
     private activatedRoute: ActivatedRoute,
     public dialog: MatDialog,
-    private safePipe: SafePipe
+    private domSanitizer: DomSanitizer
   ) {
     // const queryString = new URLSearchParams(window.location.search);
     // queryString.forEach((value, key) => {
@@ -274,7 +276,13 @@ export class AppComponent implements OnInit, AfterViewInit {
           newParams['accountid'] = accountid;
           this.router.navigate(['.'], { queryParams: newParams, queryParamsHandling: 'merge'});
           const url = window.location.origin + '/?clientid=' + encodeURIComponent(_clientId) + '&accountid=' + encodeURIComponent(accountid);
-          window.location.href = String(this.safePipe.transform(url, 'url'));
+          const sanitizedUrl = this.domSanitizer.sanitize(
+            SecurityContext.URL,
+            url
+          );
+          if (sanitizedUrl) {
+            window.location.href = sanitizedUrl;
+          }
         }
       });
     }
