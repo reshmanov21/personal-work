@@ -111,7 +111,6 @@ $header-height: $header-height-bare + rem;
     animation: listen 1.3s ease infinite;
   }
 }
-
 .button-bar {
   background: #FFFFFF 0% 0% no-repeat padding-box;
   box-shadow: 4px 4px 10px #00000015;
@@ -121,8 +120,30 @@ $header-height: $header-height-bare + rem;
   padding-left: 0.5rem;
 }
 
+.rounded-l {
+  border-top-left-radius: 0.25rem !important;
+  border-bottom-left-radius: 0.25rem !important;
+  border-top-right-radius: 0rem !important;
+  border-bottom-right-radius: 0rem !important;    
+}
+
+.rounded-r {
+  border-top-right-radius: 0.25rem !important;
+  border-bottom-right-radius: 0.25rem !important;  
+  border-top-left-radius: 0rem !important;
+  border-bottom-left-radius: 0rem !important;
+}
+
+.remove-rounded {
+  border-top-right-radius: 0rem !important;
+  border-bottom-right-radius: 0rem !important;  
+  border-top-left-radius: 0rem !important;
+  border-bottom-left-radius: 0rem !important;
+}
+
 .interaction-view-back-btn {
   background: #35517E 0% 0% no-repeat padding-box;
+  width: fit-content;
 }
 
 .interaction-view-back-btn:hover {
@@ -137,6 +158,19 @@ $header-height: $header-height-bare + rem;
   background: #75B1E8 0% 0% no-repeat padding-box;
   color: white;
   text-decoration: none;
+}
+
+.transcribe_button {
+  background:  #35517E 0% 0% no-repeat padding-box;
+}
+
+.transcribe_button:hover {
+  box-shadow: 0 12px 16px 0 rgba(0,0,0,0.24);
+  background: #75B1E8 0% 0% no-repeat padding-box;
+}
+
+.disable_transcribe_button {
+  background: #a6a7a9 0% 0% no-repeat padding-box;
 }
 
 #Download_icon {
@@ -160,7 +194,14 @@ $header-height: $header-height-bare + rem;
  
 .grid-container {
   display: grid;
-  grid-template-columns: 46% 20% 10% 20%;
+  grid-template-columns: 40% 20% 10% 20%;
+  grid-column-gap: 1%;
+  background-color: white(234, 119, 119);
+  padding: 1px;
+}
+.grid-container-value {
+  display: grid;
+  grid-template-columns: 40% 0% 20% 10% 0% 20%;
   grid-column-gap: 1%;
   background-color: white(234, 119, 119);
   padding: 1px;
@@ -198,13 +239,104 @@ $header-height: $header-height-bare + rem;
 
 /* Create an active/current tablink class */
 .tab button.active {
-  background-color: #ccc;
+  background-color: #eee;
+  border-bottom: 2px solid #42b5ed;
+  
 }
 
 /* Style the tab content */
 .tabcontent {
-  display: none;
+  display: block;
   padding: 6px 12px;
   border: 1px solid #ccc;
   border-top: none;
+}
+
+.transcript-area {
+
+  overflow-y: scroll;
+  scrollbar-width: thin;
+  height: calc(100vh - 350px);
+
+  @screen md {
+    max-height: 100%;
+  }
+}
+
+.transcript-sub-area {
+  overflow-y: scroll;
+  scrollbar-width: thin;
+
+  @screen md {
+    max-height: 100%;
+  }
+
+  &.chat {
+    height: calc(100vh - 305px);
+  }
+
+  &.voice {
+    height: calc(100vh - 405px); 
+  }
+}
+
+.grid-height-agent-view {
+  height: calc(100vh - 100px);
+}
+
+.grid-height {
+  height: calc(100vh - 680px);
+}
+
+.grid-height-error {
+  height: calc(100vh - 780px);
+}
+
+.grid-chat-height {
+  height: calc(100vh - 250px);
+}
+
+.grid-voice-height {
+  height: calc(100vh - 350px);
+}
+
+.agent_table {
+  padding-right: 10px;
+}
+
+.selected-button {
+  --tw-bg-opacity: 1;
+  background-color: #35517e;
+  color: white;
+  --tw-text-opacity: 1;
+}
+
+.commentBox {
+  width: 100%;
+  border: 1px solid #ddd;
+  border-radius: 4px;
+  padding: 8px 12px;
+  outline: none;
+  resize: none;
+}
+
+.approveRejectButton {
+  margin-top: 12px;
+  display: flex;
+  justify-content: right;
+  width: 100%;
+}
+
+.approveButton {
+  margin-right: 16px;
+  background: #35517e;
+  color: white;
+}
+
+.totalScore {
+  text-align: right;
+  margin-top: 1rem;
+  font-weight: bold;
+  font-size: 1.1rem;
+  margin-bottom: 1rem;
 }

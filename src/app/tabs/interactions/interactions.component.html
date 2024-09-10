@@ -351,6 +351,78 @@
               }}
             </td>
 
+            <!-- Hold Time -->
+            <td
+              *ngSwitchCase="FilterNames.metrics_hold_time"
+              [title]="
+                interaction.metrics_hold_time | durationToTime
+              "
+            >
+              {{
+                interaction.metrics_hold_time/1000 | number: '1.0-0'
+              }}
+            </td>
+
+            <!-- Handle Time -->
+            <td
+              *ngSwitchCase="FilterNames.metrics_handling_time"
+              [title]="
+                interaction.metrics_handling_time | durationToTime
+              "
+            >
+              {{
+                interaction.metrics_handling_time/1000 | number: '1.0-0'
+              }}
+            </td>
+
+            <!-- Metrics Queue Wait Time -->
+            <td
+              *ngSwitchCase="FilterNames.metrics_queue_wait_time"
+              [title]="
+                interaction.metrics_queue_wait_time | durationToTime
+              "
+            >
+              {{
+                interaction.metrics_queue_wait_time/1000 | number: '1.0-0'
+              }}
+            </td>
+
+            <!-- Metrics Mute Time -->
+            <td
+              *ngSwitchCase="FilterNames.metrics_mute_time"
+              [title]="
+                interaction.metrics_mute_time | durationToTime
+              "
+            >
+              {{
+                interaction.metrics_mute_time/1000 | number: '1.0-0'
+              }}
+            </td>
+
+              <!-- Metrics Talk Time -->
+              <td
+                *ngSwitchCase="FilterNames.metrics_talk_time"
+                [title]="
+                  interaction.metrics_talk_time | durationToTime
+                "
+              >
+                {{
+                  interaction.metrics_talk_time/1000 | number: '1.0-0'
+                }}
+              </td>
+
+              <!-- Metrics Cakk Wrapup Time -->
+              <td
+              *ngSwitchCase="FilterNames.metrics_call_wrapup_time"
+              [title]="
+                interaction.metrics_call_wrapup_time | durationToTime
+              "
+            >
+              {{
+                interaction.metrics_call_wrapup_time/1000 | number: '1.0-0'
+              }}
+            </td>
+
             <!-- ANI -->
             <td class="break-words" *ngSwitchCase="FilterNames.call_ani">
               {{ interaction.call_ani | replace: ',':', ' }}
@@ -431,11 +503,11 @@
             </td>
 
             <!-- Sentiment -->
-            <td class="p-1" *ngSwitchCase="FilterNames.sentiment">
+            <!-- <td class="p-1" *ngSwitchCase="FilterNames.sentiment">
               <div class="w-24 h-8">
                 <app-sparkline [data]="interaction.sentiment"></app-sparkline>
               </div>
-            </td>
+            </td> -->
 
             <!-- Sentiment Per Minute -->
             <!-- Bug on font-bold class addition in ngClass... don't know why -->

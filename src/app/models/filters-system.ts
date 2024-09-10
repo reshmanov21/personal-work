@@ -72,6 +72,13 @@ export interface Pagination {
   pageSize: number;
 }
 
+export interface ClientConfig {
+  CI_ENABLE_QA_FORM: boolean;
+  CI_ENABLE_VIDEO_SCREENING: boolean;
+  CI_ENABLE_SUMMARY_SCORING: boolean;
+  CI_QA_FORM: any;
+}
+
 export interface ListNameValue<Names extends string = string> {
   list_name: Names;
   list_values: string[];
@@ -388,7 +395,19 @@ export abstract class FilterSystem<
           switchMap(() => {
             const overrrides = {};
             overrrides[this.filterOverridePropertyKey] = this.getFilterValues();
-
+            const timeFilterValues = [
+              'metrics_hold_time_from', 'metrics_hold_time_to', 
+              'metrics_mute_time_from', 'metrics_mute_time_to', 
+              'metrics_talk_time_from', 'metrics_talk_time_to',
+              'metrics_handling_time_from', 'metrics_handling_time_to',
+              'metrics_queue_wait_time_from', 'metrics_queue_wait_time_to',
+              'metrics_call_wrapup_time_from', 'metrics_call_wrapup_time_to'
+            ]
+            overrrides[this.filterOverridePropertyKey].forEach(filter => {
+              if (filter.filter_value != null && timeFilterValues.includes(filter.filter_name)) {
+                filter.filter_value = (parseFloat(filter.filter_value) * 1000 ).toString();
+              }
+            })
             return this.setUserFilters(overrrides);
           }),
           switchMapTo(this.getUserFilters())
@@ -805,6 +824,28 @@ export abstract class FilterSystem<
       {}
     );
   }
+  public getOnDemandTranscript(call_recording_timestamp: string, call_recording_id: string): any {
+    let temp = false;
+    return this.http.post<unknown>(
+      'media-processing/process-transcript',
+      {
+        "call_recording_timestamp": call_recording_timestamp,
+        "call_recording_id": call_recording_id
+      }
+    )
+    .pipe(
+      tap((response) => {
+        if(response["status"]){
+          if(response["status"] == 'IN_PROGRESS'){                        
+          temp = true;
+          return temp;
+          }
+        }
+        return temp;
+      })
+    )
+    .subscribe(() => this._filtersUpdated$.next({ loading: false }));
+  }
 
   public exportTranscript(
     callRecordingId: string,
@@ -822,7 +863,7 @@ export abstract class FilterSystem<
     );
   }
 
-  public updateQaFormJson(interaction_id : string, jsonObject : any) : any{
+  public updateQaFormJson(interaction_id : string, jsonObject : any, htmlMessage: any) : any{
     return this.http.post<unknown>
     (
       'fn_set_qa_form_json', 
@@ -848,20 +889,44 @@ export abstract class FilterSystem<
     .subscribe(() => this._filtersUpdated$.next({ loading: false }));
   } 
 
-  public sendEmail(email_from : string, email_to : string, password : string,  jsonObject: any) : any{
-    console.log("Entered send Email method");
-    console.log(email_from, email_to, password, jsonObject);
+  public updateAgentApproval(interaction_id : string, jsonObject : any) : any{
     return this.http.post<unknown>
     (
-      'fn_send_email', 
+      'fn_set_agent_approval', 
       jsonObject,
       {
         params: { 
-          email_from: email_from,
-          email_to: email_to, 
-          password: password
+          interactionId: interaction_id 
         },
       }
+    )
+    .pipe(
+      tap((response) => {
+        const error = databaseError(response);
+        if (error) {
+          this.errorService.setError('Something went wrong while setting user filters', {
+            details: error,
+          });
+          console.log("error in http request fn_set_agent_approval: ", error);
+          return;
+        }
+      })
+    )
+    .subscribe(() => this._filtersUpdated$.next({ loading: false }));
+  } 
+
+  public sendEmail(emailTo : string, subject : string, htmlMessage: String) : any{
+    return this.http.post<String>
+    (
+      'fn_send_email', 
+      htmlMessage,
+      {
+        params: { 
+          emailTo: emailTo,
+          subject: subject
+        }
+      }
+      
     )
     .pipe(
       tap((response) => {
@@ -885,8 +950,8 @@ export abstract class FilterSystem<
 
   protected abstract getUserFilters(): Observable<FilterNameValue[]>;
 
-  private setUserFilters(filters: unknown): Observable<unknown> {
-    return this.http.post<unknown>(this.endpoints.filtersEndpoints.set, filters).pipe(
+  public setUserFilters(filters: unknown): Observable<unknown> {
+    return this.http.post<unknown>(this.endpoints.filtersEndpoints.set, filters, {params: { sessionId: this._sessionId }}).pipe(
       tap((response) => {
         const error = databaseError(response);
         if (error) {

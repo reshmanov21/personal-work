@@ -8,11 +8,16 @@ import { Permissions,
   AccountsEntity,
   ComponentsEntity,
   RolesEntity } from '../models/permissions';
+import { local } from 'd3';
 
 @Injectable({
   providedIn: 'root',
 })
 export class AuthService {
+
+  readonly ANALYTICS_DASHBOARD_LOGIN_PATH = '/login';
+  readonly ANALYTICS_DASHBOARD_LOGOUT_PATH = '/oauth/logout';
+
   private readonly _rolesSet = new ReplaySubject<void>(1);
 
   private _selectedClientId: string;
@@ -20,10 +25,12 @@ export class AuthService {
 
   public readonly rolesSet = this._rolesSet.asObservable();
   public _roles: { [role: string]: true } = {}; //Deprecated
+  public superRole = '';
   public _permissions: Permissions = <Permissions>({clients: []});
   private _isLoggedIn = false;
   private _isAuthorized = false;
-  private allowedRoles: string[] = ["viewer", "admin", "developer"];
+  private _isAgent = false;
+  private allowedRoles: string[] = ['admin', 'viewer', 'developer', 'supervisor', 'agent'];
 
   public username: string;
   public userId: string;
@@ -40,6 +47,9 @@ export class AuthService {
   }
   public get isAuthorized() {
     return this._isAuthorized;
+  }
+  public get isAgent() {
+    return this.superRole=='agent';
   }
   public get permissions() {
     return this._permissions;
@@ -63,6 +73,9 @@ export class AuthService {
         .find(a => a.accountId == this.selectedAccountId).roles)
   }
 
+  public getUserName() : string {
+    return this.username;
+  }
   public hasClientId(id: string): Boolean {
     return this.permissions.clients.find(c => c.clientId == id) ? true : false;
   }
@@ -119,6 +132,10 @@ export class AuthService {
       } else {
         issuerUrl = window.location.origin + this.config.config.iam_endpoint;
       }
+
+      // console.log('**** Location -->', window.location.href);
+
+      localStorage.setItem('requested_route', window.location.href);
 
       const authCodeFlowConfig: AuthConfig = {
         // Url of the Identity Provider
@@ -231,11 +248,26 @@ export class AuthService {
   }
 
   public signout(): void {
-    this.oauthService.logOut();
+    this.supersetSignout();
+
+    setTimeout(
+      this.oauthService.logOut.bind(this.oauthService), 100
+    );
+  }
+
+  public supersetSignout() {
+    const logoutUrl = `${this.getAnalyticsUrl()}${this.ANALYTICS_DASHBOARD_LOGOUT_PATH}`;
+    const iframeElement = document.createElement('iframe');
+    iframeElement.src = logoutUrl;
+    iframeElement.style.visibility = 'hidden';
+    document.querySelector('body').appendChild(iframeElement);
   }
 
   public updateAuthorization(): void {
     this._isAuthorized = this.allowedRoles.some((roleName: string) => this.roles[roleName]);
+    this.superRole = (this.allowedRoles.filter(ar => this.roles[ar]))[0];
+    //this.superRole = 'agent';
+
   }
 
   private updateTokenData(ecClients: any): void {
@@ -248,6 +280,8 @@ export class AuthService {
     roles.forEach((role) => {
       this._roles[role] = true;
     });
+
+    // this._roles = {'client:butterfly::account:butterfly::product:insights::role:agent' : true}
 
     const re = new RegExp(`^\\s*client\\s*:\\s*(?<clientId>.*?)\\s*::\\s*account\\s*:\\s*(?<accountId>.*?)\\s*::\\s*product\\s*:\\s*(?<productId>${this.config.config.product})(\\s*::\\s*component\\s*:\\s*(?<componentId>.*?))?\\s*::\\s*role\\s*:\\s*(?<roleId>.*?)\\s*$`)
     // Populate clients
@@ -299,4 +333,14 @@ export class AuthService {
 
     //this._rolesSet.next();
   }
+
+  public getAnalyticsUrl() {
+      // Getting environment
+      let analyticsUrl = this.config.config.analytics_url;
+      if (analyticsUrl) {
+        analyticsUrl = analyticsUrl.replace("{clientId}", this.selectedClientId);
+        return analyticsUrl;
+      }
+      return null;
+    }
 }

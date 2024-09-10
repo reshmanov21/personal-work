@@ -56,12 +56,13 @@ export class AppComponent implements OnInit, AfterViewInit {
 
   public loggedIn = false;
   public authorized = false;
+  public isAgent = false;
   public loaded = false;
   public showSlowMessage = false;
   public showSlowLoadedMessage = false;
   public menuOpen = false;
   public queryParams = {};
-
+  public analyticsDashboardFlag = false;
   public filterSystem: FilterSystem = undefined;
 
   public shadow$: Observable<boolean>;
@@ -132,9 +133,11 @@ export class AppComponent implements OnInit, AfterViewInit {
       .pipe(
         filter((e): e is ActivationEnd => e instanceof ActivationEnd),
         tap((e) => {
+
+          this.analyticsDashboardFlag = e.snapshot.routeConfig.path == "analytics-dashboard";
           this.filterSystem = e.snapshot.data.filterSystem;
 
-          if (this.filterSystem) {
+          if (this.filterSystem && !this.isAgent) {
             el.nativeElement.classList.add('filter-system');
           } else {
             el.nativeElement.classList.remove('filter-system');
@@ -177,6 +180,8 @@ export class AppComponent implements OnInit, AfterViewInit {
         this.updateQueryParams();
         this.loggedIn = this.auth.isLoggedIn;
         this.authorized = this.auth.isAuthorized;
+        this.isAgent = this.auth.isAgent;
+        // console.log("is Agent in app.component.ts:", this.isAgent);
         this.cd.markForCheck();
 
         setTimeout(() => {

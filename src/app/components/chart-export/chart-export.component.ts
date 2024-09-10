@@ -21,17 +21,27 @@ import {
   ChartConfig,
   Export,
   FilterSystem,
+  DictionaryItem,
   Pagination,
 } from 'src/app/models/filters-system';
 import { databaseError } from 'src/app/models/utils';
 import { Download } from 'src/app/services/download.service';
 import { ErrorService } from 'src/app/services/error.service';
+import * as FileSaver from 'file-saver';
+import { FilterNames } from 'src/app/services/interaction-filter-system.service';
+
+interface Column {
+  item: DictionaryItem<FilterNames>;
+  loading: boolean;
+  selected: boolean;
+}
 
 export interface ChartExportBottomSheetInjectionData {
   callRecordingId: string;
   chartName: string;
   pagination: Pagination;
   overrides: Partial<ChartConfig & unknown> & { export_config?: Export };
+  columnNames: Column[];
 }
 
 @Component({
@@ -95,50 +105,17 @@ export class ChartExportComponent implements OnInit, OnDestroy {
           this.cd.markForCheck();
         }),
         switchMap((result) => {
-          const error = databaseError(result);
-
-          if (error) {
-            throw error;
-          }
-
-          if (!result.S3PresignedUrl) {
-            console.error(
-              'Attempted to get download url but ended up getting',
-              result,
-              'looked for S3PresignedUrl but did not find it'
-            );
-
-            // tslint:disable-next-line: no-string-throw
-            throw 'Unexpected result while grabbing download url, please see log for details';
-          }
-
-          this.bottomSheetRef.disableClose = false;
-          this.manualDownload = result.S3PresignedUrl;
-          location.href = result.S3PresignedUrl;
-          this.step = 3;
-          this.cd.markForCheck();
-
-          return NEVER;
-
-          // TODO: Get filename working using download service
-          // return this.downloadService.download(result.S3PresignedUrl).pipe(
-          //   catchError((error) => {
-          //     this.bottomSheetRef.disableClose = false;
-          //     this.manualDownload = result.S3PresignedUrl;
-          //     location.href = result.S3PresignedUrl;
-          //     this.step = 3;
-          //     this.cd.markForCheck();
-          //     return NEVER;
-          //   })
-          // );
+          this.exportToCsv(result["chartData"], "dummy")
+          return "success";
         }),
         tap(() => {
           // TODO: Get filename working using download service
           // this.download = download;
           // if (download.state === 'DONE') {
-          //   this.bottomSheetRef.disableClose = false;
+          this.bottomSheetRef.disableClose = false;
           // }
-          // this.cd.markForCheck();
+          this.step = 3;
+          this.cd.markForCheck();
         }),
         takeUntil(this.destroy$)
       )
@@ -162,5 +139,49 @@ export class ChartExportComponent implements OnInit, OnDestroy {
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
+  }
+
+  public exportToCsv(rows: object[], fileName: string, columns?: string[]): string {
+    if (!rows || !rows.length) {
+      return;
+    }
+    const separator = ',';
+    const keys = Object.keys(rows[0]).filter(k => {
+      if (columns?.length) {
+        return columns.includes(k);
+      } else {
+        return true;
+      }
+    });
+
+    const headers = keys.map((k) => this.item.columnNames.find((c) => c.item.data_field === k).item.data_field_alias); 
+
+    const csvContent =
+      headers.join(separator) +
+      '\n' +
+      rows.map(row => {
+        return keys.map(k => {
+          let cell = row[k] === null || row[k] === undefined ? '' : row[k];
+          cell = cell instanceof Date
+            ? cell.toLocaleString()
+            : cell.toString().replace(/"/g, '""');
+          if (cell.search(/("|,|\n)/g) >= 0) {
+            cell = `"${cell}"`;
+          }
+
+          if(k == 'metrics_hold_time' || k == 'metrics_handling_time' || k == 'metrics_queue_wait_time'
+             || k == 'metrics_mute_time' || k == 'metrics_talk_time' || k == 'metrics_call_wrapup_time'
+          ) {
+            cell = (cell == null || cell == '' || cell == 0 || Number.isNaN(cell)) ? '0' : Math.round(cell/1000);
+          }
+          return cell;
+        }).join(separator);
+      }).join('\n');
+    this.saveAsFile(csvContent, 'Interaction_list_' + Date.now().toString() + '.csv', 'csv');
+  }
+
+  private saveAsFile(buffer: any, fileName: string, fileType: string): void {
+    const data: Blob = new Blob([buffer], { type: fileType });
+    FileSaver.saveAs(data, fileName);
   }
 }

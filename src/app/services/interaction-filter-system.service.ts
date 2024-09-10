@@ -14,6 +14,7 @@ import {
 } from '../models/filters';
 import {
   DictionaryItem,
+  ClientConfig,
   FilterSystem,
   ListNameValue,
   NewSessionResponse,
@@ -27,6 +28,7 @@ import { DurationToTimePipe } from '../pipes/duration-to-time.pipe';
 import { AuthService } from './auth.service';
 import { ErrorService } from './error.service';
 import { UserSettingsService } from './user-settings.service';
+import { LocaleService } from './locale.service';
 
 
 export enum FilterNames {
@@ -131,6 +133,15 @@ export enum FilterNames {
   procedure_name = "procedure_name",
   procedure_class = "procedure_class",
   procedure_sentence = "procedure_sentence",
+  wrapup_data = "wrapup_data",
+  auto_fle = "auto_fle",
+  auto_ple = "auto_ple",
+  metrics_hold_time = "metrics_hold_time",
+  metrics_handling_time = "metrics_handling_time",
+  metrics_queue_wait_time = "metrics_queue_wait_time",
+  metrics_mute_time = "metrics_mute_time",
+  metrics_talk_time = "metrics_talk_time",
+  metrics_call_wrapup_time = "metrics_call_wrapup_time"
 }
 
 export const emptyDatefilters: FilterNameValue<FilterNames>[] = [
@@ -180,11 +191,14 @@ export class InteractionFilterSystemService extends FilterSystem<
 
   public interactionPage: number;
 
+  public clientConfig: ClientConfig;
+
   constructor(
     private readonly auth: AuthService,
     private readonly settings: UserSettingsService,
     readonly errorService: ErrorService,
-    readonly http: HttpClient
+    readonly http: HttpClient,
+    private localeService: LocaleService
   ) {
     super(
       [new TranscriptFilter(() => this.markChanged())],
@@ -212,9 +226,36 @@ export class InteractionFilterSystemService extends FilterSystem<
       );
   }
 
+  public getCurrentDate() {
+    const currentDateObj = new Date();
+    currentDateObj.setHours(5);
+    currentDateObj.setMinutes(30);
+    currentDateObj.setSeconds(0);
+    currentDateObj.setMilliseconds(0);
+    return currentDateObj.toISOString();
+  }
+
+  public getAgentFilterStartDate() {
+    const currentDate = new Date();
+    const oldDate = new Date(currentDate);
+    oldDate.setDate(oldDate.getDate() - 180);
+    oldDate.setHours(5);
+    oldDate.setMinutes(30);
+    oldDate.setSeconds(0);
+    oldDate.setMilliseconds(0);
+    return oldDate.toISOString();
+  }
+
   public initialiseSystem(): Observable<FilterSystem<FilterNames>> {
     if (!this._systemInitialised$) {
       this._filtersUpdated$.next({ loading: true });
+
+      const overrides = {};
+      const AGENT_SET_FILTERS: FilterNameValue[] = [
+        {filter_name:"date_from",filter_value:this.getAgentFilterStartDate()},
+        {filter_name:"date_to",filter_value:this.getCurrentDate()},
+        {filter_name:"date_range",filter_value:null}]
+      overrides[this.filterOverridePropertyKey] = AGENT_SET_FILTERS;
 
       this._systemInitialised$ = this.auth.rolesSet.pipe(
         take(1),
@@ -250,10 +291,27 @@ export class InteractionFilterSystemService extends FilterSystem<
                 return;
               }
 
-              this._summary = summary;
-              this._userFilters = session[USER_FILTERS].user_filters;
+              
               this._sessionData = session[SESSION_DATA].user_data;
               this._sessionId = (session[NEW_SESSION_RESPONSE] as NewSessionResponse).new_session;
+
+              if(this.auth.isAgent) {
+                this.setUserFilters(overrides).subscribe(
+                  (result) => {
+                    this.getAgentFilters(this._sessionId).subscribe(
+                      (result) => {
+                        session[USER_FILTERS].user_filters = result;
+                        setTimeout(() => {
+                          this.reloadFilters();
+                        }, 1000)
+                      }
+                    )
+                  }
+                );
+              }
+
+              this._summary = summary;
+              this._userFilters = session[USER_FILTERS].user_filters;
             }),
             switchMap(() =>
               zip(
@@ -289,13 +347,23 @@ export class InteractionFilterSystemService extends FilterSystem<
                       this._dictionary = result;
                     })
                   ),
+                  this.http
+                  .post<ClientConfig>('fn_get_client_config', {
+                    config_values: [ "CI_ENABLE_QA_FORM", "CI_ENABLE_VIDEO_SCREENING", "CI_QA_FORM", "CI_ENABLE_SUMMARY_SCORING"],
+                  })
+                  .pipe(
+                    tap((result) => {
+                    this.clientConfig = result;
+                    })
+                  ),
                 this.settings.loadUserSettings(undefined, this)
               )
             ),
             tap(
-              ([filters, dictionary, _settings]: [
+              ([filters, dictionary, clientConfig, _settings]: [
                 ListNameValue<FilterNames>[],
                 DictionaryItem<FilterNames>[],
+                ClientConfig,
                 unknown
               ]) => {
                 dictionary.forEach((item) => {
@@ -402,6 +470,33 @@ export class InteractionFilterSystemService extends FilterSystem<
     );
   }
 
+  public getAgentFilters(sessionId: string): Observable<FilterNameValue<FilterNames>[]> {
+    return this.http.get<[FilterSummary, UserFilters]>('fn_get_user_filters', {
+      params: { sessionId: sessionId },
+    }).pipe(
+      map((response) => {
+        const error = databaseError(response);
+        if (error) {
+          this.errorService.setError('Something went wrong while getting user filters', {
+            details: error,
+          });
+          return;
+        }
+
+        const warn = databaseWarning(response);
+        if (warn) {
+          console.warn('Warning while getting user filters', response);
+          return;
+        }
+
+        this._summary = response[0];
+        this.setFilters(response[1].user_filters);
+
+        return response[1].user_filters;
+      })
+    );
+  }
+
   public updateFilters(): void {
     if (this._markedForChange) {
       this.interactionPage = undefined;
@@ -420,8 +515,19 @@ export class InteractionFilterSystemService extends FilterSystem<
     super.reloadFilters();
   }
 
-  public updateQaFormJson(interaction_id: string, jsonObject : any): Observable<unknown> {
-    return super.updateQaFormJson(interaction_id, jsonObject);
-    // return super.sendEmail('assist@247-inc.com', 'praveen.nalamolu@247.ai', '123456@abc',  jsonObject);
+  public updateQaFormJson(interaction_id: string, jsonObject : any, htmlMessage: any): Observable<unknown> {
+    return super.updateQaFormJson(interaction_id, jsonObject, htmlMessage);
+  }
+
+  public sendEmail(recipient_list: string, subject : string, htmlMessage: String) {
+    return super.sendEmail(recipient_list, subject, htmlMessage);
+  }
+
+  public updateAgentApproval(interaction_id: string, jsonObject : any): Observable<unknown> {
+    return super.updateAgentApproval(interaction_id, jsonObject);
+  }
+
+  public getOnDemandTranscript(call_recording_timestamp: string, call_recording_id: string): boolean {
+    return super.getOnDemandTranscript(call_recording_timestamp, call_recording_id);
   }
 }

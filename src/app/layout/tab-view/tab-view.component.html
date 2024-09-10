@@ -1,10 +1,11 @@
 <nav>
   <ng-container *ngFor="let menuItem of routes">
     <div
-      *ngIf="
-        menuItem.data?.menu_icon &&
-        (!menuItem.data.role || auth.roles[menuItem.data.role])
-      "
+      *ngIf=
+        
+        "menuItem.data?.menu_icon &&(!menuItem.data.role || 
+        menuItem.data.role.includes(this.auth.superRole))"
+      
       class="tab-group"
       [class.active]="menuItemActive.isActive"
     >
@@ -38,7 +39,7 @@
           <a
             *ngIf="
               !(subMenuItem.data.role || menuItem.data.role) ||
-              auth.roles[subMenuItem.data.role || menuItem.data.role]
+              subMenuItem.data.role.includes(this.auth.superRole)
             "
             class="tab"
             [class.capitalize]="!subMenuItem.data.menu_name"
@@ -91,7 +92,7 @@
           <a
             *ngIf="
               !(subMenuItem.data.role || menuItem.data.role) ||
-              auth.roles[subMenuItem.data.role || menuItem.data.role]
+              subMenuItem.data.role.includes(this.auth.superRole)
             "
             class="menu-item text-sm"
             [class.capitalize]="!subMenuItem.data.menu_name"

@@ -157,7 +157,7 @@
       </app-dropdown>
     </header>
 
-  <ng-container *ngIf="authorized">
+  <ng-container *ngIf="authorized && !isAgent">
     <div class="subNav">
       <section class="hidden md:block" *ngIf="filterSystem?.summary">
         <span class="text-sm font-bold leading-none">
@@ -181,7 +181,7 @@
     <app-tab-view [(open)]="menuOpen"></app-tab-view>
 
     <app-filters
-      *ngIf="filterSystem"
+      *ngIf="filterSystem && !analyticsDashboardFlag"
       [filterSystem]="filterSystem"
       [class.shadow]="shadow$ | async"
     ></app-filters>
@@ -196,6 +196,13 @@
       *ngIf="filterSystem"
       [filterSystem]="filterSystem"
     ></app-spektrum>
+  </ng-container>
+  <ng-container  *ngIf="isAgent">
+    <div class="outlet">
+      <ng-scrollbar [scrollAuditTime]="15" [track]="'all'" autoHeightDisabled="false">
+        <router-outlet></router-outlet>
+      </ng-scrollbar>
+    </div>
   </ng-container>
   <ng-container  *ngIf="!authorized">
     <div>

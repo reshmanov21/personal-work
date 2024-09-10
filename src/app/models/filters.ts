@@ -179,6 +179,17 @@ export class RangeFilter<Names extends string = string> extends Filter<Names> {
   }
 
   setFilterValue(filter: FilterNameValue<Names>): boolean {
+    const timeFilterValues = [
+      'metrics_hold_time_from', 'metrics_hold_time_to', 
+      'metrics_mute_time_from', 'metrics_mute_time_to', 
+      'metrics_talk_time_from', 'metrics_talk_time_to',
+      'metrics_handling_time_from', 'metrics_handling_time_to',
+      'metrics_queue_wait_time_from', 'metrics_queue_wait_time_to',
+      'metrics_call_wrapup_time_from', 'metrics_call_wrapup_time_to'
+    ]
+    if (filter.filter_value != null && timeFilterValues.includes(filter.filter_name)) {
+      filter.filter_value = (parseFloat(filter.filter_value) / 1000 ).toString();
+    }
     if (super.setFilterValue(filter)) {
       return true;
     }
@@ -480,11 +491,11 @@ export class DateFilter<Names extends string = string> extends Filter<Names> {
     const values = super.getFilterValues().concat(
       {
         filter_name: this.dictionary.min_range_filter,
-        filter_value: !!this.from ? this.from.toISOString() : null,
+        filter_value: !!this.from ? this.from.toLocaleDateString('en-US') : null,
       },
       {
         filter_name: this.dictionary.max_range_filter,
-        filter_value: !!this.from ? this.to.toISOString() : null,
+        filter_value: !!this.from ? this.to.toLocaleDateString('en-US') : null,
       }
     );
 
@@ -504,12 +515,15 @@ export class DateFilter<Names extends string = string> extends Filter<Names> {
     }
 
     if (filter.filter_name === 'date_from') {
-      this.from = new Date(filter.filter_value);
+      // this.from = new Date(filter.filter_value);
+      let tempFromDate = new Date(filter.filter_value);
+      this.from = new Date(tempFromDate.getUTCFullYear(), tempFromDate.getUTCMonth(), tempFromDate.getUTCDate());
       return true;
     }
 
     if (filter.filter_name === 'date_to') {
-      this.to = new Date(filter.filter_value);
+      let tempToDate = new Date(filter.filter_value);
+      this.to = new Date(tempToDate.getUTCFullYear(), tempToDate.getUTCMonth(), tempToDate.getUTCDate());
       return true;
     }
 

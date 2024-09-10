@@ -140,6 +140,11 @@ export class DateFilterComponent<Names extends string>
 
         this.filter.from = dates.from;
         this.filter.to = dates.to;
+        this.filter.from = new Date(dates.from.getUTCFullYear(), dates.from.getUTCMonth(), dates.from.getUTCDate());
+        this.filter.to = new Date(dates.to.getUTCFullYear(), dates.to.getUTCMonth(), dates.to.getUTCDate());
+        // dates.from = this.filter.from;
+        // dates.to = this.filter.to;
+
         this.filter.dateRange = null;
         this.filterSystem.markChanged();
         this.filterSystem.updateFilters();

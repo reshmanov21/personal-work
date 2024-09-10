@@ -297,6 +297,7 @@ export class InteractionsComponent implements OnInit, OnDestroy {
     this.router.navigate(['/interactions', interaction.call_recording_id], {queryParams: this.queryParams});
   }
 
+
   public firstPage(): void {
     this.page = 1;
     this.updatePagination();
@@ -425,11 +426,17 @@ export class InteractionsComponent implements OnInit, OnDestroy {
       } as Export,
     };
 
+
+    const columnNames = this.columns.filter(
+        (x) => chartConfig.export_config.exclude_fields.some((s) => x.item.data_field == s)
+      ).concat(this.selectedColumns);
+
     return this.bottomSheet
       .open(ChartExportComponent, {
         data: {
           chartName: 'interaction_list',
           overrides: chartConfig,
+          columnNames: columnNames
         } as ChartExportBottomSheetInjectionData,
       })
       .afterDismissed();
