@@ -4,7 +4,7 @@
 
 <div class="image-viewer" *ngIf="data.imgSrc.length">
     
-    <div class="controls">
+    <div class="controls" *ngIf="data.imgSrc.length > 1">
         <div class="prev action" (click)="changeImage('PREVIOUS')">
             &lt;
         </div>
