@@ -1,1 +1,19 @@
-<img src = "https://octopus-office.co.uk/wp-content/uploads/2019/08/shoulder-surfing.jpg">
+<div class="no-data" *ngIf="!data.imgSrc.length">
+    No images available
+</div>
+
+<div class="image-viewer" *ngIf="data.imgSrc.length">
+    
+    <div class="controls">
+        <div class="prev action" (click)="changeImage('PREVIOUS')">
+            &lt;
+        </div>
+        <div class="next action" (click)="changeImage('NEXT')">
+            &gt;
+        </div>
+    </div>
+    <div class="showcase">
+        <img [src]="data.imgSrc[currentIndex]">
+    </div>
+
+</div>

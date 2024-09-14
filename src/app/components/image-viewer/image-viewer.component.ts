@@ -11,5 +11,20 @@ import {MAT_DIALOG_DATA} from '@angular/material/dialog';
     changeDetection: ChangeDetectionStrategy.OnPush,
   })
 export class ImageViewerComponent {
-  constructor(@Inject(MAT_DIALOG_DATA) public data: {imgSrc: string}) {}
+  currentIndex = 0;
+  constructor(@Inject(MAT_DIALOG_DATA) public data: {imgSrc: string[]}) {
+  }
+
+  changeImage(action: 'NEXT' | 'PREVIOUS') {
+    switch(action) {
+      case 'NEXT':
+        let newIndex = this.currentIndex + 1;
+        this.currentIndex = newIndex >= this.data.imgSrc.length ? 0 : newIndex;
+      break;
+      case 'PREVIOUS':
+        newIndex = this.currentIndex - 1;
+        this.currentIndex = newIndex < 0 ? (this.data.imgSrc.length - 1) : newIndex;
+      break;
+    }
+  }
 }

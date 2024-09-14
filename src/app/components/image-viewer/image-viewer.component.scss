@@ -1,0 +1,49 @@
+:host {
+    .no-data {
+        height: 100%;
+        width: 100%;
+        display: flex;
+        justify-content: center;
+        align-items: center;
+        font-size: 1.2rem;
+        font-weight: bold;
+    }
+
+    .image-viewer {
+        height: 100%;
+        width: 100%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        .controls {
+            .action {
+                position: absolute;
+                height: 32px;
+                width: 32px;
+                border-radius: 100%;
+                font-size: 24px;
+                display: flex;
+                justify-content: center;
+                align-items: center;
+                font-weight: bold;
+                background-color: grey;
+                color: white;
+                cursor: pointer;
+            }
+            .prev {
+                left: 12px;
+            }
+            .next {
+                right: 12px;
+            }
+        }
+        .showcase {
+            height: 100%;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+    }
+}
