@@ -73,11 +73,17 @@ fi
 
 
 folder_name="/opt/247ci-${client_id}-stg-frontend-${GIT_TAG}"
+echo ""
+echo "========================="
+echo ""
 echo "mkdir ${folder_name}"
 echo "cp ${artifact_directory}/${OUTPUT_FILE} ${folder_name}"
-echo "unzip ${folder_name}/${OUTPUT_FILE}"
+echo "unzip ${folder_name}/${OUTPUT_FILE} -d ${folder_name}"
 echo "rm -f ${folder_name}/appsettings.json"
 echo "cp ${latest_build}/appsettings.json ${folder_name}/"
 echo "chown -R nginx:nginx  ${folder_name}"
 echo "chmod -R 775 ${folder_name}"
 echo "ln -sfn ${folder_name} ${link_name}"
+echo ""
+echo "========================="
+echo ""
