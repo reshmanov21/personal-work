@@ -50,7 +50,7 @@ import { loadingMap, loadingTap } from 'src/app/map-with-loading';
 import { S3mediaService } from 'src/app/services/s3media.service';
 import { AuthService } from 'src/app/services/auth.service';
 
-import { Escalation, KnownChartData, KnownChartDataType, Motive, Offer, Profanity, Rcc } from 'src/app/models/interaction';
+import { Escalation, KnownChartData, KnownChartDataType, Motive, Offer, Ple_Rating, Profanity, Rating, Rcc } from 'src/app/models/interaction';
 import { ScrollDispatcher } from '@angular/cdk/overlay';
 import { Turn } from 'src/app/models/transcript';
 
@@ -369,7 +369,6 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
           loadingMap((x) => x[0]),
           loadingTap((interaction) => {
             this.interaction = interaction;
-            
             this.interactionDetails = {};
             var sec;
             if(this.isAgent && (this.interaction['data_worker_name'].split('@')[0].toLowerCase() != this.auth.username.split('@')[0].toLowerCase())){
