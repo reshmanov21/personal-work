@@ -56,6 +56,7 @@ import { BookmarksComponent } from './components/bookmarks/bookmarks.component';
 
 import { OAuthModule } from 'angular-oauth2-oidc';
 import { ParseTimestampPipe } from './pipes/parse-timestamp.pipe';
+import { DecodeURIComponentPipe } from './pipes/decode-uri.pipe';
 import { NgScrollbarModule } from 'ngx-scrollbar';
 
 import { FaSortHeaderComponent } from './components/fa-sort-header/fa-sort-header.component';
@@ -167,6 +168,7 @@ const appInitializerFn = (appConfig: AppConfigService) => {
     PromisableButtonComponent,
     BookmarksComponent,
     ParseTimestampPipe,
+    DecodeURIComponentPipe,
     FaSortHeaderComponent,
     BrushTimelineComponent,
     SecondsFromTimeStringPipe,

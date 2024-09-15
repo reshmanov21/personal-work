@@ -1042,6 +1042,35 @@
             </table>
           </div>
         </app-accordion-item>
+        <app-accordion-item
+            *ngIf="filterSystem.clientConfig.CI_ENABLE_SUMMARY_SCORING"
+            [(selected)]="selectedAccordions.simulation"
+        >
+          <span
+              heading
+              class="w-full flex justify-between"
+              [class.text-blue-500]="selectedAccordions.simulation"
+          >
+            Simulation
+          </span>
+          <div>
+            <div *ngIf="interaction?.simulation_data == null || interaction?.simulation_data.length == 0">
+              <app-alert type="info">No Data Available</app-alert>
+            </div>
+            <table class="table responsive" *ngIf="interaction?.simulation_data && interaction?.simulation_data.length != 0">
+              <tbody>
+              <tr *ngFor="let data of interaction.simulation_data">
+                <td>
+                  <b>{{ data["QuestionDisplayName"] }}</b>
+                </td>
+                <td>
+                  {{ data["Answer"] | decodeURIComponent }}
+                </td>
+              </tr>
+              </tbody>
+            </table>
+          </div>
+        </app-accordion-item>
       </app-accordion>
     </div>
     <div id = "AuditForm" class = "tabcontent transcript-sub-area {{ isChat ? 'chat' : 'voice'}}" *ngIf="currentTab == 'Audit'">
@@ -1067,6 +1096,14 @@
               <button *ngIf="editFlag" type="button" class="btn btn-primary remove-rounded" (click)="pauseStopwatch()" [disabled]="!pause_button_flag">Pause</button>
               <button *ngIf="editFlag" type="button" class="btn btn-primary rounded-r" (click)="resetStopwatch()">Reset</button> 
               </div>
+            </td>
+          </tr>
+          <tr *ngIf="qa_form_json?.metadata.monitor_date && qa_form_json?.metadata.monitor_date != ''">
+            <td class="w-2/6 py-2"> 
+                Monitor Date:
+            </td>
+            <td class="w-2/6 py-2"> 
+                {{qa_form_json?.metadata.monitor_date}}
             </td>
           </tr>
         </table>
@@ -1135,7 +1172,7 @@
               <label for = "{{ question.uniqueId }}"> {{ question.questionDisplayName }} </label> &nbsp;
               <ng-container [ngSwitch]="question.field_type">
                 <input *ngSwitchCase="'text'" type="text" id = "{{ question.uniqueId }}" name="{{ question.uniqueId }}" [(ngModel)]="question.selectedValue" [disabled]="!editFlag" [required]="question.required" />
-                <textarea *ngSwitchCase="'textArea'" id = "{{ question.uniqueId }}" name="{{ question.uniqueId }}" cols="40" rows="3" [(ngModel)]="question.selectedValue" [disabled]="!editFlag" [required]="question.required"  class="commentBox"></textarea>
+                <textarea *ngSwitchCase="'textArea'" id = "{{ question.uniqueId }}" name="{{ question.uniqueId }}" cols="40" rows="3" [(ngModel)]="question.selectedValue" [disabled]="!editFlag" [required]="question.required"  class="commentBox" [maxLength]="question.maxLength"></textarea>
                 <select *ngSwitchCase="'dropdown'" id="{{ question.uniqueId }}" name="{{ question.uniqueId }}" [(ngModel)]="question.selectedValue" [disabled]="!editFlag" [required]="question.required"  class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500 h-6">
                   <option *ngFor="let option of question.options" [value]="option.value">{{ option.display }}</option>
                 </select>
@@ -1173,7 +1210,7 @@
 
         <div *ngIf="!enableAccept" class="form-check-mb-3 p-2">
           <p><b>Agent Comments</b></p>
-          <p>{{qa_form_json?.metadata.agent_comments}}</p>
+          <p class="whitespace-pre">{{qa_form_json?.metadata.agent_comments}}</p>
         </div>
 
         <div *ngIf="!enableAccept" class="form-check-mb-3 p-2">
