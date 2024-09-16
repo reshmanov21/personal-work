@@ -1,3 +1,4 @@
+import { JsonKeyToNamePipe } from './pipes/json-key-to-name.pipe';
 import { BrowserModule } from '@angular/platform-browser';
 import { NgModule, APP_INITIALIZER } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -215,7 +216,8 @@ const appInitializerFn = (appConfig: AppConfigService) => {
     DialogOverview,
     AnalyticsDashboardComponent,
     RatingItemComponent,
-    DialogComponent
+    DialogComponent,
+    JsonKeyToNamePipe,
   ],
   imports: [
     BrowserModule,

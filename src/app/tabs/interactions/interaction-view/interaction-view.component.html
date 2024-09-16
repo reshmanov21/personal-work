@@ -1317,34 +1317,24 @@
                 </div>
               </div>
 
+              <!-- Feedbacks -->
               <app-accordion *ngIf="interaction.auto_ple.feedback">
-                <app-accordion-item *ngIf="interaction.auto_ple.feedback['areas_done_well']">
+                <ng-container *ngFor="let item of interaction.auto_ple.feedback | keyvalue">
+                  <app-accordion-item>
                   <span heading>
                     <span class="font-bold">
-                      Areas done well
+                      {{item.key | jsonKeyToName}}
                     </span>
                   </span>
                   <ul class="list-disc">
-                    <li class="ml-8" *ngFor="let item of interaction.auto_ple.feedback['areas_done_well']">
-                      {{item}}
+                    <li class="ml-8" *ngFor="let val of item.value">
+                      {{val}}
                     </li>
                   </ul>
 
                 </app-accordion-item>
-
-                <app-accordion-item *ngIf="interaction.auto_ple.feedback['areas_for_improvement']">
-                  <span heading>
-                    <span class="font-bold">
-                      Areas for improvement
-                    </span>
-                  </span>
-                  <ul class="list-disc">
-                    <li class="ml-8" *ngFor="let item of interaction.auto_ple.feedback['areas_for_improvement']">
-                      {{item}}
-                    </li>
-                  </ul>
-                  
-                </app-accordion-item>
+                </ng-container>
+                
                 <app-accordion-item *ngIf="interaction.auto_ple.recommendations">
                   <span heading>
                     <span class="font-bold">
