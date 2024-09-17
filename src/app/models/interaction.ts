@@ -133,7 +133,7 @@ export interface KnownChartData extends KnownChartDataType {
   readonly call_procedure?: Call_Procedure[];
   readonly wrapup_data?: Wrapup_Data[];
   readonly auto_fle?: Rating;
-  readonly auto_ple?: Ple_Rating;
+  readonly auto_ple?: { ple: Ple_Rating };
   readonly qa_overall_score?: number;
   readonly simulation_data?: Wrapup_Data[];
 }

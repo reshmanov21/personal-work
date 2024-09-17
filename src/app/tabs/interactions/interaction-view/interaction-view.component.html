@@ -1025,10 +1025,10 @@
             Summary
           </span>
           <div>
-            <div *ngIf="(interaction?.wrapup_data == null || interaction?.wrapup_data.length == 0) && interaction.auto_fle == null && interaction.auto_ple == null">
+            <div *ngIf="(interaction?.wrapup_data == null || interaction?.wrapup_data.length == 0) && interaction.auto_fle == null && interaction.auto_ple == null && interaction.auto_ple.ple == null">
               <app-alert type="info">No Data Available</app-alert>
             </div>
-            <table class="table responsive" *ngIf="(interaction?.wrapup_data && interaction?.wrapup_data.length != 0) || interaction.auto_fle != null || interaction.auto_ple != null">
+            <table class="table responsive" *ngIf="(interaction?.wrapup_data && interaction?.wrapup_data.length != 0) || interaction.auto_fle != null || interaction.auto_ple != null || interaction.auto_ple.ple != null">
               <tbody>
               <tr *ngFor="let data of interaction.wrapup_data">
                 <td>
@@ -1307,19 +1307,19 @@
 
             <!-- If PLE Data is Available -->
             
-            <div class="ple_data" *ngIf="interaction.auto_ple">
+            <div class="ple_data" *ngIf="interaction.auto_ple.ple">
 
               <div class="p-4 bg-gray-100 w-12/12 shadow-md bg-white rounded-md mb-8">
                 <!-- Product Level Content  -->          
                 <div class="grid grid-cols-2 gap-1 min-h-[30px] items-center leading-tight">
                   <p class="text-sm font-medium pb-2 pt-2">Product Level Rating</p>
-                  <app-rating-item class="inline-block h-full w-full" [rating]="interaction.auto_ple.rating" [totalScore]="5"></app-rating-item>
+                  <app-rating-item class="inline-block h-full w-full" [rating]="interaction.auto_ple.ple.rating" [totalScore]="5"></app-rating-item>
                 </div>
               </div>
 
               <!-- Feedbacks -->
-              <app-accordion *ngIf="interaction.auto_ple.feedback">
-                <ng-container *ngFor="let item of interaction.auto_ple.feedback | keyvalue">
+              <app-accordion *ngIf="interaction.auto_ple.ple.feedback">
+                <ng-container *ngFor="let item of interaction.auto_ple.ple.feedback | keyvalue">
                   <app-accordion-item>
                   <span heading>
                     <span class="font-bold">
@@ -1335,14 +1335,14 @@
                 </app-accordion-item>
                 </ng-container>
                 
-                <app-accordion-item *ngIf="interaction.auto_ple.recommendations">
+                <app-accordion-item *ngIf="interaction.auto_ple.ple.recommendations">
                   <span heading>
                     <span class="font-bold">
                       Recommendations
                     </span>
                   </span>
                   <ul class="list-disc">
-                    <li class="ml-8" *ngFor="let item of interaction.auto_ple.recommendations">
+                    <li class="ml-8" *ngFor="let item of interaction.auto_ple.ple.recommendations">
                       {{item}}
                     </li>
                   </ul>
