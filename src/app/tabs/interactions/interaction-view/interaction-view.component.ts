@@ -681,10 +681,8 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
 
   public openImages() {
     this.dialog.open(ImageViewerComponent, {
-      width: "65vh",
-      height: "45vw",
-      minHeight: "400px",
-      minWidth: "500px",
+      minHeight: "200px",
+      minWidth: "300px",
       data: {
         imgSrc: this.complianceDetails["Image URL"],
       },
