@@ -1269,21 +1269,23 @@
                     <span class="font-bold">
                       Overall assessment
                     </span>
-                    <span class="rounded-md text-white font-bold p-4" [class.fail]="isFleStatusFail(getFleInfo(interaction.auto_fle['Overall Assessment'])[0])" [class.success]="!isFleStatusFail(getFleInfo(interaction.auto_fle['Overall Assessment'])[0])">
+                    <span class="rounded-md text-white font-bold px-4 py-2 ml-4 capitalize"
+                    [class.fail]="isFleStatusFail(getFleInfo(interaction.auto_fle['Overall Assessment'])[0])"
+                    [class.success]="!isFleStatusFail(getFleInfo(interaction.auto_fle['Overall Assessment'])[0])">
                       {{getFleInfo(interaction.auto_fle['Overall Assessment'])[0]}}
                     </span>
                   </span>
-                  <p>
+                  <p class="px-2">
                     {{getFleInfo(interaction.auto_fle['Overall Assessment'])[1]}}
                   </p>
                 </app-accordion-item>
 
                 <!-- Functional Accordions -->
                 <app-accordion-item>
-                  <span heading>
+                  <span heading class="font-bold">
                     Functional level ratings
                   </span>
-                  <div class="functional-items">
+                  <div class="functional-items px-2">
                     <ng-container *ngFor="let key of objectKeys(interaction.auto_fle)">
                       <div class="grid grid-cols-2 gap-1 min-h-[30px] items-center leading-tight" *ngIf="key !== 'Overall Assessment' && key !== 'FINAL THOUGHTS'">
                           <p class="text-sm font-medium pb-2 pt-2">{{ key }}</p>
@@ -1296,10 +1298,10 @@
 
                 <!-- Final thoughts -->
                 <app-accordion-item *ngIf="interaction.auto_fle['FINAL THOUGHTS']">
-                  <span heading>
+                  <span heading class="font-bold">
                     Final thoughts
                   </span>
-                  <p>
+                  <p class="px-2">
                     {{interaction.auto_fle['FINAL THOUGHTS']}}
                   </p>
                     

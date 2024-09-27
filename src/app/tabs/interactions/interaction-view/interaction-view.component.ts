@@ -1240,7 +1240,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
   }
 
   isFleStatusFail(value:string) {
-    return !value.includes('fail') ? false : true;
+    return value.toLowerCase().includes('fail') ? true : false;
   }
 
   getArray(total: number): number[] {
