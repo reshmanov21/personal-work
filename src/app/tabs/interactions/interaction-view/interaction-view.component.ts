@@ -822,7 +822,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
       minutes = Math.floor(this.turns[index].start_time/60);
       seconds = Math.floor(this.turns[index].start_time%60);
       relativeTime = minutes.toString()+':'+seconds.toString();
-      csvRows.push(([this.turns[index].source,relativeTime , this.turns[index].turn_index, this.turns[index].turn_text]).join(','));
+      csvRows.push(([this.turns[index].source,relativeTime , this.turns[index].turn_index, "\"" + this.turns[index].turn_text + "\""]).join(','));
       
     }
     const blob = new Blob([csvRows.join('\n')], { type: 'text/csv' });
