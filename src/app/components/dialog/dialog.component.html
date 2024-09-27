@@ -12,12 +12,14 @@
         </tr>
     </thead>
     <tbody>
-        <tr *ngFor="let key of objectKeys(data)">
-        <td>{{ key }}</td>
-        <td>{{ data[key]?.rating }}</td>
-        <td>{{ data[key]?.feedback }}</td>
-        <td>{{ data[key]?.recommendation }}</td>
-        </tr>
+        <ng-container *ngFor="let key of objectKeys(data)">
+            <tr *ngIf="key !== 'Overall Assessment' && key !== 'FINAL THOUGHTS'">
+                <td>{{ key }}</td>
+                <td>{{ data[key]['RATING'] }}</td>
+                <td>{{ data[key]['POSITIVE']}}</td>
+                <td>{{ data[key]['IMPROVE']}}</td>
+            </tr>
+        </ng-container>
     </tbody>
     </table>
 </div>

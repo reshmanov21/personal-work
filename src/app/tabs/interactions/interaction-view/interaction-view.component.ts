@@ -1235,6 +1235,14 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
     });
   }
 
+  getFleInfo(value) {
+    return value.split('-');
+  }
+
+  isFleStatusFail(value:string) {
+    return !value.includes('fail') ? false : true;
+  }
+
   getArray(total: number): number[] {
     return new Array(total);
   }

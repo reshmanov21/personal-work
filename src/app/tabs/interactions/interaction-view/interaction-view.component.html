@@ -1261,26 +1261,51 @@
 
             <div *ngIf="interaction.auto_fle">
 
-              <div class="p-4 bg-gray-100 w-12/12 shadow-md bg-white rounded-md">
-                  
-                <!-- Functional Level Content  -->          
+              <app-accordion>
 
-                <ng-container *ngFor="let key of objectKeys(interaction.auto_fle)">
-                  <div class="grid grid-cols-2 gap-1 min-h-[30px] items-center leading-tight">
-                      <p class="text-sm font-medium pb-2 pt-2">{{ key }}</p>
-                      <app-rating-item class="inline-block h-full w-full" [rating]="interaction.auto_fle[key]?.rating" [totalScore]="5"></app-rating-item>
+                <!-- Overall Assessment -->
+                 <app-accordion-item *ngIf="interaction.auto_fle['Overall Assessment']">
+                  <span heading>
+                    <span class="font-bold">
+                      Overall assessment
+                    </span>
+                    <span class="rounded-md text-white font-bold p-4" [class.fail]="isFleStatusFail(getFleInfo(interaction.auto_fle['Overall Assessment'])[0])" [class.success]="!isFleStatusFail(getFleInfo(interaction.auto_fle['Overall Assessment'])[0])">
+                      {{getFleInfo(interaction.auto_fle['Overall Assessment'])[0]}}
+                    </span>
+                  </span>
+                  <p>
+                    {{getFleInfo(interaction.auto_fle['Overall Assessment'])[1]}}
+                  </p>
+                </app-accordion-item>
+
+                <!-- Functional Accordions -->
+                <app-accordion-item>
+                  <span heading>
+                    Functional level ratings
+                  </span>
+                  <div class="functional-items">
+                    <ng-container *ngFor="let key of objectKeys(interaction.auto_fle)">
+                      <div class="grid grid-cols-2 gap-1 min-h-[30px] items-center leading-tight" *ngIf="key !== 'Overall Assessment' && key !== 'FINAL THOUGHTS'">
+                          <p class="text-sm font-medium pb-2 pt-2">{{ key }}</p>
+                          <app-rating-item class="inline-block h-full w-full" [rating]="interaction.auto_fle[key]['RATING']" [totalScore]="5"></app-rating-item>
+                      </div>
+                    </ng-container>  
                   </div>
-                </ng-container>   
-                
-                <div class="grid grid-cols-2 gap-1 h-[30px] items-center">
-                  <div></div>
-                  <div class="inset-0 flex justify-between items-center pointer-events-none w-10/12">
-                    <span *ngFor="let i of getArray(6); let index = index" class="text-gray-500 text-sm">{{ index }}</span>
-                  </div>
-                </div>
 
-              </div>
+                </app-accordion-item>
 
+                <!-- Final thoughts -->
+                <app-accordion-item *ngIf="interaction.auto_fle['FINAL THOUGHTS']">
+                  <span heading>
+                    Final thoughts
+                  </span>
+                  <p>
+                    {{interaction.auto_fle['FINAL THOUGHTS']}}
+                  </p>
+                    
+                </app-accordion-item>
+
+              </app-accordion>
 
               <div class="flex justify-end pt-4 w-10/12">
                 <div id="backButton" class="flex h-8 mr-2 button-bar interaction-view-back-btn">
@@ -1307,7 +1332,7 @@
 
             <!-- If PLE Data is Available -->
             
-            <div class="ple_data" *ngIf="interaction.auto_ple.ple">
+            <div class="ple_data" *ngIf="interaction?.auto_ple?.ple">
 
               <div class="p-4 bg-gray-100 w-12/12 shadow-md bg-white rounded-md mb-8">
                 <!-- Product Level Content  -->          

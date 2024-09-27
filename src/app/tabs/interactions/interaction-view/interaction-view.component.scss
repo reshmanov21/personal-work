@@ -345,3 +345,11 @@ $header-height: $header-height-bare + rem;
   padding: 0.5rem !important;
   justify-content: left !important;
 }
+
+span.fail {
+  background-color: #fa9393 !important;
+}
+
+span.success {
+  background-color: #9bde7b !important;
+}
