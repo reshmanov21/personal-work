@@ -340,3 +340,16 @@ $header-height: $header-height-bare + rem;
   font-size: 1.1rem;
   margin-bottom: 1rem;
 }
+
+.mat-tab-label {
+  padding: 0.5rem !important;
+  justify-content: left !important;
+}
+
+span.fail {
+  background-color: #fa9393 !important;
+}
+
+span.success {
+  background-color: #9bde7b !important;
+}

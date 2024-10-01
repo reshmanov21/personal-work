@@ -11,7 +11,8 @@ import {
   HostListener,
   Directive,
   HostBinding,
-  Inject
+  Inject, 
+  ViewEncapsulation
 } from '@angular/core';
 
 import { Router, ActivatedRoute } from '@angular/router';
@@ -19,7 +20,7 @@ import {switchMap, takeUntil, takeWhile, filter, tap, catchError, take} from 'rx
 import {of, Subject, fromEvent, zip, interval, Subscription, Observable} from 'rxjs';
 
 import { SnackbarService } from 'src/app/services/snackbar.service';
-
+import { DialogComponent } from 'src/app/components/dialog/dialog.component';
 import * as data from '../../../../assets/sample.json';
 import {
   faHeadset,
@@ -49,7 +50,7 @@ import { loadingMap, loadingTap } from 'src/app/map-with-loading';
 import { S3mediaService } from 'src/app/services/s3media.service';
 import { AuthService } from 'src/app/services/auth.service';
 
-import { Escalation, KnownChartData, KnownChartDataType, Motive, Offer, Profanity, Rcc } from 'src/app/models/interaction';
+import { Escalation, KnownChartData, KnownChartDataType, Motive, Offer, Ple_Rating, Profanity, Rating, Rcc } from 'src/app/models/interaction';
 import { ScrollDispatcher } from '@angular/cdk/overlay';
 import { Turn } from 'src/app/models/transcript';
 
@@ -90,6 +91,7 @@ export interface Sequence {
   templateUrl: './interaction-view.component.html',
   styleUrls: ['./interaction-view.component.scss'],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  encapsulation: ViewEncapsulation.None
 })
 export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestroy {
   faCircle = faCircle;
@@ -149,6 +151,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
   public agentMail = "";
 
   public currentTab = "Details";
+  public selectedIndex: number = 0;
 
   public get selectedAccordions(): { [key: string]: boolean } {
     if (!this.settings.settings.default.interaction_view_panes) {
@@ -366,7 +369,6 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
           loadingMap((x) => x[0]),
           loadingTap((interaction) => {
             this.interaction = interaction;
-            
             this.interactionDetails = {};
             var sec;
             if(this.isAgent && (this.interaction['data_worker_name'].split('@')[0].toLowerCase() != this.auth.username.split('@')[0].toLowerCase())){
@@ -1220,6 +1222,29 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
       );
     // }
     
+  }
+
+  objectKeys(obj: any): string[] {
+    return Object.keys(obj);
+  }
+
+  
+  public newwin(data: any) {
+    this.dialog.open(DialogComponent, {
+      data: data
+    });
+  }
+
+  getFleInfo(value) {
+    return value.split('-');
+  }
+
+  isFleStatusFail(value:string) {
+    return value.toLowerCase().includes('fail') ? true : false;
+  }
+
+  getArray(total: number): number[] {
+    return new Array(total);
   }
 
   openDialog(statusEvent): void {
