@@ -64,6 +64,7 @@ export class AppComponent implements OnInit, AfterViewInit {
   public queryParams = {};
   public analyticsDashboardFlag = false;
   public filterSystem: FilterSystem = undefined;
+  public onlyAnalytics: boolean = false
 
   public shadow$: Observable<boolean>;
 
@@ -155,6 +156,12 @@ export class AppComponent implements OnInit, AfterViewInit {
     document
       .getElementsByTagName('app-root')[0]
       ?.setAttribute('app-version', JSON.stringify(versions));
+    this.onlyAnalytics = this.auth.onlyAnalyticsDashboard;
+    if (this.onlyAnalytics) {
+      document
+        .getElementsByTagName("app-root")[0]
+        ?.classList.add("only-analytics");
+    }
   }
 
   ngAfterViewInit(): void {
