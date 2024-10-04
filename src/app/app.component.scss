@@ -48,14 +48,13 @@
 
 .splash-screen {
   @apply flex flex-col items-center justify-center bg-white text-indigo-500;
-
+  height: 100%;
+  width: 100% ;
   grid-column: 1 / -1;
   grid-row: 1 / -1;
 
   .splash-icon {
     @apply ml-4;
-    height: 100%;
-    width: 100% ;
   }
 }
 
