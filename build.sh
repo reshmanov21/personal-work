@@ -8,15 +8,9 @@ echo "Running Pre-Build"
 npm run prebuild:prod
 
 if [ $? -eq 0 ]; then
-<<<<<<< HEAD
-	echo "Pre-Build Success"
-else
-	echo "Pre-Build Failed. Aborting the build process."
-=======
         echo "Pre-Build Success"
 else
         echo "Pre-Build Failed. Aborting the build process."
->>>>>>> develop-bjs
 fi
 
 echo "Running Build"
