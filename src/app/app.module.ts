@@ -1,3 +1,4 @@
+import { JsonKeyToNamePipe } from './pipes/json-key-to-name.pipe';
 import { BrowserModule } from '@angular/platform-browser';
 import { NgModule, APP_INITIALIZER } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -68,6 +69,7 @@ import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatTableModule } from '@angular/material/table';
 import { MatAutocompleteModule } from '@angular/material/autocomplete';
+import { MatTabsModule } from '@angular/material/tabs';
 import { CdkTableModule } from '@angular/cdk/table';
 import { MatSortModule } from '@angular/material/sort';
 import { BrushTimelineComponent } from './charts/brush-timeline/brush-timeline.component';
@@ -117,6 +119,8 @@ import { TagCloudChartComponent } from './charts/tag-cloud-chart/tag-cloud-chart
 import { SafePipe } from './safe.pipe';
 import { ErrorComponent } from './tabs/error/error.component';
 import { AnalyticsDashboardComponent } from './tabs/analytics-dashboard/analytics-dashboard.component';
+import { RatingItemComponent } from './components/rating-item/rating-item.component';
+import { DialogComponent } from './components/dialog/dialog.component';
 
 const appInitializerFn = (appConfig: AppConfigService) => {
   return () => {
@@ -210,7 +214,10 @@ const appInitializerFn = (appConfig: AppConfigService) => {
     SafePipe,
     ErrorComponent,
     DialogOverview,
-    AnalyticsDashboardComponent
+    AnalyticsDashboardComponent,
+    RatingItemComponent,
+    DialogComponent,
+    JsonKeyToNamePipe,
   ],
   imports: [
     BrowserModule,
@@ -233,6 +240,7 @@ const appInitializerFn = (appConfig: AppConfigService) => {
     MatSortModule,
     MatPaginatorModule,
     MatAutocompleteModule,
+    MatTabsModule,
     CdkTableModule,
     MatTableModule,
     MatGridListModule,

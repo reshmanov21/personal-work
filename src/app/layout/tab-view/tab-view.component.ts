@@ -17,6 +17,7 @@ import { of, timer } from 'rxjs';
 import { filter, switchMap, tap } from 'rxjs/operators';
 import { routes } from 'src/app/app-routing.module';
 import { UserSettingsService } from 'src/app/services/user-settings.service';
+import { AppConfigService } from 'src/app/services/app-config.service';
 
 @Component({
   selector: 'app-tab-view',
@@ -56,7 +57,13 @@ export class TabViewComponent {
     this.activatedRoute.queryParamMap.subscribe((params) => {
       this.queryParams = { clientid: params.get('clientid'), accountid: params.get('accountid') };
       // console.log("tab-view params:", this.queryParams)
-    })
+    });
+
+    if (this.auth.onlyAnalyticsDashboard) {
+      this.routes = this.routes.filter((route) =>
+        ["analytics-dashboard", "access-denied", "**"].includes(route.path)
+      );
+    }
 
     this.route.events
       .pipe(
@@ -71,7 +78,9 @@ export class TabViewComponent {
           if (e instanceof NavigationStart) {
             return timer(500).pipe(
               tap(() => {
-                const item = routes.find((x) => e.url.startsWith('/' + x.path));
+                const item = routes.find((x) =>
+                  e.url.startsWith("/" + x.path)
+                );
                 this.loading[item.path] = true;
 
                 this.cd.detectChanges();

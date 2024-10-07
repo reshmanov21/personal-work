@@ -1,0 +1,16 @@
+/* Container for the progress bar */
+.progress-container {
+  width: 100%;
+  background-color: #f0ebfb;
+  border-radius: 25px;
+  overflow: hidden;
+  height: 10px;
+}
+
+/* The actual progress bar */
+.progress-bar {
+  height: 100%;
+  background-color: #9c5ed7;
+  width: 0%;
+  transition: width 0.9s ease-in-out;
+}

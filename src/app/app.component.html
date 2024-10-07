@@ -25,7 +25,7 @@
 </div>
 
 <ng-container *ngIf="loggedIn && loaded && authorized">
-    <header>
+    <header *ngIf="!onlyAnalytics">
       <button class="md:hidden -ml-2 mr-1 px-2" (click)="menuOpen = !menuOpen">
         <fa-icon
           [icon]="menuOpen ? faTimes : faBars"
@@ -158,7 +158,7 @@
     </header>
 
   <ng-container *ngIf="authorized && !isAgent">
-    <div class="subNav">
+    <div class="subNav" *ngIf="!onlyAnalytics">
       <section class="hidden md:block" *ngIf="filterSystem?.summary">
         <span class="text-sm font-bold leading-none">
           <span class="block font-normal text-xs leading-none text-gray-500">Interactions</span>
@@ -178,7 +178,7 @@
       </section>
     </div>
 
-    <app-tab-view [(open)]="menuOpen"></app-tab-view>
+    <app-tab-view *ngIf="!onlyAnalytics" [(open)]="menuOpen"></app-tab-view>
 
     <app-filters
       *ngIf="filterSystem && !analyticsDashboardFlag"
