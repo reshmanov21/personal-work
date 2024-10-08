@@ -1269,14 +1269,15 @@
                     <span class="font-bold">
                       Overall assessment
                     </span>
-                    <span class="rounded-md text-white font-bold px-4 py-2 ml-4 capitalize"
+                    <!-- <span class="rounded-md text-white font-bold px-4 py-2 ml-4 capitalize"
                     [class.fail]="isFleStatusFail(getFleInfo(interaction.auto_fle['Overall Assessment'])[0])"
                     [class.success]="!isFleStatusFail(getFleInfo(interaction.auto_fle['Overall Assessment'])[0])">
                       {{getFleInfo(interaction.auto_fle['Overall Assessment'])[0]}}
-                    </span>
+                    </span> -->
                   </span>
                   <p class="px-2">
-                    {{getFleInfo(interaction.auto_fle['Overall Assessment'])[1]}}
+                    <!-- {{getFleInfo(interaction.auto_fle['Overall Assessment'])[1]}} -->
+                     {{interaction.auto_fle['Overall Assessment']}}
                   </p>
                 </app-accordion-item>
 
