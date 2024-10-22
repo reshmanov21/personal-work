@@ -317,7 +317,24 @@ export class InteractionFilterSystemService extends FilterSystem<
               zip(
                 this.http
                   .get<ListNameValue<FilterNames>[]>('fn_get_filter_lists', {
-                    params: { sessionId: this._sessionId },
+                    params: { sessionId: this._sessionId,
+                      fields : "agent_approval_status",
+                      fields : "data_resource_type",
+                      fields : "data_task_assignment_status",
+                      fields : "data_task_attributes_direction",
+                      fields : "data_task_queue_name",
+                      fields : "data_team_name",
+                      fields : "data_transfer_mode",
+                      fields : "data_transfer_status",
+                      fields : "data_worker_attributes_account_id",
+                      fields : "data_transfer_type",
+                      fields : "data_worker_attributes_client_id",
+                      fields : "data_worker_attributes_roles",
+                      fields : "data_worker_previous_activity_name",
+                      fields : "data_workflow_name",
+                      fields : "metadata_channel_unique_name",
+                      fields : "metadata_client_id",
+                      fields : "metadata_event_provider" },
                   })
                   .pipe(
                     tap((filters) => {
@@ -472,24 +489,7 @@ export class InteractionFilterSystemService extends FilterSystem<
 
   public getAgentFilters(sessionId: string): Observable<FilterNameValue<FilterNames>[]> {
     return this.http.get<[FilterSummary, UserFilters]>('fn_get_user_filters', {
-      params: { sessionId: sessionId,
-        fields : "agent_approval_status",
-        fields : "data_resource_type",
-        fields : "data_task_assignment_status",
-        fields : "data_task_attributes_direction",
-        fields : "data_task_queue_name",
-        fields : "data_team_name",
-        fields : "data_transfer_mode",
-        fields : "data_transfer_status",
-        fields : "data_worker_attributes_account_id",
-        fields : "data_transfer_type",
-        fields : "data_worker_attributes_client_id",
-        fields : "data_worker_attributes_roles",
-        fields : "data_worker_previous_activity_name",
-        fields : "data_workflow_name",
-        fields : "metadata_channel_unique_name",
-        fields : "metadata_client_id",
-        fields : "metadata_event_provider" },
+      params: { sessionId: sessionId},
     }).pipe(
       map((response) => {
         const error = databaseError(response);
