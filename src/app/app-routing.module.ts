@@ -96,15 +96,15 @@ export const routes: Routes = [
     },
     data: { role: ['admin', 'developer', 'viewer', 'supervisor', 'agent'] },
   },
-  {
-    path: 'timelines',
-    component: TimelinesComponent,
-    canActivate: [RoleGuard],
-    resolve: {
-      filterSystem: InteractionFilterSystemService,
-    },
-    data: { menu_icon: faChartBar, role: ['admin', 'developer', 'viewer', 'supervisor'] },
-  },
+  // {
+  //   path: 'timelines',
+  //   component: TimelinesComponent,
+  //   canActivate: [RoleGuard],
+  //   resolve: {
+  //     filterSystem: InteractionFilterSystemService,
+  //   },
+  //   data: { menu_icon: faChartBar, role: ['admin', 'developer', 'viewer', 'supervisor'] },
+  // },
   {
     path: 'bi',
     pathMatch: 'full',
@@ -130,22 +130,22 @@ export const routes: Routes = [
       filterSystem: InteractionFilterSystemService,
     },
   },
-  {
-    path: 'transfers',
-    component: TransfersComponent,
-    canActivate: [RoleGuard],
-    resolve: {
-      filterSystem: InteractionFilterSystemService,
-    },
-    data: { menu_icon: faRandom, role: ['admin', 'developer', 'viewer', 'supervisor'] },
-  },
-  {
-    path: 'automation',
-    pathMatch: 'full',
-    canActivate: [RoleGuard],
-    redirectTo: 'automation/exports',
-    data: { menu_icon: faMagic , role: ['admin', 'developer', 'viewer', 'supervisor']},
-  },
+  // {
+  //   path: 'transfers',
+  //   component: TransfersComponent,
+  //   canActivate: [RoleGuard],
+  //   resolve: {
+  //     filterSystem: InteractionFilterSystemService,
+  //   },
+  //   data: { menu_icon: faRandom, role: ['admin', 'developer', 'viewer', 'supervisor'] },
+  // },
+  // {
+  //   path: 'automation',
+  //   pathMatch: 'full',
+  //   canActivate: [RoleGuard],
+  //   redirectTo: 'automation/exports',
+  //   data: { menu_icon: faMagic , role: ['admin', 'developer', 'viewer', 'supervisor']},
+  // },
   {
     path: 'automation/exports',
     component: ExportsComponent,

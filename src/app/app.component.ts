@@ -1,41 +1,43 @@
 import {
-  Component,
   AfterViewInit,
-  OnInit,
-  ViewChild,
-  ElementRef,
-  HostBinding,
   ChangeDetectionStrategy,
   ChangeDetectorRef,
+  Component,
+  ElementRef,
+  OnInit,
+  SecurityContext,
+  ViewChild
 } from '@angular/core';
 import {
-  faBars,
-  faTimes,
-  faSpinner,
-  faUser,
   faAngleDown,
   faAngleUp,
+  faBars,
   faQuestionCircle,
+  faSpinner,
+  faTimes,
+  faUser,
 } from '@fortawesome/free-solid-svg-icons';
+import { NgScrollbar } from 'ngx-scrollbar';
 import { AuthService } from 'src/app/services/auth.service';
 import { ErrorService } from './services/error.service';
-import { NgScrollbar } from 'ngx-scrollbar';
-import DOMPurify from 'dompurify';
 
-import { versions } from 'src/environments/versions';
+
 import { CdkScrollable, ScrollDispatcher } from '@angular/cdk/scrolling';
-import { FilterSummary } from './models/interaction-summary';
-import { EMPTY, NEVER, Observable } from 'rxjs';
-import { filter, map, switchMap, take, tap } from 'rxjs/operators';
 import { MatBottomSheet } from '@angular/material/bottom-sheet';
-import { AboutComponent } from './components/about/about.component';
-import { FeedbackComponent } from './components/feedback/feedback.component';
-import { AppConfigService } from './services/app-config.service';
-import { ActivatedRoute, ActivationEnd, NavigationEnd, ParamMap, Router } from '@angular/router';
-import { FilterSystem } from './models/filters-system';
-import {MatDialog} from '@angular/material/dialog';
-import {ClientPickerComponent} from './components/clientpicker/client-picker.component';
+import { MatDialog } from '@angular/material/dialog';
+import { ActivatedRoute, ActivationEnd, NavigationEnd, Router } from '@angular/router';
 import { isEmpty } from 'lodash';
+import { EMPTY, Observable } from 'rxjs';
+import { filter, map, switchMap, take, tap } from 'rxjs/operators';
+import { versions } from 'src/environments/versions';
+import { AboutComponent } from './components/about/about.component';
+import { ClientPickerComponent } from './components/clientpicker/client-picker.component';
+import { FeedbackComponent } from './components/feedback/feedback.component';
+import { FilterSystem } from './models/filters-system';
+import { FilterSummary } from './models/interaction-summary';
+import { SafePipe } from './safe.pipe';
+import { AppConfigService } from './services/app-config.service';
+import { DomSanitizer } from '@angular/platform-browser';
 
 @Component({
   selector: 'app-root',
@@ -64,6 +66,7 @@ export class AppComponent implements OnInit, AfterViewInit {
   public queryParams = {};
   public analyticsDashboardFlag = false;
   public filterSystem: FilterSystem = undefined;
+  public onlyAnalytics: boolean = false
 
   public shadow$: Observable<boolean>;
 
@@ -103,7 +106,8 @@ export class AppComponent implements OnInit, AfterViewInit {
     public router: Router,
     el: ElementRef<HTMLElement>,
     private activatedRoute: ActivatedRoute,
-    public dialog: MatDialog
+    public dialog: MatDialog,
+    private domSanitizer: DomSanitizer
   ) {
     // const queryString = new URLSearchParams(window.location.search);
     // queryString.forEach((value, key) => {
@@ -155,6 +159,12 @@ export class AppComponent implements OnInit, AfterViewInit {
     document
       .getElementsByTagName('app-root')[0]
       ?.setAttribute('app-version', JSON.stringify(versions));
+    this.onlyAnalytics = this.auth.onlyAnalyticsDashboard;
+    if (this.onlyAnalytics) {
+      document
+        .getElementsByTagName("app-root")[0]
+        ?.classList.add("only-analytics");
+    }
   }
 
   ngAfterViewInit(): void {
@@ -247,9 +257,7 @@ export class AppComponent implements OnInit, AfterViewInit {
         this.errorService.setError(
           'You do not have access to this client.'
         );
-      }
-
-      else if (newParams.hasOwnProperty('clientid') || newParams.hasOwnProperty('accountid') ){
+      } else if (newParams.hasOwnProperty('clientid') || newParams.hasOwnProperty('accountid') ){
         this.router.navigate(['.'], { queryParams: newParams, queryParamsHandling: 'merge'});
       }
     }
@@ -274,7 +282,14 @@ export class AppComponent implements OnInit, AfterViewInit {
           newParams['clientid'] = _clientId;
           newParams['accountid'] = accountid;
           this.router.navigate(['.'], { queryParams: newParams, queryParamsHandling: 'merge'});
-          window.location.href = window.location.origin + '/?clientid=' + encodeURIComponent(_clientId) + '&accountid=' + encodeURIComponent(accountid);
+          const url = window.location.origin + '/?clientid=' + encodeURIComponent(_clientId) + '&accountid=' + encodeURIComponent(accountid);
+          const sanitizedUrl = this.domSanitizer.sanitize(
+            SecurityContext.URL,
+            url
+          );
+          if (sanitizedUrl) {
+            window.location.href = sanitizedUrl;
+          }
         }
       });
     }
