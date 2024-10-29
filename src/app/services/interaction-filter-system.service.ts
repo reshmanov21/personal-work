@@ -334,7 +334,9 @@ export class InteractionFilterSystemService extends FilterSystem<
                       "data_workflow_name",
                       "metadata_channel_unique_name",
                       "metadata_client_id",
-                      "metadata_event_provider"]},
+                      "metadata_event_provider",
+                      "date_range",
+                      "event_day_of_week"]},
                   })
                   .pipe(
                     tap((filters) => {
