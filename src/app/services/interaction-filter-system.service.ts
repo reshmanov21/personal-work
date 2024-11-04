@@ -564,3 +564,4 @@ export class InteractionFilterSystemService extends FilterSystem<
     return super.getOnDemandTranscript(call_recording_timestamp, call_recording_id);
   }
 }
+
