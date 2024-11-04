@@ -334,7 +334,23 @@ export class InteractionFilterSystemService extends FilterSystem<
                       "data_workflow_name",
                       "metadata_channel_unique_name",
                       "metadata_client_id",
-                      "metadata_event_provider"]},
+                      "metadata_event_provider",
+                      "date_range",
+                      "event_day_of_week",
+                      "data_resource_type",
+                      "data_task_queue_name",
+                      "data_worker_activity_name",
+                      "data_worker_name",
+                      "data_worker_attributes_fullname",
+                      "data_worker_attributes_delivery_center",
+                      "call_recording_id",
+                      "metadata_conversation_uuid",
+                      "metadata_interaction_state",
+                      "call_direction",
+                      "qa_email",
+                      "sub_intent",
+                      "intent",
+                      "sentiment"]},
                   })
                   .pipe(
                     tap((filters) => {
@@ -548,3 +564,4 @@ export class InteractionFilterSystemService extends FilterSystem<
     return super.getOnDemandTranscript(call_recording_timestamp, call_recording_id);
   }
 }
+
