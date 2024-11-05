@@ -1028,7 +1028,7 @@
             <div *ngIf="(interaction?.wrapup_data == null || interaction?.wrapup_data.length == 0) && interaction.auto_fle == null && interaction.auto_ple == null && interaction?.auto_ple?.ple === null">
               <app-alert type="info">No Data Available</app-alert>
             </div>
-            <table class="table responsive" *ngIf="(interaction?.wrapup_data && interaction?.wrapup_data.length != 0) || interaction.auto_fle != null || interaction.auto_ple != null interaction?.auto_ple?.ple !== null">
+            <table class="table responsive" *ngIf="(interaction?.wrapup_data && interaction?.wrapup_data.length != 0) || interaction.auto_fle != null || interaction.auto_ple != null || interaction?.auto_ple?.ple !== null">
               <tbody>
               <tr *ngFor="let data of interaction.wrapup_data">
                 <td>
