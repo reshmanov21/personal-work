@@ -22,7 +22,9 @@ export class BlockAnalyticsGuard implements CanActivate {
     | boolean
     | UrlTree {
     if (this.auth.onlyAnalyticsDashboard) {
-        this.router.navigate(['/access-denied']);
+        this.router.navigate(['/analytics-dashboard'], {
+        queryParamsHandling: 'preserve',
+      });
         return false;
     }
 
