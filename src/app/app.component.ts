@@ -162,11 +162,11 @@ export class AppComponent implements OnInit, AfterViewInit {
     this.onlyAnalytics = this.auth.onlyAnalyticsDashboard;
     if (this.onlyAnalytics) {
       document
-        .getElementsByTagName("app-root")[0]
+        .getElementsByTagName('app-root')[0]
         ?.classList.add('only-analytics');
-      this.router.navigate(['/analytics-dashboard'], {
-        queryParamsHandling: 'preserve',
-      });
+      // this.router.navigate(['/analytics-dashboard'], {
+      //   queryParamsHandling: 'preserve',
+      // });
     }
   }
 
