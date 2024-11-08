@@ -22,9 +22,7 @@ export class BlockAnalyticsGuard implements CanActivate {
     | boolean
     | UrlTree {
     if (this.auth.onlyAnalyticsDashboard) {
-        console.log("In BlockAnalyticsGuard");
         const queryParams = next.queryParams;
-        console.log("Query Params: ", queryParams);
         this.router.navigate(['/analytics-dashboard'], {
           queryParams,
           queryParamsHandling: 'merge',
