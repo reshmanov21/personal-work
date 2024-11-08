@@ -56,10 +56,10 @@ export class AuthService {
         );
         parentURL = document.referrer;
       }
-      console.log("Parent URL: " + parentURL);
+      this._onlyAnalyticsDashboard = true;
+    } else if (config.config.analytics_only) {
       this._onlyAnalyticsDashboard = true;
     } else {
-      console.log("This page is not inside an iframe.");
       this._onlyAnalyticsDashboard = false;
     }
   }
