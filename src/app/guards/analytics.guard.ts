@@ -27,7 +27,7 @@ export class BlockAnalyticsGuard implements CanActivate {
         console.log("Query Params: ", queryParams);
         this.router.navigate(['/analytics-dashboard'], {
           queryParams,
-          queryParamsHandling: 'preserve',
+          queryParamsHandling: 'merge',
         });
         return false;
     }
