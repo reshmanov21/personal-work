@@ -372,7 +372,7 @@
         Loading Interaction Details...
       </div>
       
-      <app-accordion
+      <app-accordion  
           *ngIf="interaction"
           class="order-first lg:order-2"
           (itemsSelected)="accordionSelected($event)"
@@ -1071,6 +1071,81 @@
             </table>
           </div>
         </app-accordion-item>
+        <app-accordion-item [(selected)]="selectedAccordions.compliance" *ngIf="complianceDetails">
+          <span
+              heading
+              class="w-full flex justify-between"
+              [class.text-blue-500]="selectedAccordions.compliance"
+          >
+            Workforce Compliance
+          </span>
+          <table class="details-table text-xs">
+            <tbody>
+            <tr
+                *ngFor="let keyvalue of complianceDetails | keyvalue"
+                class="group"
+            >
+              <th scope="row">
+                {{ keyvalue.key }}
+              </th>
+              <td [class.text-gray-600]="!keyvalue.value">
+                <ng-container [ngSwitch]="keyvalue.key">
+                  <ng-container *ngSwitchCase="'Timestamp'">
+                    {{ keyvalue.value | formatDate }}
+                  </ng-container>
+                  <ng-container *ngSwitchCase="'Image URL'">
+                    <a
+                          tabindex="0"
+                          (click)="openImages()"
+                      >
+                      Open Images
+                    </a>
+                  </ng-container>
+                  <ng-container *ngSwitchDefault>
+                    {{ keyvalue.value }}
+                  </ng-container>
+                </ng-container>
+              </td>
+            </tr>
+            <tr
+                *ngFor="let keyvalue of personDetectedCompliance | keyvalue"
+                class="group"
+            >
+              <th scope="row">
+                {{ keyvalue.key }}
+              </th>
+              <td [class.text-gray-600]="!keyvalue.value">
+                <ng-container [ngSwitch]="keyvalue.key">
+                  <ng-container *ngSwitchCase="'Model Confidence'">
+                    {{ keyvalue.value }} %
+                  </ng-container>
+                  <ng-container *ngSwitchDefault>
+                    {{ keyvalue.value }}
+                  </ng-container>
+                </ng-container>
+              </td>
+            </tr>
+            <tr
+                *ngFor="let keyvalue of deviceDetectedCompliance | keyvalue"
+                class="group"
+            >
+              <th scope="row">
+                {{ keyvalue.key }}
+              </th>
+              <td [class.text-gray-600]="!keyvalue.value">
+                <ng-container [ngSwitch]="keyvalue.key">
+                  <ng-container *ngSwitchCase="'Model Confidence'">
+                    {{ keyvalue.value }} %
+                  </ng-container>
+                  <ng-container *ngSwitchDefault>
+                    {{ keyvalue.value }}
+                  </ng-container>
+                </ng-container>
+              </td>
+            </tr>
+            </tbody>
+          </table>
+          </app-accordion-item>
       </app-accordion>
     </div>
     <div id = "AuditForm" class = "tabcontent transcript-sub-area {{ isChat ? 'chat' : 'voice'}}" *ngIf="currentTab == 'Audit'">

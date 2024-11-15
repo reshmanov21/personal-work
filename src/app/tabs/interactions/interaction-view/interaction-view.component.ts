@@ -8,9 +8,6 @@ import {
   OnDestroy,
   ChangeDetectorRef,
   ChangeDetectionStrategy,
-  HostListener,
-  Directive,
-  HostBinding,
   Inject, 
   ViewEncapsulation
 } from '@angular/core';
@@ -50,7 +47,18 @@ import { loadingMap, loadingTap } from 'src/app/map-with-loading';
 import { S3mediaService } from 'src/app/services/s3media.service';
 import { AuthService } from 'src/app/services/auth.service';
 
-import { Escalation, KnownChartData, KnownChartDataType, Motive, Offer, Ple_Rating, Profanity, Rating, Rcc } from 'src/app/models/interaction';
+import {
+  Escalation,
+  KnownChartData,
+  KnownChartDataType,
+  Motive,
+  Offer,
+  Ple_Rating,
+  Profanity,
+  Rating,
+  Rcc,
+  Compliance,
+} from "src/app/models/interaction";
 import { ScrollDispatcher } from '@angular/cdk/overlay';
 import { Turn } from 'src/app/models/transcript';
 
@@ -68,6 +76,7 @@ import {
   ChartExportComponent,
 } from 'src/app/components/chart-export/chart-export.component';
 
+import { ImageViewerComponent } from 'src/app/components/image-viewer/image-viewer.component';
 import {
   MatDialog,
   MAT_DIALOG_DATA,
@@ -148,6 +157,10 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
   public channelTwoTitle = 'Channel 2';
   public start_queue = [];
   public end_queue = [];
+  
+  public complianceDetails: {};
+  public personDetectedCompliance: {};
+  public deviceDetectedCompliance: {};
   public agentMail = "";
 
   public currentTab = "Details";
@@ -178,6 +191,14 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
   public calculated_score : any;
   public section_score : any;
   public total = 100;
+
+  public complianceDataMapping = {
+    "image_file": "Image URL",
+    "timestamp": "Timestamp",
+    "reason": "Compliance Missed",
+    "confidence": "Model Confidence",
+    "model_name": "Model Name"
+  }
   public editFlag = false;
   public enableAccept = true;
   public agent_approval_status : any;
@@ -198,7 +219,10 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
   }
 
   public get muted(): boolean {
-    return this.audioElement?.nativeElement?.volume <= 0 ?? false;
+    if (this.audioElement?.nativeElement?.volume) {
+      return this.audioElement?.nativeElement?.volume <= 0;
+    }
+    return false;
   }
 
   public set muted(v: boolean) {
@@ -297,6 +321,15 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
         this.followTranscript = false;
         this.cd.markForCheck();
       });
+
+      this.route.paramMap
+      .pipe(
+        tap((params) => {
+          this.getComplianceData(params.get('id'));
+        }),
+        takeUntil(this.destroy$)
+      )
+      .subscribe();
   }
 
   ngAfterViewInit(): void {
@@ -336,7 +369,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
         }
 
         this.cd.markForCheck();
-      });    
+      });   
   }
 
   ngOnDestroy(): void {
@@ -406,7 +439,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
                 this.editFlag = true;
                 this.qa_form_json = JSON.parse(JSON.stringify(this.filterSystem.clientConfig.CI_QA_FORM));
               }
-            // try{
+// try{
             //   hold_periods = this.interaction["xv_journal_metrics"]["HOLD_PERIODS"];
             // } catch (err){
             //   console.log("Unable to assign HOLD_PERIODS array. Error is :", err);
@@ -659,10 +692,47 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
       });
   }
 
+  public openImages() {
+    this.dialog.open(ImageViewerComponent, {
+      minHeight: "200px",
+      minWidth: "300px",
+      data: {
+        imgSrc: this.complianceDetails["Image URL"],
+      },
+    });
+  }
+
+  public getComplianceData(id: string): void {
+    this.filterSystem.getComplianceData({call_recording_id: id})
+    .subscribe(
+      (data) => {
+        this.complianceDetails = {
+          "Image URL": data[0]["image_file"] ? data[0]["image_file"] : [],
+          Timestamp: data[0].timestamp,
+        };
+        var personAvg = 0, deviceAvg = 0, personCount =0, deviceCount =0;
+        data[0].objects.forEach((obj) => {
+          if (obj.object.toLowerCase().trim() == "person") {
+              personAvg += obj.conf;
+              personCount++;
+          } else {
+              deviceAvg += obj.conf;
+              deviceCount++;
+          }
+        });
+        if(personCount > 0) {
+          let confAvg = (personAvg / personCount) * 100
+          this.personDetectedCompliance = {"Compliance Missed": "Shoulder Surfing", "Model Confidence": confAvg.toFixed(2)};
+        }
+        if(deviceCount > 0) {
+          let confAvg = (deviceAvg / deviceCount) * 100
+          this.deviceDetectedCompliance = {"Compliance Missed": "Device Detected", "Model Confidence": confAvg.toFixed(2)};
+        }
+    })
+  }
+
   public accordionSelected(_selectedPanes: AccordionItemComponent[]): void {
     this.cd.markForCheck();
-    // console.log(this.selectedAccordions);
-    // setTimeout(() => console.log(this.selectedAccordions));
 
     // tslint:disable-next-line: angular-rxjs-takeuntil-before-subscribe
     this.settings.saveUserSettings().subscribe();
