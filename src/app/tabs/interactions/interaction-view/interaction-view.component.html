@@ -1025,7 +1025,7 @@
             Summary
           </span>
           <div>
-            <div *ngIf="(interaction?.wrapup_data == null || interaction?.wrapup_data.length == 0) && interaction.auto_fle == null && interaction.auto_ple == null && && interaction?.auto_ple?.ple === null">
+            <div *ngIf="(interaction?.wrapup_data == null || interaction?.wrapup_data.length == 0) && interaction.auto_fle == null && interaction.auto_ple == null && interaction?.auto_ple?.ple === null">
               <app-alert type="info">No Data Available</app-alert>
             </div>
             <table class="table responsive" *ngIf="(interaction?.wrapup_data && interaction?.wrapup_data.length != 0) || interaction.auto_fle != null || interaction.auto_ple != null || interaction?.auto_ple?.ple !== null">
@@ -1359,7 +1359,7 @@
                 <!-- Functional Accordions -->
                 <app-accordion-item>
                   <span heading class="font-bold">
-                    Functional level ratings
+                    Foundation level ratings
                   </span>
                   <div class="functional-items px-2">
                     <ng-container *ngFor="let key of objectKeys(interaction.auto_fle)">
