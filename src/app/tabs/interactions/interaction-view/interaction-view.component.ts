@@ -707,11 +707,11 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
     .subscribe(
       (data) => {
         this.complianceDetails = {
-          "Image URL": data[0]["image_file"] ? data[0]["image_file"] : [],
-          Timestamp: data[0].timestamp,
+          "Image URL": data?.[0]?.["image_file"] ? data[0]["image_file"] : [],
+          Timestamp: data?.[0]?.timestamp,
         };
         var personAvg = 0, deviceAvg = 0, personCount =0, deviceCount =0;
-        data[0].objects.forEach((obj) => {
+        data?.[0]?.objects.forEach((obj) => {
           if (obj.object.toLowerCase().trim() == "person") {
               personAvg += obj.conf;
               personCount++;
@@ -1266,7 +1266,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
     // } 
     // else{
     const date = new Date();
-    this.qa_form_json.metadata.monitor_date = date.toLocaleString('en-US');
+    this.qa_form_json.metadata.monitor_date = date?.toLocaleString('en-US');
       if(this.pause_button_flag){
         this.pauseStopwatch();
       }
