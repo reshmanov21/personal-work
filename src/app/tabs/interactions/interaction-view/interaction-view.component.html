@@ -1071,7 +1071,8 @@
             </table>
           </div>
         </app-accordion-item>
-        <app-accordion-item [(selected)]="selectedAccordions.compliance" *ngIf="complianceDetails">
+        <app-accordion-item [(selected)]="selectedAccordions.compliance"
+                            *ngIf="isObjectValid(complianceDetails)">
           <span
               heading
               class="w-full flex justify-between"
