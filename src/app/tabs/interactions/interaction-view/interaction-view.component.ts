@@ -166,6 +166,26 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
   public currentTab = "Details";
   public selectedIndex: number = 0;
 
+  public globalObject = Object;
+
+  // Check if the value is an valid object
+    isObjectValid(value: any): boolean {
+      return (
+        typeof value === 'object' &&
+        value !== null &&
+        value?.Timestamp != null
+      );
+    }
+
+    isObject(value: any): boolean {
+      return typeof value === 'object';
+    }
+
+    // Check if the value is an empty array
+    isArrayEmpty(value: any): boolean {
+      return Array.isArray(value) && value.length === 0;
+    }
+
   public get selectedAccordions(): { [key: string]: boolean } {
     if (!this.settings.settings.default.interaction_view_panes) {
       this.settings.settings.default.interaction_view_panes = {};
@@ -707,11 +727,11 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
     .subscribe(
       (data) => {
         this.complianceDetails = {
-          "Image URL": data[0]["image_file"] ? data[0]["image_file"] : [],
-          Timestamp: data[0].timestamp,
+          "Image URL": data?.[0]?.["image_file"] ? data[0]["image_file"] : [],
+          "Timestamp": data?.[0]?.timestamp,
         };
         var personAvg = 0, deviceAvg = 0, personCount =0, deviceCount =0;
-        data[0].objects.forEach((obj) => {
+        data?.[0]?.objects.forEach((obj) => {
           if (obj.object.toLowerCase().trim() == "person") {
               personAvg += obj.conf;
               personCount++;
@@ -1266,7 +1286,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
     // } 
     // else{
     const date = new Date();
-    this.qa_form_json.metadata.monitor_date = date.toLocaleString('en-US');
+    this.qa_form_json.metadata.monitor_date = date?.toLocaleString('en-US');
       if(this.pause_button_flag){
         this.pauseStopwatch();
       }
