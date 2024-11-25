@@ -97,6 +97,7 @@ import { DataDictionaryComponent } from './tabs/admin/data-dictionary/data-dicti
 import { DictionaryItemEditComponent } from './tabs/admin/data-dictionary/dictionary-item-edit/dictionary-item-edit.component';
 import { PromisableFieldComponent } from './components/promisable-field/promisable-field.component';
 import { TabMenuComponent } from './components/tab-menu/tab-menu.component';
+import { ImageViewerComponent } from './components/image-viewer/image-viewer.component';
 import { SessionsComponent } from './tabs/admin/sessions/sessions.component';
 import { PromisableAlertComponent } from './components/promisable-alert/promisable-alert.component';
 import { SessionViewComponent } from './tabs/admin/sessions/session-view/session-view.component';
@@ -193,6 +194,7 @@ const appInitializerFn = (appConfig: AppConfigService) => {
     DictionaryItemEditComponent,
     PromisableFieldComponent,
     TabMenuComponent,
+    ImageViewerComponent,
     SessionsComponent,
     PromisableAlertComponent,
     SessionViewComponent,

@@ -317,7 +317,40 @@ export class InteractionFilterSystemService extends FilterSystem<
               zip(
                 this.http
                   .get<ListNameValue<FilterNames>[]>('fn_get_filter_lists', {
-                    params: { sessionId: this._sessionId },
+                    params: { sessionId: this._sessionId,
+                      fields : ["agent_approval_status",
+                      "data_resource_type",
+                      "data_task_assignment_status",
+                      "data_task_attributes_direction",
+                      "data_task_queue_name",
+                      "data_team_name",
+                      "data_transfer_mode",
+                      "data_transfer_status",
+                      "data_worker_attributes_account_id",
+                      "data_transfer_type",
+                      "data_worker_attributes_client_id",
+                      "data_worker_attributes_roles",
+                      "data_worker_previous_activity_name",
+                      "data_workflow_name",
+                      "metadata_channel_unique_name",
+                      "metadata_client_id",
+                      "metadata_event_provider",
+                      "date_range",
+                      "event_day_of_week",
+                      "data_resource_type",
+                      "data_task_queue_name",
+                      "data_worker_activity_name",
+                      "data_worker_name",
+                      "data_worker_attributes_fullname",
+                      "data_worker_attributes_delivery_center",
+                      "call_recording_id",
+                      "metadata_conversation_uuid",
+                      "metadata_interaction_state",
+                      "call_direction",
+                      "qa_email",
+                      "sub_intent",
+                      "intent",
+                      "sentiment"]},
                   })
                   .pipe(
                     tap((filters) => {
@@ -472,7 +505,7 @@ export class InteractionFilterSystemService extends FilterSystem<
 
   public getAgentFilters(sessionId: string): Observable<FilterNameValue<FilterNames>[]> {
     return this.http.get<[FilterSummary, UserFilters]>('fn_get_user_filters', {
-      params: { sessionId: sessionId },
+      params: { sessionId: sessionId},
     }).pipe(
       map((response) => {
         const error = databaseError(response);
@@ -531,3 +564,4 @@ export class InteractionFilterSystemService extends FilterSystem<
     return super.getOnDemandTranscript(call_recording_timestamp, call_recording_id);
   }
 }
+

@@ -372,7 +372,7 @@
         Loading Interaction Details...
       </div>
       
-      <app-accordion
+      <app-accordion  
           *ngIf="interaction"
           class="order-first lg:order-2"
           (itemsSelected)="accordionSelected($event)"
@@ -1025,10 +1025,10 @@
             Summary
           </span>
           <div>
-            <div *ngIf="(interaction?.wrapup_data == null || interaction?.wrapup_data.length == 0) && interaction.auto_fle == null && interaction.auto_ple == null && interaction.auto_ple.ple == null">
+            <div *ngIf="(interaction?.wrapup_data == null || interaction?.wrapup_data.length == 0) && interaction.auto_fle == null && interaction.auto_ple == null && interaction?.auto_ple?.ple === null">
               <app-alert type="info">No Data Available</app-alert>
             </div>
-            <table class="table responsive" *ngIf="(interaction?.wrapup_data && interaction?.wrapup_data.length != 0) || interaction.auto_fle != null || interaction.auto_ple != null || interaction.auto_ple.ple != null">
+            <table class="table responsive" *ngIf="(interaction?.wrapup_data && interaction?.wrapup_data.length != 0) || interaction.auto_fle != null || interaction.auto_ple != null || interaction?.auto_ple?.ple !== null">
               <tbody>
               <tr *ngFor="let data of interaction.wrapup_data">
                 <td>
@@ -1071,6 +1071,82 @@
             </table>
           </div>
         </app-accordion-item>
+        <app-accordion-item [(selected)]="selectedAccordions.compliance"
+                            *ngIf="isObjectValid(complianceDetails)">
+          <span
+              heading
+              class="w-full flex justify-between"
+              [class.text-blue-500]="selectedAccordions.compliance"
+          >
+            Workforce Compliance
+          </span>
+          <table class="details-table text-xs">
+            <tbody>
+            <tr
+                *ngFor="let keyvalue of complianceDetails | keyvalue"
+                class="group"
+            >
+              <th scope="row">
+                {{ keyvalue.key }}
+              </th>
+              <td [class.text-gray-600]="!keyvalue.value">
+                <ng-container [ngSwitch]="keyvalue.key">
+                  <ng-container *ngSwitchCase="'Timestamp'">
+                    {{ keyvalue.value | formatDate }}
+                  </ng-container>
+                  <ng-container *ngSwitchCase="'Image URL'">
+                    <a
+                          tabindex="0"
+                          (click)="openImages()"
+                      >
+                      Open Images
+                    </a>
+                  </ng-container>
+                  <ng-container *ngSwitchDefault>
+                    {{ keyvalue.value }}
+                  </ng-container>
+                </ng-container>
+              </td>
+            </tr>
+            <tr
+                *ngFor="let keyvalue of personDetectedCompliance | keyvalue"
+                class="group"
+            >
+              <th scope="row">
+                {{ keyvalue.key }}
+              </th>
+              <td [class.text-gray-600]="!keyvalue.value">
+                <ng-container [ngSwitch]="keyvalue.key">
+                  <ng-container *ngSwitchCase="'Model Confidence'">
+                    {{ keyvalue.value }} %
+                  </ng-container>
+                  <ng-container *ngSwitchDefault>
+                    {{ keyvalue.value }}
+                  </ng-container>
+                </ng-container>
+              </td>
+            </tr>
+            <tr
+                *ngFor="let keyvalue of deviceDetectedCompliance | keyvalue"
+                class="group"
+            >
+              <th scope="row">
+                {{ keyvalue.key }}
+              </th>
+              <td [class.text-gray-600]="!keyvalue.value">
+                <ng-container [ngSwitch]="keyvalue.key">
+                  <ng-container *ngSwitchCase="'Model Confidence'">
+                    {{ keyvalue.value }} %
+                  </ng-container>
+                  <ng-container *ngSwitchDefault>
+                    {{ keyvalue.value }}
+                  </ng-container>
+                </ng-container>
+              </td>
+            </tr>
+            </tbody>
+          </table>
+          </app-accordion-item>
       </app-accordion>
     </div>
     <div id = "AuditForm" class = "tabcontent transcript-sub-area {{ isChat ? 'chat' : 'voice'}}" *ngIf="currentTab == 'Audit'">
@@ -1247,7 +1323,7 @@
           <mat-tab>
             <ng-template mat-tab-label>
               <span [ngClass]="selectedIndex === 0 ? 'bg-blue-300 text-black p-2 rounded-md' : 'text-gray-700'">
-                Functional Level
+                Foundation Level
               </span>
             </ng-template>
 
@@ -1269,27 +1345,28 @@
                     <span class="font-bold">
                       Overall assessment
                     </span>
-                    <span class="rounded-md text-white font-bold px-4 py-2 ml-4 capitalize"
+                    <!-- <span class="rounded-md text-white font-bold px-4 py-2 ml-4 capitalize"
                     [class.fail]="isFleStatusFail(getFleInfo(interaction.auto_fle['Overall Assessment'])[0])"
                     [class.success]="!isFleStatusFail(getFleInfo(interaction.auto_fle['Overall Assessment'])[0])">
                       {{getFleInfo(interaction.auto_fle['Overall Assessment'])[0]}}
-                    </span>
+                    </span> -->
                   </span>
                   <p class="px-2">
-                    {{getFleInfo(interaction.auto_fle['Overall Assessment'])[1]}}
+                    <!-- {{getFleInfo(interaction.auto_fle['Overall Assessment'])[1]}} -->
+                     {{interaction.auto_fle['Overall Assessment']}}
                   </p>
                 </app-accordion-item>
 
                 <!-- Functional Accordions -->
                 <app-accordion-item>
                   <span heading class="font-bold">
-                    Functional level ratings
+                    Foundation level ratings
                   </span>
                   <div class="functional-items px-2">
                     <ng-container *ngFor="let key of objectKeys(interaction.auto_fle)">
                       <div class="grid grid-cols-2 gap-1 min-h-[30px] items-center leading-tight" *ngIf="key !== 'Overall Assessment' && key !== 'FINAL THOUGHTS'">
                           <p class="text-sm font-medium pb-2 pt-2">{{ key }}</p>
-                          <app-rating-item class="inline-block h-full w-full" [rating]="interaction.auto_fle[key]['RATING']" [totalScore]="5"></app-rating-item>
+                          <app-rating-item class="inline-block h-full w-full" [rating]="interaction.auto_fle[key]['RATING']" [totalScore]="4"></app-rating-item>
                       </div>
                     </ng-container>  
                   </div>
@@ -1334,7 +1411,7 @@
 
             <!-- If PLE Data is Available -->
             
-            <div class="ple_data" *ngIf="interaction.auto_ple && interaction.auto_ple.ple">
+            <div class="ple_data" *ngIf="interaction.auto_ple && interaction?.auto_ple?.ple !== null">
 
               <div class="p-4 bg-gray-100 w-12/12 shadow-md bg-white rounded-md mb-8">
                 <!-- Product Level Content  -->          

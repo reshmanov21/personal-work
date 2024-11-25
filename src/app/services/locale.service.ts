@@ -42,11 +42,11 @@ export class LocaleService {
     const format = Object.assign({ timeZone: this.timezone }, options?.format);
 
     if (!options?.type || options.type === 'both') {
-      return date.toLocaleString(this.locale, format);
+      return date?.toLocaleString(this.locale, format);
     } else if (options.type === 'date') {
-      return date.toLocaleDateString(this.locale, format);
+      return date?.toLocaleDateString(this.locale, format);
     } else if (options.type === 'time') {
-      return date.toLocaleTimeString(this.locale, format);
+      return date?.toLocaleTimeString(this.locale, format);
     }
 
     throw new Error(`Unknown formatting type ${JSON.stringify(options)}`);

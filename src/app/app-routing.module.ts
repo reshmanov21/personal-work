@@ -1,3 +1,4 @@
+import { BlockAnalyticsGuard } from './guards/analytics.guard';
 import { Injectable, NgModule } from '@angular/core';
 import {
   Routes,
@@ -54,7 +55,7 @@ export const routes: Routes = [
   {
     path: 'preferences',
     component: PreferencesComponent,
-    canActivate: [RoleGuard],
+    canActivate: [RoleGuard, BlockAnalyticsGuard],
     data: { role: ['admin', 'developer', 'viewer', 'supervisor'] },
     resolve: {
       filterSystem: InteractionFilterSystemService,
@@ -63,7 +64,7 @@ export const routes: Routes = [
   {
     path: 'workspace',
     component: WorkspaceComponent,
-    canActivate: [RoleGuard],
+    canActivate: [RoleGuard, BlockAnalyticsGuard],
     data: { menu_icon: faTh, role: ['admin', 'developer'] },
     resolve: {
       filterSystem: InteractionFilterSystemService,
@@ -72,7 +73,7 @@ export const routes: Routes = [
   {
     path: 'dashboard',
     component: DashboardComponent,
-    canActivate: [RoleGuard],
+    canActivate: [RoleGuard, BlockAnalyticsGuard],
     resolve: {
       filterSystem: InteractionFilterSystemService,
     },
@@ -81,7 +82,7 @@ export const routes: Routes = [
   {
     path: 'interactions',
     component: InteractionsComponent,
-    canActivate: [RoleGuard],
+    canActivate: [RoleGuard, BlockAnalyticsGuard],
     resolve: {
       filterSystem: InteractionFilterSystemService,
     },
@@ -89,7 +90,7 @@ export const routes: Routes = [
   },
   {
     path: 'interactions/:id',
-    canActivate: [RoleGuard],
+    canActivate: [RoleGuard, BlockAnalyticsGuard],
     component: InteractionViewComponent,
     resolve: {
       filterSystem: InteractionFilterSystemService,
@@ -99,7 +100,7 @@ export const routes: Routes = [
   // {
   //   path: 'timelines',
   //   component: TimelinesComponent,
-  //   canActivate: [RoleGuard],
+  //   canActivate: [RoleGuard, BlockAnalyticsGuard],
   //   resolve: {
   //     filterSystem: InteractionFilterSystemService,
   //   },
@@ -109,13 +110,13 @@ export const routes: Routes = [
     path: 'bi',
     pathMatch: 'full',
     redirectTo: 'bi/simple',
-    canActivate: [RoleGuard],
+    canActivate: [RoleGuard, BlockAnalyticsGuard],
     data: { menu_icon: faLightbulb, menu_name: 'Business Intelligence' , role: ['admin', 'developer', 'viewer', 'supervisor']},
   },
   {
     path: 'bi/simple',
     component: BiSimpleViewComponent,
-    canActivate: [RoleGuard],
+    canActivate: [RoleGuard, BlockAnalyticsGuard],
     data: { menu_name: 'Basic View', menu_group: 'bi' , role: ['admin', 'developer', 'viewer', 'supervisor']},
     resolve: {
       filterSystem: InteractionFilterSystemService,
@@ -124,7 +125,7 @@ export const routes: Routes = [
   {
     path: 'bi/advanced',
     component: BiAdvancedViewComponent,
-    canActivate: [RoleGuard],
+    canActivate: [RoleGuard, BlockAnalyticsGuard],
     data: { menu_name: 'Advanced View', menu_group: 'bi', role: ['admin', 'developer', 'viewer', 'supervisor'] },
     resolve: {
       filterSystem: InteractionFilterSystemService,
@@ -133,7 +134,7 @@ export const routes: Routes = [
   // {
   //   path: 'transfers',
   //   component: TransfersComponent,
-  //   canActivate: [RoleGuard],
+  //   canActivate: [RoleGuard, BlockAnalyticsGuard],
   //   resolve: {
   //     filterSystem: InteractionFilterSystemService,
   //   },
@@ -142,14 +143,14 @@ export const routes: Routes = [
   // {
   //   path: 'automation',
   //   pathMatch: 'full',
-  //   canActivate: [RoleGuard],
+  //   canActivate: [RoleGuard, BlockAnalyticsGuard],
   //   redirectTo: 'automation/exports',
   //   data: { menu_icon: faMagic , role: ['admin', 'developer', 'viewer', 'supervisor']},
   // },
   {
     path: 'automation/exports',
     component: ExportsComponent,
-    canActivate: [RoleGuard],
+    canActivate: [RoleGuard, BlockAnalyticsGuard],
     resolve: {
       filterSystem: InteractionFilterSystemService,
       filterExports: ExportFiltersResolver,
@@ -160,13 +161,13 @@ export const routes: Routes = [
     path: 'admin',
     pathMatch: 'full',
     redirectTo: 'admin/sessions',
-    canActivate: [RoleGuard],
+    canActivate: [RoleGuard, BlockAnalyticsGuard],
     data: { menu_icon: faCog, role: ['admin', 'developer'] },
   },
   {
     path: 'admin/sessions',
     component: SessionsComponent,
-    canActivate: [RoleGuard],
+    canActivate: [RoleGuard, BlockAnalyticsGuard],
     data: { role: ['admin', 'developer'], menu_name: 'Sessions', menu_group: 'admin' },
     resolve: {
       filterSystem: AdminFilterSystemService,
@@ -175,7 +176,7 @@ export const routes: Routes = [
   {
     path: 'admin/data-dictionary',
     component: DataDictionaryComponent,
-    canActivate: [RoleGuard],
+    canActivate: [RoleGuard, BlockAnalyticsGuard],
     data: { role: ['admin', 'developer'], menu_name: 'Data Dictionary', menu_group: 'admin' },
     resolve: {
       filterSystem: InteractionFilterSystemService,
@@ -184,7 +185,7 @@ export const routes: Routes = [
   {
     path: 'admin/ingestion',
     component: IngestionComponent,
-    canActivate: [RoleGuard],
+    canActivate: [RoleGuard, BlockAnalyticsGuard],
     data: { role: ['admin', 'developer'], menu_name: 'Ingestion', menu_group: 'admin' },
     resolve: {
       filterSystem: AdminFilterSystemService,

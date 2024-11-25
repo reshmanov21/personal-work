@@ -20,6 +20,7 @@ import { Loadable, Loading } from './loading';
 import { merge } from 'lodash';
 import { Turn } from './transcript';
 import { databaseError, databaseWarning } from './utils';
+import { Compliance } from './interaction';
 
 export const RESET_FILTERS: FilterNameValue = { filter_name: 'resetSession', filter_value: 'true' };
 
@@ -816,6 +817,13 @@ export abstract class FilterSystem<
     );
   }
 
+  public getComplianceData(jsonObject: any): Observable<Compliance> {
+    return this.http.post<Compliance>(
+      'fn_get_compliance_data',
+      jsonObject,
+      {}
+    );
+  }
   public getOnDemandTranscript(call_recording_timestamp: string, call_recording_id: string): any {
     let temp = false;
     return this.http.post<unknown>(

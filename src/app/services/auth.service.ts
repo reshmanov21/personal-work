@@ -36,11 +36,37 @@ export class AuthService {
   public userId: string;
   public isManager = false;
 
+  private _onlyAnalyticsDashboard = false;
+
   constructor(
     public config: AppConfigService,
     private oauthService: OAuthService,
     private router: Router
-  ) {}
+  ) {
+    // Checking how application is loaded
+    if (window.self !== window.top) {
+      console.log("This page is inside an iframe.");
+      let parentURL = null;
+      try {
+        parentURL = window.top?.location.href;
+      } catch (e) {
+        console.log(
+          "Unable to access parent URL due to cross-origin restrictions.",
+          e
+        );
+        parentURL = document.referrer;
+      }
+      this._onlyAnalyticsDashboard = true;
+    } else if (config.config.analytics_only) {
+      this._onlyAnalyticsDashboard = true;
+    } else {
+      this._onlyAnalyticsDashboard = false;
+    }
+  }
+
+  public get onlyAnalyticsDashboard() {
+    return this._onlyAnalyticsDashboard;
+  }
 
   public get isLoggedIn() {
     return this._isLoggedIn;

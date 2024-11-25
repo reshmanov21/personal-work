@@ -119,6 +119,21 @@ export type KnownChartDataType = {
   >]?: string;
 };
 
+export interface Compliance {
+  timestamp: string;
+  reason: string;
+  model_name: string;
+  image_file: string;
+  objects:{
+    object: string;
+    conf: number;
+    xmin: number;
+    ymin: number;
+    xmax: number;
+    ymax: number;
+  }[];
+}
+
 export interface KnownChartData extends KnownChartDataType {
   readonly sentiment_per_min: number;
   readonly motive?: Motive[];

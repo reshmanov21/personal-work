@@ -1,27 +1,32 @@
 :host {
-  @apply grid h-screen w-screen;
+  display: block;
+  @apply h-screen w-screen;
 
-  grid-template-areas:
-    'header'
-    'filters'
-    'outlet';
-
-  grid-template-columns: 1fr;
-  grid-template-rows: theme('height.10') theme('height.16') calc(
-      100vh - (theme('height.10') + theme('height.16'))
-    );
-
-  @screen md {
+  &:not(.only-analytics) {
+    @apply grid;
+  
     grid-template-areas:
-      'header header'
-      'subheader subheader'
-      'navbar filters'
-      'navbar outlet';
-
-    grid-template-columns: auto 1fr;
-    grid-template-rows: theme('height.10') theme('height.16') theme('height.16') calc(
-        100vh - (theme('height.10') + ( theme('height.16') * 2))
+      'header'
+      'filters'
+      'outlet';
+  
+    grid-template-columns: 1fr;
+    grid-template-rows: theme('height.10') theme('height.16') calc(
+        100vh - (theme('height.10') + theme('height.16'))
       );
+  
+    @screen md {
+      grid-template-areas:
+        'header header'
+        'subheader subheader'
+        'navbar filters'
+        'navbar outlet';
+  
+      grid-template-columns: auto 1fr;
+      grid-template-rows: theme('height.10') theme('height.16') theme('height.16') calc(
+          100vh - (theme('height.10') + ( theme('height.16') * 2))
+        );
+    }
   }
 
   &:not(.filter-system) {
@@ -43,7 +48,8 @@
 
 .splash-screen {
   @apply flex flex-col items-center justify-center bg-white text-indigo-500;
-
+  height: 100%;
+  width: 100% ;
   grid-column: 1 / -1;
   grid-row: 1 / -1;
 

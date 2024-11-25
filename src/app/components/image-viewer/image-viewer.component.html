@@ -1,0 +1,19 @@
+<div class="no-data" *ngIf="!data.imgSrc.length">
+    No images available
+</div>
+
+<div class="image-viewer" *ngIf="data.imgSrc.length">
+    
+    <div class="controls" *ngIf="data.imgSrc.length > 1">
+        <div class="prev action" (click)="changeImage('PREVIOUS')">
+           <fa-icon [icon]="faAngleLeft"></fa-icon>
+        </div>
+        <div class="next action" (click)="changeImage('NEXT')">
+           <fa-icon [icon]="faAngleRight"></fa-icon>
+        </div>
+    </div>
+    <div class="showcase">
+        <img [src]="data.imgSrc[currentIndex]">
+    </div>
+
+</div>
