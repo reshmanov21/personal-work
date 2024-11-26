@@ -50,7 +50,7 @@ import { BinarySwitchFilterComponent } from './components/filters/binary-switch-
 import { ListFilterComponent } from './components/filters/list-filter/list-filter.component';
 import { DateFilterComponent } from './components/filters/date-filter/date-filter.component';
 import { TranscriptQueriesFilterComponent } from './components/filters/transcript-queries-filter/transcript-queries-filter.component';
-import { AnychartComponent } from './charts/anychart/anychart.component';
+//import { AnychartComponent } from './charts/anychart/anychart.component';
 import { AppConfigService } from './services/app-config.service';
 import { PromisableButtonComponent } from './components/promisable-button/promisable-button.component';
 import { BookmarksComponent } from './components/bookmarks/bookmarks.component';
@@ -166,7 +166,6 @@ const appInitializerFn = (appConfig: AppConfigService) => {
     ListFilterComponent,
     DateFilterComponent,
     TranscriptQueriesFilterComponent,
-    AnychartComponent,
     PromisableButtonComponent,
     BookmarksComponent,
     ParseTimestampPipe,

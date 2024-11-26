@@ -194,7 +194,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
     return this.settings.settings.default.interaction_view_panes;
   }
 
-  public sentimentChart = anychart.line().padding(0, 0, 0, 0).xAxis(false).yAxis(false);
+  //public sentimentChart = anychart.line().padding(0, 0, 0, 0).xAxis(false).yAxis(false);
 
   public audioUrls: string[];
 
@@ -262,12 +262,12 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
   @ViewChild('waveform')
   waveformElement: ElementRef<HTMLDivElement>;
 
-  @ViewChild('sentiment')
+  /* @ViewChild('sentiment')
   set sentimentElement(v: ElementRef<HTMLElement>) {
     if (v) {
       this.sentimentChart.container(v.nativeElement).draw();
     }
-  }
+  } */
 
   // @HostListener('document:keypress', ['$event'])
   // handleKeyboardEvent(event: KeyboardEvent) {
@@ -299,7 +299,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
 
   data1 : any = data;
   ngOnInit(): void {
-    this.sentimentChart.credits().enabled(false);
+    //this.sentimentChart.credits().enabled(false);
     this.isAgent = this.auth.isAgent;
 
     this.route.queryParamMap.subscribe((params) => {
@@ -393,8 +393,8 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
   }
 
   ngOnDestroy(): void {
-    this.sentimentChart.dispose();
-    this.sentimentChart = undefined;
+    //this.sentimentChart.dispose();
+    //this.sentimentChart = undefined;
 
     this.wave?.destroy();
 
@@ -664,7 +664,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
                                    ];
                                   }) || [];
 
-                                this.sentimentChart
+                                /* this.sentimentChart
                                   .line(mappedSentiment)
                                   .normal()
                                   .stroke('2 #9ae6b4')
@@ -673,7 +673,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
                                 this.sentimentChart.xScale(anychart.scales.linear());
                                 (this.sentimentChart.xScale() as anychart.scales.Linear)
                                   .minimum(0)
-                                  .maximum(transcript.metadata.duration / 1000);
+                                  .maximum(transcript.metadata.duration / 1000); */
                               }           
                             })
                           );
@@ -1026,7 +1026,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
                                    ];
                                   }) || [];
 
-                                this.sentimentChart
+                                /* this.sentimentChart
                                   .line(mappedSentiment)
                                   .normal()
                                   .stroke('2 #9ae6b4')
@@ -1035,7 +1035,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
                                 this.sentimentChart.xScale(anychart.scales.linear());
                                 (this.sentimentChart.xScale() as anychart.scales.Linear)
                                   .minimum(0)
-                                  .maximum(transcript.metadata.duration / 1000);
+                                  .maximum(transcript.metadata.duration / 1000); */
                               }    
                               this.transcribeButton = true;
                               this.load_transcript = true;
