@@ -4,15 +4,10 @@ import {
   Routes,
   RouterModule,
   Resolve,
-  ActivatedRouteSnapshot,
-  RouterStateSnapshot,
 } from '@angular/router';
 import { DashboardComponent } from './tabs/dashboard/dashboard.component';
 import { InteractionsComponent } from './tabs/interactions/interactions.component';
-import { TimelinesComponent } from './tabs/timelines/timelines.component';
 import { InteractionViewComponent } from './tabs/interactions/interaction-view/interaction-view.component';
-import { WorkspaceComponent } from './tabs/workspace/workspace.component';
-import { TransfersComponent } from './tabs/transfers/transfers.component';
 import { RoleGuard } from './guards/role.guard';
 import { NavigateGuard } from './guards/navigate.guard';
 import { DataDictionaryComponent } from './tabs/admin/data-dictionary/data-dictionary.component';
@@ -21,19 +16,11 @@ import { AdminFilterSystemService } from './services/admin-filter-system.service
 import { InteractionFilterSystemService } from './services/interaction-filter-system.service';
 import { ExportsComponent } from './tabs/automation/exports/exports.component';
 import {
-  faChartBar,
   faCog,
-  faCropAlt,
   faHome,
   faLineChart,
-  faMagic,
-  faRandom,
-  faSwatchbook,
-  faTh,
 } from '@fortawesome/free-solid-svg-icons';
 import { faComments, faLightbulb } from '@fortawesome/free-regular-svg-icons';
-import { BiSimpleViewComponent } from './tabs/business-intelligence/bi-simple-view/bi-simple-view.component';
-import { BiAdvancedViewComponent } from './tabs/business-intelligence/bi-advanced-view/bi-advanced-view.component';
 import { Observable, zip } from 'rxjs';
 import { PreferencesComponent } from './tabs/preferences/preferences.component';
 import { IngestionComponent } from './tabs/admin/ingestion/ingestion.component';
@@ -61,15 +48,15 @@ export const routes: Routes = [
       filterSystem: InteractionFilterSystemService,
     },
   },
-  {
-    path: 'workspace',
-    component: WorkspaceComponent,
-    canActivate: [RoleGuard, BlockAnalyticsGuard],
-    data: { menu_icon: faTh, role: ['admin', 'developer'] },
-    resolve: {
-      filterSystem: InteractionFilterSystemService,
-    },
-  },
+  // {
+  //   path: 'workspace',
+  //   component: WorkspaceComponent,
+  //   canActivate: [RoleGuard, BlockAnalyticsGuard],
+  //   data: { menu_icon: faTh, role: ['admin', 'developer'] },
+  //   resolve: {
+  //     filterSystem: InteractionFilterSystemService,
+  //   },
+  // },
   {
     path: 'dashboard',
     component: DashboardComponent,
@@ -106,31 +93,31 @@ export const routes: Routes = [
   //   },
   //   data: { menu_icon: faChartBar, role: ['admin', 'developer', 'viewer', 'supervisor'] },
   // },
-  {
-    path: 'bi',
-    pathMatch: 'full',
-    redirectTo: 'bi/simple',
-    canActivate: [RoleGuard, BlockAnalyticsGuard],
-    data: { menu_icon: faLightbulb, menu_name: 'Business Intelligence' , role: ['admin', 'developer', 'viewer', 'supervisor']},
-  },
-  {
-    path: 'bi/simple',
-    component: BiSimpleViewComponent,
-    canActivate: [RoleGuard, BlockAnalyticsGuard],
-    data: { menu_name: 'Basic View', menu_group: 'bi' , role: ['admin', 'developer', 'viewer', 'supervisor']},
-    resolve: {
-      filterSystem: InteractionFilterSystemService,
-    },
-  },
-  {
-    path: 'bi/advanced',
-    component: BiAdvancedViewComponent,
-    canActivate: [RoleGuard, BlockAnalyticsGuard],
-    data: { menu_name: 'Advanced View', menu_group: 'bi', role: ['admin', 'developer', 'viewer', 'supervisor'] },
-    resolve: {
-      filterSystem: InteractionFilterSystemService,
-    },
-  },
+  // {
+  //   path: 'bi',
+  //   pathMatch: 'full',
+  //   redirectTo: 'bi/simple',
+  //   canActivate: [RoleGuard, BlockAnalyticsGuard],
+  //   data: { menu_icon: faLightbulb, menu_name: 'Business Intelligence' , role: ['admin', 'developer', 'viewer', 'supervisor']},
+  // },
+  // {
+  //   path: 'bi/simple',
+  //   component: BiSimpleViewComponent,
+  //   canActivate: [RoleGuard, BlockAnalyticsGuard],
+  //   data: { menu_name: 'Basic View', menu_group: 'bi' , role: ['admin', 'developer', 'viewer', 'supervisor']},
+  //   resolve: {
+  //     filterSystem: InteractionFilterSystemService,
+  //   },
+  // },
+  // {
+  //   path: 'bi/advanced',
+  //   component: BiAdvancedViewComponent,
+  //   canActivate: [RoleGuard, BlockAnalyticsGuard],
+  //   data: { menu_name: 'Advanced View', menu_group: 'bi', role: ['admin', 'developer', 'viewer', 'supervisor'] },
+  //   resolve: {
+  //     filterSystem: InteractionFilterSystemService,
+  //   },
+  // },
   // {
   //   path: 'transfers',
   //   component: TransfersComponent,

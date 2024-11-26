@@ -10,15 +10,6 @@ import {
 // TODO: Uncomment when @angular-builders/custom-webpack is out of beta and fixes
 // the issue with angular not loading when chunked
 
-// import 'anychart/dist/js/anychart-base.min.js';
-// import 'anychart/dist/js/anychart-circular-gauge.min.js';
-// import 'anychart/dist/js/anychart-treemap.min.js';
-// import 'anychart/dist/js/anychart-exports.min.js';
-// import 'anychart/dist/js/anychart-ui.min.js';
-// import 'anychart/dist/js/anychart-map.min.js';
-// import 'anychart/dist/js/anychart-stock.min.js';
-
-anychart.licenseKey('cr-x.com-e93bc32c-7750cf68');
 
 declare const require: {
   context(
