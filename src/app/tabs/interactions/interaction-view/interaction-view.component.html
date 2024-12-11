@@ -271,7 +271,7 @@
     <div> 
       <button *ngIf="errorTranscript && !transcribeButton" 
         class="text-xl rounded-lg text-white p-4 relative m-0 mt-4 ml-2 
-        {{ load_transcript || isIvr ? ' transcribe_button transcribe ' : 'disable_transcribe_button transcribe' }}"
+        {{ load_transcript ? ' transcribe_button transcribe ' : 'disable_transcribe_button transcribe' }}"
         [disabled]="!load_transcript" 
         (click)="load_transcript && process_transcript()">
         Transcribe
