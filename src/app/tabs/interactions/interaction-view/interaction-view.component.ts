@@ -135,6 +135,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
   private readonly destroy$ = new Subject<void>();
 
   public isChat = false;
+  public isIvr = false;
   public followTranscript = true;
 
   public interaction: KnownChartData;
@@ -519,6 +520,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
             //   this.start_queue = [];
             // }
             this.isChat = interaction.interaction_type === 'Chat' || interaction["metadata_channel_unique_name"] === 'chat' || interaction["metadata_channel_unique_name"] === 'email';
+            this.isIvr = interaction.interaction_type === 'IVR' || interaction["metadata_channel_unique_name"] === 'ivr';
             this.cd.markForCheck();
           }),
           switchMap((interaction) => {
