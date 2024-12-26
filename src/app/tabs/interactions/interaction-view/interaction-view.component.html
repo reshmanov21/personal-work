@@ -1194,8 +1194,11 @@
                 <ng-container [ngSwitch]="question.field_type">
                   <input *ngSwitchCase="'text'" type="text" id="{{ question.uniqueId }}" name="{{ question.uniqueId }}" [(ngModel)]="qa_form_json?.additional_questions[i].selectedValue" [disabled]="!editFlag" [required]="question.required" />
                   <textarea *ngSwitchCase="'textArea'" id="{{ question.uniqueId }}" name="{{ question.uniqueId }}" [(ngModel)]="qa_form_json?.additional_questions[i].selectedValue" [disabled]="!editFlag" [required]="question.required" class="commentBox"></textarea>
-                  <select *ngSwitchCase="'dropdown'" id="{{ question.uniqueId }}" name="{{ question.uniqueId }}" [(ngModel)]="qa_form_json?.additional_questions[i].selectedValue" [disabled]="!editFlag" [required]="question.required"  class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500 h-6">
-                    <option *ngFor="let option of question.options" [value]="option.value">{{ option.display }}</option>
+                  <select *ngSwitchCase="'dropdown'" id="{{ question.uniqueId }}" name="{{ question.uniqueId }}" [(ngModel)]="qa_form_json?.additional_questions[i].selectedValue" [disabled]="!editFlag" [required]="question.required" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500 h-6">
+                    <!-- For conditional dropdown, using a helper function -->
+                    <option *ngFor="let option of getDropdownOptions(question, i)" [value]="option.value">
+                      {{ option.display }}
+                    </option>
                   </select>
                 </ng-container>
               </td>

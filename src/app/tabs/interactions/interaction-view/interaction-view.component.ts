@@ -972,6 +972,17 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
 
   }
 
+  public getDropdownOptions(question: any, index: number): any[] {
+    if (question.conditional && question.dependsOn) {
+      const parentQuestion = this.qa_form_json.additional_questions.find(
+        (q: any) => q.uniqueId === question.dependsOn
+      );
+      const parentValue = parentQuestion?.selectedValue;
+      return question.options_map ? (question.options_map[parentValue] || []) : question.options || [];
+    }
+    return question.options || [];
+  }
+
   public load_transcript : boolean = true;
   
   public process_transcript() : void {
