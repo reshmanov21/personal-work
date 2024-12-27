@@ -136,6 +136,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
 
   public isChat = false;
   public followTranscript = true;
+  public isVoiceWorkerEvent = false;
 
   public interaction: KnownChartData;
   public interactionDetails: KnownChartDataType;
@@ -301,6 +302,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
   ngOnInit(): void {
     this.sentimentChart.credits().enabled(false);
     this.isAgent = this.auth.isAgent;
+    this.isVoiceWorkerEvent = this.interaction.data_resource_type === "voice_worker";
 
     this.route.queryParamMap.subscribe((params) => {
       this.queryParams = { clientid: params.get('clientid'), accountid: params.get('accountid') };

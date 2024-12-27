@@ -176,7 +176,7 @@
         </div>
       </div>
       <section
-          [class.hidden]="isChat || errorAudio"
+          [class.hidden]="isChat || errorAudio || isVoiceWorkerEvent"
           class="waveform sticky flex flex-col p-2 bg-white"
           ngClass="audioOnly"
           style="z-index: 1">
@@ -234,7 +234,7 @@
   </div>
 
   <div class="px-2 shadow bg-white transcript-area ml-4 {{ isChat ? 'grid-chat-height' : 'grid-voice-height'}}">
-    <div *ngIf="!isAgent && isChat" id="backButton" class="flex h-8 mr-2 mt-2 button-bar interaction-view-back-btn">
+    <div *ngIf="!isAgent && isChat && isVoiceWorkerEvent " id="backButton" class="flex h-8 mr-2 mt-2 button-bar interaction-view-back-btn">
       <a
           class="flex items-center"
           style="font-weight: 600"
