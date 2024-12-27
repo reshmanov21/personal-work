@@ -428,8 +428,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
               this.router.navigate(['/access-denied'],{queryParams: this.queryParams});
             }
 
-            if (this.interaction["metadata_channel_unique_name"] == "ivr" || 
-              this.interaction["metadata_channel_unique_name"] == "voice") {
+            if (this.interaction["metadata_channel_unique_name"] == "ivr") {
               this.transcribeButton = false;
             }
 
