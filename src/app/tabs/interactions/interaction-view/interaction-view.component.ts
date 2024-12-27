@@ -1311,7 +1311,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
         "qa_overall_score": this.assignScore().toString()
       }
     this.filterSystem.updateQaFormJson(this.interaction.call_recording_id, request, htmlMessage);
-    this.filterSystem.sendEmail(this.auth.getUserName()+","+this.agentMail, subject, htmlMessage);
+    this.filterSystem.sendEmail(this.auth.getUserName()+","+this.agentMail, null, subject, htmlMessage);
       // alert("Form submitted and Mail sent successfully");
       this.snackbarService.openSnackbar(
         'Form submitted and Mail sent successfully',
@@ -1389,7 +1389,7 @@ export class DialogOverview {
     htmlMessage += "<br></html>";
     var subject = "QA Audit : Agent Feedback : "+this.data.interactionId;
     this.filterSystem.updateAgentApproval(this.data.interactionId, request);
-    this.filterSystem.sendEmail(this.data.recipientList, subject, htmlMessage);
+    this.filterSystem.sendEmail(this.data.recipientList, this.filterSystem.clientConfig.CI_QA_SUPERVISORS, subject, htmlMessage);
     this.snackbarService.openSnackbar(
       'Successfully submitted your response',
       undefined,

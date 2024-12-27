@@ -77,6 +77,7 @@ export interface ClientConfig {
   CI_ENABLE_VIDEO_SCREENING: boolean;
   CI_ENABLE_SUMMARY_SCORING: boolean;
   CI_QA_FORM: any;
+  CI_QA_SUPERVISORS: any;
 }
 
 export interface ListNameValue<Names extends string = string> {
@@ -915,7 +916,7 @@ export abstract class FilterSystem<
     .subscribe(() => this._filtersUpdated$.next({ loading: false }));
   } 
 
-  public sendEmail(emailTo : string, subject : string, htmlMessage: String) : any{
+  public sendEmail(emailTo : string, emailCC : string, subject : string, htmlMessage: String) : any{
     return this.http.post<String>
     (
       'fn_send_email', 
@@ -923,6 +924,7 @@ export abstract class FilterSystem<
       {
         params: { 
           emailTo: emailTo,
+          emailCC:  emailCC,
           subject: subject
         }
       }
