@@ -302,7 +302,6 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
   ngOnInit(): void {
     this.sentimentChart.credits().enabled(false);
     this.isAgent = this.auth.isAgent;
-    this.isVoiceWorkerEvent = this.interaction.data_resource_type === "voice_worker";
 
     this.route.queryParamMap.subscribe((params) => {
       this.queryParams = { clientid: params.get('clientid'), accountid: params.get('accountid') };
@@ -520,6 +519,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
             //   this.start_queue = [];
             // }
             this.isChat = interaction.interaction_type === 'Chat' || interaction["metadata_channel_unique_name"] === 'chat' || interaction["metadata_channel_unique_name"] === 'email';
+            this.isVoiceWorkerEvent = this.interaction?.["metadata_channel_unique_name"] === "voice" && this.interaction?.["data_resource_type"] === "worker";
             this.cd.markForCheck();
           }),
           switchMap((interaction) => {
