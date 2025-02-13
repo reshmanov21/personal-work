@@ -517,7 +517,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
             //   });
             //   this.start_queue = [];
             // }
-            this.isChat = interaction.interaction_type === 'Chat' || interaction["metadata_channel_unique_name"] === 'chat' || interaction["metadata_channel_unique_name"] === 'email';
+            this.isChat = interaction.interaction_type === 'Chat' || interaction["metadata_channel_unique_name"] === 'chat' || interaction["metadata_channel_unique_name"] === 'email' || (interaction["metadata_channel_unique_name"] === "voice" && interaction["data_resource_type"] === "worker");
             this.cd.markForCheck();
           }),
           switchMap((interaction) => {

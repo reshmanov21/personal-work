@@ -1369,7 +1369,7 @@
                     <ng-container *ngFor="let key of objectKeys(interaction.auto_fle)">
                       <div class="grid grid-cols-2 gap-1 min-h-[30px] items-center leading-tight" *ngIf="key !== 'Overall Assessment' && key !== 'FINAL THOUGHTS'">
                           <p class="text-sm font-medium pb-2 pt-2">{{ key }}</p>
-                          <app-rating-item class="inline-block h-full w-full" [rating]="interaction.auto_fle[key]['RATING']" [totalScore]="4"></app-rating-item>
+                          <app-rating-item class="inline-block h-full w-full" [rating]="interaction.auto_fle[key]['RATING'] || interaction.auto_fle[key]['rating']" [totalScore]="4"></app-rating-item>
                       </div>
                     </ng-container>  
                   </div>
