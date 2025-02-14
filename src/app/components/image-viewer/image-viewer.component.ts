@@ -24,9 +24,9 @@ export class ImageViewerComponent {
         this.currentIndex = newIndex >= this.data.imgSrc.length ? 0 : newIndex;
         break;
       case "PREVIOUS":
-        newIndex = this.currentIndex - 1;
+        let prevNewIndex = this.currentIndex - 1;
         this.currentIndex =
-          newIndex < 0 ? this.data.imgSrc.length - 1 : newIndex;
+          prevNewIndex < 0 ? this.data.imgSrc.length - 1 : prevNewIndex;
         break;
     }
   }
