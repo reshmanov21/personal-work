@@ -747,6 +747,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
           let confAvg = (deviceAvg / deviceCount) * 100
           this.deviceDetectedCompliance = {"Compliance Missed": "Device Detected", "Model Confidence": confAvg.toFixed(2)};
         }
+        this.cd.markForCheck();
     })
   }
 
