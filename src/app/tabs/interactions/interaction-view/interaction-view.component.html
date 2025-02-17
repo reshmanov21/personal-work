@@ -1072,7 +1072,7 @@
           </div>
         </app-accordion-item>
         <app-accordion-item [(selected)]="selectedAccordions.compliance"
-                            *ngIf="isObjectValid(complianceDetails)">
+                            *ngIf="complianceData && complianceData.length > 0">
           <span
               heading
               class="w-full flex justify-between"
@@ -1080,73 +1080,78 @@
           >
             Workforce Compliance
           </span>
-          <table class="details-table text-xs">
-            <tbody>
-            <tr
-                *ngFor="let keyvalue of complianceDetails | keyvalue"
-                class="group"
-            >
-              <th scope="row">
-                {{ keyvalue.key }}
-              </th>
-              <td [class.text-gray-600]="!keyvalue.value">
-                <ng-container [ngSwitch]="keyvalue.key">
-                  <ng-container *ngSwitchCase="'Timestamp'">
-                    {{ keyvalue.value | formatDate }}
+          <ng-container *ngFor="let violation of complianceData">
+            <h2 class="font-medium underline mb-2 mt-4" *ngIf="complianceData.length > 1">
+              Violation: {{violation["tableData"]["Reason"]}}
+            </h2>
+            <table class="details-table text-xs">
+              <tbody>
+              <tr
+                  *ngFor="let keyvalue of violation['tableData'] | keyvalue"
+                  class="group"
+              >
+                <th scope="row">
+                  {{ keyvalue.key }}
+                </th>
+                <td [class.text-gray-600]="!keyvalue.value">
+                  <ng-container [ngSwitch]="keyvalue.key">
+                    <ng-container *ngSwitchCase="'Timestamp'">
+                      {{ keyvalue.value | formatDate }}
+                    </ng-container>
+                    <ng-container *ngSwitchCase="'Images'">
+                      <a
+                            tabindex="0"
+                            (click)="openImages(violation)"
+                        >
+                        Open Images
+                      </a>
+                    </ng-container>
+                    <ng-container *ngSwitchDefault>
+                      {{ keyvalue.value }}
+                    </ng-container>
                   </ng-container>
-                  <ng-container *ngSwitchCase="'Image URL'">
-                    <a
-                          tabindex="0"
-                          (click)="openImages()"
-                      >
-                      Open Images
-                    </a>
+                </td>
+              </tr>
+              <tr
+                  *ngFor="let keyvalue of violation['shoulderSurfing'] | keyvalue"
+                  class="group"
+              >
+                <th scope="row">
+                  {{ keyvalue.key }}
+                </th>
+                <td [class.text-gray-600]="!keyvalue.value">
+                  <ng-container [ngSwitch]="keyvalue.key">
+                    <ng-container *ngSwitchCase="'Model Confidence'">
+                      {{ keyvalue.value }} %
+                    </ng-container>
+                    <ng-container *ngSwitchDefault>
+                      {{ keyvalue.value }}
+                    </ng-container>
                   </ng-container>
-                  <ng-container *ngSwitchDefault>
-                    {{ keyvalue.value }}
+                </td>
+              </tr>
+              <tr
+                  *ngFor="let keyvalue of violation['deviceDetected'] | keyvalue"
+                  class="group"
+              >
+                <th scope="row">
+                  {{ keyvalue.key }}
+                </th>
+                <td [class.text-gray-600]="!keyvalue.value">
+                  <ng-container [ngSwitch]="keyvalue.key">
+                    <ng-container *ngSwitchCase="'Model Confidence'">
+                      {{ keyvalue.value }} %
+                    </ng-container>
+                    <ng-container *ngSwitchDefault>
+                      {{ keyvalue.value }}
+                    </ng-container>
                   </ng-container>
-                </ng-container>
-              </td>
-            </tr>
-            <tr
-                *ngFor="let keyvalue of personDetectedCompliance | keyvalue"
-                class="group"
-            >
-              <th scope="row">
-                {{ keyvalue.key }}
-              </th>
-              <td [class.text-gray-600]="!keyvalue.value">
-                <ng-container [ngSwitch]="keyvalue.key">
-                  <ng-container *ngSwitchCase="'Model Confidence'">
-                    {{ keyvalue.value }} %
-                  </ng-container>
-                  <ng-container *ngSwitchDefault>
-                    {{ keyvalue.value }}
-                  </ng-container>
-                </ng-container>
-              </td>
-            </tr>
-            <tr
-                *ngFor="let keyvalue of deviceDetectedCompliance | keyvalue"
-                class="group"
-            >
-              <th scope="row">
-                {{ keyvalue.key }}
-              </th>
-              <td [class.text-gray-600]="!keyvalue.value">
-                <ng-container [ngSwitch]="keyvalue.key">
-                  <ng-container *ngSwitchCase="'Model Confidence'">
-                    {{ keyvalue.value }} %
-                  </ng-container>
-                  <ng-container *ngSwitchDefault>
-                    {{ keyvalue.value }}
-                  </ng-container>
-                </ng-container>
-              </td>
-            </tr>
-            </tbody>
-          </table>
-          </app-accordion-item>
+                </td>
+              </tr>
+              </tbody>
+            </table>
+          </ng-container>
+        </app-accordion-item>
       </app-accordion>
     </div>
     <div id = "AuditForm" class = "tabcontent transcript-sub-area {{ isChat ? 'chat' : 'voice'}}" *ngIf="currentTab == 'Audit'">
