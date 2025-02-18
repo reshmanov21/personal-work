@@ -732,7 +732,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
           data.forEach(item => {
             let complianceDetails = {
               "tableData": {
-                "Images": item?.["image_file"] ? data[0]["image_file"] : [],
+                "Images": item?.["image_file"] ? item?.["image_file"] : [],
                 "Timestamp": item?.timestamp,
                 "Reason": item?.reason,
               }
