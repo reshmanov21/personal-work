@@ -5,7 +5,7 @@ sleep 3
 
 # Building Project
 echo "Running Pre-Build"
-npm run prebuild:prod:sourcemap
+npm run prebuild:prod
 
 if [ $? -eq 0 ]; then
         echo "Pre-Build Success"
@@ -14,7 +14,7 @@ else
 fi
 
 echo "Running Build"
-npm run build:prod:sourcemap
+npm run build:prod
 
 if [ $? -eq 0 ]; then
         echo "Project Build Successfully"
