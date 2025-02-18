@@ -158,6 +158,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
   public start_queue = [];
   public end_queue = [];
   
+  public complianceData: any[];
   public complianceDetails: {};
   public personDetectedCompliance: {};
   public deviceDetectedCompliance: {};
@@ -711,12 +712,12 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
       });
   }
 
-  public openImages() {
+  public openImages(violation) {
     this.dialog.open(ImageViewerComponent, {
       minHeight: "200px",
       minWidth: "300px",
       data: {
-        imgSrc: this.complianceDetails["Image URL"],
+        imgSrc: violation["tableData"]["Images"],
       },
     });
   }
@@ -725,27 +726,42 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
     this.filterSystem.getComplianceData({call_recording_id: id})
     .subscribe(
       (data) => {
-        this.complianceDetails = {
-          "Image URL": data?.[0]?.["image_file"] ? data[0]["image_file"] : [],
-          "Timestamp": data?.[0]?.timestamp,
-        };
-        var personAvg = 0, deviceAvg = 0, personCount =0, deviceCount =0;
-        data?.[0]?.objects.forEach((obj) => {
-          if (obj.object.toLowerCase().trim() == "person") {
-              personAvg += obj.conf;
-              personCount++;
-          } else {
-              deviceAvg += obj.conf;
-              deviceCount++;
-          }
-        });
-        if(personCount > 0) {
-          let confAvg = (personAvg / personCount) * 100
-          this.personDetectedCompliance = {"Compliance Missed": "Shoulder Surfing", "Model Confidence": confAvg.toFixed(2)};
-        }
-        if(deviceCount > 0) {
-          let confAvg = (deviceAvg / deviceCount) * 100
-          this.deviceDetectedCompliance = {"Compliance Missed": "Device Detected", "Model Confidence": confAvg.toFixed(2)};
+        this.complianceData = [];
+        if (data instanceof Array && data.length > 0) {
+          data.forEach(item => {
+            let complianceDetails = {
+              "tableData": {
+                "Images": item?.["image_file"] ? item?.["image_file"] : [],
+                "Timestamp": item?.timestamp,
+                "Reason": item?.reason,
+              }
+            };
+            let personAvg = 0, deviceAvg = 0, personCount = 0, deviceCount = 0;
+            item?.objects.forEach((obj) => {
+              if (obj.object.toLowerCase().trim() == "person") {
+                  personAvg += obj.conf;
+                  personCount++;
+              } else {
+                  deviceAvg += obj.conf;
+                  deviceCount++;
+              }
+            });
+            if(personCount > 0) {
+              let confAvg = (personAvg / personCount) * 100
+              complianceDetails["shoulderSurfing"] = {
+                "Compliance Missed": "Shoulder Surfing",
+                "Model Confidence": confAvg.toFixed(2)
+              }
+            }
+            if(deviceCount > 0) {
+              let confAvg = (deviceAvg / deviceCount) * 100
+              complianceDetails["deviceDetected"] = {
+                "Compliance Missed": "Device Detected",
+                "Model Confidence": confAvg.toFixed(2)
+              }
+            }
+            this.complianceData.push(complianceDetails);
+          });
         }
         this.cd.markForCheck();
     })
