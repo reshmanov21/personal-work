@@ -713,7 +713,6 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
   }
 
   public openImages(violation) {
-    console.log("Violation data:", violation);
     this.dialog.open(ImageViewerComponent, {
       minHeight: "200px",
       minWidth: "300px",
@@ -764,30 +763,6 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
             this.complianceData.push(complianceDetails);
           });
         }
-
-        // this.complianceDetails = {
-        //   "Image URL": data?.[0]?.["image_file"] ? data[0]["image_file"] : [],
-        //   "Timestamp": data?.[0]?.timestamp,
-        // };
-        // let personAvg = 0, deviceAvg = 0, personCount =0, deviceCount =0;
-        // data?.[0]?.objects.forEach((obj) => {
-        //   if (obj.object.toLowerCase().trim() == "person") {
-        //       personAvg += obj.conf;
-        //       personCount++;
-        //   } else {
-        //       deviceAvg += obj.conf;
-        //       deviceCount++;
-        //   }
-        // });
-        // if(personCount > 0) {
-        //   let confAvg = (personAvg / personCount) * 100
-        //   this.personDetectedCompliance = {"Compliance Missed": "Shoulder Surfing", "Model Confidence": confAvg.toFixed(2)};
-        // }
-        // if(deviceCount > 0) {
-        //   let confAvg = (deviceAvg / deviceCount) * 100
-        //   this.deviceDetectedCompliance = {"Compliance Missed": "Device Detected", "Model Confidence": confAvg.toFixed(2)};
-        // }
-        console.log("compliance data:", this.complianceData);
         this.cd.markForCheck();
     })
   }
