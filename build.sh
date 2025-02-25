@@ -34,11 +34,14 @@ ARTIFACTS_PATH="../../artifacts"
 # Output file name
 OUTPUT_FILE="${GIT_TAG}.zip"
 
+# Zipping build
+cd "${PROJECT_BUILD_PATH}"
+
+mkdir -p "${ARTIFACTS_PATH}"
+
 # Removing if file already exists
 rm -f "${ARTIFACTS_PATH}/${OUTPUT_FILE}"
 
-# Zipping build
-cd "${PROJECT_BUILD_PATH}"
 zip -r "${ARTIFACTS_PATH}/${OUTPUT_FILE}" .
 
 echo "Artifact created: ${OUTPUT_FILE}"

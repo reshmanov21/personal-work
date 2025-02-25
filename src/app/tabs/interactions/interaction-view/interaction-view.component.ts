@@ -158,6 +158,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
   public start_queue = [];
   public end_queue = [];
   
+  public complianceData: any[];
   public complianceDetails: {};
   public personDetectedCompliance: {};
   public deviceDetectedCompliance: {};
@@ -424,8 +425,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
               this.router.navigate(['/access-denied'],{queryParams: this.queryParams});
             }
 
-            if (this.interaction["metadata_channel_unique_name"] == "ivr" || 
-              this.interaction["metadata_channel_unique_name"] == "voice") {
+            if (this.interaction["metadata_channel_unique_name"] == "ivr") {
               this.transcribeButton = false;
             }
 
@@ -514,7 +514,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
             //   });
             //   this.start_queue = [];
             // }
-            this.isChat = interaction.interaction_type === 'Chat' || interaction["metadata_channel_unique_name"] === 'chat' || interaction["metadata_channel_unique_name"] === 'email';
+            this.isChat = interaction.interaction_type === 'Chat' || interaction["metadata_channel_unique_name"] === 'chat' || interaction["metadata_channel_unique_name"] === 'email' || (interaction["metadata_channel_unique_name"] === "voice" && interaction["data_resource_type"] === "worker");
             this.cd.markForCheck();
           }),
           switchMap((interaction) => {
@@ -697,12 +697,12 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
       });
   }
 
-  public openImages() {
+  public openImages(violation) {
     this.dialog.open(ImageViewerComponent, {
       minHeight: "200px",
       minWidth: "300px",
       data: {
-        imgSrc: this.complianceDetails["Image URL"],
+        imgSrc: violation["tableData"]["Images"],
       },
     });
   }
@@ -711,28 +711,44 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
     this.filterSystem.getComplianceData({call_recording_id: id})
     .subscribe(
       (data) => {
-        this.complianceDetails = {
-          "Image URL": data?.[0]?.["image_file"] ? data[0]["image_file"] : [],
-          "Timestamp": data?.[0]?.timestamp,
-        };
-        var personAvg = 0, deviceAvg = 0, personCount =0, deviceCount =0;
-        data?.[0]?.objects.forEach((obj) => {
-          if (obj.object.toLowerCase().trim() == "person") {
-              personAvg += obj.conf;
-              personCount++;
-          } else {
-              deviceAvg += obj.conf;
-              deviceCount++;
-          }
-        });
-        if(personCount > 0) {
-          let confAvg = (personAvg / personCount) * 100
-          this.personDetectedCompliance = {"Compliance Missed": "Shoulder Surfing", "Model Confidence": confAvg.toFixed(2)};
+        this.complianceData = [];
+        if (data instanceof Array && data.length > 0) {
+          data.forEach(item => {
+            let complianceDetails = {
+              "tableData": {
+                "Images": item?.["image_file"] ? item?.["image_file"] : [],
+                "Timestamp": item?.timestamp,
+                "Reason": item?.reason,
+              }
+            };
+            let personAvg = 0, deviceAvg = 0, personCount = 0, deviceCount = 0;
+            item?.objects.forEach((obj) => {
+              if (obj.object.toLowerCase().trim() == "person") {
+                  personAvg += obj.conf;
+                  personCount++;
+              } else {
+                  deviceAvg += obj.conf;
+                  deviceCount++;
+              }
+            });
+            if(personCount > 0) {
+              let confAvg = (personAvg / personCount) * 100
+              complianceDetails["shoulderSurfing"] = {
+                "Compliance Missed": "Shoulder Surfing",
+                "Model Confidence": confAvg.toFixed(2)
+              }
+            }
+            if(deviceCount > 0) {
+              let confAvg = (deviceAvg / deviceCount) * 100
+              complianceDetails["deviceDetected"] = {
+                "Compliance Missed": "Device Detected",
+                "Model Confidence": confAvg.toFixed(2)
+              }
+            }
+            this.complianceData.push(complianceDetails);
+          });
         }
-        if(deviceCount > 0) {
-          let confAvg = (deviceAvg / deviceCount) * 100
-          this.deviceDetectedCompliance = {"Compliance Missed": "Device Detected", "Model Confidence": confAvg.toFixed(2)};
-        }
+        this.cd.markForCheck();
     })
   }
 
@@ -955,6 +971,17 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
     link.href = window.URL.createObjectURL(blob);
     link.click();
 
+  }
+
+  public getDropdownOptions(question: any, index: number): any[] {
+    if (question.conditional && question.dependsOn) {
+      const parentQuestion = this.qa_form_json.additional_questions.find(
+        (q: any) => q.uniqueId === question.dependsOn
+      );
+      const parentValue = parentQuestion?.selectedValue;
+      return question.options_map ? (question.options_map[parentValue] || []) : question.options || [];
+    }
+    return question.options || [];
   }
 
   public load_transcript : boolean = true;
@@ -1275,7 +1302,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
         "qa_overall_score": this.assignScore().toString()
       }
     this.filterSystem.updateQaFormJson(this.interaction.call_recording_id, request, htmlMessage);
-    this.filterSystem.sendEmail(this.auth.getUserName()+","+this.agentMail, subject, htmlMessage);
+    this.filterSystem.sendEmail(this.auth.getUserName()+","+this.agentMail, null, subject, htmlMessage);
       // alert("Form submitted and Mail sent successfully");
       this.snackbarService.openSnackbar(
         'Form submitted and Mail sent successfully',
@@ -1353,7 +1380,7 @@ export class DialogOverview {
     htmlMessage += "<br></html>";
     var subject = "QA Audit : Agent Feedback : "+this.data.interactionId;
     this.filterSystem.updateAgentApproval(this.data.interactionId, request);
-    this.filterSystem.sendEmail(this.data.recipientList, subject, htmlMessage);
+    this.filterSystem.sendEmail(this.data.recipientList, this.filterSystem.clientConfig.CI_QA_SUPERVISORS, subject, htmlMessage);
     this.snackbarService.openSnackbar(
       'Successfully submitted your response',
       undefined,

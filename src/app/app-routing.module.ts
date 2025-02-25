@@ -59,7 +59,7 @@ export const routes: Routes = [
   // },
   {
     path: 'dashboard',
-    component: DashboardComponent,
+    component: InteractionsComponent,
     canActivate: [RoleGuard, BlockAnalyticsGuard],
     resolve: {
       filterSystem: InteractionFilterSystemService,

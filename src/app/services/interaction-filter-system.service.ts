@@ -382,7 +382,7 @@ export class InteractionFilterSystemService extends FilterSystem<
                   ),
                   this.http
                   .post<ClientConfig>('fn_get_client_config', {
-                    config_values: [ "CI_ENABLE_QA_FORM", "CI_ENABLE_VIDEO_SCREENING", "CI_QA_FORM", "CI_ENABLE_SUMMARY_SCORING"],
+                    config_values: [ "CI_ENABLE_QA_FORM", "CI_ENABLE_VIDEO_SCREENING", "CI_QA_FORM", "CI_ENABLE_SUMMARY_SCORING", "CI_QA_SUPERVISORS"],
                   })
                   .pipe(
                     tap((result) => {
@@ -552,8 +552,8 @@ export class InteractionFilterSystemService extends FilterSystem<
     return super.updateQaFormJson(interaction_id, jsonObject, htmlMessage);
   }
 
-  public sendEmail(recipient_list: string, subject : string, htmlMessage: String) {
-    return super.sendEmail(recipient_list, subject, htmlMessage);
+  public sendEmail(recipient_list: string, cc_list: string, subject : string, htmlMessage: String) {
+    return super.sendEmail(recipient_list, cc_list, subject, htmlMessage);
   }
 
   public updateAgentApproval(interaction_id: string, jsonObject : any): Observable<unknown> {
