@@ -1,0 +1,54 @@
+<div class="mb-2 p-2  bg-white rounded-sm shadow ">
+    <div class="flex justify-center pr-8 mb-2 text-base">
+
+        <button
+                style="font-weight: 600;"
+                class="py-1 px-3 outline-none rounded hover:text-blue-400"
+                [ngClass]="{
+      'text-gray-500': showBreakdown,
+      'text-blue-700': !showBreakdown
+    }"
+                (click)="toggleBreakdown()"
+        >
+            Chart
+        </button>
+        <button
+                style="font-weight: 600;"
+                class="py-1 px-3 outline-none rounded hover:text-blue-400"
+                [ngClass]="{
+    'text-gray-500': !showBreakdown,
+    'text-blue-700': showBreakdown
+}"
+                (click)="toggleBreakdown()"
+        >
+            Table
+        </button>
+    </div>
+
+    <div [hidden]="showBreakdown">
+        <app-chart
+                class="block mb-2"
+                style="height: 22rem"
+                [title]="filterSystem.aliasOf.call_motive_a"
+                chartName="system.dashboard.motive_a_interactions"
+                [pagination]="topTenResults"
+                [showShadow]="false"
+        ></app-chart>
+
+        <app-chart
+                class="block"
+                style="height: 22rem"
+                [title]="filterSystem.aliasOf.call_motive_b"
+                chartName="system.dashboard.motive_b_interactions"
+                [pagination]="topTenResults"
+                [showShadow]="false"
+        ></app-chart>
+    </div>
+    <div [hidden]="!showBreakdown">
+        <app-chart
+                title=""
+                chartName="system.dashboard.interaction_motives"
+                [showShadow]="false"
+        ></app-chart>
+    </div>
+</div>
