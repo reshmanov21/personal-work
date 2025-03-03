@@ -59,12 +59,8 @@ export const routes: Routes = [
   // },
   {
     path: 'dashboard',
-    component: InteractionsComponent,
-    canActivate: [RoleGuard, BlockAnalyticsGuard],
-    resolve: {
-      filterSystem: InteractionFilterSystemService,
-    },
-    data: { menu_icon: faHome, role: ['admin', 'developer', 'viewer', 'supervisor']  },
+    redirectTo: 'interactions',
+    pathMatch: 'full',
   },
   {
     path: 'interactions',
