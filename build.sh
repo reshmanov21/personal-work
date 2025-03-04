@@ -45,4 +45,3 @@ rm -f "${ARTIFACTS_PATH}/${OUTPUT_FILE}"
 zip -r "${ARTIFACTS_PATH}/${OUTPUT_FILE}" .
 
 echo "Artifact created: ${OUTPUT_FILE}"
-

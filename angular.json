@@ -48,7 +48,6 @@
             ],
             "styles": ["src/base.scss", "src/styles.scss"],
             "scripts": [
-              "src/vendor/anychart-8.8.0/geodata/countries/united_states_of_america/united_states_of_america.js"
             ]
           },
           "configurations": {
@@ -115,7 +114,6 @@
             ],
             "styles": ["src/base.scss", "src/styles.scss"],
             "scripts": [
-              "src/vendor/anychart-8.8.0/geodata/countries/united_states_of_america/united_states_of_america.js"
             ]
           }
         },
