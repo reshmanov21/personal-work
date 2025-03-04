@@ -1302,7 +1302,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
         "qa_overall_score": this.assignScore().toString()
       }
     this.filterSystem.updateQaFormJson(this.interaction.call_recording_id, request, htmlMessage);
-    this.filterSystem.sendEmail(this.auth.getUserName()+","+this.agentMail, null, subject, htmlMessage);
+    this.filterSystem.sendEmail(this.auth.getUserName()+","+this.agentMail, this.filterSystem.clientConfig.CI_QA_SUPERVISORS, subject, htmlMessage);
       // alert("Form submitted and Mail sent successfully");
       this.snackbarService.openSnackbar(
         'Form submitted and Mail sent successfully',
