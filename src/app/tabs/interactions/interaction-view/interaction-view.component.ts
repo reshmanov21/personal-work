@@ -95,6 +95,15 @@ export interface Sequence {
   call_queue: string;
 }
 
+export interface TransferDetail {
+  conversation_uuid: string;
+  conversation_id: string;
+  transfer_initiated: boolean;
+  transfer_mode: string;
+  transfer_type: string;
+  source: string;
+}
+
 @Component({
   selector: 'app-interaction-view',
   templateUrl: './interaction-view.component.html',
@@ -123,6 +132,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
   faFileVideo = faFileVideo;
   faFileDownload = faFileDownload;
   public isAgent = false;
+  public transferDetails: TransferDetail[] = [];
 
   FilterNames = FilterNames;
 

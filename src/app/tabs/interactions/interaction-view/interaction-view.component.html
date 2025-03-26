@@ -61,11 +61,11 @@
               </button>
               <button class="px-2 hover:text-black" *ngIf="!isPaused" (click)="pause()">
                 <div>
-                  <svg xmlns="http://www.w3.org/2000/svg" class = "bi bi-pause" width="28" height="28" 
+                  <svg xmlns="http://www.w3.org/2000/svg" class = "bi bi-pause" width="28" height="28"
                   viewBox="0 0 18 18">
-                    
+
                     <path
-                      d="M5.5 3.5A1.5 1.5 0 0 1 7 5v6a1.5 1.5 0 0 1-3 0V5a1.5 1.5 0 0 1 1.5-1.5zm5 
+                      d="M5.5 3.5A1.5 1.5 0 0 1 7 5v6a1.5 1.5 0 0 1-3 0V5a1.5 1.5 0 0 1 1.5-1.5zm5
                       0A1.5 1.5 0 0 1 12 5v6a1.5 1.5 0 0 1-3 0V5a1.5 1.5 0 0 1 1.5-1.5z"
                       stroke="none" fill="#000000"/>
 
@@ -73,7 +73,7 @@
                 </div>
               </button>
               <label for="speed"></label>
-              <select #speed name = "speed" id = "speed" style="text-align: center;" 
+              <select #speed name = "speed" id = "speed" style="text-align: center;"
               (change) = "setPlayBackRate(speed.value)">
                 <option value="1x" default>1x</option>
                 <option value="1.25x">1.25x</option>
@@ -140,23 +140,23 @@
                           <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16"
                               class="svg-inline--fa fa-volume-high">
                             <g id="Video_icon" transform="translate(-160 -496)">
-                              <g id="Rectangle_20191" data-name="Rectangle 20191" 
+                              <g id="Rectangle_20191" data-name="Rectangle 20191"
                               transform="translate(160 496)" fill="#fff"
                                 stroke="#000000" stroke-width="1.5">
                                 <rect width="16" height="16" rx="2" stroke="none"></rect>
                                 <rect x="0.75" y="0.75" width="14.5" height="14.5" rx="1.25" fill="none"></rect>
                               </g>
-                              <line id="Line_38" data-name="Line 38" x2="14.737" 
+                              <line id="Line_38" data-name="Line 38" x2="14.737"
                               transform="translate(160.631 501.643)" fill="none"
                                     stroke="#3d6bab" stroke-width="1.5"></line>
                               <g id="Group_9306" data-name="Group 9306" transform="translate(-138.829 -4.388)">
-                                <line id="Line_39" data-name="Line 39" x1="1.734" y2="4.42" 
+                                <line id="Line_39" data-name="Line 39" x1="1.734" y2="4.42"
                                 transform="translate(301.329 501.42)"
                                       fill="none" stroke="#3d6bab" stroke-width="1.5"></line>
-                                <line id="Line_40" data-name="Line 40" x1="1.734" y2="4.42" 
+                                <line id="Line_40" data-name="Line 40" x1="1.734" y2="4.42"
                                 transform="translate(305.329 501.42)"
                                       fill="none" stroke="#3d6bab" stroke-width="1.5"></line>
-                                <line id="Line_41" data-name="Line 41" x1="1.734" y2="4.42" 
+                                <line id="Line_41" data-name="Line 41" x1="1.734" y2="4.42"
                                 transform="translate(309.329 501.42)"
                                       fill="none" stroke="#3d6bab" stroke-width="1.5"></line>
                               </g>
@@ -223,7 +223,7 @@
               </div>
               <div>Waveform Loading</div>
             </div>
-          </div>  
+          </div>
         </div>
 
         <audio class="hidden" #audioElement crossorigin="anonymous">
@@ -267,20 +267,20 @@
     <!-- <app-alert *ngIf="errorTranscript" class="block m-4" type="error">
       There was an error grabbing the transcript. Please try again later.
     </app-alert> -->
-    
-    <div> 
-      <button *ngIf="errorTranscript && !transcribeButton" 
-        class="text-xl rounded-lg text-white p-4 relative m-0 mt-4 ml-2 
+
+    <div>
+      <button *ngIf="errorTranscript && !transcribeButton"
+        class="text-xl rounded-lg text-white p-4 relative m-0 mt-4 ml-2
         {{ load_transcript ? ' transcribe_button transcribe ' : 'disable_transcribe_button transcribe' }}"
-        [disabled]="!load_transcript" 
+        [disabled]="!load_transcript"
         (click)="load_transcript && process_transcript()">
         Transcribe
       </button>
-      <div *ngIf="!load_transcript" class="m-0 mt-6 ml-2" id="transcribe_message"> 
-        Transcript is being generated. Please don't refresh this page. 
+      <div *ngIf="!load_transcript" class="m-0 mt-6 ml-2" id="transcribe_message">
+        Transcript is being generated. Please don't refresh this page.
       </div>
     </div>
-    
+
     <ul *ngIf="turns || chatTurns" class="timeline relative m-0 mt-4">
       <ng-container *ngIf="turns">
         <li
@@ -362,17 +362,17 @@
   <div class="mr-4">
     <div class="tab">
       <button class="tablinks" [class.active]="currentTab == 'Details'" (click)="currentTab = 'Details'">Details</button>
-      <button class="tablinks" [class.active]="currentTab == 'Audit'"  *ngIf="filterSystem.clientConfig.CI_ENABLE_QA_FORM" 
+      <button class="tablinks" [class.active]="currentTab == 'Audit'"  *ngIf="filterSystem.clientConfig.CI_ENABLE_QA_FORM"
       (click)="currentTab = 'Audit'">Audit</button>
-      <button class="tablinks" [class.active]="currentTab == 'Scoring'"  *ngIf="filterSystem.clientConfig.CI_ENABLE_SUMMARY_SCORING" 
+      <button class="tablinks" [class.active]="currentTab == 'Scoring'"  *ngIf="filterSystem.clientConfig.CI_ENABLE_SUMMARY_SCORING"
       (click)="currentTab = 'Scoring'">Scoring</button>
     </div>
     <div id = "Details" class="tabcontent transcript-sub-area {{ isChat ? 'chat' : 'voice'}}" *ngIf="currentTab == 'Details'">
       <div class="p-4 flex items-center bg-white shadow" *ngIf="!interaction">
         Loading Interaction Details...
       </div>
-      
-      <app-accordion  
+
+      <app-accordion
           *ngIf="interaction"
           class="order-first lg:order-2"
           (itemsSelected)="accordionSelected($event)"
@@ -432,89 +432,38 @@
             </tbody>
           </table>
         </app-accordion-item>
-        <app-accordion-item
-            *ngIf="transferSequence"
-            [(selected)]="selectedAccordions.transfers"
-        >
-          <span
-              heading
-              class="w-full flex justify-between"
-              [class.text-blue-500]="selectedAccordions.transfers"
-          >
-            Transfer Sequence
-            <span
-                class="px-3 py-1 bg-gray-200 rounded-full text-xs font-semibold text-gray-700 mr-2"
-            >
-              {{ transferSequence.length || 0 }}
+        <app-accordion-item *ngIf="transferDetails && transferDetails.length > 0" [(selected)]="selectedAccordions.transferDetails">
+          <span heading class="w-full flex justify-between" [class.text-blue-500]="selectedAccordions.transferDetails">
+            Transfer Details
+            <span class="px-3 py-1 bg-gray-200 rounded-full text-xs font-semibold text-gray-700">
+              {{ transferDetails.length || 0 }}
             </span>
           </span>
-          <div *ngIf="transferSequence.length === 0">
-            <app-alert type="info">No Results</app-alert>
+          <div *ngIf="transferDetails.length === 0">
+            <app-alert type="info">No Transfers Available</app-alert>
           </div>
-
-          <div class="divide-y divide-indigo-500">
-            <div *ngFor="let call of transferSequence" class="pt-2 first:pt-0">
-              <div class="mb-2 flex justify-between text-sm font-semibold">
-                <div>
-                  <span class="mr-1">Interaction</span>
-
-                  <a
-                      *ngIf="
-                      call.call_recording_id !== interaction?.call_recording_id
-                    "
-                      (click)="goToInteraction(call.call_recording_id)"
-                  >
-                    {{ call.call_cti_id }}
-                  </a>
-
-                  <span
-                      *ngIf="
-                      call.call_recording_id === interaction?.call_recording_id
-                    "
-                      class="text-indigo-500"
-                      title="Current Call"
-                  >
-                    {{ call.call_cti_id }}
-                    <sup
-                    ><fa-icon class="text-2xs" [icon]="faStarOfLife"></fa-icon
-                    ></sup>
-                  </span>
-                </div>
-              </div>
-              <table class="table responsive table-sm">
-                <thead>
-                <tr>
-                  <th>{{ filterSystem.singularAliasOf.call_queue }}</th>
-                  <th>
-                    {{
-                      filterSystem.singularAliasOf.call_recording_duration_secs
-                    }}
-                  </th>
-                  <th>
-                    {{ filterSystem.singularAliasOf.call_recording_timestamp }}
-                  </th>
-                </tr>
-                </thead>
-                <tbody>
-                <tr>
-                  <td>
-                    <a tabindex="0" (click)="selectQueue(call.call_queue)">{{
-                        call.call_queue
-                      }}</a>
-                  </td>
-                  <td>
-                      <pre>{{
-                          call.call_recording_duration_secs | durationToTime
-                        }}</pre>
-                  </td>
-                  <td>
-                    <pre>{{ call.call_recording_timestamp | formatDate }}</pre>
-                  </td>
-                </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
+          <table class="details-table text-xs" *ngIf="transferDetails.length > 0">
+            <thead>
+            <tr>
+              <th>Conversation UUID</th>
+              <th>Conversation ID</th>
+              <th>Transfer Initiated?</th>
+              <th>Transfer Mode</th>
+              <th>Transfer Type</th>
+              <th>Source</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr *ngFor="let transfer of transferDetails">
+              <td>{{ transfer.conversationUUID }}</td>
+              <td>{{ transfer.conversationID }}</td>
+              <td>{{ transfer.transferInitiated ? 'Yes' : 'No' }}</td>
+              <td>{{ transfer.transferMode }}</td>
+              <td>{{ transfer.transferType }}</td>
+              <td>{{ transfer.source }}</td>
+            </tr>
+            </tbody>
+          </table>
         </app-accordion-item>
         <app-accordion-item
             *ngIf="interaction?.motive"
@@ -1157,17 +1106,17 @@
     <div id = "AuditForm" class = "tabcontent transcript-sub-area {{ isChat ? 'chat' : 'voice'}}" *ngIf="currentTab == 'Audit'">
       <div class="container">
         <h1 style = "text-align: center;"><strong><u>QA Evaluation Form</u></strong></h1> <br>
-        
+
         <form #qaForm="ngForm" (ngSubmit)="submitForm(qaForm)">
         <table class="w-full">
           <tr>
-            <td class="w-2/6"> 
+            <td class="w-2/6">
               <label for = "ticket_number">QA Ticket Number: </label>
             </td>
             <td class="w-auto">
-              <input type="text" id = "qa_ticket_number" name="qa_ticket_number" [(ngModel)]="qa_form_json?.metadata.qa_ticket_number" [disabled]="!editFlag" class="h-6 bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-md focus:ring-blue-500 focus:border-blue-500" required /> 
+              <input type="text" id = "qa_ticket_number" name="qa_ticket_number" [(ngModel)]="qa_form_json?.metadata.qa_ticket_number" [disabled]="!editFlag" class="h-6 bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-md focus:ring-blue-500 focus:border-blue-500" required />
             </td>
-            <td class="w-auto"> 
+            <td class="w-auto">
               <div style="text-align: center;">
               <p *ngIf="editFlag" id="stopwatch" class="mb-2"> Audit Time: 00:00:00</p>
               <div *ngIf="!editFlag" style="text-align: center;">
@@ -1175,15 +1124,15 @@
               </div>
               <button *ngIf="editFlag" type="button" class="btn btn-primary rounded-l" (click)="startStopwatch()" [disabled]="!start_button_flag">Start</button>
               <button *ngIf="editFlag" type="button" class="btn btn-primary remove-rounded" (click)="pauseStopwatch()" [disabled]="!pause_button_flag">Pause</button>
-              <button *ngIf="editFlag" type="button" class="btn btn-primary rounded-r" (click)="resetStopwatch()">Reset</button> 
+              <button *ngIf="editFlag" type="button" class="btn btn-primary rounded-r" (click)="resetStopwatch()">Reset</button>
               </div>
             </td>
           </tr>
           <tr *ngIf="qa_form_json?.metadata.monitor_date && qa_form_json?.metadata.monitor_date != ''">
-            <td class="w-2/6 py-2"> 
+            <td class="w-2/6 py-2">
                 Monitor Date:
             </td>
-            <td class="w-2/6 py-2"> 
+            <td class="w-2/6 py-2">
                 {{qa_form_json?.metadata.monitor_date}}
             </td>
           </tr>
@@ -1210,7 +1159,7 @@
             </tr>
           </ng-container>
         </table>
-        
+
 
         <!-- Parameters: <br> -->
           <app-accordion>
@@ -1232,7 +1181,7 @@
 
                     <!-- Dropdown Options -->
                     <label for="{{question.uniqueId}}_options"></label>
-                    <select id = "{{question.uniqueId}}_options" name="{{question.uniqueId}}_options" 
+                    <select id = "{{question.uniqueId}}_options" name="{{question.uniqueId}}_options"
                     class="border border-black h-12" (change)="setScore(question)"
                     [(ngModel)]="question.selected_option" [disabled]="!editFlag" required>
                       <option *ngFor="let option of question.option_scores">{{option.key}}</option>
@@ -1285,8 +1234,8 @@
           </div>
         </form>
 
-        
-          
+
+
         <div *ngIf="enableAccept && isAgent" class="form-check-mb-3 p-2">
           <label> Enter Agent Comments - </label>
           <textarea type="text" name="qa_form_json.metadata.agent_comments" id="qa_form_json.metadata.agent_comments" maxlength="500" cols="40" rows="3"  [(ngModel)]="qa_form_json?.metadata.agent_comments"  class="commentBox"></textarea>
@@ -1306,12 +1255,12 @@
           <button class="btn w-1/2 btn-primary approveButton" (click)="openDialog('Accept')" id="accept">Accept</button>
         </div>
 
-        
+
         <!-- Total Score -->
         <div class="totalScore" *ngIf="isAgent || !editFlag">
           <label for = "score">Total Score: </label> {{ interaction.qa_overall_score }}
         </div>
-        
+
         <div class="form-check-mb-3" style="text-align:right;">
           <button *ngIf="!editFlag && !isAgent" class="btn btn-primary" (click)="downloadQAForm()">
             Download QA Form</button>
@@ -1321,7 +1270,7 @@
     <div id = "Scoring" class="tabcontent transcript-sub-area {{ isChat ? 'chat' : 'voice'}}" *ngIf="currentTab == 'Scoring'">
       <div class="mx-auto my-4">
         <!-- <h1 style = "text-align: center;"><strong><u>FLE Rating</u></strong></h1> <br> -->
-        
+
 
         <div class="p-4 flex items-center bg-white shadow" *ngIf="!interaction">
           Loading Interaction Auto Summary Details...
@@ -1376,7 +1325,7 @@
                           <p class="text-sm font-medium pb-2 pt-2">{{ key }}</p>
                           <app-rating-item class="inline-block h-full w-full" [rating]="interaction.auto_fle[key]['RATING'] || interaction.auto_fle[key]['rating']" [totalScore]="4"></app-rating-item>
                       </div>
-                    </ng-container>  
+                    </ng-container>
                   </div>
 
                 </app-accordion-item>
@@ -1389,7 +1338,7 @@
                   <p class="px-2">
                     {{interaction.auto_fle['FINAL THOUGHTS']}}
                   </p>
-                    
+
                 </app-accordion-item>
 
               </app-accordion>
@@ -1418,11 +1367,11 @@
             </div>
 
             <!-- If PLE Data is Available -->
-            
+
             <div class="ple_data" *ngIf="interaction.auto_ple && interaction?.auto_ple?.ple !== null">
 
               <div class="p-4 bg-gray-100 w-12/12 shadow-md bg-white rounded-md mb-8">
-                <!-- Product Level Content  -->          
+                <!-- Product Level Content  -->
                 <div class="grid grid-cols-2 gap-1 min-h-[30px] items-center leading-tight">
                   <p class="text-sm font-medium pb-2 pt-2">Product Level Rating</p>
                   <app-rating-item class="inline-block h-full w-full" [rating]="interaction.auto_ple.ple.rating" [totalScore]="5"></app-rating-item>
@@ -1446,7 +1395,7 @@
 
                 </app-accordion-item>
                 </ng-container>
-                
+
                 <app-accordion-item *ngIf="interaction.auto_ple.ple.recommendations">
                   <span heading>
                     <span class="font-bold">
@@ -1458,7 +1407,7 @@
                       {{item}}
                     </li>
                   </ul>
-                  
+
                 </app-accordion-item>
               </app-accordion>
 
