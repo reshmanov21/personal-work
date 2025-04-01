@@ -84,6 +84,7 @@ import {
 } from '@angular/material/dialog';
 
 import { NgForm } from '@angular/forms';
+import { TransferDetail } from '../../../models/interaction';
 
 export interface Sequence {
   row_id: number;
@@ -93,15 +94,6 @@ export interface Sequence {
   call_recording_duration_secs: number;
   call_cti_id: string;
   call_queue: string;
-}
-
-export interface TransferDetail {
-  conversation_uuid: string;
-  conversation_id: string;
-  transfer_initiated: boolean;
-  transfer_mode: string;
-  transfer_type: string;
-  source: string;
 }
 
 @Component({
