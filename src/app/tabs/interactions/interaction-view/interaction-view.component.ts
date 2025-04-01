@@ -452,7 +452,13 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
                 if (field === "data_worker_name"){
                   this.agentMail = this.interaction[x];
                 }
-              
+
+                 //  Extract Transfer Details 
+                this.transferDetails = interaction?.transferDetails ?? [];
+
+                 //  Debugging API Response and Extracted Transfer Details
+                console.log("API Response:", interaction);
+                console.log("Extracted Transfer Details:", this.transferDetails);
               });            
               if(this.interaction["qa_form"] != null){
                 // this.my_json = this.interaction["qa_form"];
