@@ -135,12 +135,11 @@ export interface Compliance {
 }
 
 export interface TransferDetail {
-  conversationUUID: string;
-  conversationID: string;
-  transferInitiated: boolean;
-  transferMode: string; 
-  transferType: string; 
-  source: string;
+  call_recording_id: string;
+  metadata_conversation_uuid: string;
+  data_transfer_mode: string;
+  data_transfer_type: string;
+  transfer_initiated: boolean;
 }
 
 export interface KnownChartData extends KnownChartDataType {

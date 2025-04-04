@@ -435,35 +435,52 @@
         <app-accordion-item [(selected)]="selectedAccordions.transferDetails">
           <span heading class="w-full flex justify-between" [class.text-blue-500]="selectedAccordions.transferDetails">
             Transfer Details
-            <span class="px-3 py-1 bg-gray-200 rounded-full text-xs font-semibold text-gray-700">
-              {{ transferDetails?.length || 0 }}
-            </span>
           </span>
-          <div *ngIf="!transferDetails || transferDetails.length === 0">
-            <app-alert type="info">No Transfers Available</app-alert>
+        
+          <div class="pt-2 pb-4 px-2">
+            <table *ngIf="transferDetails?.length > 0; else noTransfersMessage" class="details-table text-xs">
+              <tbody>
+                <tr *ngFor="let transfer of transferDetails" class="group">
+                  <th scope="row">Call Recording ID</th>
+                  <td>
+                    <a tabindex="0">{{ transfer.call_recording_id || 'Not Available' }}</a>
+                  </td>
+                </tr>
+        
+                <tr class="group">
+                  <th scope="row">Metadata Conversation UUID</th>
+                  <td>
+                    <a tabindex="0">{{ transfer.metadata_conversation_uuid || 'Not Available' }}</a>
+                  </td>
+                </tr>
+        
+                <tr class="group">
+                  <th scope="row">Data Transfer Mode</th>
+                  <td>
+                    <a tabindex="0">{{ transfer.data_transfer_mode || 'Not Available' }}</a>
+                  </td>
+                </tr>
+        
+                <tr class="group">
+                  <th scope="row">Data Transfer Type</th>
+                  <td>
+                    <a tabindex="0">{{ transfer.data_transfer_type || 'Not Available' }}</a>
+                  </td>
+                </tr>
+        
+                <tr class="group">
+                  <th scope="row">Transfer Initiated?</th>
+                  <td>
+                    {{ transfer.transfer_initiated ? 'Yes' : 'No' }}
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+        
+            <ng-template #noTransfersMessage>
+              <app-alert type="info">No Transfers Available</app-alert>
+            </ng-template>
           </div>
-          <table class="details-table text-xs">
-            <thead>
-              <tr>
-                <th>Conversation UUID</th>
-                <th>Conversation ID</th>
-                <th>Transfer Initiated?</th>
-                <th>Transfer Mode</th>
-                <th>Transfer Type</th> 
-                <th>Source</th>
-              </tr>
-            </thead>
-            <tbody *ngIf="transferDetails && transferDetails.length > 0">
-              <tr *ngFor="let transfer of transferDetails">
-                <td>{{ transfer.conversationUUID }}</td>
-                <td>{{ transfer.conversationID }}</td>
-                <td>{{ transfer.transferInitiated ? 'Yes' : 'No' }}</td>
-                <td>{{ transfer.transferMode }}</td>
-                <td>{{ transfer.transferType }}</td>
-                <td>{{ transfer.source }}</td>
-              </tr>
-            </tbody>
-          </table>
         </app-accordion-item>
         <app-accordion-item
             *ngIf="interaction?.motive"

@@ -445,10 +445,16 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
                   this.agentMail = this.interaction[x];
                 }
 
-                 //  Extract Transfer Details 
-                this.transferDetails = interaction?.transferDetails ?? [];
+                // ✅ Transform transfer details before assigning
+                this.transferDetails = (interaction?.transferDetails ?? []).map((transfer) => ({
+                call_recording_id: transfer.call_recording_id,  
+                metadata_conversation_uuid: transfer.metadata_conversation_uuid,
+                data_transfer_mode: transfer.data_transfer_mode,
+                data_transfer_type: transfer.data_transfer_type,
+                transfer_initiated: !!(transfer.data_transfer_mode && transfer.data_transfer_type) // ✅ Dynamically set
+                }));
 
-                 //  Debugging API Response and Extracted Transfer Details
+                //  Debugging API Response and Extracted Transfer Details
                 console.log("API Response:", interaction);
                 console.log("Extracted Transfer Details:", this.transferDetails);
               });            
