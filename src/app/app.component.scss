@@ -157,7 +157,7 @@ app-filters {
 }
 
 .outlet {
-  grid-area: outlet;
+  display: grid;
 
   ng-scrollbar {
     @apply min-h-full;
