@@ -1,0 +1,86 @@
+:host {
+  @apply grid h-screen w-screen;
+
+  grid-template-areas:
+    'header'
+    'filters'
+    'outlet';
+
+  grid-template-columns: 1fr;
+  grid-template-rows: theme('height.10') theme('height.10') calc(
+      100vh - (theme('height.10') * 2)
+    );
+
+  @screen md {
+    grid-template-areas:
+      'header header'
+      'navbar filters'
+      'navbar outlet';
+
+    grid-template-columns: auto 1fr;
+    grid-template-rows: theme('height.10') theme('height.10') calc(
+        100vh - (theme('height.10') * 2)
+      );
+  }
+
+  &:not(.filter-system) {
+    grid-template-areas:
+      'header'
+      'outlet'
+      'outlet';
+
+    @screen md {
+      grid-template-areas:
+        'header header'
+        'navbar outlet'
+        'navbar outlet';
+    }
+  }
+}
+
+.splash-screen {
+  @apply flex flex-col items-center justify-center bg-white text-indigo-500;
+
+  grid-column: 1 / -1;
+  grid-row: 1 / -1;
+
+  .splash-icon {
+    @apply ml-4;
+  }
+}
+
+header {
+  @apply z-30 flex items-stretch justify-between pl-2 pr-4 text-white;
+
+  background-color: #0079c0;
+  grid-area: header;
+}
+
+.logo {
+  @apply w-10 h-10 mx-2 bg-contain bg-center bg-no-repeat;
+
+  background-image: url('../assets/logo_eye_white.svg');
+}
+
+app-tab-view {
+  @apply z-20 bg-white;
+
+  grid-area: header;
+
+  @screen md {
+    grid-area: navbar;
+  }
+}
+
+app-filters {
+  @apply z-10;
+
+  grid-area: filters;
+}
+
+.outlet {
+  display: grid;
+  ng-scrollbar {
+    @apply min-h-full;
+  }
+}
