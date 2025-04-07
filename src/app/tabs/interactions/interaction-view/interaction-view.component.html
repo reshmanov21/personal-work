@@ -432,48 +432,50 @@
             </tbody>
           </table>
         </app-accordion-item>
+        
         <app-accordion-item [(selected)]="selectedAccordions.transferDetails">
           <span heading class="w-full flex justify-between" [class.text-blue-500]="selectedAccordions.transferDetails">
             Transfer Details
           </span>
-        
           <div class="pt-2 pb-4 px-2">
             <table *ngIf="transferDetails?.length > 0; else noTransfersMessage" class="details-table text-xs">
               <tbody>
-                <tr *ngFor="let transfer of transferDetails" class="group">
-                  <th scope="row">Call Recording ID</th>
-                  <td>
-                    <a tabindex="0">{{ transfer.call_recording_id || 'Not Available' }}</a>
-                  </td>
-                </tr>
+                <ng-container *ngFor="let transfer of transferDetails">
+                  <tr class="group">
+                    <th scope="row">Call Recording ID</th>
+                    <td>
+                      <a tabindex="0">{{ transfer.call_recording_id || 'Not Available' }}</a>
+                    </td>
+                  </tr>
         
-                <tr class="group">
-                  <th scope="row">Metadata Conversation UUID</th>
-                  <td>
-                    <a tabindex="0">{{ transfer.metadata_conversation_uuid || 'Not Available' }}</a>
-                  </td>
-                </tr>
+                  <tr class="group">
+                    <th scope="row">Metadata Conversation UUID</th>
+                    <td>
+                      <a tabindex="0">{{ transfer.metadata_conversation_uuid || 'Not Available' }}</a>
+                    </td>
+                  </tr>
         
-                <tr class="group">
-                  <th scope="row">Data Transfer Mode</th>
-                  <td>
-                    <a tabindex="0">{{ transfer.data_transfer_mode || 'Not Available' }}</a>
-                  </td>
-                </tr>
+                  <tr class="group">
+                    <th scope="row">Data Transfer Mode</th>
+                    <td>
+                      <a tabindex="0">{{ transfer.data_transfer_mode || 'Not Available' }}</a>
+                    </td>
+                  </tr>
         
-                <tr class="group">
-                  <th scope="row">Data Transfer Type</th>
-                  <td>
-                    <a tabindex="0">{{ transfer.data_transfer_type || 'Not Available' }}</a>
-                  </td>
-                </tr>
+                  <tr class="group">
+                    <th scope="row">Data Transfer Type</th>
+                    <td>
+                      <a tabindex="0">{{ transfer.data_transfer_type || 'Not Available' }}</a>
+                    </td>
+                  </tr>
         
-                <tr class="group">
-                  <th scope="row">Transfer Initiated?</th>
-                  <td>
-                    {{ transfer.transfer_initiated ? 'Yes' : 'No' }}
-                  </td>
-                </tr>
+                  <tr class="group">
+                    <th scope="row">Transfer Initiated?</th>
+                    <td>
+                      {{ transfer.transfer_initiated ? 'Yes' : 'No' }}
+                    </td>
+                  </tr>
+                </ng-container>
               </tbody>
             </table>
         
@@ -482,6 +484,8 @@
             </ng-template>
           </div>
         </app-accordion-item>
+        
+
         <app-accordion-item
             *ngIf="interaction?.motive"
             [(selected)]="selectedAccordions.motives"
