@@ -1266,7 +1266,7 @@
 
           <div *ngIf="!isAgent && editFlag" class="form-check-mb-3 p-2">
             <label> Enter QA Final Comments Here </label>
-            <textarea type="text" name="QAComment" id="qa_comment" maxlength="500" cols="40" rows="3" [(ngModel)]="qa_form_json?.metadata.qa_comments" class="commentBox"></textarea>
+            <textarea type="text" name="QAComment" id="qa_comment" maxlength="1500" cols="80" rows="6" [(ngModel)]="qa_form_json?.metadata.qa_comments" class="commentBox"></textarea>
           </div>
 
           <div *ngIf="!editFlag" class="form-check-mb-3 p-2">

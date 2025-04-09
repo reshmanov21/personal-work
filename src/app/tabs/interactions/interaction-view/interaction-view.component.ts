@@ -446,8 +446,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
               });            
               if(this.interaction["qa_form"] != null){
                 // this.my_json = this.interaction["qa_form"];
-                this.editFlag = false;
-
+                this.interaction["agent_approval_status"] != null && this.interaction["agent_approval_status"] == "Accept" ? this.editFlag = false : this.editFlag = true;
                 this.qa_form_json = this.interaction["qa_form"];
                 this.agent_approval_status = this.interaction["agent_approval_status"];
                 this.enableAccept = this.agent_approval_status ? false : true;
