@@ -84,6 +84,7 @@ import {
 } from '@angular/material/dialog';
 
 import { NgForm } from '@angular/forms';
+import { TransferDetail } from '../../../models/interaction';
 
 export interface Sequence {
   row_id: number;
@@ -123,6 +124,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
   faFileVideo = faFileVideo;
   faFileDownload = faFileDownload;
   public isAgent = false;
+  public transferDetails: TransferDetail[] = [];
 
   FilterNames = FilterNames;
 
@@ -442,7 +444,18 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
                 if (field === "data_worker_name"){
                   this.agentMail = this.interaction[x];
                 }
-              
+
+                this.transferDetails = [{
+                  metadata_conversation_uuid: interaction.metadata_conversation_uuid,
+                  call_recording_id: interaction.call_recording_id,
+                  data_transfer_mode: interaction.data_transfer_mode,
+                  data_transfer_type: interaction.data_transfer_type,
+                  transfer_initiated: !!(interaction.data_transfer_mode && interaction.data_transfer_type)
+                }];
+                
+                //  Debugging API Response and Extracted Transfer Details
+                console.log("API Response:", interaction);
+                console.log("Extracted Transfer Details:", this.transferDetails);
               });            
               if(this.interaction["qa_form"] != null){
                 // this.my_json = this.interaction["qa_form"];

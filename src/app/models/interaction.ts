@@ -134,6 +134,14 @@ export interface Compliance {
   }[];
 }
 
+export interface TransferDetail {
+  call_recording_id: string;
+  metadata_conversation_uuid: string;
+  data_transfer_mode: string;
+  data_transfer_type: string;
+  transfer_initiated: boolean;
+}
+
 export interface KnownChartData extends KnownChartDataType {
   readonly sentiment_per_min: number;
   readonly motive?: Motive[];
@@ -151,4 +159,5 @@ export interface KnownChartData extends KnownChartDataType {
   readonly auto_ple?: { ple: Ple_Rating };
   readonly qa_overall_score?: number;
   readonly simulation_data?: Wrapup_Data[];
+  readonly transferDetails?: TransferDetail[];
 }
