@@ -452,7 +452,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
                   data_transfer_type: interaction.data_transfer_type,
                   transfer_initiated: !!(interaction.data_transfer_mode && interaction.data_transfer_type)
                 }];
-                
+
                 //  Debugging API Response and Extracted Transfer Details
                 console.log("API Response:", interaction);
                 console.log("Extracted Transfer Details:", this.transferDetails);
