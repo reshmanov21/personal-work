@@ -459,7 +459,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
               });
               if(this.interaction["qa_form"] != null){
                 // this.my_json = this.interaction["qa_form"];
-                this.interaction["agent_approval_status"] == "Dispute" ? this.editFlag = true : this.editFlag = false;
+                this.interaction["agent_approval_status"] != null && this.interaction["agent_approval_status"] == "Accept" ? this.editFlag = false : this.editFlag = true;
                 this.qa_form_json = this.interaction["qa_form"];
                 this.agent_approval_status = this.interaction["agent_approval_status"];
                 this.enableAccept = this.agent_approval_status ? false : true;
@@ -526,17 +526,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
             //   });
             //   this.start_queue = [];
             // }
-            this.isChat =
-                interaction.interaction_type?.toLowerCase() === 'chat' ||
-                interaction["metadata_channel_unique_name"]?.toLowerCase() === 'chat' ||
-                interaction["metadata_channel_unique_name"]?.toLowerCase() === 'email' ||
-                interaction["metadata_channel_unique_name"]?.toLowerCase() === 'video' ||
-                interaction["metadata_channel_unique_name"]?.toLowerCase() === 'chat-training' ||
-                interaction["metadata_channel_unique_name"]?.toLowerCase() === 'training-voice' ||
-                (
-                  interaction["metadata_channel_unique_name"]?.toLowerCase() === 'voice' &&
-                  interaction["data_resource_type"]?.toLowerCase() === 'worker'
-                );
+            this.isChat = interaction.interaction_type === 'Chat' || interaction["metadata_channel_unique_name"] === 'chat' || interaction["metadata_channel_unique_name"] === 'email' || (interaction["metadata_channel_unique_name"] === "voice" && interaction["data_resource_type"] === "worker");
             this.cd.markForCheck();
           }),
           switchMap((interaction) => {
