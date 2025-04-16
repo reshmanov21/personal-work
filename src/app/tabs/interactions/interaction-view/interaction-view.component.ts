@@ -8,7 +8,7 @@ import {
   OnDestroy,
   ChangeDetectorRef,
   ChangeDetectionStrategy,
-  Inject,
+  Inject, 
   ViewEncapsulation
 } from '@angular/core';
 
@@ -159,7 +159,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
   public channelTwoTitle = 'Channel 2';
   public start_queue = [];
   public end_queue = [];
-
+  
   public complianceData: any[];
   public complianceDetails: {};
   public personDetectedCompliance: {};
@@ -354,7 +354,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
   ngAfterViewInit(): void {
     let lastParagraphIndex: number | undefined;
 
-
+    
 
     fromEvent(this.audioElement.nativeElement, 'loadeddata')
       .pipe(
@@ -388,7 +388,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
         }
 
         this.cd.markForCheck();
-      });
+      });   
   }
 
   ngOnDestroy(): void {
@@ -452,11 +452,11 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
                   data_transfer_type: interaction.data_transfer_type,
                   transfer_initiated: !!(interaction.data_transfer_mode && interaction.data_transfer_type)
                 }];
-
+                
                 //  Debugging API Response and Extracted Transfer Details
                 console.log("API Response:", interaction);
                 console.log("Extracted Transfer Details:", this.transferDetails);
-              });
+              });            
               if(this.interaction["qa_form"] != null){
                 // this.my_json = this.interaction["qa_form"];
                 this.interaction["agent_approval_status"] != null && this.interaction["agent_approval_status"] == "Accept" ? this.editFlag = false : this.editFlag = true;
@@ -475,7 +475,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
             // var end = sec;
             // for (let i = 0; i < hold_periods.length; i++) {
             //   if(hold_periods[i]["hold"]=="start"){
-            //     this.start_queue.push(hold_periods[i]["time"]);
+            //     this.start_queue.push(hold_periods[i]["time"]);        
             //   } else {
             //     this.end_queue.push(hold_periods[i]["time"]);
             //     if(i<hold_periods.length-1){
@@ -484,7 +484,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
             //           segments_array.push({
             //             startTime: this.start_queue[0],
             //             endTime: this.end_queue[this.end_queue.length-1],
-            //             color: "orange",
+            //             color: "orange",                  
             //           });
 
             //           this.start_queue = [];
@@ -493,7 +493,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
             //           segments_array.push({
             //             startTime: "0",
             //             endTime: this.end_queue[this.end_queue.length-1],
-            //             color: "orange",
+            //             color: "orange",                  
             //           });
             //           this.end_queue = [];
             //         }
@@ -503,7 +503,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
             //         segments_array.push({
             //           startTime: this.start_queue[0],
             //           endTime: this.end_queue[this.end_queue.length-1],
-            //           color: "orange",
+            //           color: "orange",                  
             //         });
             //         this.start_queue = [];
             //         this.end_queue = [];
@@ -511,18 +511,18 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
             //         segments_array.push({
             //           startTime: "0",
             //           endTime: this.end_queue[this.end_queue.length-1],
-            //           color: "orange",
+            //           color: "orange",                  
             //         });
             //         this.end_queue = [];
             //       }
-            //     }
-            //   }
+            //     }   
+            //   }   
             // }
             // if (this.start_queue.length > 0){
             //   segments_array.push({
             //     startTime: this.start_queue[0],
             //     endTime: end,
-            //     color: "orange",
+            //     color: "orange",                  
             //   });
             //   this.start_queue = [];
             // }
@@ -554,14 +554,14 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
                         if (urls.screenUrl != null && urls.screenUrl.length > 0) {
                           this.screenUrls = urls.screenUrl;
                         }
-
+                        
                         if (this.interaction["metadata_channel_unique_name"] == "ivr") {
                           this.channelOneTitle = "Caller";
                           this.channelTwoTitle = "Bot";
                         }
-
+                        
                         const options: Peaks.PeaksOptions = {
-
+                            
                           mediaElement: this.audioElement.nativeElement,
                           dataUri: {
                             arraybuffer: urls.datUrl,
@@ -629,14 +629,14 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
 
                               // Segment overlay font style
                               overlayFontStyle: 'normal'
-
+                                
                             },
-
+                              
                           },
                           segments: segments_array,
-
+                            
                         };
-
+                        
 
                         this.wave = Peaks.init(options, () => {
                           this.waveformLoaded = true;
@@ -671,7 +671,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
                                       s[1],
                                    ];
                                   }) || [];
-                              }
+                              }           
                             })
                           );
                       } else {
@@ -922,13 +922,13 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
     const headers = ['Speaker', 'Relative Time', 'Turn Number', 'Text'];
     csvRows.push(headers.join(','));
     let minutes, seconds, relativeTime;
-
+    
     for (let index = 0; index < this.turns.length; index++) {
       minutes = Math.floor(this.turns[index].start_time/60);
       seconds = Math.floor(this.turns[index].start_time%60);
       relativeTime = minutes.toString()+':'+seconds.toString();
       csvRows.push(([this.turns[index].source,relativeTime , this.turns[index].turn_index, "\"" + this.turns[index].turn_text + "\""]).join(','));
-
+      
     }
     const blob = new Blob([csvRows.join('\n')], { type: 'text/csv' });
     let link = document.createElement('a');
@@ -944,7 +944,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
               .filter((x) => typeof this.interaction[x] !== 'object')
               .forEach((x) => {
                 var field = x;
-
+                
                 if (field !== "qa_form"){
                   if (field === "call_recording_duration_secs"){
                     var sec = Number(this.interaction[field]);
@@ -952,9 +952,9 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
                   } else {
                     csvRows.push(([this.filterSystem.singularAliasOf[field], this.interaction[field]]).join(','));
                   }
-                }
+                }     
               });
-    csvRows.push((['QA Ticket Number',this.qa_form_json.metadata.qa_ticket_number]).join(','));
+    csvRows.push((['QA Ticket Number',this.qa_form_json.metadata.qa_ticket_number]).join(',')); 
     csvRows.push((['Audit Time', this.qa_form_json.metadata.audit_time]).join(','));
     csvRows.push('');
     csvRows.push('Parameters');
@@ -965,12 +965,12 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
       for (let j = 0; j < this.qa_form_json.data[i].questions.length; j++) {
         csvRows.push(([this.qa_form_json.data[i].questions[j].question_text, this.qa_form_json.data[i].questions[j].selected_option, this.qa_form_json.data[i].questions[j].calculated_score, this.qa_form_json.data[i].questions[j].comments]).join(','));
       }
-      csvRows.push('');
+      csvRows.push('');    
     }
     csvRows.push((['QA Final Comments', this.qa_form_json.metadata.qa_comments]).join(','));
-    csvRows.push('');
+    csvRows.push(''); 
     csvRows.push((['Total Score', this.assignScore()]).join(','));
-    csvRows.push('');
+    csvRows.push(''); 
     if(this.qa_form_json.metadata.agent_comments != ''){
       csvRows.push((['Agent Comments', this.qa_form_json.metadata.agent_comments]).join(','));
       csvRows.push('');
@@ -997,14 +997,14 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
   }
 
   public load_transcript : boolean = true;
-
+  
   public process_transcript() : void {
     this.load_transcript = true;
 
     let transcript_demand = this.filterSystem.getOnDemandTranscript
     (this.interactionDetails.call_recording_timestamp, this.interactionDetails.call_recording_id);
     this.load_transcript = false;
-
+    
     if (transcript_demand) {
       this.refreshWebsite();
     }
@@ -1017,7 +1017,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
     let pollingSubscription : Subscription;
 
     pollingSubscription = interval(pollInterval)
-    .pipe(
+    .pipe( 
       takeWhile(() => timeElapsed < pollDuration)
     )
     .subscribe(() => {
@@ -1049,7 +1049,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
                                       s[1],
                                    ];
                                   }) || [];
-                              }
+                              }    
                               this.transcribeButton = true;
                               this.load_transcript = true;
                             })
@@ -1057,7 +1057,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
                           .subscribe(() => {
                             setTimeout(() => this.cd.detectChanges());
                           });
-
+            
             pollingSubscription.unsubscribe();
           }
 
@@ -1067,7 +1067,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
         },
         (error) => {}
       );
-    });
+    }); 
   }
 
   public createMailMessage() : String {
@@ -1076,7 +1076,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
               .filter((x) => typeof this.interaction[x] !== 'object')
               .forEach((x) => {
                 var field = x;
-
+                
                 if (field !== "qa_form"){
                   if (field === "call_recording_duration_secs"){
                     var sec = Number(this.interaction[field]);
@@ -1084,9 +1084,9 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
                   } else {
                     htmlMessage += "<tr><td>"+this.filterSystem.singularAliasOf[field]+"</td><td>"+this.interaction[field]+"</td></tr>"
                   }
-                }
+                }     
               });
-
+              
     htmlMessage += "<tr><td>QA Ticket Number</td><td>"+this.qa_form_json.metadata.qa_ticket_number+"</td></tr>"
     htmlMessage += "<tr><td>Audit Time</td><td>"+this.qa_form_json.metadata.audit_time+"</td></tr>"
     htmlMessage += "<tr><td>Monitor Date</td><td>"+this.qa_form_json.metadata.monitor_date+"</td></tr>"
@@ -1108,7 +1108,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
       for (let j = 0; j < this.qa_form_json.data[i].questions.length; j++) {
         htmlMessage += "<tr><td>"+this.qa_form_json.data[i].questions[j].question_text+"</td><td>"+this.qa_form_json.data[i].questions[j].selected_option+"</td><td>"+this.qa_form_json.data[i].questions[j].calculated_score+"</td><td>"+this.qa_form_json.data[i].questions[j].comments+"</td></tr>";
       }
-      htmlMessage += "</table>";
+      htmlMessage += "</table>";   
     }
 
     // Add additional Question Bottom alignment
@@ -1127,7 +1127,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
   }
 
   public openScreenRec() : void {
-
+    
     window.open(this.screenUrls[0]);
   }
 
@@ -1143,7 +1143,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
                 }
               }
               break;
-
+    
             case "No":
               for (let index = 0; index < question.option_scores.length; index++) {
                 if (question.option_scores[index].key == "No") {
@@ -1151,7 +1151,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
                 }
               }
               break;
-
+    
             case "-":
               for (let index = 0; index < question.option_scores.length; index++) {
                 if (question.option_scores[index].key == "-") {
@@ -1159,7 +1159,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
                 }
               }
               break;
-
+              
             case "Unsure":
               for (let index = 0; index < question.option_scores.length; index++) {
                 if (question.option_scores[index].key == "Unsure") {
@@ -1170,8 +1170,8 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
           }
         }
   }
-
-
+   
+   
   public assignScore() : any {
     var temp = 100;
     var flag = false;
@@ -1216,16 +1216,16 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
         if(this.qa_form_json?.data[i].questions[j].calculated_score != "AutoFail"){
           var b = Number(this.qa_form_json?.data[i].questions[j].calculated_score);
           tempo += b;
-        }
-
+        } 
+        
       }
       return tempo;
     }
-
+    
   }
 
-  public startTime : number;
-  public stopwatchInterval;
+  public startTime : number; 
+  public stopwatchInterval; 
   public timestamp: number = new Date().getTime();
   public firstTimeStart = true;
   public calculatedTime = 0;
@@ -1241,43 +1241,43 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
       this.firstTimeStart = false;
     }
     if (!this.stopwatchInterval) {
-      this.stopwatchInterval = setInterval(this.updateStopwatch, 1000, this.startTime, this.calculatedTime);
+      this.stopwatchInterval = setInterval(this.updateStopwatch, 1000, this.startTime, this.calculatedTime);  
     }
   }
 
   public pauseStopwatch(): void {
     this.pause_button_flag = false;
     this.start_button_flag = true;
-    clearInterval(this.stopwatchInterval);
-    this.calculatedTime = this.calculatedTime + new Date().getTime() - this.startTime;
+    clearInterval(this.stopwatchInterval);  
+    this.calculatedTime = this.calculatedTime + new Date().getTime() - this.startTime;   
     this.stopwatchInterval = null;    // reset the interval variable
     this.firstTimeStart = true;
-
+    
   }
 
   public stopStopwatch(): void {
     var elapsedTime = this.calculatedTime;
-    var seconds = (elapsedTime / 1000) % 60;
-    var minutes = ((elapsedTime / 1000) / 60);
-    var hours = (((elapsedTime / 1000) / 60) / 60);
-    this.qa_form_json.metadata.audit_time = Math.floor(hours).toString().padStart(2, '0') + ":" + Math.floor(minutes).toString().padStart(2, '0') + ":" + Math.floor(seconds).toString().padStart(2, '0');
+    var seconds = (elapsedTime / 1000) % 60; 
+    var minutes = ((elapsedTime / 1000) / 60); 
+    var hours = (((elapsedTime / 1000) / 60) / 60); 
+    this.qa_form_json.metadata.audit_time = Math.floor(hours).toString().padStart(2, '0') + ":" + Math.floor(minutes).toString().padStart(2, '0') + ":" + Math.floor(seconds).toString().padStart(2, '0'); 
   }
 
   public resetStopwatch(): void {
     this.pauseStopwatch();     // stop the interval
-    this.calculatedTime = 0;
-    this.firstTimeStart = true;
+    this.calculatedTime = 0; 
+    this.firstTimeStart = true;  
     document.getElementById("stopwatch").innerHTML = "Audit Time: 00:00:00";    // reset the display
     console.log("reset");
   }
-
+  
   public updateStopwatch(startTimeU : number, calTime: number): void {
     var currentTime = new Date().getTime();
-    var elapsedTime = calTime + Number(currentTime) - Number(startTimeU);
-    var seconds = (elapsedTime / 1000) % 60;
-    var minutes = ((elapsedTime / 1000) / 60);
-    var hours = (((elapsedTime / 1000) / 60) / 60);
-    this.displayTime = "Audit Time: " + Math.floor(hours).toString().padStart(2, '0') + ":" + Math.floor(minutes).toString().padStart(2, '0') + ":" + Math.floor(seconds).toString().padStart(2, '0');
+    var elapsedTime = calTime + Number(currentTime) - Number(startTimeU); 
+    var seconds = (elapsedTime / 1000) % 60; 
+    var minutes = ((elapsedTime / 1000) / 60); 
+    var hours = (((elapsedTime / 1000) / 60) / 60); 
+    this.displayTime = "Audit Time: " + Math.floor(hours).toString().padStart(2, '0') + ":" + Math.floor(minutes).toString().padStart(2, '0') + ":" + Math.floor(seconds).toString().padStart(2, '0'); 
     document.getElementById("stopwatch").innerHTML = this.displayTime;     // update the display
   }
 
@@ -1291,12 +1291,12 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
     //       // console.log("blank value");
     //       this.fill_blank_values = true;
     //       break;
-    //     }
+    //     } 
     //   }
     // }
     // if (this.fill_blank_values == true) {
     //   document.getElementById("submit_message").innerHTML = "Fill all the values";
-    // }
+    // } 
     // else{
     const date = new Date();
     this.qa_form_json.metadata.monitor_date = date?.toLocaleString('en-US');
@@ -1324,14 +1324,14 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
         }
       );
     // }
-
+    
   }
 
   objectKeys(obj: any): string[] {
     return Object.keys(obj);
   }
 
-
+  
   public newwin(data: any) {
     this.dialog.open(DialogComponent, {
       data: data
