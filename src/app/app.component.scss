@@ -156,6 +156,14 @@ app-filters {
   grid-area: filters;
 }
 
+.outlet-agent {
+  grid-area: outlet;
+
+  ng-scrollbar {
+    @apply min-h-full;
+  }
+}
+
 .outlet {
   display: grid;
 
