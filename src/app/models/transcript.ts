@@ -2,8 +2,8 @@ export interface InteractionTranscript {
   metadata?: Metadata;
   metrics?: unknown;
   turns_array?: Turn[] | null;
-  turnsArray?: Turn[] | null;
 }
+
 export interface Metadata {
   duration: number;
   interaction_id?: string;
@@ -11,16 +11,19 @@ export interface Metadata {
   account?: Account;
   media?: Media;
   [meta: string]: unknown;
-  speaker_names?: (string)[];
+  speaker_names?: string[];
 }
+
 export interface Account {
   account_name: string;
   account_id: number;
 }
+
 export interface Media {
   media_type: string;
   external_id: string;
 }
+
 export interface Turn {
   turn_index: number;
   turn_text: string;
@@ -28,8 +31,9 @@ export interface Turn {
   timestamp?: string;
   start_time?: number;
   end_time?: number;
-  words_array?: (Word)[] | null;
+  words_array?: Word[] | null;
 }
+
 export interface Word {
   word_index: number;
   confidence: number;
@@ -37,6 +41,7 @@ export interface Word {
   end_time: number;
   word_text: string;
 }
+
 
 
 

@@ -662,8 +662,11 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
                         return this.media.getTranscript(urls.transcriptUrl)
                           .pipe(
                             tap((transcript) => {
+                              if (!transcript.turns_array && transcript.turnsArray) {
+                                transcript.turns_array = transcript.turnsArray;
+                              }
                               if(transcript.metadata){
-                                this.turns = transcript.turns_array || transcript.turnsArray;
+                                this.turns = transcript.turns_array;
                                 if (this.interaction["metadata_channel_unique_name"] == "ivr") {
                                   for (let turns of this.turns) {
                                     turns.source == 'Agent' ? turns.source = 'Bot' : turns.source;
@@ -677,7 +680,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
                                 const mappedSentiment =
                                   this.interaction.sentiment?.map((s) => {
                                     return [
-                                      (transcript.turns_array || transcript.turnsArray)[s[0]]?.start_time || transcript.metadata.duration / 1000,
+                                      transcript.turns_array?.[s[0]]?.start_time || transcript.metadata.duration / 1000,
                                       s[1],
                                    ];
                                   }) || [];
@@ -1040,8 +1043,11 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
             this.media.getTranscript(response["transcriptUrl"])
                           .pipe(
                             tap((transcript) => {
+                              if (!transcript.turns_array && transcript.turnsArray) {
+                                transcript.turns_array = transcript.turnsArray;
+                              }
                               if(transcript.metadata){
-                                this.turns = transcript.turns_array || transcript.turnsArray;
+                                this.turns = transcript.turns_array;
                                 if (this.interaction["metadata_channel_unique_name"] == "ivr") {
                                   for (let turns of this.turns) {
                                     turns.source == 'Agent' ? turns.source = 'Bot' : turns.source;
@@ -1055,7 +1061,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
                                 const mappedSentiment =
                                   this.interaction.sentiment?.map((s) => {
                                     return [
-                                      (transcript.turns_array || transcript.turnsArray)[s[0]]?.start_time || transcript.metadata.duration / 1000,
+                                      transcript.turns_array?.[s[0]]?.start_time || transcript.metadata.duration / 1000,
                                       s[1],
                                    ];
                                   }) || [];
