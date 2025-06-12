@@ -1,7 +1,8 @@
 export interface InteractionTranscript {
   metadata?: Metadata;
   metrics?: unknown;
-  turns_array?: (Turn)[] | null;
+  turns_array?: Turn[] | null;
+  turnsArray?: Turn[] | null;
 }
 export interface Metadata {
   duration: number;
