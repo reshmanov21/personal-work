@@ -662,8 +662,8 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
                         return this.media.getTranscript(urls.transcriptUrl)
                           .pipe(
                             tap((transcript) => {
-                              if (!transcript.turns_array && transcript.turnsArray) {
-                                transcript.turns_array = transcript.turnsArray;
+                              if (!transcript.turns_array && (transcript as any).turnsArray) {
+                                (transcript as any).turns_array = (transcript as any).turnsArray;
                               }
                               if(transcript.metadata){
                                 this.turns = transcript.turns_array;
@@ -1043,9 +1043,9 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
             this.media.getTranscript(response["transcriptUrl"])
                           .pipe(
                             tap((transcript) => {
-                              if (!transcript.turns_array && transcript.turnsArray) {
-                                transcript.turns_array = transcript.turnsArray;
-                              }
+                              if (!transcript.turns_array && (transcript as any).turnsArray) {
+                                    (transcript as any).turns_array = (transcript as any).turnsArray;
+                                  }
                               if(transcript.metadata){
                                 this.turns = transcript.turns_array;
                                 if (this.interaction["metadata_channel_unique_name"] == "ivr") {
