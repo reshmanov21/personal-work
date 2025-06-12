@@ -664,7 +664,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
                             tap((transcript) => {
                               if (!transcript.turns_array && (transcript as any).turnsArray) {
                                 (transcript as any).turns_array = (transcript as any).turnsArray;
-                               }
+                              }
                               if(transcript.metadata){
                                 this.turns = transcript.turns_array;
                                 if (this.interaction["metadata_channel_unique_name"] == "ivr") {
