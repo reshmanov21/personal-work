@@ -658,40 +658,49 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
                     }),
                     switchMap((urls) => {
                       this.transcriptUrl = urls.transcriptUrl;
-                      if (urls.transcriptUrl) {
-                        return this.media.getTranscript(urls.transcriptUrl)
-                          .pipe(
-                            tap((transcript) => {
-                              if (!transcript.turns_array && (transcript as any).turnsArray) {
-                                (transcript as any).turns_array = (transcript as any).turnsArray;
-                              }
-                              if(transcript.metadata){
-                                this.turns = transcript.turns_array;
-                                if (this.interaction["metadata_channel_unique_name"] == "ivr") {
-                                  for (let turns of this.turns) {
-                                    turns.source == 'Agent' ? turns.source = 'Bot' : turns.source;
-                                      // (turns.source == 'Caller' ? turns.source = 'Caller' : turns.source);
-                                  }
-                                } else {
-                                  this.channelOneTitle = transcript.metadata.speaker_names[0];
-                                  this.channelTwoTitle = transcript.metadata.speaker_names[1];
-                                }
 
-                                const mappedSentiment =
-                                  this.interaction.sentiment?.map((s) => {
-                                    return [
-                                      transcript.turns_array?.[s[0]]?.start_time || transcript.metadata.duration / 1000,
-                                      s[1],
-                                   ];
-                                  }) || [];
-                              }           
-                            })
-                          );
-                      } else {
-                        this.errorTranscript = true;
-                        return of({ loading: true });
-                      }
-                    })
+  if (urls.transcriptUrl) {
+    return this.media.getTranscript(urls.transcriptUrl).pipe(
+      tap((transcript) => {
+        // Normalize `turnsArray` to `turns_array` if backend sent incorrect format
+        if (!transcript.turns_array && (transcript as any).turnsArray) {
+          transcript.turns_array = (transcript as any).turnsArray;
+        }
+
+        if (transcript.metadata) {
+          this.turns = transcript.turns_array || [];
+
+          if (this.interaction["metadata_channel_unique_name"] === "ivr") {
+            for (let turn of this.turns) {
+              if (turn.source === 'Agent') {
+                turn.source = 'Bot';
+              }
+              // Optionally handle more source normalization here
+            }
+          } else if (transcript.metadata.speaker_names?.length >= 2) {
+            this.channelOneTitle = transcript.metadata.speaker_names[0];
+            this.channelTwoTitle = transcript.metadata.speaker_names[1];
+          }
+
+          const totalDuration = transcript.metadata.duration / 1000;
+          const turnsArray = transcript.turns_array || [];
+
+          const mappedSentiment =
+            this.interaction.sentiment?.map(([index, value]) => {
+              const startTime = turnsArray[index]?.start_time ?? totalDuration;
+              return [startTime, value];
+            }) || [];
+
+          this.sentimentData = mappedSentiment; // if used later
+        }
+      })
+    );
+  } else {
+    this.errorTranscript = true;
+    return of({ loading: true });
+  }
+})
+
                 );
               // }
             } else {
@@ -1040,42 +1049,51 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
           timeElapsed += pollInterval / 1000;
 
           if (response["transcriptUrl"]) {
-            this.media.getTranscript(response["transcriptUrl"])
-                          .pipe(
-                            tap((transcript) => {
-                              if (!transcript.turns_array && (transcript as any).turnsArray) {
-                                    (transcript as any).turns_array = (transcript as any).turnsArray;
-                                  }
-                              if(transcript.metadata){
-                                this.turns = transcript.turns_array;
-                                if (this.interaction["metadata_channel_unique_name"] == "ivr") {
-                                  for (let turns of this.turns) {
-                                    turns.source == 'Agent' ? turns.source = 'Bot' : turns.source;
-                                      // (turns.source == 'Caller' ? turns.source = 'Caller' : turns.source);
-                                  }
-                                } else {
-                                  this.channelOneTitle = transcript.metadata.speaker_names[0];
-                                  this.channelTwoTitle = transcript.metadata.speaker_names[1];
-                                }
+  this.media.getTranscript(response["transcriptUrl"])
+    .pipe(
+      tap((transcript) => {
+        // Normalize `turnsArray` to `turns_array` if needed
+        if (!transcript.turns_array && (transcript as any).turnsArray) {
+          transcript.turns_array = (transcript as any).turnsArray;
+        }
 
-                                const mappedSentiment =
-                                  this.interaction.sentiment?.map((s) => {
-                                    return [
-                                      transcript.turns_array?.[s[0]]?.start_time || transcript.metadata.duration / 1000,
-                                      s[1],
-                                   ];
-                                  }) || [];
-                              }    
-                              this.transcribeButton = true;
-                              this.load_transcript = true;
-                            })
-                          )
-                          .subscribe(() => {
-                            setTimeout(() => this.cd.detectChanges());
-                          });
-            
-            pollingSubscription.unsubscribe();
+        if (transcript.metadata) {
+          this.turns = transcript.turns_array || [];
+
+          if (this.interaction["metadata_channel_unique_name"] === "ivr") {
+            for (let turn of this.turns) {
+              if (turn.source === 'Agent') {
+                turn.source = 'Bot';
+              }
+            }
+          } else if (transcript.metadata.speaker_names?.length >= 2) {
+            this.channelOneTitle = transcript.metadata.speaker_names[0];
+            this.channelTwoTitle = transcript.metadata.speaker_names[1];
           }
+
+          const totalDuration = transcript.metadata.duration / 1000;
+          const turnsArray = transcript.turns_array || [];
+
+          const mappedSentiment =
+            this.interaction.sentiment?.map(([index, value]) => {
+              const startTime = turnsArray[index]?.start_time ?? totalDuration;
+              return [startTime, value];
+            }) || [];
+
+          this.sentimentData = mappedSentiment; // If used later
+        }
+
+        this.transcribeButton = true;
+        this.load_transcript = true;
+      })
+    )
+    .subscribe(() => {
+      setTimeout(() => this.cd.detectChanges());
+    });
+
+  pollingSubscription.unsubscribe();
+}
+
 
           if (timeElapsed >= pollDuration) {
             document.getElementById("transcribe_message").innerHTML = "It seems to be taking a while. Please try after some time.";
