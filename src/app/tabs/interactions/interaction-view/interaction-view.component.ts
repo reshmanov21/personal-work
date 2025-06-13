@@ -659,7 +659,8 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
                     switchMap((urls) => {
                       this.transcriptUrl = urls.transcriptUrl;
                       if (urls.transcriptUrl) {
-                        return this.media.getTranscript(urls.transcriptUrl).pipe(
+                        return this.media.getTranscript(urls.transcriptUrl)
+                        .pipe(
                           tap((transcript) => {
                             // Normalize `turnsArray` to `turns_array` if backend sent incorrect format
                             if (!transcript.turns_array && (transcript as any).turnsArray) {
@@ -691,13 +692,13 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
                               }
                             })
                           );
-                        } else {
-                          this.errorTranscript = true;
-                          return of({ loading: true });
-                        }
-                      })
-                    );
-                  // }
+                      } else {
+                        this.errorTranscript = true;
+                        return of({ loading: true });
+                      }
+                    })
+                );
+              // }
             } else {
               return of({ loading: true });
             }
@@ -1042,7 +1043,6 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
       .subscribe(
         (response) => {
           timeElapsed += pollInterval / 1000;
-
           if (response["transcriptUrl"]) {
             this.media.getTranscript(response["transcriptUrl"])
               .pipe(
