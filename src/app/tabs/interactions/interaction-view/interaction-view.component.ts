@@ -662,9 +662,17 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
                         return this.media.getTranscript(urls.transcriptUrl)
                           .pipe(
                             tap((transcript) => {
-                              // Normalize turns_array from turnsArray if needed
-                              if (!(transcript as any).turns_array && (transcript as any).turnsArray) {
-                                (transcript as any).turns_array = (transcript as any).turnsArray;
+                              const rawTurns = (transcript as any).turnsArray;
+                              if (!(transcript as any).turns_array && Array.isArray(rawTurns)) {
+                                (transcript as any).turns_array = rawTurns.map((t, index) => ({
+                                  turn_index: t.Sequence || index + 1,
+                                  turn_text: t.TurnText || '',
+                                  source: t.Source || 'Unknown',
+                                  start_time: index * 5,
+                                  end_time: (index + 1) * 5,
+                                  words_array: [],
+                                  ...t
+                                }));
                               }
                               const turnsArray = transcript.turns_array || [];
                               if (transcript.metadata) {
@@ -1041,11 +1049,19 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
             this.media.getTranscript(response["transcriptUrl"])
             .pipe(
               tap((transcript) => {
-                // Normalize turns_array if missing
-                if (!(transcript as any).turns_array && (transcript as any).turnsArray) {
-                  (transcript as any).turns_array = (transcript as any).turnsArray;
+                const rawTurns = (transcript as any).turnsArray;
+                if (!(transcript as any).turns_array && Array.isArray(rawTurns)) {
+                  (transcript as any).turns_array = rawTurns.map((t, index) => ({
+                    turn_index: t.Sequence || index + 1,
+                    turn_text: t.TurnText || '',
+                    source: t.Source || 'Unknown',
+                    start_time: index * 5,
+                    end_time: (index + 1) * 5,
+                    words_array: [],
+                    ...t
+                  }));
                 }
-                const turnsArray = (transcript as any).turns_array || [];
+                const turnsArray = transcript.turns_array || [];
                 this.turns = turnsArray;
                 // Safe access for metadata
                 if (transcript.metadata) {
