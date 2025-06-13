@@ -313,23 +313,25 @@
                   currentTimeSeconds < turn.end_time
               }"> {{ turn.source }} </span>
               <span class="px-2">|</span>
-              <span class="px-2">{{ turn.start_time | durationToTime }}</span>
+              <span *ngIf="turn.start_time !== null" class="px-2">{{ turn.start_time | durationToTime }}</span>
             </button>
-            <p>
-              <span
-                  *ngFor="let word of turn.words_array; let i = index"
-                  class="cursor-pointer hover:text-blue-500"
-                  (click)="setTime(word.start_time)"
-                  [ngClass]="{
-                  'bg-indigo-500 text-white':
-                    currentTimeSeconds >= word.start_time &&
-                    currentTimeSeconds < word.end_time,
-                  'text-gray-500': currentTimeSeconds > word.end_time
-                }"
+            <p *ngIf="turn.words_array?.length > 0; else showTurnText">
+              <span *ngFor="let word of turn.words_array"
+              class="cursor-pointer hover:text-blue-500"
+              (click)="setTime(word.start_time)"
+              [ngClass]="{
+                'bg-indigo-500 text-white':
+                currentTimeSeconds >= word.start_time &&
+                currentTimeSeconds < word.end_time,
+                'text-gray-500': currentTimeSeconds > word.end_time
+              }"
               >
-                {{ word.word_text }}
-              </span>
-            </p>
+              {{ word.word_text }}
+            </span>
+          </p>
+          <ng-template #showTurnText>
+            <p>{{ turn.turn_text }}</p>
+          </ng-template>
           </div>
         </li>
       </ng-container>

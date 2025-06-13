@@ -668,8 +668,8 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
                                   turn_index: t.Sequence || index + 1,
                                   turn_text: t.TurnText || '',
                                   source: t.Source || 'Unknown',
-                                  start_time: index * 5,
-                                  end_time: (index + 1) * 5,
+                                  start_time: typeof t.start_time === 'number' ? t.start_time : null,
+                                  end_time: typeof t.end_time === 'number' ? t.end_time : null,
                                   words_array: [],
                                   ...t
                                 }));
@@ -1055,8 +1055,8 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
                     turn_index: t.Sequence || index + 1,
                     turn_text: t.TurnText || '',
                     source: t.Source || 'Unknown',
-                    start_time: index * 5,
-                    end_time: (index + 1) * 5,
+                    start_time: typeof t.start_time === 'number' ? t.start_time : null,
+                    end_time: typeof t.end_time === 'number' ? t.end_time : null,
                     words_array: [],
                     ...t
                   }));
