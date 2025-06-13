@@ -1058,7 +1058,6 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
                     start_time: typeof t.start_time === 'number' ? t.start_time : null,
                     end_time: typeof t.end_time === 'number' ? t.end_time : null,
                     words_array: [],
-                    
                     ...t
                   }));
                 }
