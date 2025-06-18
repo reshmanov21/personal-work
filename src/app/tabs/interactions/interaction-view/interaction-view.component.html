@@ -1230,7 +1230,7 @@
                 <input *ngSwitchCase="'text'" type="text" id = "{{ question.uniqueId }}" name="{{ question.uniqueId }}" [(ngModel)]="question.selectedValue" [disabled]="!editFlag" [required]="question.required" />
                 <div *ngSwitchCase="'textArea'" class="textarea-container">
                   <textarea id="{{ question.uniqueId }}" name="{{ question.uniqueId }}"
-                            cols="40" rows="3" [(ngModel)]="question.selectedValue"
+                            cols="80" rows="3" [(ngModel)]="question.selectedValue"
                             [disabled]="!editFlag" [required]="question.required"
                             class="commentBox" [maxLength]="question.maxLength || 1500"
                             (ngModelChange)="onTextChange(question)">
@@ -1279,7 +1279,7 @@
 
         <div *ngIf="enableAccept && isAgent" class="form-check-mb-3 p-2">
           <label> Enter Agent Comments - </label>
-          <textarea type="text" name="qa_form_json.metadata.agent_comments" id="qa_form_json.metadata.agent_comments" maxlength="500" cols="40" rows="3"  [(ngModel)]="qa_form_json?.metadata.agent_comments"  class="commentBox"></textarea>
+          <textarea type="text" name="qa_form_json.metadata.agent_comments" id="qa_form_json.metadata.agent_comments" maxlength="500" cols="80" rows="3"  [(ngModel)]="qa_form_json?.metadata.agent_comments"  class="commentBox"></textarea>
         </div>
 
         <div *ngIf="!enableAccept" class="form-check-mb-3 p-2">
