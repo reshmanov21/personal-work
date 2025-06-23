@@ -1129,7 +1129,73 @@
     <div id = "AuditForm" class = "tabcontent transcript-sub-area {{ isChat ? 'chat' : 'voice'}}" *ngIf="currentTab == 'Audit'">
       <div class="container">
         <h1 style = "text-align: center;"><strong><u>QA Evaluation Form</u></strong></h1> <br>
+        <form #qaForm="ngForm" (ngSubmit)="submitForm(qaForm)">
+        <!-- QA Ticket Number -->
+        <div class="mb-4">
+          <label for="qa_ticket_number" class="block font-bold">QA Ticket Number:</label>
+          <input id="qa_ticket_number"
+            name="qa_ticket_number"
+            [(ngModel)]="qa_form_json?.metadata.qa_ticket_number"
+            [disabled]="!editFlag"
+            required
+            class="w-full mt-2 p-2 rounded border" />
+        </div>
 
+        <!-- Audit Time / Monitor Date -->
+        <div class="mb-4">
+          <div class="font-bold">Audit Time:</div>
+          <div *ngIf="editFlag">
+            <p id="stopwatch">Audit Time: 00:00:00</p>
+            <button type="button" class="btn btn-primary rounded-l" (click)="startStopwatch()" [disabled]="!start_button_flag">Start</button>
+            <button type="button" class="btn btn-primary remove-rounded" (click)="pauseStopwatch()" [disabled]="!pause_button_flag">Pause</button>
+            <button type="button" class="btn btn-primary rounded-r" (click)="resetStopwatch()">Reset</button>
+          </div>
+          <div *ngIf="!editFlag">
+            Audit Time: {{ qa_form_json?.metadata.audit_time }}
+          </div>
+          <div *ngIf="qa_form_json?.metadata.monitor_date && qa_form_json?.metadata.monitor_date != ''">
+            <strong>Monitor Date:</strong> {{ qa_form_json?.metadata.monitor_date }}
+          </div>
+        </div>
+        <!-- Additional Questions -->
+        <div *ngFor="let question of qa_form_json?.additional_questions; let i = index">
+          <div *ngIf="question.field_alignment === 'top'" class="mb-4">
+            <label for="{{ question.uniqueId }}" class="block font-bold">
+              {{ question.questionDisplayName }}
+            </label>
+            <ng-container [ngSwitch]="question.field_type">
+              <input *ngSwitchCase="'text'"
+                id="{{ question.uniqueId }}"
+                name="{{ question.uniqueId }}"
+                [(ngModel)]="qa_form_json?.additional_questions[i].selectedValue"
+                [disabled]="!editFlag"
+                [required]="question.required"
+                class="w-full mt-2 p-2 rounded border" />
+              
+              <textarea *ngSwitchCase="'textArea'"
+                id="{{ question.uniqueId }}"
+                name="{{ question.uniqueId }}"
+                [(ngModel)]="qa_form_json?.additional_questions[i].selectedValue"
+                [disabled]="!editFlag"
+                [required]="question.required"
+                class="w-full mt-2 p-2 rounded border"></textarea>
+              
+              <select *ngSwitchCase="'dropdown'"
+                id="{{ question.uniqueId }}"
+                name="{{ question.uniqueId }}"
+                [(ngModel)]="qa_form_json?.additional_questions[i].selectedValue"
+                [disabled]="!editFlag"
+                [required]="question.required"
+                class="w-full mt-2 p-2 rounded border">
+                <option *ngFor="let option of getDropdownOptions(question, i)" [value]="option.value">
+                  {{ option.display }}
+                </option>
+              </select>
+            </ng-container>
+          </div>
+        </div>
+
+        <!--
         <form #qaForm="ngForm" (ngSubmit)="submitForm(qaForm)">
         <table class="w-full">
           <tr>
@@ -1172,7 +1238,7 @@
                   <input *ngSwitchCase="'text'" type="text" id="{{ question.uniqueId }}" name="{{ question.uniqueId }}" [(ngModel)]="qa_form_json?.additional_questions[i].selectedValue" [disabled]="!editFlag" [required]="question.required" />
                   <textarea *ngSwitchCase="'textArea'" id="{{ question.uniqueId }}" name="{{ question.uniqueId }}" [(ngModel)]="qa_form_json?.additional_questions[i].selectedValue" [disabled]="!editFlag" [required]="question.required" class="commentBox"></textarea>
                   <select *ngSwitchCase="'dropdown'" id="{{ question.uniqueId }}" name="{{ question.uniqueId }}" [(ngModel)]="qa_form_json?.additional_questions[i].selectedValue" [disabled]="!editFlag" [required]="question.required" class="bg-gray-50 border border-gray-300 text-gray-900 text-sm rounded-lg focus:ring-blue-500 focus:border-blue-500 block w-full p-2.5 dark:bg-gray-700 dark:border-gray-600 dark:placeholder-gray-400 dark:text-white dark:focus:ring-blue-500 dark:focus:border-blue-500 h-6">
-                    <!-- For conditional dropdown, using a helper function -->
+                    
                     <option *ngFor="let option of getDropdownOptions(question, i)" [value]="option.value">
                       {{ option.display }}
                     </option>
@@ -1182,7 +1248,7 @@
             </tr>
           </ng-container>
         </table>
-
+        -->
 
         <!-- Parameters: <br> -->
           <app-accordion>
