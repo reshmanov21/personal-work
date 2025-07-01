@@ -416,17 +416,21 @@ span.success {
 
 .textarea-container {
   position: relative;
-  display: inline-block;
-  margin-bottom: 25px; /* Space for counter */
+  display: block;
+  width: 100%;
+  margin-bottom: 1.5rem;
 }
 
 .commentBox {
   display: block;
   width: 100%;
+  max-width: 100%;
+  box-sizing: border-box;
   padding: 8px;
   border: 1px solid #ccc;
   border-radius: 4px;
   resize: vertical;
+  min-height: 60px;
 
   &:disabled {
     background-color: #f5f5f5;
@@ -437,19 +441,27 @@ span.success {
 .char-counter-outer {
   position: absolute;
   right: 0;
-  bottom: -20px; /* Position below textarea */
+  bottom: -1.5rem;
   font-size: 0.75rem;
   color: #666;
   padding: 2px 5px;
   background: white;
   border: 1px solid #eee;
   border-radius: 3px;
+}
 
-  /* Optional: Add color indicators */
-  &.near-limit {
-    color: orange;
+.p-2 label {
+  display: block;
+  margin-bottom: 0.5rem;
+  font-weight: 500;
+}
+
+@media screen and (max-width: 768px) {
+  .textarea-container {
+    width: 100%;
   }
-  &.over-limit {
-    color: red;
+
+  .p-2 label {
+    white-space: normal;
   }
 }
