@@ -917,6 +917,14 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
     this.cd.markForCheck();
   }
 
+  public onTextChange(question: any): void {
+    question.charCount = question.selectedValue?.length || 0;
+  }
+
+  getTextLength(text: string): number {
+    return text?.length || 0;
+  }
+
   //public downloadTranscript(): void {
   //  this.bottomSheet.open(ChartExportComponent, {
   //    data: {
