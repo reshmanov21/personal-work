@@ -1205,6 +1205,9 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
                 }
               }
               break;
+            default:
+              question.calculated_score = question.selected_option;
+              break;
           }
         }
   }
