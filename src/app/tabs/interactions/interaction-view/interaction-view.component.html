@@ -1263,7 +1263,7 @@
 
           <!-- Total Score -->
           <div class="totalScore" *ngIf="!isAgent && editFlag">
-            <label for = "score">Total Score: </label> {{((assignScore()==0) && is_autofail) ? "Autofail" : assignScore()}}
+            <label for = "score">Total Score: </label> {{((assignScore()==0) && is_autofail) ? assignScore() : assignScore()}}
           </div>
 
           <div class="form-check-mb-3" style="text-align:right;">

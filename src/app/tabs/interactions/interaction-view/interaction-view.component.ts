@@ -463,6 +463,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
                 this.qa_form_json = this.interaction["qa_form"];
                 this.agent_approval_status = this.interaction["agent_approval_status"];
                 this.enableAccept = this.agent_approval_status ? false : true;
+
               } else {
                 this.editFlag = true;
                 this.qa_form_json = JSON.parse(JSON.stringify(this.filterSystem.clientConfig.CI_QA_FORM));
@@ -1204,13 +1205,16 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
                 }
               }
               break;
+            default:
+              question.calculated_score = question.selected_option;
+              break;
           }
         }
   }
    
    
   public assignScore() : any {
-    var temp = 100;
+    var temp = this.qa_form_json.metadata.qa_overall_score;
     var flag = false;
     for (let i = 0; i < this.qa_form_json?.data.length; i++) {
       for (let j = 0; j < this.qa_form_json?.data[i].questions.length; j++) {
