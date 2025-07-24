@@ -1181,7 +1181,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
                 }
               }
               break;
-    
+
             case "No":
               for (let index = 0; index < question.option_scores.length; index++) {
                 if (question.option_scores[index].key == "No") {
@@ -1189,7 +1189,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
                 }
               }
               break;
-    
+
             case "-":
               for (let index = 0; index < question.option_scores.length; index++) {
                 if (question.option_scores[index].key == "-") {
@@ -1197,7 +1197,7 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
                 }
               }
               break;
-              
+
             case "Unsure":
               for (let index = 0; index < question.option_scores.length; index++) {
                 if (question.option_scores[index].key == "Unsure") {
@@ -1205,6 +1205,11 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
                 }
               }
               break;
+
+          case "N/A":  // Add this case
+            question.calculated_score = "N/A";
+            break;
+
             default:
               question.calculated_score = question.selected_option;
               break;
@@ -1218,25 +1223,52 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
     var flag = false;
     for (let i = 0; i < this.qa_form_json?.data.length; i++) {
       for (let j = 0; j < this.qa_form_json?.data[i].questions.length; j++) {
-        if (this.qa_form_json?.data[i].questions[j].calculated_score != "AutoFail") {
-          var a = Number(this.qa_form_json?.data[i].questions[j].calculated_score);
-          temp += a;
-        } else {
+        const score = this.qa_form_json.data[i].questions[j].calculated_score;
+        if (score === "AutoFail") {
           flag = true;
+        } else if (score !== "N/A") {
+          temp += Number(score);
         }
       }
     }
     if(flag == false) {
       if(this.qa_form_json) {
-        this.qa_form_json.data[this.qa_form_json?.data.length-1].qa_overall_score = temp
+        this.qa_form_json.metadata.qa_overall_score = temp;
+        this.qa_form_json.data[this.qa_form_json?.data.length-1].qa_overall_score = temp;
       }
       this.is_autofail = false;
       return temp;
     } else {
+      this.qa_form_json.metadata.qa_overall_score = 0;
       this.qa_form_json.data[this.qa_form_json?.data.length-1].qa_overall_score = 0;
       this.is_autofail = true;
       return 0;
     }
+  }
+
+  public calculateMaxScore(): number {
+      let maxScore = this.qa_form_json.metadata.qa_overall_score;
+      for (let i = 0; i < this.qa_form_json?.data.length; i++) {
+        for (let j = 0; j < this.qa_form_json?.data[i].questions.length; j++) {
+          const question = this.qa_form_json.data[i].questions[j];
+          if (question.calculated_score !== "N/A" && question.calculated_score !== "AutoFail") {
+            // Find the maximum possible score for this question
+            let maxQuestionScore = 0;
+            if (question.option_scores) {
+              for (const option of question.option_scores) {
+                if (option.value > maxQuestionScore) {
+                  maxQuestionScore = option.value;
+                }
+              }
+            }
+            maxScore += maxQuestionScore;
+          }
+        }
+      }
+      if (this.qa_form_json) {
+        this.qa_form_json.metadata.qa_max_score = maxScore;
+      }
+      return maxScore;
   }
 
   public calculateSectionScore(i : number) : any {
