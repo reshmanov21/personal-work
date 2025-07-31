@@ -158,6 +158,7 @@ export interface KnownChartData extends KnownChartDataType {
   readonly auto_fle?: Rating;
   readonly auto_ple?: { ple: Ple_Rating };
   readonly qa_overall_score?: number;
+  readonly qa_max_score?: number;
   readonly simulation_data?: Wrapup_Data[];
   readonly transferDetails?: TransferDetail[];
 }

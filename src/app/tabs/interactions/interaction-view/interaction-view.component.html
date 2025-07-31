@@ -1263,7 +1263,11 @@
 
           <!-- Total Score -->
           <div class="totalScore" *ngIf="!isAgent && editFlag">
-            <label for = "score">Total Score: </label> {{((assignScore()==0) && is_autofail) ? assignScore() : assignScore()}}
+            <label for = "score">Acquired Score: </label> {{((assignScore()==0) && is_autofail) ? assignScore() : assignScore()}}
+            <br>
+            <span *ngIf="getMaxScore() !== null && !isNaN(getMaxScore())">
+              <label for="score">Max Score: </label> {{ getMaxScore() }}
+            </span>
           </div>
 
           <div class="form-check-mb-3" style="text-align:right;">
