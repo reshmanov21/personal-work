@@ -1206,10 +1206,9 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
               }
               break;
 
-          case "N/A":  // Add this case
-            question.calculated_score = "N/A";
-            break;
-
+            case "N/A":
+              question.calculated_score = "0";
+              break;
             default:
               question.calculated_score = question.selected_option;
               break;
@@ -1220,55 +1219,75 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
    
   public assignScore() : any {
     var temp = this.qa_form_json.metadata.qa_overall_score;
+    var tempMax = this.qa_form_json.metadata.qa_max_score;
     var flag = false;
     for (let i = 0; i < this.qa_form_json?.data.length; i++) {
       for (let j = 0; j < this.qa_form_json?.data[i].questions.length; j++) {
-        const score = this.qa_form_json.data[i].questions[j].calculated_score;
-        if (score === "AutoFail") {
+        if (this.qa_form_json?.data[i].questions[j].calculated_score != "AutoFail" && this.qa_form_json?.data[i].questions[j].selected_option != "N/A") {
+          var a = Number(this.qa_form_json?.data[i].questions[j].calculated_score);
+          temp += a;
+        } else if (this.qa_form_json?.data[i].questions[j].selected_option === "N/A") {
+            const options = this.qa_form_json?.data[i].questions[j].option_scores;
+            if (options && Array.isArray(options)) {
+              for (let k = 0; k < options.length; k++) {
+                if (options[k].key === "Yes") {
+                  const yesValue = Number(options[k].value);
+                  tempMax -= Math.abs(yesValue);
+                  break;
+                }
+              }
+            }
+          }
+        else {
           flag = true;
-        } else if (score !== "N/A") {
-          temp += Number(score);
         }
       }
     }
     if(flag == false) {
       if(this.qa_form_json) {
-        this.qa_form_json.metadata.qa_overall_score = temp;
         this.qa_form_json.data[this.qa_form_json?.data.length-1].qa_overall_score = temp;
+        this.qa_form_json.metadata.qa_max_score = tempMax;
       }
       this.is_autofail = false;
       return temp;
     } else {
-      this.qa_form_json.metadata.qa_overall_score = 0;
       this.qa_form_json.data[this.qa_form_json?.data.length-1].qa_overall_score = 0;
+      this.qa_form_json.metadata.qa_max_score = tempMax;
       this.is_autofail = true;
       return 0;
     }
   }
 
-  public calculateMaxScore(): number {
-      let maxScore = this.qa_form_json.metadata.qa_overall_score;
-      for (let i = 0; i < this.qa_form_json?.data.length; i++) {
-        for (let j = 0; j < this.qa_form_json?.data[i].questions.length; j++) {
-          const question = this.qa_form_json.data[i].questions[j];
-          if (question.calculated_score !== "N/A" && question.calculated_score !== "AutoFail") {
-            // Find the maximum possible score for this question
-            let maxQuestionScore = 0;
-            if (question.option_scores) {
-              for (const option of question.option_scores) {
-                if (option.value > maxQuestionScore) {
-                  maxQuestionScore = option.value;
-                }
-              }
-            }
-            maxScore += maxQuestionScore;
+  public getMaxScore(): number {
+    let maxScore = 0;
+
+    for (let i = 0; i < this.qa_form_json?.data.length; i++) {
+      const questions = this.qa_form_json.data[i].questions;
+
+      for (let j = 0; j < questions.length; j++) {
+        const question = questions[j];
+
+        if (question.selected_option === "N/A") {
+          const yesOption = question.option_scores.find(opt => opt.key === "Yes");
+          if (yesOption && !isNaN(Number(yesOption.value))) {
+            continue;
           }
         }
+
+        const numericOptions = question.option_scores
+          .map(opt => Number(opt.value))
+          .filter(val => !isNaN(val));
+
+        if (numericOptions.length > 0) {
+          maxScore += Math.max(...numericOptions);
+        }
       }
-      if (this.qa_form_json) {
-        this.qa_form_json.metadata.qa_max_score = maxScore;
-      }
-      return maxScore;
+    }
+
+    // Update in metadata if needed
+    this.qa_form_json.metadata.qa_max_score = maxScore;
+
+    return maxScore;
   }
 
   public calculateSectionScore(i : number) : any {
@@ -1284,17 +1303,15 @@ export class InteractionViewComponent implements OnInit, AfterViewInit, OnDestro
       return this.qa_form_json?.data[i].section_score;
     }
     else {
-      var tempo = Number(this.qa_form_json?.data[i].section_score);
+      var temp = Number(this.qa_form_json?.data[i].section_score);
       for (let j = 0; j < this.qa_form_json?.data[i].questions.length; j++) {
-        if(this.qa_form_json?.data[i].questions[j].calculated_score != "AutoFail"){
+        if(this.qa_form_json?.data[i].questions[j].calculated_score != "AutoFail" || this.qa_form_json?.data[i].questions[j].calculated_score != "N/A"){
           var b = Number(this.qa_form_json?.data[i].questions[j].calculated_score);
-          tempo += b;
-        } 
-        
+          temp += b;
+        }
       }
-      return tempo;
+      return temp;
     }
-    
   }
 
   public startTime : number; 
